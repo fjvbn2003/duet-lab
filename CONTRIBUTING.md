@@ -22,6 +22,7 @@ translation or a brief account of a restore drill. Add a collector fixture for o
 ```sh
 python3 -m unittest discover -s tests -v
 ./duet-lab replay --report sample.html
+python3 examples/acknowledgements.py
 ```
 
 ### Small live test

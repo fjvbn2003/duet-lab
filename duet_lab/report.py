@@ -5,6 +5,7 @@ import os
 import re
 import stat
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -98,11 +99,18 @@ def render(data):
 
 
 def publish(path, text, replace=False, mode=0o600):
+    with atomic_output(path, replace, mode) as f:
+        f.write(text)
+
+
+@contextmanager
+def atomic_output(path, replace=False, mode=0o600):
+    """Publish even a large stream only after its producer exits successfully."""
     path = Path(path)
     fd, name = tempfile.mkstemp(dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
+            yield f
             f.flush()
             os.fchmod(f.fileno(), mode)
             os.fsync(f.fileno())
@@ -113,9 +121,7 @@ def publish(path, text, replace=False, mode=0o600):
             try:
                 os.link(name, path)
             except FileExistsError as exc:
-                raise LabError(
-                    "Output already exists at %s. Choose another path or use --replace." % path
-                ) from exc
+                raise LabError("Output already exists at %s. Choose a new path." % path) from exc
     finally:
         if name is not None:
             os.unlink(name)

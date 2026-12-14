@@ -1,0 +1,113 @@
+# Did every acknowledged operation survive?
+
+[한국어](reconciliation.ko.md) · [Run the example](../examples/acknowledgements.py) · [Lab](../README.md)
+
+A restored backup and its replica can agree while both are missing the same
+payment. Compare **the client receipts, A and B** for one closed batch of
+immutable events. The commands run offline using the Python standard
+library. They never connect to a service, repair a record or assign a writer.
+
+```sh
+python3 examples/acknowledgements.py
+```
+
+The example creates synthetic inputs in a temporary directory, detects
+three discrepancies and checks a separate clean batch. It prints these
+exception rows so you can see how to interpret them.
+
+| ID | Client | A | B | A and B |
+| --- | --- | --- | --- | --- |
+| r-003 | ack | missing | missing | equal |
+| r-004 | ack | match | changed | different |
+| r-005 | unknown | extra | absent | different |
+
+Both nodes lost `r-003`. B has a different value for `r-004`. A has `r-005`
+without a matching client receipt. The request might have succeeded before
+a timeout. **Investigate it before retrying or deleting anything.**
+
+For a larger reproducible case, reserve 400 MiB of scratch space and run
+`python3 examples/acknowledgements.py --million`. It checks that exactly
+100 missing events on B and 20 changed events on A are found among a million
+receipts. The comparison streams one ordered record per input. Disk use
+scales with the export size and the number of exceptions.
+
+## Prepare your own exports
+
+1. Fence the old writer and suspend writes through all paths. Keep both
+   sides, a historical backup, and an independent, durable client journal.
+   Include only successful acknowledgements in the client export. Track
+   timed-out or otherwise ambiguous requests separately.
+2. Choose a unique pair and closed window, e.g. `orders` and `close-042`.
+   A batch boundary or application checkpoint is preferable to a wall clock.
+   Read a consistent snapshot of each source, including the independent row
+   count for that snapshot. A line count of an already truncated file would
+   hide a short export. If a source is unavailable, stop here.
+3. Use an immutable operation ID and hash the **same canonical payload bytes**
+   everywhere. For example, use a transactional outbox with one row per
+   event, and recompute the digest from the stored payload during export.
+   Agree on the schema version, encoding, null values, numeric precision
+   and field ordering. Comparing current balances or the latest version of
+   mutable keys cannot account for individual writes.
+
+Each TSV has no header. One row is an opaque ID, a single tab, 64 lowercase
+hex digits of SHA-256 and an LF. Sort by ID in ascending byte order
+(`LC_ALL=C`). Duplicates, CRLF, blank lines and missing final LFs fail.
+IDs match `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}`. Pair and window labels use
+the same alphabet with a 64-byte limit. Use non-sensitive labels and IDs.
+A client export needs at least one row. Either node can have zero rows.
+
+## Seal and compare on a trusted host
+
+Start in the repository root. Replace `/path/to/private-export` with a private
+directory outside the checkout holding the three TSV files.
+Use a fresh key per incident and protect
+it separately. The key must be a regular file containing exactly 32 random
+bytes, owned by you with mode `0600` or `0400`. The example counts below are
+the independent source counts for the three rows of exceptions above.
+
+```sh
+lab="$PWD/duet-lab"
+(
+  set -eu
+  umask 077
+  cd /path/to/private-export
+  python3 -c 'import os; open("window.key", "xb").write(os.urandom(32))'
+  duet_seal_export() {
+    "$lab" seal --pair orders --window close-042 --key-file window.key \
+      --source "$1" --count "$2" --input "$1.tsv" --out "$1.ledger"
+  }
+  duet_seal_export client 4
+  duet_seal_export a 4
+  duet_seal_export b 3
+  "$lab" reconcile --pair orders --window close-042 --key-file window.key \
+    --client client.ledger --a a.ledger --b b.ledger --json --details exceptions.tsv
+)
+```
+
+The JSON lists counts, the match result and the two labels. The optional private TSV includes IDs and omits digests
+and payloads. Files use mode `0600` and existing outputs are never replaced.
+
+| Exit | Meaning | Operator action |
+| --- | --- | --- |
+| 0 | All three exports match for the window | Review coverage, uncertain requests, restore checks and fencing before approving service |
+| 1 | At least one event is missing, changed or extra | Hold writes. Investigate each ID and capture a fresh batch after any approved repair |
+| 2 | Invalid input, authentication failure or file error | Discard results for that attempt and recapture from a known source |
+
+`exceptions` counts distinct IDs. `nodes_disagree` counts IDs with different
+presence or values between A and B. The two counters can differ. Check the
+exit code before consuming any file. A previous run's output may still exist.
+
+## What the authentication covers
+
+Each ledger begins with `DUET1<TAB>pair<TAB>window<TAB>source<TAB>count<LF>`.
+The source is `client`, `a` or `b`. The final line is
+`HMAC-SHA256<TAB>64 lowercase hex digits<LF>`. The tag covers the exact
+header and row bytes. Verification uses [Python hmac](https://docs.python.org/3/library/hmac.html)
+and [HMAC](https://www.rfc-editor.org/rfc/rfc2104) with a shared secret.
+
+Anyone with the key can seal new data. The tag cannot establish freshness,
+authorship, completeness of the original journal or the honesty of the
+exporter. Never reuse window labels. Confirm the independent checkpoint
+and counts before sealing. Protect the files in transit and at rest.
+Digests can reveal low-entropy values. A match alone never authorizes
+promotion, replay or reopening traffic.

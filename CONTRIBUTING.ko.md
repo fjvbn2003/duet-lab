@@ -20,6 +20,7 @@
 ```sh
 python3 -m unittest discover -s tests -v
 ./duet-lab replay --report sample.html
+python3 examples/acknowledgements.py
 ```
 
 ## 최소 통합 검사

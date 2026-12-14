@@ -64,6 +64,13 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 시점별 백업을 보관하고 실제 업무 데이터의 누락 여부를 확인하세요.
 [가이드 검증 방법](docs/validation.md#field-guide)도 공개했습니다.
 
+## 두 노드에서 함께 사라진 요청 찾기
+
+노드끼리 일치해도 클라이언트의 성공 응답 기록과 다를 수 있습니다.
+[처리가 끝난 구간을 세 자료로 대조](docs/reconciliation.ko.md)하세요.
+`python3 examples/acknowledgements.py`를 실행하면 Docker나 네트워크,
+실제 데이터 없이 세 가지 불일치 사례를 재현합니다.
+
 ## 운영 중인 두 노드 감시하기
 
 `collect`는 읽기 전용 상태 검사를 실행하고 Prometheus 수집용 파일을

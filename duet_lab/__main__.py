@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import collect
+from . import collect, ledger
 from .arena import Arena, LabError, preflight, run
 from .protocol import TOOLS
 from .report import ROOT, publish, read_recording, render, validate
@@ -59,7 +59,10 @@ def main():
         child.add_argument("--report", type=Path, metavar="FILE", help="write a standalone HTML replay")
         child.add_argument("--replace", action="store_true", help="allow replacement of output files")
     collect.options(sub)
+    ledger.options(sub)
     args = parser.parse_args()
+    if args.action in ("seal", "reconcile"):
+        return ledger.command(args)
     if args.action == "collect":
         return collect.collect(args, parser)
     if args.action == "replay" and not args.report:

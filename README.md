@@ -66,6 +66,13 @@ to its source commit. Each of these six tools runs independently.
 Recovery stays with the operator. Keep a separate historical backup
 and reconcile acknowledged writes. [Verify the guide against the recorded trials](docs/validation.md#field-guide).
 
+## Find writes missing from both nodes
+
+Compare the client's receipt log and two ordered exports, even when the
+nodes agree with each other. [Reconcile a closed batch offline](docs/reconciliation.md).
+Use `python3 examples/acknowledgements.py` to reproduce three discrepancies
+without Docker, a network or real data.
+
 ## Use the checks on an existing pair
 
 `collect` runs a read-only Duet check and atomically publishes a Prometheus
