@@ -1,5 +1,6 @@
 """Offline tests. These must never call a real container runtime."""
 
+import errno
 import hashlib
 import json
 import sys
@@ -34,7 +35,10 @@ class Assets(unittest.TestCase):
             "tool": "pgduet",
             "files": {"bin/pgduet": hashlib.sha256(data).hexdigest(), "sql/pgduet.sql": "0" * 64},
         }
-        with tempfile.TemporaryDirectory() as d, patch("duet_lab.sources.fetch", return_value=data) as get:
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch("duet_lab.sources.fetch", return_value=data) as get,
+        ):
             with self.assertRaisesRegex(LabError, "digest"):
                 load_source(record, Path(d))
             self.assertEqual(get.call_count, 2)
@@ -123,6 +127,62 @@ class Isolation(unittest.TestCase):
             arena.volumes, {argv[argv.index("--data") + 1], argv[argv.index("--keeper-data") + 1]}
         )
 
+    def test_dynamic_ports_stay_on_loopback_except_for_required_client_probes(self):
+        for engine, internal in (
+            ("valkey", 6379),
+            ("etcd", 2379),
+            ("mariadb", 3306),
+            ("clickhouse", 9000),
+            ("seaweedfs", 8888),
+        ):
+            with self.subTest(engine=engine):
+                arena = Arena(Path("/tmp"), engine)
+                arena.base = "10.1.2."
+                arena.docker = Mock(return_value=json.dumps(dict([arena.label.split("=", 1)])))
+                arena.port = Mock(side_effect=["12456", "17890"])
+                trial = Trial(arena, Path("tool"), "image")
+                arena.port.assert_not_called()
+                for node, peer, expected in (("a", "b", "12456"), ("b", "a", "17890")):
+                    argv = trial.up_args(node, peer)
+                    host = expected if engine == "seaweedfs" else ""
+                    self.assertEqual(argv[argv.index("--publish") + 1], f"127.0.0.1:{host}:{internal}")
+                    if engine == "clickhouse":
+                        self.assertEqual(argv[argv.index("--keeper-port") + 1], expected)
+                    if engine == "seaweedfs":
+                        self.assertEqual(trial.ports[node], expected)
+                    self.assertEqual(
+                        arena.port.call_count,
+                        ("ab".index(node) + 1) if engine in ("clickhouse", "seaweedfs") else 0,
+                    )
+
+    def test_fixed_ports_skip_busy_and_prior_bindings_without_using_port_zero(self):
+        arena = Arena(Path("/tmp"), "seaweedfs")
+        with (
+            patch("duet_lab.arena.socket.socket") as socket,
+            patch("duet_lab.arena.secrets.randbelow", side_effect=[1, 2, 2, 3]) as random_port,
+        ):
+            bind = socket.return_value.__enter__.return_value.bind
+            bind.side_effect = [OSError(errno.EADDRINUSE, "busy"), None, None]
+            first = int(arena.port())
+            second = int(arena.port())
+            self.assertEqual(random_port.call_count, 4)
+            self.assertNotEqual(first, second)
+            self.assertEqual([c.args[0][1] for c in bind.call_args_list], [first - 1, first, second])
+            for call in bind.call_args_list:
+                addr, port = call.args[0]
+                self.assertEqual(addr, "127.0.0.1")
+                self.assertTrue(1024 < port < 30000)
+
+    def test_exhausted_ports_fail_instead_of_looping_forever(self):
+        arena = Arena(Path("/tmp"), "clickhouse")
+        with patch("duet_lab.arena.socket.socket") as socket:
+            bind = socket.return_value.__enter__.return_value.bind
+            bind.side_effect = OSError(errno.EADDRINUSE, "busy")
+            with self.assertRaisesRegex(LabError, "loopback"):
+                arena.port()
+            self.assertLessEqual(bind.call_count, 64)
+        self.assertFalse(arena.ports)
+
     def test_a_reused_volume_is_refused_before_a_node_can_write_to_it(self):
         arena = Arena(Path("/tmp"), "valkey")
         arena.docker = Mock(return_value='{"owner":"another"}')
@@ -166,6 +226,56 @@ class Isolation(unittest.TestCase):
 
 
 class Evidence(unittest.TestCase):
+    def test_writer_audits_accept_only_known_faults_with_no_role_names(self):
+        for code in (
+            "a_role_unavailable",
+            "b_grant_check",
+            "a_unsafe_role",
+            "b_unexpected_writer",
+            "a_writer_missing",
+            "managed_tables_mismatch",
+        ):
+            row = sample(False, nodes={"a": True, "b": True}, tool="pgduet", reasons=[code])
+            self.assertEqual(observe("pgduet", 1, json.dumps(row)), row)
+        with self.assertRaises(LabError):
+            observe("pgduet", 1, json.dumps(dict(row, reasons=["user_acme_has_write_access"])))
+
+    def test_mariadb_writer_audit_accepts_only_fixed_faults(self):
+        for code in (
+            "local_writer_unknown",
+            "peer_unexpected_writer",
+            "local_writer_missing",
+            "peer_conflict_policy",
+        ):
+            row = sample(False, tool="mariaduet", nodes={"local": True, "peer": True}, reasons=[code])
+            self.assertEqual(observe("mariaduet", 1, json.dumps(row)), row)
+        with self.assertRaises(LabError):
+            observe("mariaduet", 1, json.dumps(dict(row, reasons=["local_writer_is_alice"])))
+
+    def test_transient_topology_fault_preserves_the_failed_check(self):
+        report = sample(
+            False,
+            nodes={"local": True, "peer": True},
+            reasons=["link_down", "unexpected_topology", "writes_blocked"],
+            metrics={"local_primary": 1},
+        )
+        self.assertEqual(observe("valkeyduet", 1, json.dumps(report)), report)
+        with self.assertRaises(LabError):
+            observe("valkeyduet", 0, json.dumps(dict(report, healthy=True)))
+        with self.assertRaises(LabError):
+            observe("valkeyduet", 1, json.dumps(dict(report, reasons=["unexpected_topology_extra"])))
+
+    def test_local_only_replica_reports_degraded_even_when_both_nodes_answer(self):
+        report = sample(
+            False,
+            nodes={"local": True, "peer": True},
+            reasons=["local_only"],
+            metrics={"local_primary": 0, "lag_bytes": 0},
+        )
+        self.assertEqual(observe("valkeyduet", 1, json.dumps(report)), report)
+        with self.assertRaises(LabError):
+            observe("valkeyduet", 0, json.dumps(dict(report, healthy=True)))
+
     def test_monitor_is_not_allowed_to_report_an_inconsistent_or_wrong_pair(self):
         for report, rc in (
             (sample(True), 1),

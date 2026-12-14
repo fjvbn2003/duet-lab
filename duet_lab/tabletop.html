@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Practice four recovery decisions using recorded results from two servers. Switch between six engines, English and Korean.">
+<title>When can B take writes? · Duet Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ink:#102743;--muted:#52657b;--blue:#154dcd;--line:#d3ddeb;--paper:#f4f7fb;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,ul,figure,button {margin:0;padding:0}
+button,a {font:inherit;color:inherit;touch-action:manipulation}
+button {cursor:pointer;border:0;background:none;text-align:inherit}
+a {text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover {color:var(--blue)}
+[hidden] {display:none!important}
+:focus-visible {outline:3px solid #955000;outline-offset:4px}
+:lang(ko) {word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer {width:min(1120px,91%);margin:auto}
+header,.links,.brand,.intro,.strip,.top,.stephead,.decision,.note,.note a,footer,.more,.again,.next,.counter {
+  display:flex;align-items:center;
+}
+header,.intro,.strip,.top,.stephead,footer,.note {justify-content:space-between}
+header {min-height:78px;border-bottom:1px solid var(--line)}
+.brand {text-decoration:none;font-size:24px;font-weight:730;letter-spacing:-1px;gap:11px}
+.brand svg {width:40px}
+.links,.more {font-size:15px;font-weight:600;gap:24px}
+.links a,.links button,footer a {display:flex;align-items:center;min-height:44px;text-decoration:none}
+.links a:hover,footer a:hover {text-decoration:underline}
+.links button {background:white;border:1px solid var(--line);padding:8px 16px;border-radius:30px}
+.links button:hover {border-color:var(--blue);color:var(--blue)}
+.intro {margin:38px auto 22px;gap:24px}
+h1 {font-size:clamp(36px,4.5vw,55px);letter-spacing:-.046em;line-height:1.13;text-wrap:balance}
+h1:lang(ko) {font-size:clamp(32px,4vw,48px);letter-spacing:-.056em}
+#dek {color:var(--muted);font-size:17px;margin-top:12px;text-wrap:pretty}
+.strip {gap:16px}
+.engines {display:flex;flex-wrap:wrap;gap:0 25px}
+.engines button {
+  min-height:52px;position:relative;padding:0 2px;font-size:17px;color:var(--muted);
+  font-weight:650;white-space:nowrap;letter-spacing:-.01em;
+}
+.engines button[aria-pressed=true],.engines button:hover {color:var(--blue)}
+.engines button[aria-pressed=true]:after {
+  content:"";position:absolute;inset:auto 0 -1px;height:4px;background:currentColor;border-radius:4px 4px 0 0;
+}
+.again {gap:7px;min-height:44px;color:var(--muted);font-size:15px;font-weight:600}
+.again:hover {color:var(--blue)}
+.again svg {width:18px;flex:none}
+.exercise {
+  display:grid;grid-template-columns:1.04fr 1fr;overflow:hidden;
+  background:white;border-radius:0 22px 22px 22px;border:1px solid var(--line);
+  box-shadow:0 7px 22px #17315b09;
+}
+.monitor {
+  display:flex;flex-direction:column;justify-content:space-between;
+  color:white;background-color:#102846;position:relative;isolation:isolate;
+}
+.monitor:before {
+  position:absolute;inset:0;content:"";z-index:-1;
+  background:radial-gradient(#d3e7ff20 1px,transparent 1px),radial-gradient(ellipse at 50% 55%,#24456e,transparent 74%);
+  background-size:18px 18px,auto;
+}
+.top {padding:26px 6% 12px;gap:12px}
+.top strong,.eyebrow,.counter,.reading,.note h2 {
+  font:600 13px/1.4 var(--mono);letter-spacing:.065em;text-transform:uppercase;
+}
+.top strong {color:#d8e7fe}
+.pill {display:flex;align-items:center;gap:8px;color:#ffcd93;font-size:14px;font-weight:650}
+.pill:before {content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 13px currentColor}
+.monitor[data-mode=ok] .pill {color:#65e7cc}
+.monitor[data-mode=held] .pill {color:#bcdaff}
+.diagram {padding:0 5%;margin:auto 0 6px}
+.diagram>svg {display:block;width:100%;height:auto;overflow:visible}
+.hosts {display:grid;grid-template-columns:1fr 1fr;gap:9%}
+.hosts>div {text-align:center;display:grid;align-content:start;gap:5px}
+.reading {font-size:14px;color:#b5c9e5;letter-spacing:.02em}
+.hosts b {font-size:clamp(16px,1.5vw,20px);line-height:1.32;text-wrap:balance}
+.monitor figcaption {
+  margin:25px 6% 0;padding:16px 0 22px;border-top:1px solid #527092;
+  font-size:15px;color:#d7e6fc;min-height:84px;text-wrap:pretty;
+}
+#cable {stroke:#ffb765}
+#badge {color:#ffc581}
+.monitor[data-mode=ok] #cable {stroke:#61e4c6;stroke-dasharray:0}
+.monitor[data-mode=held] #cable {stroke:#acc9ff}
+.monitor[data-mode=ok] #badge {color:#76ecd0}
+.monitor[data-mode=held] #badge {color:#bcd6ff}
+#badge path {display:none}
+.monitor[data-mode=held] #pause,.monitor[data-mode=ok] #check,.monitor[data-mode=down] #cut {display:block}
+#machineA,#machineB {color:#70e3ca}
+g[data-light=off] {color:#8497ae!important}
+g[data-light=idle] {color:#ffbf70!important}
+.choices {padding:30px 7% 31px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.stephead {gap:14px;margin-bottom:18px}
+.counter {gap:10px;color:var(--blue)}
+.progress {display:flex;gap:5px;flex:0 1 135px}
+.progress span {height:5px;background:#e2eafa;flex:1;border-radius:4px}
+.progress span.filled {background:var(--blue)}
+#prompt {font-size:clamp(23px,2.3vw,29px);line-height:1.22;letter-spacing:-.025em;text-wrap:pretty}
+#prompt:focus {outline:none}
+#prompt:lang(ko) {letter-spacing:-.04em}
+#context {margin-top:9px;font-size:16px;line-height:1.52;color:var(--muted);text-wrap:pretty}
+#actions {display:grid;gap:9px;margin-top:21px}
+.decision {
+  display:flex;align-items:center;width:100%;gap:12px;padding:13px 15px;
+  text-align:left;border:1px solid #cbd7e7;border-radius:12px;background:#fff;
+  font-size:16px;font-weight:600;line-height:1.37;min-height:55px;
+}
+.decision::before {
+  content:"";width:14px;height:14px;border:2px solid #8194ad;
+  background:white;border-radius:50%;flex:none;
+}
+.decision:hover,.decision:focus-visible {border-color:var(--blue);background:#eff5ff;color:#123d98}
+.decision:hover::before {border-color:var(--blue)}
+.decision.selected {border-color:#b85021;background:#fff6ed;color:#8f3714}
+.decision.selected::before {border-color:#a13a0d;background:#a13a0d;box-shadow:inset 0 0 0 3px white}
+#feedback:not(:empty) {margin-top:17px;padding:14px 17px;font-size:15px;border-radius:12px;
+  color:#813610;background:#fff3e4;border:1px solid #fac798}
+#feedback b {display:block;margin-bottom:3px;font-size:16px}
+#feedback.good:not(:empty) {color:#075849;background:#e7f9f4;border-color:#b9e6da}
+.next {align-self:flex-start;gap:14px;margin-top:16px;padding:12px 20px;background:var(--blue);
+  min-height:48px;border-radius:12px;color:white;font-weight:650}
+.next:hover {background:#103ea5}
+.next svg {width:18px}
+#outcome {display:grid;gap:7px;margin-top:20px}
+#outcome b {font-size:19px}
+#outcome p {color:var(--muted);font-size:15px}
+.note {margin:26px 0;gap:24px;padding:0 5px}
+.note h2 {color:var(--muted)}
+.note p {margin-top:5px;max-width:680px;font-size:15px;text-wrap:pretty}
+.more {flex-wrap:wrap;justify-content:flex-end;gap:10px 22px;flex:none}
+.note a {text-decoration:none;color:var(--blue);min-height:44px;gap:5px}
+.note a:hover {text-decoration:underline}
+.note a:after {content:"↗";font-size:16px}
+footer {font-size:14px;border-top:1px solid var(--line);color:var(--muted);gap:15px;padding:14px 4px 26px}
+footer a {color:var(--blue);font-weight:600}
+@media (max-width:990px){
+  header,main,footer {width:min(94%,900px)}
+  .choices {padding:24px 6%}
+  .decision {font-size:15px;gap:10px;padding:11px 12px}
+  .engines {gap:0 17px}
+  .engines button {font-size:16px}
+  .monitor figcaption {margin-top:18px}
+  .more {gap:8px 13px}
+}
+@media (max-width:800px){
+  header,main,footer {width:min(92%,650px)}
+  header {min-height:64px}
+  .links {gap:16px;font-size:14px}
+  .brand {font-size:21px;gap:7px}
+  .brand svg {width:33px}
+  .intro {margin:25px 0 15px}
+  .exercise {grid-template-columns:1fr}
+  .engines {display:grid;grid-template-columns:repeat(3,auto);flex:1}
+  .engines button {min-height:43px;text-align:center}
+  .diagram {display:grid;grid-template-columns:1fr 1fr;align-items:center;margin:0;gap:4%}
+  .hosts {gap:0 16px}
+  .reading {font-size:12px}
+  .top {padding:17px 5% 3px}
+  .monitor figcaption {min-height:0;margin:8px 5% 0;padding:10px 0 14px}
+  .choices {padding:21px 5%}
+  .note {flex-direction:column;align-items:flex-start;gap:8px}
+  .more {justify-content:flex-start;gap:18px}
+  .links #catalog {display:none}
+}
+@media (max-width:550px){
+  .links #restore {display:none}
+  .links {gap:12px}
+  .links button {padding:8px 11px}
+  .intro {margin-top:22px}
+  #dek {font-size:15px;margin-top:8px}
+  h1 {font-size:33px}
+  h1:lang(ko) {font-size:29px}
+  .strip {position:relative}
+  .engines {gap:0 8px}
+  .engines button {font-size:14px}
+  .again {gap:2px;justify-content:center;flex-direction:column;font-size:13px;width:54px}
+  .diagram {display:block;padding:0 3%}
+  .diagram>svg {max-height:134px}
+  .hosts {gap:9%}
+  .top strong {font-size:12px;letter-spacing:.04em}
+  .pill {font-size:13px}
+  .monitor figcaption {font-size:14px;margin-top:13px}
+  .hosts>div {gap:2px}
+  .choices {padding:20px 5% 23px}
+  .stephead {margin-bottom:12px}
+  .exercise {border-radius:0 15px 15px 15px}
+  #context {font-size:15px}
+  #actions {margin-top:16px}
+  .note {margin:22px 0;padding:0}
+  footer {padding:14px 0 22px}
+}
+@media (max-width:370px){
+  header,main,footer {width:94%}
+  .links #partition {display:none}
+  .engines {gap:0 4px}
+  .strip {gap:6px}
+  .engines button {font-size:13px;padding:0}
+  .again {font-size:12px;width:46px}
+  .top strong {font-size:11px}
+  .pill {font-size:12px}
+  .more {gap:14px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="https://github.com/fjvbn2003/duet-lab"><svg aria-hidden="true" viewBox="0 0 44 36">
+  <path d="M4 5h9C29 5 27 31 40 31M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+ </svg>Duet Lab</a>
+<div class="links">
+<a id="partition" href="index.html">Partition</a>
+<a id="restore" href="recovery.html">Backups</a>
+<a id="catalog" href="tools.html">12 tools</a>
+<button id="language" lang="ko" type="button">한국어</button>
+</div>
+</header>
+<main>
+<div class="intro"><div>
+<h1 id="title">When can B take writes?</h1>
+<p id="dek">Four decisions, two servers. Practice with real test results. This page cannot reach your servers.</p>
+</div></div>
+<noscript>This exercise needs JavaScript. Read the <a href="manual.md">operator guide</a> offline.</noscript>
+<div class="strip">
+<nav class="engines" id="engines" aria-label="Select an engine"></nav>
+<button class="again" id="start" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg><span id="reset">Restart</span></button>
+</div>
+<div class="exercise">
+<figure class="monitor" data-mode="down" id="monitor">
+<div class="top"><strong id="engine"></strong><span class="pill" id="status"></span></div>
+<div class="diagram">
+<svg viewBox="0 0 520 209" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="front" x1="0" y1="0" x2="0.2" y2="1">
+    <stop stop-color="#f2f7ff"/><stop offset="1" stop-color="#afc6e6"/>
+  </linearGradient>
+  <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#e3efff"/><stop offset="1" stop-color="#9cbbe1"/>
+  </linearGradient>
+  <pattern id="grill" width="5.5" height="5" patternUnits="userSpaceOnUse">
+    <rect width="3" height="3.2" rx=".8" fill="#213e67"/>
+  </pattern>
+  <g id="shelf">
+    <path d="M0 5l29-18h125L128 5Z" fill="url(#cover)" stroke="#162f50" stroke-width="1.4"/>
+    <path d="M128 5l27-18v31l-27 18Z" fill="#6f92b9" stroke="#102846" stroke-width="1.4"/>
+    <rect x="-1" y="4" width="130" height="32" rx="5" fill="url(#front)" stroke="#102846" stroke-width="2"/>
+    <rect x="7" y="11" width="77" height="18" rx="3" fill="#547392"/>
+    <rect x="10" y="13" width="71" height="14" rx="2" fill="url(#grill)"/>
+    <rect x="91" y="12" width="28" height="16" rx="5" fill="#122d4f"/>
+    <rect x="96" y="18" width="6" height="4" rx="1.8" fill="currentColor"/>
+    <rect x="106" y="18" width="7" height="4" rx="1.8" fill="currentColor"/>
+    <path d="M17 4h99" stroke="#fff" stroke-width="2" opacity=".8"/>
+  </g>
+  <g id="server">
+    <ellipse cx="73" cy="144" rx="96" ry="17" fill="#071d35" opacity=".55"/>
+    <rect x="12" y="118" width="13" height="21" rx="3" fill="#537098"/>
+    <rect x="101" y="118" width="13" height="21" rx="3" fill="#537098"/>
+    <path d="M6 44h117v78H6z" fill="#224570"/>
+    <use href="#shelf" y="94"/><use href="#shelf" y="55"/><use href="#shelf" y="16"/>
+    <path d="M19 15h95l14-9H33Z" fill="#8aa8cf"/>
+    <path d="M36 9h57M29 13h57" stroke="#b7cbe6" stroke-width="2"/>
+    <rect x="54" y="-29" width="47" height="29" rx="8" fill="#0e2340" stroke="#6585ac" stroke-width="1.5"/>
+  </g>
+</defs>
+<path id="cable" d="M173 101H347" stroke-width="3.2" stroke-dasharray="6 7" stroke-linecap="round"/>
+<g id="machineA" transform="translate(40 38)"><use href="#server"/></g>
+<g id="machineB" transform="translate(324 38)"><use href="#server"/></g>
+<g text-anchor="middle" fill="#f5faff" font-size="19" font-family="monospace" font-weight="700">
+  <text x="117" y="30">A</text><text x="401" y="30">B</text>
+</g>
+<g id="badge" stroke="currentColor">
+ <circle cx="260" cy="101" r="25" fill="#122a48" stroke-width="2"/>
+ <g stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+  <path id="cut" d="m252 93 16 16m0-16-16 16"/>
+  <path id="pause" d="M254 93v16m12-16v16"/>
+  <path id="check" d="m249 101 8 8 14-16"/>
+ </g>
+</g>
+</svg>
+<div class="hosts">
+  <div><span class="reading" id="hostA"></span><b id="a"></b></div>
+  <div><span class="reading" id="hostB"></span><b id="b"></b></div>
+</div>
+</div>
+<figcaption id="reading"></figcaption>
+</figure>
+<section class="choices" aria-labelledby="prompt">
+<div class="stephead"><p class="counter" id="counter"></p><div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>
+<h2 id="prompt" tabindex="-1"></h2>
+<p id="context"></p>
+<div id="actions"></div>
+<div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="outcome" hidden></div>
+<button class="next" id="next" hidden type="button"><span></span>
+<svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h15m-7-7 7 7-7 7"/></svg></button>
+</section>
+</div>
+<section class="note" aria-labelledby="evidence">
+<div><h2 id="evidence"></h2><p id="limits"></p></div>
+<div class="more"><a id="source"></a><a id="raw"></a></div>
+</section>
+</main>
+<footer><span id="privacy"></span><a id="handbook"></a></footer>
+<script>
+"use strict";
+const cases = @@CASES@@;
+const names = {valkey:"Valkey",etcd:"etcd",clickhouse:"ClickHouse",postgres:"PostgreSQL",mariadb:"MariaDB",seaweedfs:"SeaweedFS"};
+const id = name => document.getElementById(name);
+const initial = new URLSearchParams(location.search);
+let engine = Object.hasOwn(names,initial.get("engine")) ? initial.get("engine") : "valkey";
+let lang = initial.get("lang")==="ko" ? "ko" : "en";
+let stage = 0, picked = -1;
+const t = (a,b) => lang==="ko" ? b : a;
+const text = (name, value) => { id(name).textContent = value; };
+function link(name, title, url) {
+  text(name,title);
+  id(name).href = url;
+}
+function fencedSteps() {
+  const valkey = engine==="valkey";
+  const etcd = engine==="etcd";
+  const peer = valkey ? t("Replica","복제본") : etcd ? t("Learner","학습 멤버") : t("Follower","팔로워");
+  const writer = valkey ? t("Primary","주 노드") : etcd ? t("Voter","투표 멤버") : t("Leader","리더");
+  const off = t("Power off","전원 꺼짐");
+  const blocked = t("Isolated","격리됨");
+  const review = valkey
+    ? t("Check the replication history, offset and source. An acknowledged write can be missing.",
+        "복제 이력과 오프셋, 원본 주소를 봅니다. 성공 응답을 받은 쓰기도 빠졌을 수 있습니다.")
+    : etcd
+    ? t("Check cluster and member IDs, generation and revision. An out-of-date learner can still answer reads.",
+        "클러스터 및 멤버 ID, 세대와 리비전을 봅니다. 뒤처진 학습 멤버도 읽기에 응답할 수 있습니다.")
+    : t("Check the Keeper generation and log positions and compare table data. A readable replica can lag.",
+        "Keeper 세대와 로그 위치, 테이블 내용을 봅니다. 읽을 수 있는 복제본도 뒤처질 수 있습니다.");
+  const rejoin = valkey
+    ? t("A was inspected with zero published ports. It rejoined privately before serving as a replica.",
+        "A는 외부에 연 포트 없이 확인했습니다. 격리 상태에서 다시 합류시킨 뒤 복제본으로 열었습니다.")
+    : etcd
+    ? t("Review the old generation on A. Preserve its data before joining it as a learner under B.",
+        "A의 이전 세대를 확인합니다. 기존 데이터를 보존하고 B 아래에 학습 멤버로 합류시킵니다.")
+    : t("Inspect Keeper and the tables on A. Preserve the old state, then rejoin A as B’s follower.",
+        "A의 Keeper와 테이블을 확인합니다. 이전 상태를 보존한 뒤 A를 B의 팔로워로 합류시킵니다.");
+  const prior = t("Reads v1","v1 읽기 가능");
+  return [
+    {
+      mode:"down",status:t("Peer unreachable","상대 응답 없음"),
+      hosts:[writer,peer,t("No response","응답 없음"),prior],
+      read:t("B reports peer_unavailable and returns the last replicated value. Its role has not changed.",
+             "B가 peer_unavailable을 보고하고 마지막 복제 값에 응답합니다. 역할은 그대로입니다."),
+      prompt:t("A has gone quiet. What comes first?","A가 응답하지 않습니다. 무엇부터 할까요?"),
+      context:t("You can reach B. Your only evidence about A is a failed network check.",
+                "B에는 접속됩니다. A에 대해 아는 것은 네트워크 점검이 실패했다는 사실뿐입니다."),
+      right:1,answers:[
+        [t("Route new writes to B","새 쓰기를 B로 보내기"),
+         t("A could still be writing behind a broken link. A read on B says nothing about A’s power state.",
+           "통신만 끊긴 채 A가 계속 쓸 수도 있습니다. B의 읽기 결과만으로 A의 전원 상태를 알 수 없습니다.")],
+        [t("Pause writes and independently isolate A","쓰기를 멈추고 별도 경로로 A 격리하기"),
+         t("In the drill, the operator confirmed A was powered off, with restart blocked and no running VM instance.",
+           "실험에서는 별도 관리 경로로 A의 전원이 꺼졌고 재시작이 차단됐으며 실행 중인 VM 인스턴스가 없음을 확인했습니다.")],
+        [t("Let a timeout decide who writes","시간이 지나면 자동으로 전환하기"),
+         t("A timeout cannot distinguish a partition from a power loss. B stays in its existing role.",
+           "시간 초과로는 연결 단절과 전원 장애를 구분할 수 없습니다. B의 기존 역할을 유지합니다.")]
+      ]
+    },
+    {
+      mode:"held",status:t("A isolated","A 격리됨"),hosts:[blocked,peer,off,prior],
+      read:t("A is independently confirmed off. Requesting promotion without the required approval failed in both drills.",
+             "별도 경로로 A의 전원 차단을 확인했습니다. 필수 승인 없는 승격 요청은 두 번의 실험에서 모두 거절됐습니다."),
+      prompt:t("Does v1 cover every accepted write?","v1에 성공한 쓰기가 모두 들어 있을까요?"),
+      context:review,
+      right:0,answers:[
+        [t("Compare receipts, data and a fresh plan","성공 기록과 데이터, 새 계획 대조하기"),
+         t("Only v1 had been acknowledged in this sample. It was present on B. Review missing writes and possible loss with the operator before continuing.",
+           "이 실험에서 성공 응답을 받은 값은 v1 하나였고 B에 남아 있었습니다. 누락과 손실 가능성을 운영자가 검토한 뒤 진행합니다.")],
+        [t("Assume the latest readable value is complete","읽히는 최신 값이 전부라고 가정하기"),
+         t("A client could have received an acknowledgement on A before replication. Compare an independent record.",
+           "복제 전에 A가 이미 성공 응답을 보냈을 수 있습니다. 독립적으로 보관한 기록과 대조하세요.")],
+        [t("Accept data loss without reviewing B","B를 검토하지 않고 손실 허용하기"),
+         t("Accepting possible loss does not establish that you have the right candidate or authorization.",
+           "손실 가능성에 동의해도 복구 대상과 운영자 승인까지 확인되는 것은 아닙니다.")]
+      ]
+    },
+    {
+      mode:"held",status:t("Awaiting approval","승인 대기"),hosts:[blocked,peer,off,t("Plan reviewed","계획 검토 완료")],
+      read:t("The plan left B unchanged. The operator has checked the expected history and the one recorded acknowledgement.",
+             "계획만 만든 상태라 B는 그대로입니다. 운영자가 예상 이력과 마지막 성공 응답 1건을 대조했습니다."),
+      prompt:t("How should B take over?","B로 어떻게 넘길까요?"),
+      context:t("A is still isolated. The plan is valid. The operator accepts the documented loss risk.",
+                "A는 여전히 격리돼 있습니다. 계획이 유효하며 운영자가 기록된 손실 위험을 검토하고 수용했습니다."),
+      right:2,answers:[
+        [t("Reuse a confirmation from the last incident","지난 장애의 확인 값 재사용하기"),
+         t("Confirmation is short-lived and single-use. It belongs to this candidate and its reviewed state.",
+           "확인 값은 유효 시간이 짧고 한 번만 쓸 수 있습니다. 검토한 후보와 상태에만 적용합니다.")],
+        [t("Restart A before changing B","B를 변경하기 전에 A 재시작하기"),
+         t("The former writer must remain isolated. A restart can reopen an old role before you inspect it.",
+           "이전 쓰기 노드를 계속 격리하세요. A가 점검 전에 이전 역할로 시작될 수 있습니다.")],
+        [t("Recheck isolation, confirm B and test a write","격리 재확인 후 B를 승인하고 쓰기 시험하기"),
+         t("The operator recorded the fence, used a fresh confirmation and verified the role, v1 and a new write on B. No command on B powered off A.",
+           "운영자가 격리 증거를 기록하고 새 확인 값으로 승인한 뒤 B의 역할, v1과 새 쓰기를 확인했습니다. A의 전원 차단은 별도 작업입니다.")]
+      ]
+    },
+    {
+      mode:"held",status:t("Rejoin pending","재합류 대기"),
+      hosts:[blocked,writer,t("Old disk","이전 디스크"),t("Holds v1, v2","v1, v2 보유")],
+      read:t("A returned on its original disk. The operator checked that no old service containers were running.",
+             "기존 디스크로 A가 돌아왔습니다. 운영자가 이전 서비스 컨테이너가 실행 중이지 않음을 확인했습니다."),
+      prompt:t("A is back. How should it return?","돌아온 A를 어떻게 합류시킬까요?"),
+      context:t("B accepted a new value during the outage. A still has the earlier history.",
+                "장애 중 B가 새 값을 받았습니다. A에는 이전 이력이 남아 있습니다."),
+      right:1,answers:[
+        [t("Start A in its former role","A를 이전 쓰기 역할로 시작하기"),
+         t("That can create two writers. Protect the new history on B before opening any route to A.",
+           "두 곳이 동시에 쓰기를 받을 수 있습니다. A로 경로를 열기 전에 B의 새 이력을 보호하세요.")],
+        [t("Inspect A privately, rejoin and compare both","A를 격리 점검한 뒤 재합류하고 양쪽 비교하기"),rejoin],
+        [t("Copy A’s old data over B","A의 예전 데이터로 B 덮어쓰기"),
+         t("That would lose v2. Preserve both copies and compare against the client acknowledgement record.",
+           "v2가 사라집니다. 두 사본을 보존하고 클라이언트가 받은 성공 기록과 대조하세요.")]
+      ]
+    }
+  ];
+}
+function applicationSteps() {
+  const objects = engine==="seaweedfs", maria = engine==="mariadb";
+  const a = t("App writer","앱 쓰기"), b = t("App reader","앱 읽기");
+  const locked = t("Writes denied","쓰기 거부"), paused = t("Clients paused","요청 중단");
+  const rights = objects
+    ? t("Revoke the old key on A and give it a fresh read-only policy. Verify that both gateways reject signed PUT and DELETE.",
+        "A의 이전 키를 폐기하고 새 읽기 전용 정책을 적용합니다. 양쪽에서 서명한 PUT과 DELETE가 거부되는지 확인합니다.")
+    : maria
+    ? t("Set both servers to read-only and try an INSERT with the actual application login. Exclude privileged accounts that can bypass the restriction.",
+        "양쪽을 읽기 전용으로 바꾸고 실제 앱 계정으로 INSERT를 시도합니다. 이 제한을 우회할 수 있는 관리 계정은 앱에서 제외합니다.")
+    : t("Revoke the app’s DML rights, including inherited and column grants. Test the actual login and check for an unexpected writer on either host.",
+        "역할 상속과 열별 권한을 포함해 앱의 변경 권한을 회수합니다. 실제 계정으로 시험하고 예상 밖의 쓰기 권한이 남았는지 확인합니다.");
+  const stop = t("Leave both application writers closed","양쪽 앱 쓰기 차단 유지");
+  return [
+    {
+      mode:"down",status:t("Link down","연결 끊김"),hosts:[a,b,objects?t("PUT accepted","PUT 성공"):t("Holds row 1","첫 행 보유"),
+        objects?t("New key missing","새 객체 없음"):t("INSERT denied","INSERT 거부")],
+      read:objects
+        ? t("A accepted the second object. B still read the first, returned 404 for the second and denied PUT and DELETE with 403.",
+            "A는 두 번째 객체를 받았습니다. B는 첫 객체만 읽을 수 있었고 두 번째는 404, PUT과 DELETE는 403이었습니다.")
+        : t("One row had reached both hosts. B refused an application INSERT even while the replication link was down.",
+            "첫 행이 양쪽에 도착했습니다. 복제 연결이 끊겨도 B는 앱 계정의 INSERT를 거부했습니다."),
+      prompt:t("Should the application switch to B?","앱 쓰기를 B로 넘겨도 될까요?"),
+      context:t("The sites cannot talk to each other. You have management access to both. A may still accept writes.",
+                "두 노드 사이의 연결이 끊겼습니다. 별도 관리 경로로 양쪽에 접속할 수 있고 A는 계속 쓰기를 받을 수 있습니다."),
+      right:2,answers:[
+        [t("Open writes on B immediately","즉시 B에 쓰기 허용하기"),
+         t("A can still accept changes. Two writers can diverge and overwrite accepted data after reconnecting.",
+           "A가 계속 변경을 받을 수 있습니다. 두 곳에서 쓰면 재연결 시 성공했던 변경까지 덮어쓸 수 있습니다.")],
+        [t("Retry every failed request on both hosts","실패한 요청을 양쪽에 모두 다시 보내기"),
+         t("A missing response does not prove the original request failed. Check client IDs before retrying.",
+           "응답을 못 받아도 요청은 처리됐을 수 있습니다. 재시도 전에 요청 ID를 확인하세요.")],
+        [t("Pause clients, leave B protected and log the last write","요청을 멈추고 B를 보호하며 마지막 쓰기 기록하기"),
+         t("Drain in-flight operations and capture client receipts independently. B’s original restrictions stay in place.",
+           "진행 중인 작업을 마무리하고 성공 응답 기록을 따로 보관합니다. B의 기존 제한은 유지합니다.")]
+      ]
+    },
+    {
+      mode:"held",status:t("Traffic paused","요청 중단"),hosts:[a,b,paused,locked],
+      read:objects
+        ? t("The link is back. Both gateways can read the two objects. A can still accept signed writes until its policy is replaced.",
+            "회선이 복원됐고 양쪽에서 객체 두 개가 읽힙니다. 정책을 교체하기 전까지 A는 서명한 쓰기를 받을 수 있습니다.")
+        : t("Replication cannot grant or revoke the application’s write authority for you. A and B have independent controls.",
+            "두 서버의 권한 설정은 독립적입니다. 복제가 앱 쓰기 권한을 자동으로 회수하거나 부여하지 않습니다."),
+      prompt:t("How do you close the old writer?","이전 쓰기 노드를 어떻게 닫을까요?"),
+      context:objects
+        ? t("Applications use the S3 gateways. The private filer is outside that policy.",
+            "앱은 S3 게이트웨이를 사용합니다. 전용 파일러에는 이 정책이 적용되지 않습니다.")
+        : t("Stop all application write paths before granting new permission on B.",
+            "B에 권한을 주기 전에 앱이 변경을 넣을 수 있는 모든 경로를 차단해야 합니다."),
+      right:1,answers:[
+        [t("Change DNS and leave old privileges intact","DNS만 변경하고 기존 권한 유지하기"),
+         t("Existing connections and cached addresses can still reach A. Routing alone cannot revoke access.",
+           "기존 연결이나 캐시된 주소로 A에 접근할 수 있습니다. 경로만 바꿔도 권한은 남아 있습니다.")],
+        [objects?t("Rotate A to read-only and test both keys","A를 읽기 전용 키로 교체하고 양쪽 시험하기")
+                :t("Block the app on both nodes and test its login","양쪽에서 앱 쓰기를 차단하고 계정 시험하기"),rights],
+        [objects?t("Send clients directly to the filer","앱을 파일러에 직접 연결하기")
+                :t("Give the application an administrative account","앱에 관리 계정 주기"),
+         objects?t("The filer can change or delete data without the S3 check. Restrict it to the private peer link.",
+                   "파일러에서는 S3 검사 없이 변경과 삭제가 가능합니다. 노드 간 전용망으로 제한하세요.")
+                :t("An administrator can bypass the application restrictions. Test the login the service actually uses.",
+                   "관리자는 앱 권한 제한을 우회할 수 있습니다. 서비스가 실제 사용하는 계정으로 시험하세요.")]
+      ]
+    },
+    {
+      mode:"held",status:t("Both closed","양쪽 쓰기 차단"),hosts:[b,b,locked,locked],
+      read:objects?t("Both keys refused PUT and DELETE. The previous A key also failed. The applications still cannot reach the filer.",
+                     "양쪽 키에서 PUT과 DELETE가 거부됐고 이전 A 키도 거부됐습니다. 앱에서 파일러로 가는 경로도 계속 차단합니다.")
+                  :t("Both logins were denied. The link is restored and the expected writer setting is none.",
+                     "양쪽의 앱 쓰기가 거부됐고 연결이 복원됐습니다. 기대하는 쓰기 노드 설정은 none입니다."),
+      prompt:t("What evidence is enough to proceed?","어떤 근거가 있어야 계속할 수 있을까요?"),
+      context:t("A healthy link alone cannot establish that every client acknowledgement survived.",
+                "연결이 정상이어도 모든 성공 응답의 데이터가 남았는지는 따로 확인해야 합니다."),
+      right:0,answers:[
+        [objects?t("Compare file bytes and the client record","실제 파일 내용과 성공 기록 대조하기")
+                :t("Compare both databases and client receipts","두 DB와 클라이언트 성공 기록 대조하기"),
+         t("Compare both copies with an independent record. If anything is missing, keep writes closed, preserve both versions and investigate.",
+           "양쪽 사본을 독립된 기록과 대조합니다. 누락이 있으면 쓰기를 열지 않고 두 버전을 보존한 채 조사합니다.")],
+        [t("Check that both ports respond","두 포트의 응답만 확인하기"),
+         t("A reachable process can serve stale data. Keep writes closed until you have verified the contents.",
+           "접속이 되더라도 오래된 데이터가 보일 수 있습니다. 내용을 확인하기 전까지 쓰기를 차단하세요.")],
+        [t("Compare counts alone","개수만 비교하기"),
+         t("The same count can hide missing or changed records. Reconcile identities and content hashes.",
+           "개수가 같아도 누락되거나 바뀐 항목이 있을 수 있습니다. ID와 내용 해시를 대조하세요.")]
+      ]
+    },
+    {
+      mode:"held",status:t("Approval pending","승인 대기"),hosts:[b,b,objects?t("2 objects","객체 2개"):t("1 row","1행"),
+        objects?t("2 objects","객체 2개"):t("1 row","1행")],
+      read:objects?t("The test compared file contents through the filer and the bucket through s3duet. A changed policy prevented a service restart.",
+                     "실험에서 파일러 내용과 s3duet 버킷 비교가 일치했습니다. 정책 파일이 바뀌면 서비스 재시작이 거부됐습니다.")
+                  :t("The app was unable to insert on either side. Replication checks and a two-sided comparison passed.",
+                     "양쪽 모두 앱 계정으로 행을 추가할 수 없습니다. 복제 점검과 두 사본 비교를 통과했습니다."),
+      prompt:t("The operator approves. How do you resume?","운영자가 승인했습니다. 어떻게 재개할까요?"),
+      context:t("The copies match the known acknowledgements. Confirm exactly one application writer before resuming traffic.",
+                "두 사본이 확인한 성공 기록과 일치합니다. 트래픽을 열기 전에 앱의 쓰기 경로가 하나인지 확인합니다."),
+      right:2,answers:[
+        [t("Enable both writers for the transition","전환하는 동안 두 곳 모두 쓰기 허용하기"),
+         t("Even a short overlap can admit conflicting updates. Recheck the restriction on A before opening B.",
+           "짧게 겹쳐도 충돌이 생길 수 있습니다. B를 열기 전에 A의 제한을 재확인하세요.")],
+        [t("Wait for an automatic promotion","자동 승격 기다리기"),
+         stop+". "+t("An operator must change the application permissions explicitly.",
+                     "운영자가 직접 앱 권한을 바꿔야 합니다.")],
+        [t("Open only B, test A’s refusal and verify a new write","B만 열고 A의 거부와 새 쓰기 결과 확인하기"),
+         objects?t("Only the new B key could write. Both old keys failed. The third object reached A.",
+                   "새 B 키만 쓸 수 있었습니다. 이전 키 두 개가 모두 거부됐고 세 번째 객체가 A에 도착했습니다.")
+                :t("The same application login could insert on B and was denied on A. Both copies returned the second row.",
+                   "같은 앱 계정으로 B에서는 추가가 됐고 A에서는 거부됐습니다. 양쪽에서 두 번째 행이 조회됐습니다.")]
+      ]
+    }
+  ];
+}
+function outcome(data) {
+  const fenced = Boolean(data.writes);
+  const objects = engine==="seaweedfs";
+  const roleA = fenced ? fencedSteps()[0].hosts[1] : t("App reader","앱 읽기");
+  const roleB = fenced ? fencedSteps()[0].hosts[0] : t("App writer","앱 쓰기");
+  const result = fenced ? t("3 values","값 3개") : objects ? t("3 objects","객체 3개") : t("2 rows","행 2개");
+  const count = data.matched;
+  return {
+    mode:"ok",status:t("Copies matched","두 사본 일치"),
+    hosts:[roleA,roleB,result,result],
+    read:fenced
+      ? t("A rejoined under B. The test read all three values on both hosts, including one written after rejoin.",
+          "A가 B 아래에 다시 합류했습니다. 재합류 후에 쓴 값까지 세 개 모두 양쪽에서 읽었습니다.")
+      : t("Only B accepted application writes. A continued receiving changes over the replication link.",
+          "앱 쓰기는 B만 받았습니다. A는 복제 경로로 계속 변경을 받았습니다."),
+    prompt:t("B is the only writer.","이제 B만 쓰기를 받습니다."),
+    context:t("You checked the old writer, compared the data and required an operator’s decision. Keep the evidence with the incident record.",
+              "기존 쓰기 경로를 확인하고 사본을 대조한 뒤 운영자의 승인을 거쳤습니다. 확인 자료를 장애 기록에 함께 남기세요."),
+    heading:t(count+" of "+count+" test records on each host","각 노드에서 시험 데이터 "+count+"개 모두 확인"),
+    detail:fenced
+      ? t("In two drills, "+data.writes.map(v=>v.toFixed(2)+" s").join(" and ")+" elapsed from confirmation through a test write and read. Detection, isolation, operator review and rejoin are outside these times.",
+          "두 번의 실험에서 승인 후 시험 쓰기와 읽기를 마칠 때까지 각각 "+data.writes.map(v=>v.toFixed(2)+"초").join(", ")+" 걸렸습니다. 장애 감지, 격리, 운영자 검토와 재합류는 제외한 시간입니다.")
+      : engine==="mariadb"
+      ? t("Restarting B in the read-only configuration then closed both sides again. Recheck permissions and obtain approval before reopening writes.",
+          "이후 읽기 전용 설정으로 B를 재시작하자 양쪽 모두 다시 쓰기가 차단됐습니다. 권한 확인과 운영자 승인을 다시 거쳐야 합니다.")
+      : objects
+      ? t("Both old keys failed. The filer is still an unauthenticated path around the bucket policy. Keep it isolated from clients.",
+          "이전 키 두 개는 모두 거부됐습니다. 파일러에 직접 접근하면 인증 없이 버킷 정책을 우회할 수 있습니다. 앱에서 격리하세요.")
+      : t("The tested application login was denied on A. Check every other login, inherited role and privileged routine before resuming traffic.",
+          "시험한 앱 계정은 A에서 거부됐습니다. 트래픽을 열기 전에 다른 계정과 상속된 역할, 높은 권한으로 실행되는 함수까지 확인하세요.")
+  };
+}
+function navigation(data) {
+  document.documentElement.lang = lang;
+  const title = t("When can B take writes?","B로 쓰기를 넘겨도 될까요?");
+  document.title = title+" · "+names[engine]+" · Duet Lab";
+  text("title",title);
+  text("dek",t("Four decisions, two servers. Practice an outage with results from real recovery drills.",
+               "두 노드에서 진행한 복구 실험을 바탕으로 장애 상황에서 네 가지 결정을 직접 내려보세요."));
+  id("language").lang = t("ko","en");
+  text("language",t("한국어","English"));
+  text("reset",t("Restart","처음부터"));
+  id("engines").setAttribute("aria-label",t("Select an engine","엔진 선택"));
+  for(const button of id("engines").children) {
+    button.setAttribute("aria-pressed",String(button.dataset.engine===engine));
+  }
+  const query = "?engine="+engine+"&lang="+lang;
+  link("partition",t("Partition","단절 실험"),"index.html"+query);
+  link("restore",t("Backups","백업 복원"),"recovery.html"+query);
+  link("catalog",t("12 tools","도구 12개"),"tools.html?tool="+data.tool+"&lang="+lang);
+  text("evidence",t("What was tested","실험 범위"));
+  text("limits",data.writes
+    ? t("Two hosts, a verified power-off and a manual promotion. The operator verified isolation independently. A matching sample cannot rule out lost writes or guarantee a recovery time.",
+        "두 호스트에서 운영자가 직접 전원 차단과 격리를 확인하고 수동으로 승격했습니다. 표본 일치만으로 무손실이나 복구 시간을 보장할 수 없습니다.")
+    : t("Two hosts, a broken replication link and an operator switching application permissions with both hosts reachable. If you cannot close the old writer, stop.",
+        "두 호스트 간 복제를 끊고, 양쪽 모두 관리 가능한 상태에서 운영자가 앱 쓰기 권한을 옮겼습니다. 기존 쓰기를 막을 수 없으면 중단하세요."));
+  const base = "https://github.com/fjvbn2003/"+data.tool+"/blob/"+data.commit+"/";
+  const record = base+"test/results/"+data.file;
+  const file = t(".md",".ko.md");
+  link("source",t("Read the drill","실험 절차"),engine==="seaweedfs"?base+"docs/s3"+file:record+".md");
+  link("raw",t("Raw JSON","원본 JSON"),record+".json");
+  link("handbook",t("Operator guide","운영자 가이드"),"https://github.com/fjvbn2003/duet-lab/blob/main/docs/manual"+file);
+  text("privacy",t("Offline exercise. No commands run and no answers are sent.",
+                   "오프라인 연습입니다. 명령을 실행하거나 답을 전송하지 않습니다."));
+  try {
+    history.replaceState(null,"",location.pathname+query);
+  } catch {
+    // A local file may not support changing its URL.
+  }
+}
+function render() {
+  const data = cases[engine];
+  const steps = data.writes ? fencedSteps() : applicationSteps();
+  const done = stage===steps.length;
+  const step = done ? outcome(data) : steps[stage];
+  const correct = !done && picked===step.right;
+  navigation(data);
+  text("engine",names[engine]);
+  text("status",step.status);
+  id("monitor").dataset.mode = step.mode;
+  id("machineA").dataset.light = done?"ok":data.writes?"off":"idle";
+  id("machineB").dataset.light = done || (data.writes && stage===3)?"ok":"idle";
+  text("hostA","A · "+step.hosts[0]);
+  text("hostB","B · "+step.hosts[1]);
+  text("a",step.hosts[2]);
+  text("b",step.hosts[3]);
+  text("reading",step.read);
+  text("counter",done?t("Drill complete","연습 완료"):t("Decision "+(stage+1)+" of 4","결정 "+(stage+1)+" / 4"));
+  document.querySelectorAll(".progress span").forEach((el,i)=>el.classList.toggle("filled",i<=stage));
+  text("prompt",step.prompt);
+  text("context",step.context);
+  const choices = id("actions"), feedback = id("feedback"), result = id("outcome");
+  choices.hidden = done || correct;
+  choices.replaceChildren();
+  feedback.replaceChildren();
+  feedback.classList.toggle("good",correct);
+  result.hidden = !done;
+  result.replaceChildren();
+  if(done) {
+    const heading = document.createElement("b");
+    const detail = document.createElement("p");
+    heading.textContent = step.heading;
+    detail.textContent = step.detail;
+    result.append(heading,detail);
+  } else {
+    if(!correct) step.answers.forEach(([label],i)=>{
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "decision"+(i===picked?" selected":"");
+      button.textContent = label;
+      button.setAttribute("aria-pressed",String(i===picked));
+      button.addEventListener("click",()=>{
+        picked = i;
+        render();
+        if(picked===step.right) id("next").focus();
+        else {
+          id("actions").children[i].focus({preventScroll:true});
+          id("feedback").scrollIntoView({block:"nearest"});
+        }
+      });
+      choices.append(button);
+    });
+    if(picked!==-1) {
+      const heading = document.createElement("b");
+      heading.textContent = correct?t("Decision recorded","결정을 확인했습니다"):t("Try again","다시 선택하세요");
+      feedback.append(heading,step.answers[picked][1]);
+    }
+  }
+  id("next").hidden = !done && !correct;
+  id("next").querySelector("span").textContent = done?t("Practice again","다시 연습하기")
+    : stage===3?t("See the results","결과 보기"):t("Next decision","다음 결정");
+}
+function restart() {
+  stage = 0;
+  picked = -1;
+  render();
+}
+for(const [value,name] of Object.entries(names)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = name;
+  button.dataset.engine = value;
+  button.addEventListener("click",()=>{
+    if(value!==engine) {
+      engine = value;
+      restart();
+    }
+  });
+  id("engines").append(button);
+}
+id("language").addEventListener("click",()=>{
+  lang = t("ko","en");
+  render();
+});
+id("start").addEventListener("click",restart);
+id("next").addEventListener("click",()=>{
+  stage = (stage+1)%5;
+  picked = -1;
+  render();
+  id("prompt").focus({preventScroll:true});
+  document.querySelector(".exercise").scrollIntoView({block:"nearest"});
+});
+render();
+</script>
+</body>
+</html>

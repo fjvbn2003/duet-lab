@@ -487,6 +487,8 @@ footer {
   font-size: 14px;
 }
 .foot-links {
+  flex-wrap: wrap;
+  max-width: 100%;
   flex-shrink: 0;
 }
 @media (max-width: 1000px) {
@@ -765,7 +767,7 @@ footer {
 </section>
 </article></div>
 </main>
-<footer><p id="policy"></p><div class="foot-links"><a id="monitor" href="https://github.com/fjvbn2003/duet-lab/tree/main/monitoring"></a><a id="license" href="https://github.com/fjvbn2003/duet-lab/blob/main/LICENSE">MIT-0</a></div></footer>
+<footer><p id="policy"></p><div class="foot-links"><a id="manual" href="manual.html"></a><a id="monitor" href="https://github.com/fjvbn2003/duet-lab/tree/main/monitoring"></a><a id="license" href="https://github.com/fjvbn2003/duet-lab/blob/main/LICENSE">MIT-0</a></div></footer>
 <script type="application/json" id="trials">@@RECORDS@@</script>
 <script>
 "use strict";
@@ -1105,6 +1107,8 @@ function draw() {
   el("home").href = replay;
   text("replay", t("Replay a split", "단절 재생"));
   el("replay").href = replay;
+  text("manual", t("Handover drill", "쓰기 전환 연습"));
+  el("manual").href = "manual.html?engine=" + (engine || "valkey") + "&lang=" + language;
   text("language", t("한국어", "English"));
   el("language").lang = t("ko", "en");
   text("heading", t("Choose a two-node drill", "두 노드에서 직접 검증하기"));

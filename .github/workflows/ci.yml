@@ -32,6 +32,8 @@ jobs:
           cmp docs/index.html "$RUNNER_TEMP/replay.html"
           ./duet-lab replay examples/restores.json --report "$RUNNER_TEMP/recovery.html"
           cmp docs/recovery.html "$RUNNER_TEMP/recovery.html"
+          python3 -m duet_lab.catalog
+          python3 -m duet_lab.tabletop
       - name: Check alert behavior with promtool
         if: runner.os == 'Linux'
         run: |
@@ -39,6 +41,16 @@ jobs:
             --entrypoint /bin/promtool -w /rules \
             prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996 \
             test rules rules.test.yml
+  browser:
+    name: Offline demos in Chrome
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm --prefix tests/browser ci --ignore-scripts --no-fund --no-audit
+      - run: npm --prefix tests/browser test
   partition:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

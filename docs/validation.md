@@ -59,6 +59,14 @@ another machine. Inspect any leftovers after a hard kill by matching
 the random run name printed at startup. Confirm the container IDs and
 volume and network labels before manual cleanup. Never prune a shared host.
 
+The lab binds published ports only to loopback. Docker assigns host ports
+at container startup, except for SeaweedFS filer HTTP and ClickHouse Keeper.
+Their tools need an explicit port before they start. The lab checks a
+random loopback port between 12000 and 27999 just before each startup.
+A different process may still acquire it first. If Docker reports a port
+collision, check cleanup and start a fresh trial. Never stop an unknown
+process to free a test port.
+
 ## Before returning real traffic
 
 Record which requests the application acknowledged. Stop writes, isolate
@@ -105,3 +113,40 @@ Use the full 40-character ID from the project. For live engines update
 the corresponding source pin and rerun the replay trial as well.
 For a layout-only change edit [the template](../duet_lab/catalog.html)
 and run `python3 -m duet_lab.catalog --build` to regenerate the standalone page.
+
+## Operator exercise
+
+The [four decisions](manual.html) teach two different recovery procedures.
+[The guide](manual.md) explains what to record and when to stop. The
+[raw observations](../examples/handovers.json) come from separate two-host
+tests. Answers describe operator actions. The page cannot execute them.
+
+```sh
+python3 -m duet_lab.tabletop
+python3 -m duet_lab.tabletop --verify
+```
+
+The offline check validates the six engine records and compares the generated
+page with the checked-in version. The second command also retrieves each
+test record and executable from its exact commit and checks the SQL digest
+for PostgreSQL. It compares parsed JSON values, types and array order.
+
+To update a record, rerun the affected drill first. Retrieve the reviewed
+JSON from the path in [tabletop.py](../duet_lab/tabletop.py) at the new
+commit. Replace the complete entry under its engine name. Review the scope
+of the trial, the refusals and the observed outcome against both translations
+in [the template](../duet_lab/tabletop.html). Run
+`python3 -m duet_lab.tabletop --build --verify` and the offline tests.
+
+For Valkey, etcd and ClickHouse both trials required independent confirmation
+that A was off, a denied promotion without approval, a new write on B and a
+verified rejoin. The page shows both intervals from operator confirmation
+to a checked test write. The first trial required another guest start during
+rejoin. The intervals exclude that work, detection and operator deliberation.
+
+The PostgreSQL and MariaDB trials used one application login. SeaweedFS
+used scoped S3 keys. The hosts stayed manageable while replication was
+interrupted. The tests covered a closed interval, confirmation of matching
+data, a manual switch and an additional write. They cannot establish
+protection against other credentials or a direct path to an unrestricted
+storage interface.

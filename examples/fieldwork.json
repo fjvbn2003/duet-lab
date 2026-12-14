@@ -1,14 +1,14 @@
 {
   "clickduet": {
-    "commit": "ea74d76619f019c28eba4daf55198264d9dccfc9",
+    "commit": "515fd73fd154be779436ea6cbf1814235912263c",
     "facts": {
       "reboots": 2,
-      "rejoined_ms": 8546,
-      "split_ms": 5327
+      "rejoined_ms": 8770,
+      "split_ms": 5538
     },
     "guests": 2,
-    "observed_at": "2026-12-14T18:05:15+00:00",
-    "source_sha256": "5584521041b8e6aadf28ae4daca9c6a37c4557eec15e366cecfe85f095bdfdbf"
+    "observed_at": "2026-12-14T22:41:28+00:00",
+    "source_sha256": "000a820feb9917b1d0bac318f963b732c36abee0d458d760847e32f41d27b552"
   },
   "couchduet": {
     "commit": "dbac8bed69abf83b59f2256f312ffe0ff36c81a8",
@@ -22,15 +22,15 @@
     "source_sha256": "b797c3aa2e579ac32ea4c94b7fd4dc994f19673a8cea35bf22f52d1032afd091"
   },
   "etcdduet": {
-    "commit": "77b151e038b60c02a1539777293366a5e6b48a68",
+    "commit": "ef2328af507c244946c2a7af6ac20c369984c813",
     "facts": {
       "reboots": 2,
-      "rejoined_ms": 8593,
-      "split_ms": 5020
+      "rejoined_ms": 8717,
+      "split_ms": 4911
     },
     "guests": 2,
-    "observed_at": "2026-12-14T17:20:27+00:00",
-    "source_sha256": "31fe0e1b1cabd9a3f6daf1b93a92e4e77643d9f27b8949a99a7eb9900db57199"
+    "observed_at": "2026-12-14T22:41:01+00:00",
+    "source_sha256": "aa6cd9aeb11a0aa275ea403407642a8d4e69882a23786431b9a6e2f840230c8c"
   },
   "gitduet": {
     "commit": "e17efbe8653b48768a137a7f26e98767ba3e8fee",
@@ -44,15 +44,15 @@
     "source_sha256": "6bf830c8c523ce4708127bc1e363a1a8fe0233b64d3292967a8f71807e5a8a68"
   },
   "mariaduet": {
-    "commit": "df55e48b2b095fcf12cb83694846bd585f0961cd",
+    "commit": "f76f549b18dcba74a977cce5d5aad6b0f40f4c13",
     "facts": {
       "reboots": 2,
-      "rejoined_ms": 10782,
-      "split_ms": 6334
+      "rejoined_ms": 9465,
+      "split_ms": 5909
     },
     "guests": 2,
-    "observed_at": "2026-12-14T16:23:13+00:00",
-    "source_sha256": "68c29198f6aea3e55684d1f18033fbf719b175d61484ffb0e7b9c9992c206275"
+    "observed_at": "2026-12-14T22:46:40+00:00",
+    "source_sha256": "ee7deaa28468f94575229934aabe2aa456f83ca1eb0aa9ca9413d3aa7e74c152"
   },
   "natsduet": {
     "commit": "9731ee204b030d5379339abb94bd563ae8902ac9",
@@ -78,15 +78,15 @@
     "source_sha256": "ef0adda9b7a63d682e5448ae89469e17ae90e299e1cefc0f5d9141b5446e92eb"
   },
   "pgduet": {
-    "commit": "32561a6662a8f44648609651182602cf56a5be75",
+    "commit": "5969bf2e6c59a9977423f68dfb12b23d8b0b0e15",
     "facts": {
       "reboots": 2,
-      "rejoined_ms": 5520,
-      "split_ms": 4779
+      "rejoined_ms": 5830,
+      "split_ms": 5042
     },
     "guests": 2,
-    "observed_at": "2026-12-14T16:22:45+00:00",
-    "source_sha256": "470bea6f2157d7bd442cf4b45b58036daee835f9ac075146288ff79ef08db31a"
+    "observed_at": "2026-12-14T23:21:32+00:00",
+    "source_sha256": "438bd781524e1e56d4de579c80004789c636ea86a7b430c99fc4c9f6b8d11101"
   },
   "s3duet": {
     "commit": "f7e5a236bf7e0b11d40cf8fe2817a44311fa5e87",
@@ -111,25 +111,25 @@
     "source_sha256": "57935984ea8e802607b0f3322f31802668fcb0c33097e452108fe658371622e1"
   },
   "valkeyduet": {
-    "commit": "5a25245a04c5b4a6d4ccb8f95a2cf5172f01536e",
+    "commit": "f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156",
     "facts": {
       "reboots": 2,
-      "rejoined_ms": 8837,
-      "split_ms": 4537
+      "rejoined_ms": 8839,
+      "split_ms": 4605
     },
     "guests": 2,
-    "observed_at": "2026-12-14T17:54:49+00:00",
-    "source_sha256": "981f85c9663895773b8cd2bc89ea4d4c8ee40aecc7ed27260e777d248b6179c3"
+    "observed_at": "2026-12-14T22:40:43+00:00",
+    "source_sha256": "051c1fc4aef3fa1bcc5bc1084b5cd9f201ba20814bda3c9e0d03367c27529b3c"
   },
   "weedduet": {
-    "commit": "c42bb68da90da8857d90002a63ce522b50f307fb",
+    "commit": "b9876f633fddcd1a7b0cc14e8f398e790d3e7151",
     "facts": {
       "reboots": 2,
-      "rejoined_ms": 8182,
-      "split_ms": 6079
+      "rejoined_ms": 7978,
+      "split_ms": 5751
     },
     "guests": 2,
-    "observed_at": "2026-12-14T17:55:50+00:00",
-    "source_sha256": "8895b3e984b32e100035a4a86b2034ce43207c100f3cde8a62f4ba5e886aa0d0"
+    "observed_at": "2026-12-14T23:17:40+00:00",
+    "source_sha256": "d84fd5fcb31e35adc749806ea5cba60e73f44f163b062d4e93ea60b7c9716c72"
   }
 }

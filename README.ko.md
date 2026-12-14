@@ -1,6 +1,6 @@
 # Duet Lab
 
-[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [백업 두 개 비교](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko) · [12개 도구 비교](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
+[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [백업 두 개 비교](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko) · [쓰기 전환 연습](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko) · [12개 도구 비교](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
 
 **A에서 쓰기 성공을 확인한 직후 B를 읽었는데, 이전 값이 나온다면 어떻게 될까요?**
 
@@ -45,6 +45,23 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 | `seaweedfs` | 반대쪽 파일러에서 이전 파일을 받을 수 있습니다. | [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/test/results/operations.md) |
 | `clickhouse` | 다른 노드에서 추가한 데이터가 로컬 SELECT에 아직 보이지 않습니다. | [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) |
 | `etcd` | learner에서 직렬화 가능한 읽기를 하면 이전 값이 보일 수 있습니다. | [etcdduet](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) |
+
+같은 소스와 이미지 버전으로 실행한 [macOS](examples/results.json)와
+[Ubuntu](examples/results.linux.json) 단절 기록을 비교해 보세요.
+
+## B로 쓰기를 넘겨도 될까요?
+
+[네 가지 결정을 직접 내려 보세요](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko).
+A가 응답하지 않습니다. 마지막 주문이 B에 도착했을까요? A에서 새 주문을
+받지 못하게 하려면 무엇을 확인해야 할까요? Valkey, etcd, ClickHouse의
+호스트 장애와 PostgreSQL, MariaDB, SeaweedFS S3의
+[앱 쓰기 권한 전환](https://fjvbn2003.github.io/duet-lab/manual.html?engine=postgres&lang=ko)을
+연습하고 선택할 때마다 이유를 확인할 수 있습니다.
+
+[![A가 응답하지 않고 B에서 첫 번째 값이 보이는 상황에서 복구 결정을 연습하는 화면](examples/manual.png)](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko)
+
+[운영 절차와 기록 양식](docs/manual.ko.md) ·
+[오프라인 실습](docs/manual.html) · [두 호스트 실험 원본](examples/handovers.json)
 
 ## 백업에 어떤 요청이 남았을까?
 

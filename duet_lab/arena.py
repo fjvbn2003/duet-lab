@@ -1,5 +1,6 @@
 """Scope every Docker action to one disposable run."""
 
+import errno
 import json
 import os
 import secrets
@@ -103,13 +104,24 @@ class Arena:
         return self.prefix + ("-admin" if self.engine == "postgres" else "-lan-" + side)
 
     def port(self):
-        while True:
+        # Only the filer and Keeper require a known port before starting.
+        # Host port 0 can overlap an outbound connection in Docker Desktop's VM.
+        # Stay below the usual ephemeral ranges on both sides. The final
+        # Docker bind can still fail, so never fall back to a wider interface.
+        for _ in range(32):
+            port = 12000 + secrets.randbelow(16000)
+            if port in self.ports:
+                continue
             with socket.socket() as sock:
-                sock.bind(("127.0.0.1", 0))
-                port = sock.getsockname()[1]
-            if port not in self.ports:
-                self.ports.add(port)
-                return str(port)
+                try:
+                    sock.bind(("127.0.0.1", port))
+                except OSError as exc:
+                    if exc.errno in (errno.EADDRINUSE, errno.EACCES):
+                        continue
+                    raise
+            self.ports.add(port)
+            return str(port)
+        raise LabError("No available loopback port found for the client probe.")
 
     def docker(self, *args, **options):
         return run(

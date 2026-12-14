@@ -65,8 +65,9 @@ REASONS = {
         "receipt_invalid",
         "deadline_exceeded",
     },
-    "pgduet": {"lag_exceeded"}
-    | per_node("a b", "unavailable unconfigured node_identity subscription publication triggers slot"),
+    "pgduet": {"lag_exceeded", "managed_tables_mismatch"}
+    | per_node("a b", "unavailable unconfigured node_identity subscription publication triggers slot")
+    | per_node("a b", "role_unavailable grant_check unsafe_role unexpected_writer writer_missing"),
     "weedduet": {
         "a_unavailable",
         "b_unavailable",
@@ -77,7 +78,8 @@ REASONS = {
     },
     "mariaduet": UNAVAILABLE
     | {"node_identity", "lag_exceeded"}
-    | per_node("local peer", "binlog_settings not_configured replication_stopped wrong_source lag_unknown"),
+    | per_node("local peer", "binlog_settings not_configured replication_stopped wrong_source lag_unknown")
+    | per_node("local peer", "writer_missing unexpected_writer writer_unknown conflict_policy"),
     "valkeyduet": UNAVAILABLE
     | {
         "node_identity",
@@ -87,6 +89,8 @@ REASONS = {
         "failover_in_progress",
         "writes_blocked",
         "link_down",
+        "local_only",
+        "unexpected_topology",
         "replication_id_mismatch",
         "lag_exceeded",
     },

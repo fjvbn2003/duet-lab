@@ -62,6 +62,7 @@ recordings, pins and generated pages agree.
 
 ```sh
 python3 -m duet_lab.catalog --build
+python3 -m duet_lab.tabletop --build
 ./duet-lab replay --report docs/index.html --replace
 ./duet-lab replay examples/restores.json --report docs/recovery.html --replace
 python3 -m unittest discover -s tests
@@ -80,3 +81,31 @@ experiment, regenerate both `examples/restores.json` on macOS and
 `examples/restores.linux.json` on Linux using `./duet-lab restore all`
 with `--json` and a new file path. Review the results before updating the
 fixtures. Never edit observed values by hand.
+
+### Contribute an operator exercise
+
+Pick an engine in [the handover exercise](docs/manual.md). Try each answer
+in each of the four decisions. Unsafe options must keep the current step
+open. Check that switching language preserves the decision and you can
+reach the results with the keyboard. Ground each explanation in the
+[recorded observations](examples/handovers.json) and add a [negative
+test](tests/test_tabletop.py) for any new evidence requirement.
+
+Generate partition results with `./duet-lab run all --json new.json` on
+both macOS and Linux and review `examples/results.json` and
+`examples/results.linux.json`. When a source pin changes, follow the
+[operator evidence checks](docs/validation.md#operator-exercise).
+
+### Browser checks
+
+For changes to any of the four pages, use Node.js 20 or later and Chrome.
+Set `CHROME_BIN` to the executable path for a nonstandard installation.
+The npm packages are test dependencies only. Keep the generated pages
+self-contained. The browser tests disable network access and check the
+keyboard flow, translations, narrow layouts and automated accessibility
+rules. Also verify the experience manually with a keyboard and screen reader.
+
+```sh
+npm --prefix tests/browser ci --ignore-scripts --no-fund --no-audit
+npm --prefix tests/browser test
+```

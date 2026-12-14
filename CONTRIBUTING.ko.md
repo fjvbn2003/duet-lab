@@ -48,6 +48,7 @@ python3 examples/acknowledgements.py
 
 ```sh
 python3 -m duet_lab.catalog --build
+python3 -m duet_lab.tabletop --build
 ./duet-lab replay --report docs/index.html --replace
 ./duet-lab replay examples/restores.json --report docs/recovery.html --replace
 python3 -m unittest discover -s tests
@@ -64,3 +65,29 @@ python3 -m unittest discover -s tests
 `./duet-lab restore all --json 새파일.json`을 실행합니다. 결과를 검토한 뒤
 `examples/restores.json`과 `examples/restores.linux.json`을 갱신하세요.
 실측값을 손으로 바꾸지 마세요.
+
+### 복구 실습 기여하기
+
+[쓰기 전환 실습](docs/manual.ko.md)에서 한 엔진을 골라 네 단계의 모든 선택지를
+눌러 보세요. 위험한 선택은 다음 단계로 넘어갈 수 없어야 합니다. 언어를
+바꿔도 현재 단계가 유지되고 키보드만으로 결과까지 도달할 수 있어야 합니다.
+[실험 원본](examples/handovers.json)의 관측값에 근거해 설명을 작성하고
+잘못된 기록을 거부하는 [테스트](tests/test_tabletop.py)를 추가하세요.
+
+단절 시험 결과도 macOS와 Linux에서 각각 `./duet-lab run all --json 새파일.json`으로
+생성해 `examples/results.json`과 `examples/results.linux.json`을 검토합니다.
+소스 고정값을 바꾸면 [실험 기록 검증 절차](docs/validation.md#operator-exercise)를 따르세요.
+
+### 브라우저 검사
+
+네 페이지를 바꿨다면 Node.js 20 이상과 Chrome이 있는 환경에서 아래 명령을
+실행하세요. 설치된 Chrome의 위치가 다르면 `CHROME_BIN`에 실행 파일 경로를
+지정합니다. 테스트 도구 설치에만 npm을 사용합니다. 공개 페이지에 외부
+스크립트를 포함하지 마세요. 브라우저는 네트워크를 끈 상태로 페이지를 엽니다.
+키보드 조작, 언어 전환, 모바일 레이아웃과 접근성 규칙을 확인합니다.
+자동 검사 외에도 직접 키보드와 화면 낭독기로 내용을 확인하세요.
+
+```sh
+npm --prefix tests/browser ci --ignore-scripts --no-fund --no-audit
+npm --prefix tests/browser test
+```

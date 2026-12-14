@@ -1,0 +1,426 @@
+{
+  "schema": 1,
+  "docker": "29.1.3",
+  "runs": [
+    {
+      "observed_at": "2026-12-14T23:45:21+00:00",
+      "steps": [
+        {
+          "phase": "connected",
+          "elapsed_ms": 208,
+          "a": "v1",
+          "b": "v1",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "lag_bytes": 0,
+              "local_primary": 1
+            },
+            "nodes": {
+              "local": true,
+              "peer": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "valkeyduet"
+          }
+        },
+        {
+          "phase": "partitioned",
+          "elapsed_ms": 3615,
+          "a": "v2",
+          "b": "v1",
+          "check": {
+            "healthy": false,
+            "metrics": {},
+            "nodes": {
+              "local": true,
+              "peer": false
+            },
+            "reasons": [
+              "peer_unavailable"
+            ],
+            "schema": 1,
+            "tool": "valkeyduet"
+          }
+        },
+        {
+          "phase": "reconnected",
+          "elapsed_ms": 4644,
+          "a": "v2",
+          "b": "v2",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "lag_bytes": 0,
+              "local_primary": 1
+            },
+            "nodes": {
+              "local": true,
+              "peer": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "valkeyduet"
+          }
+        }
+      ],
+      "verified": true,
+      "duration_ms": 4780,
+      "engine": "valkey",
+      "source": "f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156",
+      "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
+    },
+    {
+      "observed_at": "2026-12-14T23:45:32+00:00",
+      "steps": [
+        {
+          "phase": "connected",
+          "elapsed_ms": 312,
+          "a": "v1",
+          "b": "v1",
+          "check": {
+            "schema": 1,
+            "tool": "pgduet",
+            "healthy": true,
+            "nodes": {
+              "a": true,
+              "b": true
+            },
+            "reasons": [],
+            "metrics": {
+              "lag_bytes": 368,
+              "retained_wal_bytes": 3496
+            }
+          }
+        },
+        {
+          "phase": "partitioned",
+          "elapsed_ms": 5289,
+          "a": "v2",
+          "b": "v1",
+          "check": {
+            "schema": 1,
+            "tool": "pgduet",
+            "healthy": false,
+            "nodes": {
+              "a": true,
+              "b": true
+            },
+            "reasons": [
+              "b_slot"
+            ],
+            "metrics": {}
+          }
+        },
+        {
+          "phase": "reconnected",
+          "elapsed_ms": 6994,
+          "a": "v2",
+          "b": "v2",
+          "check": {
+            "schema": 1,
+            "tool": "pgduet",
+            "healthy": true,
+            "nodes": {
+              "a": true,
+              "b": true
+            },
+            "reasons": [],
+            "metrics": {
+              "lag_bytes": 0,
+              "retained_wal_bytes": 3728
+            }
+          }
+        }
+      ],
+      "verified": true,
+      "duration_ms": 7498,
+      "engine": "postgres",
+      "source": "5969bf2e6c59a9977423f68dfb12b23d8b0b0e15",
+      "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f"
+    },
+    {
+      "observed_at": "2026-12-14T23:46:11+00:00",
+      "steps": [
+        {
+          "phase": "connected",
+          "elapsed_ms": 1643,
+          "a": "v1",
+          "b": "v1",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "lag_seconds": 0
+            },
+            "nodes": {
+              "local": true,
+              "peer": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "mariaduet"
+          }
+        },
+        {
+          "phase": "partitioned",
+          "elapsed_ms": 5007,
+          "a": "v2",
+          "b": "v1",
+          "check": {
+            "healthy": false,
+            "metrics": {},
+            "nodes": {
+              "local": true,
+              "peer": false
+            },
+            "reasons": [
+              "peer_unavailable"
+            ],
+            "schema": 1,
+            "tool": "mariaduet"
+          }
+        },
+        {
+          "phase": "reconnected",
+          "elapsed_ms": 5372,
+          "a": "v2",
+          "b": "v2",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "lag_seconds": 0
+            },
+            "nodes": {
+              "local": true,
+              "peer": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "mariaduet"
+          }
+        }
+      ],
+      "verified": true,
+      "duration_ms": 5630,
+      "engine": "mariadb",
+      "source": "f76f549b18dcba74a977cce5d5aad6b0f40f4c13",
+      "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"
+    },
+    {
+      "observed_at": "2026-12-14T23:47:06+00:00",
+      "steps": [
+        {
+          "phase": "connected",
+          "elapsed_ms": 3038,
+          "a": "v1",
+          "b": "v1",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "heartbeat_age_seconds": 1
+            },
+            "nodes": {
+              "a": true,
+              "b": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "weedduet"
+          }
+        },
+        {
+          "phase": "partitioned",
+          "elapsed_ms": 6752,
+          "a": "v2",
+          "b": "v1",
+          "check": {
+            "healthy": false,
+            "metrics": {
+              "heartbeat_age_seconds": 5
+            },
+            "nodes": {
+              "a": true,
+              "b": true
+            },
+            "reasons": [
+              "heartbeat_stale"
+            ],
+            "schema": 1,
+            "tool": "weedduet"
+          }
+        },
+        {
+          "phase": "reconnected",
+          "elapsed_ms": 10465,
+          "a": "v2",
+          "b": "v2",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "heartbeat_age_seconds": 0
+            },
+            "nodes": {
+              "a": true,
+              "b": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "weedduet"
+          }
+        }
+      ],
+      "verified": true,
+      "duration_ms": 10537,
+      "engine": "seaweedfs",
+      "source": "b9876f633fddcd1a7b0cc14e8f398e790d3e7151",
+      "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"
+    },
+    {
+      "observed_at": "2026-12-14T23:47:35+00:00",
+      "steps": [
+        {
+          "phase": "connected",
+          "elapsed_ms": 727,
+          "a": "v1",
+          "b": "v1",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "lag_seconds": 0,
+              "local_lead": 1,
+              "queue_size": 0
+            },
+            "nodes": {
+              "local": true,
+              "peer": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "clickduet"
+          }
+        },
+        {
+          "phase": "partitioned",
+          "elapsed_ms": 4367,
+          "a": "v2",
+          "b": "v1",
+          "check": {
+            "healthy": false,
+            "metrics": {
+              "local_lead": 1
+            },
+            "nodes": {
+              "local": true,
+              "peer": false
+            },
+            "reasons": [
+              "peer_unavailable"
+            ],
+            "schema": 1,
+            "tool": "clickduet"
+          }
+        },
+        {
+          "phase": "reconnected",
+          "elapsed_ms": 7841,
+          "a": "v2",
+          "b": "v2",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "lag_seconds": 0,
+              "local_lead": 1,
+              "queue_size": 0
+            },
+            "nodes": {
+              "local": true,
+              "peer": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "clickduet"
+          }
+        }
+      ],
+      "verified": true,
+      "duration_ms": 8166,
+      "engine": "clickhouse",
+      "source": "515fd73fd154be779436ea6cbf1814235912263c",
+      "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"
+    },
+    {
+      "observed_at": "2026-12-14T23:47:53+00:00",
+      "steps": [
+        {
+          "phase": "connected",
+          "elapsed_ms": 302,
+          "a": "v1",
+          "b": "v1",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "certificate_expiration_timestamp_seconds": 2112652065,
+              "lag_entries": 0,
+              "local_lead": 1
+            },
+            "nodes": {
+              "local": true,
+              "peer": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "etcdduet"
+          }
+        },
+        {
+          "phase": "partitioned",
+          "elapsed_ms": 3770,
+          "a": "v2",
+          "b": "v1",
+          "check": {
+            "healthy": false,
+            "metrics": {
+              "certificate_expiration_timestamp_seconds": 2112652065
+            },
+            "nodes": {
+              "local": true,
+              "peer": false
+            },
+            "reasons": [
+              "peer_unavailable"
+            ],
+            "schema": 1,
+            "tool": "etcdduet"
+          }
+        },
+        {
+          "phase": "reconnected",
+          "elapsed_ms": 4190,
+          "a": "v2",
+          "b": "v2",
+          "check": {
+            "healthy": true,
+            "metrics": {
+              "certificate_expiration_timestamp_seconds": 2112652065,
+              "lag_entries": 0,
+              "local_lead": 1
+            },
+            "nodes": {
+              "local": true,
+              "peer": true
+            },
+            "reasons": [],
+            "schema": 1,
+            "tool": "etcdduet"
+          }
+        }
+      ],
+      "verified": true,
+      "duration_ms": 4405,
+      "engine": "etcd",
+      "source": "ef2328af507c244946c2a7af6ac20c369984c813",
+      "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"
+    }
+  ]
+}

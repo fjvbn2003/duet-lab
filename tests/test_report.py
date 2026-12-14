@@ -124,11 +124,15 @@ class Reports(unittest.TestCase):
     def test_shipped_replay_and_pins_agree(self):
         from duet_lab.sources import read_pins
 
-        evidence = json.loads((ROOT / "examples/results.json").read_bytes())
-        self.assertEqual((ROOT / "docs/index.html").read_text(), render(evidence))
         pins = read_pins(ROOT / "engines.lock.json")
-        self.assertEqual(set(pins), {r["engine"] for r in evidence["runs"]})
-        for run in evidence["runs"]:
-            pin = pins[run["engine"]]
-            self.assertEqual(run["image"], pin["image"])
-            self.assertEqual(run["source"], pin["commit"])
+        for filename in ("results.json", "results.linux.json"):
+            with self.subTest(filename=filename):
+                evidence = json.loads((ROOT / "examples" / filename).read_bytes())
+                page = render(evidence)
+                if filename == "results.json":
+                    self.assertEqual((ROOT / "docs/index.html").read_text(), page)
+                self.assertEqual(set(pins), {r["engine"] for r in evidence["runs"]})
+                for run in evidence["runs"]:
+                    pin = pins[run["engine"]]
+                    self.assertEqual(run["image"], pin["image"])
+                    self.assertEqual(run["source"], pin["commit"])

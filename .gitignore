@@ -6,3 +6,4 @@ __pycache__/
 /report.html
 /results.json
 .ruff_cache/
+/tests/browser/node_modules/

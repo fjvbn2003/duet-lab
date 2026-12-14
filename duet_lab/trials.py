@@ -29,7 +29,7 @@ class Trial:
         self.engine = arena.engine
         self.binary = binary
         self.image = image
-        self.ports = {node: arena.port() for node in "ab"}
+        self.ports = {}
         self.cli = []
 
     def tool(self, command, *args, **kwargs):
@@ -83,9 +83,11 @@ class Trial:
             a.lan(node),
             "--data",
             a.volume(node),
-            "--publish",
-            "127.0.0.1:%s:%d" % (self.ports[node], PORTS[self.engine]),
         ]
+        if self.engine == "seaweedfs":
+            self.ports[node] = a.port()
+        # Empty host port lets Docker allocate the binding atomically.
+        args += ["--publish", "127.0.0.1:%s:%d" % (self.ports.get(node, ""), PORTS[self.engine])]
         link = "name=%s,ip=%s" % (a.link, a.ip(node))
         if self.engine != "clickhouse":
             args += ["--network", link]

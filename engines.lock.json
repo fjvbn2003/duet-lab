@@ -1,55 +1,55 @@
 {
   "valkey": {
     "tool": "valkeyduet",
-    "commit": "5a25245a04c5b4a6d4ccb8f95a2cf5172f01536e",
+    "commit": "f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156",
     "files": {
-      "bin/valkeyduet": "981f85c9663895773b8cd2bc89ea4d4c8ee40aecc7ed27260e777d248b6179c3"
+      "bin/valkeyduet": "051c1fc4aef3fa1bcc5bc1084b5cd9f201ba20814bda3c9e0d03367c27529b3c"
     },
     "tag": "valkey/valkey:9.2",
     "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
   },
   "postgres": {
     "tool": "pgduet",
-    "commit": "32561a6662a8f44648609651182602cf56a5be75",
+    "commit": "5969bf2e6c59a9977423f68dfb12b23d8b0b0e15",
     "files": {
-      "bin/pgduet": "470bea6f2157d7bd442cf4b45b58036daee835f9ac075146288ff79ef08db31a",
-      "sql/pgduet.sql": "39d30cb50428571f2a17aa7d929df237e3c9d63f286787bb404be3c098654c68"
+      "bin/pgduet": "438bd781524e1e56d4de579c80004789c636ea86a7b430c99fc4c9f6b8d11101",
+      "sql/pgduet.sql": "73e2f8d2997e4a7db27a9dd887eb6ba6a2be1df23562d18233537dfeb23b0263"
     },
     "tag": "postgres:16",
     "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f"
   },
   "mariadb": {
     "tool": "mariaduet",
-    "commit": "df55e48b2b095fcf12cb83694846bd585f0961cd",
+    "commit": "f76f549b18dcba74a977cce5d5aad6b0f40f4c13",
     "files": {
-      "bin/mariaduet": "68c29198f6aea3e55684d1f18033fbf719b175d61484ffb0e7b9c9992c206275"
+      "bin/mariaduet": "ee7deaa28468f94575229934aabe2aa456f83ca1eb0aa9ca9413d3aa7e74c152"
     },
     "tag": "mariadb:11.8",
     "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"
   },
   "seaweedfs": {
     "tool": "weedduet",
-    "commit": "c42bb68da90da8857d90002a63ce522b50f307fb",
+    "commit": "b9876f633fddcd1a7b0cc14e8f398e790d3e7151",
     "files": {
-      "bin/weedduet": "8895b3e984b32e100035a4a86b2034ce43207c100f3cde8a62f4ba5e886aa0d0"
+      "bin/weedduet": "d84fd5fcb31e35adc749806ea5cba60e73f44f163b062d4e93ea60b7c9716c72"
     },
     "tag": "chrislusf/seaweedfs:3.85",
     "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"
   },
   "clickhouse": {
     "tool": "clickduet",
-    "commit": "ea74d76619f019c28eba4daf55198264d9dccfc9",
+    "commit": "515fd73fd154be779436ea6cbf1814235912263c",
     "files": {
-      "bin/clickduet": "5584521041b8e6aadf28ae4daca9c6a37c4557eec15e366cecfe85f095bdfdbf"
+      "bin/clickduet": "000a820feb9917b1d0bac318f963b732c36abee0d458d760847e32f41d27b552"
     },
     "tag": "clickhouse/clickhouse-server:26.8",
     "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"
   },
   "etcd": {
     "tool": "etcdduet",
-    "commit": "77b151e038b60c02a1539777293366a5e6b48a68",
+    "commit": "ef2328af507c244946c2a7af6ac20c369984c813",
     "files": {
-      "bin/etcdduet": "31fe0e1b1cabd9a3f6daf1b93a92e4e77643d9f27b8949a99a7eb9900db57199"
+      "bin/etcdduet": "aa6cd9aeb11a0aa275ea403407642a8d4e69882a23786431b9a6e2f840230c8c"
     },
     "tag": "gcr.io/etcd-development/etcd:v3.7.4",
     "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"
