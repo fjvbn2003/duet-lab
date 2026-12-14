@@ -1,6 +1,6 @@
 # Duet Lab
 
-[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [12개 도구 비교](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
+[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [백업 두 개 비교](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko) · [12개 도구 비교](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
 
 **A에서 쓰기 성공을 확인한 직후 B를 읽었는데, 이전 값이 나온다면 어떻게 될까요?**
 
@@ -45,6 +45,19 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 | `seaweedfs` | 반대쪽 파일러에서 이전 파일을 받을 수 있습니다. | [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/test/results/operations.md) |
 | `clickhouse` | 다른 노드에서 추가한 데이터가 로컬 SELECT에 아직 보이지 않습니다. | [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) |
 | `etcd` | learner에서 직렬화 가능한 읽기를 하면 이전 값이 보일 수 있습니다. | [etcdduet](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) |
+
+## 백업에 어떤 요청이 남았을까?
+
+[두 시점의 복원 기록](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko)을
+비교해 보세요. 오류 없이 복원한 백업에서도 성공 응답을 받은 두 건이 빠질 수
+있습니다. 실험에서는 두 노드를 정리한 뒤 각 백업을 격리된 환경에서 복원합니다.
+
+```sh
+./duet-lab restore postgres --json checkpoints.json --report restore.html
+```
+
+[엔진별 복원 범위](docs/restore.ko.md)와 [macOS](examples/restores.json) 및
+[Ubuntu](examples/restores.linux.json)에서 확인한 결과를 공개합니다.
 
 ## 백업과 전송 실험
 

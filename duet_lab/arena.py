@@ -76,7 +76,9 @@ class Arena:
         self.ports = set()
         self.label = "io.github.fjvbn2003.duet-lab=" + self.prefix
         self.env = {
-            k: v for k, v in os.environ.items() if "DUET_" not in k and not k.startswith(("PG", "POSTGRES_"))
+            k: v
+            for k, v in os.environ.items()
+            if "DUET_" not in k and not k.startswith(("PG", "POSTGRES_"))
         }
         self.env.setdefault("DOCKER_CONFIG", str(Path.home() / ".docker"))
         self.env["HOME"] = str(root)
@@ -181,6 +183,17 @@ class Arena:
 
     def owns(self, info):
         name = info["Name"].lstrip("/")
+        if name in (self.name("restore"), self.name("unpack")):
+            host = info.get("HostConfig", {})
+            labels = info.get("Config", {}).get("Labels") or {}
+            key, expected = self.label.split("=", 1)
+            return (
+                labels.get(key) == expected
+                and host.get("NetworkMode") == "none"
+                and host.get("Privileged") is False
+                and not host.get("PortBindings")
+                and (name not in self.ids or self.ids[name] == info["Id"])
+            )
         allowed = {self.name(n + suffix) for n in "ab" for suffix in ("", "-keeper", "-sync")}
         if name not in allowed:
             return False
@@ -235,5 +248,6 @@ class Arena:
                 failed.append(network)
         if failed:
             raise LabError(
-                "Check Docker resources for %s. Cleanup incomplete for %s" % (self.prefix, ", ".join(failed))
+                "Check Docker resources for %s. Cleanup incomplete for %s"
+                % (self.prefix, ", ".join(failed))
             )

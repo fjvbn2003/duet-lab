@@ -176,7 +176,9 @@ class Trial:
             "-c",
             "wal_receiver_timeout=5s",
         )
-        admin = json.loads(a.docker("inspect", a.name(node)))[0]["NetworkSettings"]["Networks"][a.lan(node)]
+        admin = json.loads(a.docker("inspect", a.name(node)))[0]["NetworkSettings"]["Networks"][
+            a.lan(node)
+        ]
         prefix = "PGDUET_" + node.upper()
         a.env[prefix + "_DSN"] = "dbname=app user=postgres host=" + admin["IPAddress"]
         a.env[prefix + "_PEER_DSN"] = "dbname=app user=postgres host=%s password=%s" % (
@@ -233,7 +235,8 @@ class Trial:
                 self.cli += ["--runtime", "docker"]
             if self.engine == "mariadb":
                 self.query(
-                    "a", "CREATE DATABASE app; CREATE TABLE app.events(id int PRIMARY KEY, value varchar(8))"
+                    "a",
+                    "CREATE DATABASE app; CREATE TABLE app.events(id int PRIMARY KEY, value varchar(8))",
                 )
             if self.engine == "clickhouse":
                 self.query("a", "CREATE DATABASE app ON CLUSTER duet")
@@ -260,18 +263,21 @@ class Trial:
         }[self.engine]
         return self.a.docker("exec", self.a.name(node), *client, *command, timeout=60)
 
-    def filer(self, node, value=None):
+    def filer(self, node, value=None, *, filename="latest.txt"):
         conn = http.client.HTTPConnection("127.0.0.1", self.ports[node], timeout=10)
         try:
             if value is None:
-                conn.request("GET", "/events/latest.txt")
+                conn.request("GET", "/events/" + filename)
             else:
                 body = (
-                    '--lab\r\nContent-Disposition: form-data; name="file"; filename="latest.txt"\r\n'
+                    f'--lab\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\n'
                     "Content-Type: text/plain\r\n\r\n" + value + "\r\n--lab--\r\n"
                 )
                 conn.request(
-                    "POST", "/events/latest.txt", body, {"Content-Type": "multipart/form-data; boundary=lab"}
+                    "POST",
+                    "/events/" + filename,
+                    body,
+                    {"Content-Type": "multipart/form-data; boundary=lab"},
                 )
             response = conn.getresponse()
             data = response.read(4096)

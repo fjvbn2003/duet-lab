@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "docker": "29.1.3",
+  "drills": [
+    {
+      "observed_at": "2026-12-14T19:57:48+00:00",
+      "acknowledged": 4,
+      "partitioned": {
+        "schema": 1,
+        "pair": "valkey",
+        "window": "partitioned",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 2,
+        "nodes_disagree": 2,
+        "matched": false
+      },
+      "reconnected": {
+        "schema": 1,
+        "pair": "valkey",
+        "window": "reconnected",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 0,
+        "nodes_disagree": 0,
+        "matched": true
+      },
+      "restores": [
+        {
+          "after": 2,
+          "bytes": 201,
+          "sha256": "54616caf40ca034dd07920db2dab9027ead6c107f1ce2a19cb7ca28458f5ca2f",
+          "restore_ms": 637,
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        {
+          "after": 4,
+          "bytes": 226,
+          "sha256": "83d9c0b0dabe3885dc1df0e1bbd6d9fedd9341c4be7896e865e55686924b9c62",
+          "restore_ms": 635,
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      ],
+      "verified": true,
+      "duration_ms": 12363,
+      "engine": "valkey",
+      "source": "5a25245a04c5b4a6d4ccb8f95a2cf5172f01536e",
+      "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
+    },
+    {
+      "observed_at": "2026-12-14T19:58:00+00:00",
+      "acknowledged": 4,
+      "partitioned": {
+        "schema": 1,
+        "pair": "postgres",
+        "window": "partitioned",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 2,
+        "nodes_disagree": 2,
+        "matched": false
+      },
+      "reconnected": {
+        "schema": 1,
+        "pair": "postgres",
+        "window": "reconnected",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 0,
+        "nodes_disagree": 0,
+        "matched": true
+      },
+      "restores": [
+        {
+          "after": 2,
+          "bytes": 63336,
+          "sha256": "390688c2ae0b4713ddd5e1b1ecefc5fd02738661c3a152a3efe40d9460ac928c",
+          "restore_ms": 2031,
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        {
+          "after": 4,
+          "bytes": 63360,
+          "sha256": "5733da68b560115ece568b1a506d7df96d920e1f0ccdfbbe72131ce592f7cbab",
+          "restore_ms": 2606,
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      ],
+      "verified": true,
+      "duration_ms": 18752,
+      "engine": "postgres",
+      "source": "32561a6662a8f44648609651182602cf56a5be75",
+      "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f"
+    },
+    {
+      "observed_at": "2026-12-14T19:58:19+00:00",
+      "acknowledged": 4,
+      "partitioned": {
+        "schema": 1,
+        "pair": "mariadb",
+        "window": "partitioned",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 2,
+        "nodes_disagree": 2,
+        "matched": false
+      },
+      "reconnected": {
+        "schema": 1,
+        "pair": "mariadb",
+        "window": "reconnected",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 0,
+        "nodes_disagree": 0,
+        "matched": true
+      },
+      "restores": [
+        {
+          "after": 2,
+          "bytes": 2256,
+          "sha256": "933eba7782562cbd33c63582895e5568ba6bdb280bfc69fdf42022dc58a11c46",
+          "restore_ms": 10198,
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        {
+          "after": 4,
+          "bytes": 2276,
+          "sha256": "0749b62b5cf5eb15c9ebb8e258b2c770053d51a1e59d3b443103ac72861964d5",
+          "restore_ms": 12886,
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      ],
+      "verified": true,
+      "duration_ms": 61837,
+      "engine": "mariadb",
+      "source": "df55e48b2b095fcf12cb83694846bd585f0961cd",
+      "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"
+    },
+    {
+      "observed_at": "2026-12-14T19:59:21+00:00",
+      "acknowledged": 4,
+      "partitioned": {
+        "schema": 1,
+        "pair": "seaweedfs",
+        "window": "partitioned",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 2,
+        "nodes_disagree": 2,
+        "matched": false
+      },
+      "reconnected": {
+        "schema": 1,
+        "pair": "seaweedfs",
+        "window": "reconnected",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 0,
+        "nodes_disagree": 0,
+        "matched": true
+      },
+      "restores": [
+        {
+          "after": 2,
+          "bytes": 14,
+          "sha256": "f5e669888edd5b58e8fc8d78dd407575ba8bf96321dbba96cce1fb2e5379a80e",
+          "restore_ms": 23487,
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        {
+          "after": 4,
+          "bytes": 28,
+          "sha256": "0b9379ebfca7843457c5a088b87ded525f42258d91eda4f7af6cab2fdbf02ae4",
+          "restore_ms": 23786,
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      ],
+      "verified": true,
+      "duration_ms": 107329,
+      "engine": "seaweedfs",
+      "source": "c42bb68da90da8857d90002a63ce522b50f307fb",
+      "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"
+    },
+    {
+      "observed_at": "2026-12-14T20:01:08+00:00",
+      "acknowledged": 4,
+      "partitioned": {
+        "schema": 1,
+        "pair": "clickhouse",
+        "window": "partitioned",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 2,
+        "nodes_disagree": 2,
+        "matched": false
+      },
+      "reconnected": {
+        "schema": 1,
+        "pair": "clickhouse",
+        "window": "reconnected",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 0,
+        "nodes_disagree": 0,
+        "matched": true
+      },
+      "restores": [
+        {
+          "after": 2,
+          "bytes": 72,
+          "sha256": "6d8a02ecb9c79990fb18cc419e25ac183553fba8e1e59a0baecf44ed00ffeae3",
+          "restore_ms": 715,
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        {
+          "after": 4,
+          "bytes": 144,
+          "sha256": "d4d9f867bc760f6712558eabb47defbb6979863ab4303882714c77c790c0a55e",
+          "restore_ms": 671,
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      ],
+      "verified": true,
+      "duration_ms": 29049,
+      "engine": "clickhouse",
+      "source": "ea74d76619f019c28eba4daf55198264d9dccfc9",
+      "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"
+    },
+    {
+      "observed_at": "2026-12-14T20:01:37+00:00",
+      "acknowledged": 4,
+      "partitioned": {
+        "schema": 1,
+        "pair": "etcd",
+        "window": "partitioned",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 2,
+        "nodes_disagree": 2,
+        "matched": false
+      },
+      "reconnected": {
+        "schema": 1,
+        "pair": "etcd",
+        "window": "reconnected",
+        "a": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "b": {
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        },
+        "acknowledged": 4,
+        "exceptions": 0,
+        "nodes_disagree": 0,
+        "matched": true
+      },
+      "restores": [
+        {
+          "after": 2,
+          "bytes": 20512,
+          "sha256": "5a7424430c734a4b4a62af287da1f305e9a73b860edb7d1fbc60a86f874c003f",
+          "restore_ms": 1701,
+          "records": 2,
+          "missing": 2,
+          "extra": 0,
+          "changed": 0
+        },
+        {
+          "after": 4,
+          "bytes": 20512,
+          "sha256": "3d1af328eb7114a5ad345d38980af1f88d3eabf85af1c094aca2aae6697a6362",
+          "restore_ms": 1941,
+          "records": 4,
+          "missing": 0,
+          "extra": 0,
+          "changed": 0
+        }
+      ],
+      "verified": true,
+      "duration_ms": 19000,
+      "engine": "etcd",
+      "source": "77b151e038b60c02a1539777293366a5e6b48a68",
+      "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"
+    }
+  ]
+}

@@ -49,8 +49,18 @@ python3 examples/acknowledgements.py
 ```sh
 python3 -m duet_lab.catalog --build
 ./duet-lab replay --report docs/index.html --replace
+./duet-lab replay examples/restores.json --report docs/recovery.html --replace
 python3 -m unittest discover -s tests
 ```
 
 영어와 한국어 화면 모두 좁은 화면과 키보드로 사용해 보세요. 새 측정값을
 추가할 때는 커밋 ID와 예상한 실패, 합성 데이터로 [재현하는 방법](docs/validation.md#field-guide)을 남겨 주세요.
+
+### 복원 검사
+
+[격리 복원 실습](docs/restore.ko.md)에서 이후 요청이 빠진 이전 백업과 모든 요청을
+담은 최신 백업을 각각 확인하세요. 두 노드 정리가 끝난 뒤에만 복원 환경을 기동하세요.
+엔진 고정 버전이나 실험 내용을 바꿀 때는 macOS와 Linux에서 각각
+`./duet-lab restore all --json 새파일.json`을 실행합니다. 결과를 검토한 뒤
+`examples/restores.json`과 `examples/restores.linux.json`을 갱신하세요.
+실측값을 손으로 바꾸지 마세요.

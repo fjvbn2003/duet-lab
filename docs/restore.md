@@ -1,0 +1,86 @@
+# Can a successful restore still lose two acknowledged writes?
+
+[한국어](restore.ko.md) · [Interactive results](https://fjvbn2003.github.io/duet-lab/recovery.html) · [Duet Lab](../README.md)
+
+Yes. In this experiment, the first backup restores perfectly and is missing
+half the client's acknowledged operations. The second backup includes all
+four. Switch between them in the [recorded drill](recovery.html) or repeat
+the experiment with synthetic events.
+
+## Run on a disposable host
+
+From the repository root, use a local Docker Engine with a Unix socket on
+Linux or macOS, Python 3.9+, Bash and OpenSSL. Reserve space for the images
+and two temporary nodes. The command downloads and checks the
+[pinned tools and images](../engines.lock.json). It accepts no external DSN,
+backup path or production target. Use fresh filenames.
+
+```sh
+./duet-lab restore postgres --json pg.json --report pg.html
+./duet-lab restore all --json drills.json --report restores.html
+./duet-lab replay drills.json --report reviewed.html
+cmp restores.html reviewed.html
+```
+
+For an offline replay, use either the [macOS recording](../examples/restores.json)
+or the [Ubuntu recording](../examples/restores.linux.json).
+
+```sh
+./duet-lab replay examples/restores.linux.json --report linux.html
+```
+
+## What happens
+
+1. Start A and B and write immutable events 01 and 02 on A. Record a
+   client receipt only after the server accepts the operation. Confirm both
+   payloads on both nodes, then take a checkpoint of A.
+2. Disconnect replication. Acknowledge 03 and 04 on A, observe a failed
+   health check and compare three authenticated event exports. A has four
+   rows. B is missing the last two.
+3. Reconnect. Wait for both nodes to agree with the client. Take a second
+   checkpoint on A and run each tool's verification. Remove **both**
+   service nodes and their lab resources. A cleanup failure stops the drill.
+4. Read each checkpoint back in a separate, disposable container using
+   [Docker's none network](https://docs.docker.com/engine/network/drivers/none/).
+   Shut it down before reading the next. Check size and SHA-256 against the
+   values recorded at backup time. Compare every restored ID and payload
+   with the expected rows and the four independent receipts.
+
+No promotion or traffic change takes place. Each trial uses a single writer.
+An earlier copy can be technically valid and still require later events
+to meet a recovery objective. Exit 0 means that the **experiment** observed
+both the expected shortfall and the complete later restore. It never approves
+a production cutover.
+
+## What each backup includes
+
+| Engine argument | How the checkpoint is read back | Outside the test |
+| --- | --- | --- |
+| `postgres` | [Custom pg_dump archive](https://www.postgresql.org/docs/16/app-pgdump.html) of `app`, restored with [pg_restore](https://www.postgresql.org/docs/16/app-pgrestore.html) in a single transaction | Global roles, replication publications and subscriptions, WAL recovery |
+| `mariadb` | [mariadb-dump](https://mariadb.com/docs/server/clients-and-utilities/backup-restore-and-import-clients/mariadb-dump) of the InnoDB test database using a consistent transaction, loaded into a fresh instance | Accounts, replication state and binlog replay |
+| `valkey` | Synchronous [RDB snapshot](https://valkey.io/topics/persistence/) checked by `valkey-check-rdb` and loaded into an empty server | AOF recovery, expiry during downtime, application caches |
+| `etcd` | `etcdduet backup`, [etcdutl snapshot restore](https://etcd.io/docs/v3.7/op-guide/recovery/) and authenticated TLS reads in an isolated member | Live membership changes, revision bump and external watches |
+| `clickhouse` | [Native](https://clickhouse.com/docs/interfaces/formats/Native) rows of `app.events` loaded into a new MergeTree table using [clickhouse local](https://clickhouse.com/docs/operations/utilities/clickhouse-local) | Other tables, original DDL, Keeper state and permissions |
+| `seaweedfs` | The four possible numbered text files under `/events` and their names, copied via the [Filer API](https://github.com/seaweedfs/seaweedfs/wiki/Filer-Server-API) into a fresh filer | File metadata, volume layout, ACLs, versions and other objects |
+
+The two recordings used macOS arm64 with Docker Desktop and Ubuntu amd64
+with Docker in KubeVirt. Each recording covers six independent pairs.
+Restore time includes starting and removing the isolated container, reading
+the fixture and checking its digest. It excludes the initial pair setup and
+image downloads. A small four-event trial cannot predict service recovery
+time or maximum data loss.
+
+The [fixture](../duet_lab/events.py), [orchestration](../duet_lab/restore.py),
+[isolated readers](../duet_lab/isolated.py) and [evidence validator](../duet_lab/recovery_view.py)
+are available for review. Only counts, timings, digests and public version
+references remain after success. The replay validates the structure and
+expected outcomes. A JSON file alone cannot establish who ran the trial.
+
+## Before using this pattern in a service
+
+Set a tolerated loss and outage duration. Protect independent historical
+backups off the two hosts. Rehearse the actual schema, permissions, secrets,
+restore path and production-sized workload in a separate environment.
+Record and investigate unknown outcomes, [reconcile client receipts](reconciliation.md)
+and confirm the old writer is independently fenced. Require a named operator
+to review the differences and approve recovery before restoring traffic.

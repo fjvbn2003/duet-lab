@@ -33,6 +33,7 @@ reserved names. Keep production credentials and data off this host.
 
 ```sh
 ./duet-lab run valkey --json trial.json --report trial.html
+./duet-lab restore valkey --json checkpoints.json --report restore.html
 ```
 
 ## Safety and review
@@ -62,9 +63,20 @@ recordings, pins and generated pages agree.
 ```sh
 python3 -m duet_lab.catalog --build
 ./duet-lab replay --report docs/index.html --replace
+./duet-lab replay examples/restores.json --report docs/recovery.html --replace
 python3 -m unittest discover -s tests
 ```
 
 Try the English and Korean pages on a narrow screen and with just the
 keyboard. For new measurements, include the source ID, expected failure
 and a [reproducible drill](docs/validation.md#field-guide) with synthetic data.
+
+### Check a restore
+
+[Run a restore drill](docs/restore.md). Test both a valid earlier backup that
+omits later acknowledgements and a complete later backup. Start the restore
+only after cleanup of the pair. For changes to engine pins or the recorded
+experiment, regenerate both `examples/restores.json` on macOS and
+`examples/restores.linux.json` on Linux using `./duet-lab restore all`
+with `--json` and a new file path. Review the results before updating the
+fixtures. Never edit observed values by hand.

@@ -93,8 +93,15 @@ def validate(data):
 
 
 def render(data):
-    validate(data)
-    template = (ROOT / "duet_lab" / "replay.html").read_text(encoding="utf-8")
+    if isinstance(data, dict) and "drills" in data:
+        from .recovery_view import validate_drills
+
+        validate_drills(data)
+        name = "recovery.html"
+    else:
+        validate(data)
+        name = "replay.html"
+    template = (ROOT / "duet_lab" / name).read_text(encoding="utf-8")
     return template.replace("@@RECORDING@@", json.dumps(data, allow_nan=False).replace("<", "\\u003c"))
 
 

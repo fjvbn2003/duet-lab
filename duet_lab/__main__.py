@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import collect, ledger
+from . import collect, ledger, restore
 from .arena import Arena, LabError, preflight, run
 from .protocol import TOOLS
 from .report import ROOT, publish, read_recording, render, validate
@@ -15,9 +15,10 @@ from .sources import load_source, read_pins
 from .trials import Trial
 
 
-def exercise(engines, source):
+def exercise(engines, source, *, recovery=False):
     pins = read_pins(ROOT / "engines.lock.json")
-    results = {"schema": 1, "docker": preflight(), "runs": []}
+    group = "drills" if recovery else "runs"
+    results = {"schema": 1, "docker": preflight(), group: []}
     for engine in engines:
         pin = pins[engine]
         print("Starting %s with %s" % (engine, pin["tag"]), flush=True)
@@ -27,15 +28,23 @@ def exercise(engines, source):
             if run(["docker", "image", "inspect", pin["image"]], accept=(0, 1)).returncode:
                 print("  Pulling the pinned image", flush=True)
                 run(["docker", "pull", pin["image"]], purpose="docker pull " + pin["tag"], timeout=600)
-            with Arena(root, engine) as arena:
-                print("  Disposable Docker resources named %s-*" % arena.prefix, flush=True)
-                trial = Trial(arena, binary, pin["image"])
-                trial.start()
-                result = trial.exercise()
+            if recovery:
+                result = restore.drill(root, engine, binary, pin["image"])
+            else:
+                with Arena(root, engine) as arena:
+                    print("  Disposable Docker resources named %s-*" % arena.prefix, flush=True)
+                    trial = Trial(arena, binary, pin["image"])
+                    trial.start()
+                    result = trial.exercise()
             result.update(engine=engine, source="local" if source else pin["commit"], image=pin["image"])
-            results["runs"].append(result)
+            results[group].append(result)
             print("  %s verify passed. Test resources removed." % pin["tool"], flush=True)
-    validate(results)
+    if recovery:
+        from .recovery_view import validate_drills
+
+        validate_drills(results)
+    else:
+        validate(results)
     return results
 
 
@@ -53,11 +62,22 @@ def main():
         help="development only, execute trusted local DIR/<tool>/bin/<tool> without digest checks",
     )
     live.add_argument("--json", type=Path, metavar="FILE", help="also save machine-readable evidence")
-    offline = sub.add_parser("replay", help="render recorded evidence without Docker or a network connection")
+    offline = sub.add_parser(
+        "replay", help="render recorded evidence without Docker or a network connection"
+    )
     offline.add_argument("recording", type=Path, nargs="?", default=ROOT / "examples" / "results.json")
     for child in (live, offline):
         child.add_argument("--report", type=Path, metavar="FILE", help="write a standalone HTML replay")
         child.add_argument("--replace", action="store_true", help="allow replacement of output files")
+    recovery = sub.add_parser(
+        "restore",
+        help="restore two checkpoints of a disposable pair in isolation",
+        description="Restore synthetic data from a disposable pair after removing both live nodes.",
+    )
+    recovery.add_argument("engine", choices=[*TOOLS, "all"])
+    recovery.add_argument("--json", type=Path, metavar="FILE", help="new file for the evidence")
+    recovery.add_argument("--report", type=Path, metavar="FILE", help="write a standalone restore replay")
+    recovery.set_defaults(source_dir=None, replace=False)
     collect.options(sub)
     ledger.options(sub)
     args = parser.parse_args()
@@ -76,9 +96,13 @@ def main():
         if not path.parent.is_dir() or path.is_dir():
             parser.error("choose a file in an existing output directory")
         if (path.is_symlink() or path.exists()) and not args.replace:
-            parser.error("output %s exists. Choose a new path or use --replace" % path)
-    if args.action == "run":
-        data = exercise(TOOLS if args.engine == "all" else [args.engine], args.source_dir)
+            parser.error("output %s exists. Choose a new path" % path)
+    if args.action in ("run", "restore"):
+        data = exercise(
+            TOOLS if args.engine == "all" else [args.engine],
+            args.source_dir,
+            recovery=args.action == "restore",
+        )
         if args.json:
             publish(args.json, json.dumps(data, indent=2) + "\n", args.replace)
             print("Saved %s" % args.json)

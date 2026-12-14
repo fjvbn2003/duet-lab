@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   offline:
-    name: Replay and collector on ${{ matrix.os }}
+    name: Replays, reconciliation and collector on ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -30,6 +30,8 @@ jobs:
       - run: |
           ./duet-lab replay --report "$RUNNER_TEMP/replay.html"
           cmp docs/index.html "$RUNNER_TEMP/replay.html"
+          ./duet-lab replay examples/restores.json --report "$RUNNER_TEMP/recovery.html"
+          cmp docs/recovery.html "$RUNNER_TEMP/recovery.html"
       - name: Check alert behavior with promtool
         if: runner.os == 'Linux'
         run: |
@@ -55,3 +57,10 @@ jobs:
           ./duet-lab run "$ENGINE" --json "$RUNNER_TEMP/test.json" --report "$RUNNER_TEMP/live.html"
           ./duet-lab replay "$RUNNER_TEMP/test.json" --report "$RUNNER_TEMP/replay.html"
           cmp "$RUNNER_TEMP/live.html" "$RUNNER_TEMP/replay.html"
+      - name: Restore both checkpoints in isolation and verify client receipts
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          ./duet-lab restore "$ENGINE" --json "$RUNNER_TEMP/restores.json" --report "$RUNNER_TEMP/recovered.html"
+          ./duet-lab replay "$RUNNER_TEMP/restores.json" --report "$RUNNER_TEMP/review.html"
+          cmp "$RUNNER_TEMP/recovered.html" "$RUNNER_TEMP/review.html"

@@ -1,6 +1,6 @@
 # Duet Lab
 
-[한국어](README.ko.md) · [Interactive replay](https://fjvbn2003.github.io/duet-lab/) · [Compare 12 tools](https://fjvbn2003.github.io/duet-lab/tools.html) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
+[한국어](README.ko.md) · [Interactive replay](https://fjvbn2003.github.io/duet-lab/) · [Restore two backups](https://fjvbn2003.github.io/duet-lab/recovery.html) · [Compare 12 tools](https://fjvbn2003.github.io/duet-lab/tools.html) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
 
 **If a client gets an OK from A and immediately reads B, can it see the old value?**
 
@@ -47,6 +47,19 @@ before executing. Use a fresh output name, or opt into replacement with `--repla
 | `seaweedfs` | The second filer can serve the older file | [weedduet](https://github.com/fjvbn2003/weedduet) · [trial](https://github.com/fjvbn2003/weedduet/blob/main/test/results/operations.md) |
 | `clickhouse` | A local SELECT can miss a replicated part | [clickduet](https://github.com/fjvbn2003/clickduet) · [trial](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) |
 | `etcd` | A serializable learner read can be stale | [etcdduet](https://github.com/fjvbn2003/etcdduet) · [trial](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) |
+
+## Which writes survived?
+
+[Compare two real restores](https://fjvbn2003.github.io/duet-lab/recovery.html).
+A backup can restore without error and still omit two acknowledged writes.
+The lab removes both nodes before loading each checkpoint in isolation.
+
+```sh
+./duet-lab restore postgres --json checkpoints.json --report restore.html
+```
+
+[Read the scope of each backup](docs/restore.md) and compare
+[macOS](examples/restores.json) with [Ubuntu](examples/restores.linux.json).
 
 ## Backup and transfer drills
 

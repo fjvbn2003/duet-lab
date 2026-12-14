@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Duet Lab · Which writes survived?</title>
+<meta name="description" content="Compare two real restores of four synthetic events. Find the operations that arrived after the first backup in six database and storage engines.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme:light;
+  --ink:#122946; --blue:#154fc5; --paper:#f5f8fd; --muted:#4d627c; --line:#cedaeb;
+  --green:#76f2cc; --orange:#ffb48c;
+  font:16px/1.52 "Avenir Next","Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+  color:var(--ink); background:var(--paper);font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,figure,dd,dl,ol,ul,pre {margin:0}
+button,a {color:inherit;font:inherit}
+button,summary {cursor:pointer}
+button {padding:0;border:0;min-height:44px;background:none}
+button:hover,a:hover,summary:hover {color:var(--blue)}
+button:focus-visible,a:focus-visible,summary:focus-visible,pre:focus-visible {
+  outline:3px solid #de640b; outline-offset:4px;
+}
+:lang(ko) {word-break:keep-all}
+:lang(ko) h1 {font-size:clamp(30px,4.2vw,49px)}
+[hidden] {display:none!important}
+header {background:white;border-bottom:1px solid var(--line)}
+.top,main {width:min(1060px,90%);margin:auto}
+.top,.brand,.menu,nav,figcaption,.links,.heading,.launch,.evidence,.result {display:flex;align-items:center}
+.top,.heading,.launch {justify-content:space-between}
+.top {min-height:72px;gap:15px}
+.brand {gap:12px;text-decoration:none;font-size:24px;font-weight:700;letter-spacing:-1px;white-space:nowrap}
+.brand svg {width:40px}
+.menu,.links {gap:22px;font-size:15px;font-weight:600}
+.menu a,.links a {text-decoration:none}
+.menu a,.menu button,.links a {display:inline-flex;align-items:center;min-height:44px}
+.links a {color:var(--blue)}
+.links a:hover,.menu a:hover {text-decoration:underline}
+.heading {margin:32px 0 19px;gap:18px}
+h1 {font-size:clamp(37px,4.6vw,56px);line-height:1.12;letter-spacing:-.038em}
+.heading p {text-wrap:balance;margin-top:10px;color:var(--muted);font-size:17px}
+nav {column-gap:26px;flex-wrap:wrap}
+nav button {position:relative;min-height:52px;font-weight:650;font-size:17px;color:var(--muted)}
+nav button[aria-pressed=true] {color:var(--blue)}
+nav button[aria-pressed=true]::after {content:"";position:absolute;inset:auto 0 -1px;height:4px;background:currentColor;border-radius:4px;z-index:1}
+figure {background:white;border-radius:0 22px 22px 22px;overflow:hidden;border:1px solid var(--line)}
+.board {
+  --accent:var(--orange);--field:#122947;--faint:#bed1e9;
+  display:grid;grid-template-columns:minmax(195px,1fr) 2.3fr;gap:5%;align-items:center;
+  padding:36px 5%;background-color:var(--field);color:white;
+  background-image:radial-gradient(#ffffff1b 1px,transparent 1px);background-size:20px 20px;
+}
+.board[data-complete=true] {--accent:var(--green)}
+.score {border-right:1px solid #526a87;display:grid;gap:9px;padding:6px 18px 4px 0}
+.score h2 {font-size:16px;font-weight:500;color:var(--faint)}
+.result {gap:.12em;line-height:1.04;font-weight:700;font-size:clamp(52px,6vw,78px);letter-spacing:-.04em}
+.result b {color:var(--accent)}
+.result span {color:#a6b7cf;font-weight:400;font-size:.78em}
+.score p {color:var(--accent);font-size:18px;font-weight:650}
+.matrix {display:grid;grid-template-columns:minmax(94px,1.15fr) repeat(4,1fr);gap:20px 12px;align-items:center;text-align:center}
+.matrix h3 {text-align:left;font-size:15px;line-height:1.35;color:var(--faint);font-weight:600}
+.tile {position:relative;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 4px;
+       border-radius:10px; background:#d6e7ff;color:#122947;box-shadow:0 4px 0 #789ddb;
+       font:600 16px/1.2 ui-monospace,Menlo,Consolas,monospace}
+.tile svg {width:20px;height:20px}
+.tile[data-state=ok] {background:var(--green);box-shadow:0 4px 0 #379b89}
+.tile[data-state=missing] {box-shadow:none;background:#422e34;color:#ffceae;outline:2px dashed var(--orange);outline-offset:-2px}
+.tile[data-state=receipt]::after {content:"";width:1px;height:21px;position:absolute;top:100%;left:50%;background:#789ddb}
+figcaption {gap:20px;justify-content:space-between;padding:17px 5%;min-height:88px}
+figcaption h2 {font-size:18px;letter-spacing:-.015em}
+.switch {display:flex;gap:6px;background:var(--paper);border:1px solid var(--line);padding:4px;border-radius:14px}
+.switch button {padding:8px 20px;min-height:44px;font-weight:650;color:var(--muted);border-radius:10px}
+.switch button:hover {background:#e2ebfa;color:var(--blue)}
+.switch button[aria-pressed=true] {background:var(--blue);color:white}
+.detail {display:grid;grid-template-columns:1.12fr 1fr;gap:5%;padding:24px 0}
+.detail h2 {font-size:23px;letter-spacing:-.025em;line-height:1.35}
+.detail p {color:var(--muted);margin-top:9px}
+dl {font-size:15px}
+dl div {display:flex;gap:16px;align-items:baseline;justify-content:space-between;padding:5px 0}
+dl div+div {border-top:1px solid var(--line)}
+dt {color:var(--muted)}
+dd {font-weight:650;text-align:right}
+.launch {background:white;border:1px solid var(--line);border-radius:14px;padding:12px 18px;gap:16px}
+code,pre {font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.launch a {white-space:nowrap;text-decoration:none;color:var(--blue);font-weight:650;display:inline-flex;align-items:center;min-height:44px}
+.launch a:hover {text-decoration:underline}
+details {margin-top:12px;border-bottom:1px solid var(--line)}
+summary {font-weight:650;padding:13px 0}
+details p,footer {color:var(--muted);font-size:14px}
+.evidence,.links {flex-wrap:wrap;gap:5px 24px;margin-top:10px}
+.evidence a {color:var(--blue);padding:10px 0;font-weight:600;overflow-wrap:anywhere}
+pre {background:white;white-space:pre-wrap;border-radius:14px;padding:16px;max-height:290px;overflow-y:auto;margin:10px 0 18px}
+footer {margin:6px 0 26px}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:820px) {
+  .board {gap:3%;grid-template-columns:1fr 2.5fr;padding:28px 4%}
+  .matrix {gap:17px 8px}
+  .tile {font-size:14px;gap:4px}
+  .tile svg {width:17px}
+  .detail {gap:20px;grid-template-columns:1fr 1fr}
+  nav {gap:0 20px}
+  .menu {gap:16px}
+  .heading {margin-top:25px}
+  .switch button {font-size:15px;padding:8px 12px}
+  .score p {font-size:16px}
+}
+@media(max-width:700px) {
+  .top,main {width:92%}
+  .top {gap:4px;min-height:60px;flex-wrap:wrap}
+  .brand {font-size:20px;gap:6px}
+  .brand svg {width:31px}
+  .menu {font-size:14px;gap:14px}
+  .board {display:flex;flex-direction:column;align-items:stretch;gap:21px;padding:19px 5% 25px}
+  .score {display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-items:center;
+          padding:0 0 16px;border:0;border-bottom:1px solid #526a87;gap:2px 14px}
+  .score h2 {font-size:14px}
+  .score p {font-size:17px}
+  .result {grid-row:1/3;grid-column:2;font-size:45px}
+  .matrix {grid-template-columns:minmax(70px,1.1fr) repeat(4,1fr);gap:16px 9px}
+  .matrix h3 {font-size:13px}
+  .tile {padding:11px 1px}
+  .tile[data-state=receipt]::after {height:16px}
+  figcaption {display:block;padding:14px 4%}
+  figcaption h2 {font-size:16px;margin-bottom:8px}
+  .switch button {flex:1;padding:6px 5px}
+  nav {display:grid;grid-template-columns:repeat(3,auto);gap:0 12px}
+  nav button {font-size:15px;min-height:46px;text-align:center}
+  nav button[aria-pressed=true]::after {bottom:0;height:3px}
+  figure {border-radius:17px}
+  .heading {margin:24px 0 14px}
+  .heading p {font-size:16px}
+  .detail {grid-template-columns:1fr;gap:12px;padding:18px 0}
+  .detail h2 {font-size:21px}
+  .launch {display:block;padding:14px 14px 4px}
+  .launch a {display:flex}
+  .links {gap:0 15px}
+  .links a {font-size:14px}
+}
+@media(max-width:490px) {
+  h1 {font-size:clamp(28px,7.8vw,37px)}
+  :lang(ko) h1 {font-size:clamp(26px,6.9vw,34px)}
+  .matrix {gap:16px 6px;grid-template-columns:65px repeat(4,minmax(0,1fr))}
+  .tile {flex-direction:column;padding:7px 0;gap:4px;font-size:13px;border-radius:8px}
+  .detail p {font-size:15px}
+  .menu {gap:12px}
+  .menu #partition {display:none}
+  .switch button {font-size:14px}
+  .heading p {font-size:15px;margin-top:6px}
+  nav {column-gap:5px}
+  nav button {font-size:14px}
+  dl {font-size:14px}
+  .result {font-size:39px}
+  .links {gap:0 12px}
+}
+@media(max-width:370px) {
+  .matrix {grid-template-columns:61px repeat(4,minmax(0,1fr))}
+  .score p {font-size:15px}
+  .board {padding-inline:4%}
+  .switch button {font-size:13px}
+  nav button {font-size:13px}
+}
+@media(forced-colors:active){
+  button[aria-pressed=true],.tile {border:2px solid}
+  .tile[data-state=missing]{outline-style:dashed}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <a class="brand" href="https://github.com/fjvbn2003/duet-lab"><svg aria-hidden="true" viewBox="0 0 44 36">
+  <path d="M4 5h9C29 5 27 31 40 31M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+ </svg>Duet Lab</a>
+ <div class="menu">
+  <a id="partition"></a>
+  <a id="catalog"></a>
+  <button id="language" type="button" lang="ko">한국어</button>
+ </div>
+</div></header>
+<main>
+ <div class="heading">
+  <div><h1 id="headline">Which writes survived?</h1><p id="subtitle"></p></div>
+ </div>
+ <nav id="engines" aria-label="Engine"></nav>
+ <figure>
+  <div class="board" id="board">
+   <div class="score" aria-live="polite" aria-atomic="true">
+    <h2 id="counter"></h2>
+    <div class="result" aria-hidden="true"><b id="found"></b><span>/</span><strong id="received"></strong></div>
+    <p id="finding"></p><span class="sr-only" id="summary"></span>
+   </div>
+   <div class="matrix" id="rows"></div>
+  </div>
+  <figcaption>
+   <h2 id="choose"></h2>
+   <div class="switch" role="group" aria-labelledby="choose">
+    <button type="button" id="old"></button>
+    <button type="button" id="fresh"></button>
+   </div>
+  </figcaption>
+ </figure>
+ <section class="detail" aria-labelledby="reason">
+  <div><h2 id="reason"></h2><p id="explain"></p></div>
+  <dl id="details"></dl>
+ </section>
+ <div class="launch">
+  <code id="command"></code>
+  <a id="run"></a>
+ </div>
+ <details>
+   <summary id="expand"></summary>
+   <p id="about"></p>
+   <div class="evidence">
+    <a id="source"></a>
+    <a id="download" download="duet-restores.json"></a>
+   </div>
+   <pre id="json" tabindex="0"></pre>
+ </details>
+ <div class="links"><a id="ledger"></a><a id="network"></a><a id="tool"></a></div>
+ <footer id="limits"></footer>
+ <noscript>Enable JavaScript to explore this local recording. 이 기록을 보려면 자바스크립트를 켜세요.</noscript>
+</main>
+<script id="recording" type="application/json">{"schema": 1, "docker": "29.7.2", "drills": [{"observed_at": "2026-12-14T19:57:09+00:00", "acknowledged": 4, "partitioned": {"schema": 1, "pair": "valkey", "window": "partitioned", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 2, "missing": 2, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 2, "nodes_disagree": 2, "matched": false}, "reconnected": {"schema": 1, "pair": "valkey", "window": "reconnected", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 0, "nodes_disagree": 0, "matched": true}, "restores": [{"after": 2, "bytes": 201, "sha256": "2b22054054517fdfde20a67684d078cc2c7038310f8960774d9409b55e20e9a6", "restore_ms": 485, "records": 2, "missing": 2, "extra": 0, "changed": 0}, {"after": 4, "bytes": 226, "sha256": "5307a5306bc6a0771f3a46c12485bb3bfe3324487216f71138c59bb1372be631", "restore_ms": 536, "records": 4, "missing": 0, "extra": 0, "changed": 0}], "verified": true, "duration_ms": 12526, "engine": "valkey", "source": "5a25245a04c5b4a6d4ccb8f95a2cf5172f01536e", "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"}, {"observed_at": "2026-12-14T19:57:22+00:00", "acknowledged": 4, "partitioned": {"schema": 1, "pair": "postgres", "window": "partitioned", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 2, "missing": 2, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 2, "nodes_disagree": 2, "matched": false}, "reconnected": {"schema": 1, "pair": "postgres", "window": "reconnected", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 0, "nodes_disagree": 0, "matched": true}, "restores": [{"after": 2, "bytes": 63336, "sha256": "adc5ae0e14c3b76e3eefe8681f7222c1b6daceebdfff632afce5014ce25f5451", "restore_ms": 1819, "records": 2, "missing": 2, "extra": 0, "changed": 0}, {"after": 4, "bytes": 63357, "sha256": "f35bc86391211fc7cf64e9640dfbf08316aaad2e2db0477438266a6458ba97e9", "restore_ms": 1879, "records": 4, "missing": 0, "extra": 0, "changed": 0}], "verified": true, "duration_ms": 22748, "engine": "postgres", "source": "32561a6662a8f44648609651182602cf56a5be75", "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f"}, {"observed_at": "2026-12-14T19:57:45+00:00", "acknowledged": 4, "partitioned": {"schema": 1, "pair": "mariadb", "window": "partitioned", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 2, "missing": 2, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 2, "nodes_disagree": 2, "matched": false}, "reconnected": {"schema": 1, "pair": "mariadb", "window": "reconnected", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 0, "nodes_disagree": 0, "matched": true}, "restores": [{"after": 2, "bytes": 2257, "sha256": "e852cc1eeaf1775ad402e4f9a0d7f88486d7f19d894f3a7a90058316a7b9fc31", "restore_ms": 6254, "records": 2, "missing": 2, "extra": 0, "changed": 0}, {"after": 4, "bytes": 2277, "sha256": "e7edd6324aa754f837d87171967fd36b58ea7764496033c5a5b1e009dd2b2d1c", "restore_ms": 5746, "records": 4, "missing": 0, "extra": 0, "changed": 0}], "verified": true, "duration_ms": 30574, "engine": "mariadb", "source": "df55e48b2b095fcf12cb83694846bd585f0961cd", "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"}, {"observed_at": "2026-12-14T19:58:16+00:00", "acknowledged": 4, "partitioned": {"schema": 1, "pair": "seaweedfs", "window": "partitioned", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 2, "missing": 2, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 2, "nodes_disagree": 2, "matched": false}, "reconnected": {"schema": 1, "pair": "seaweedfs", "window": "reconnected", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 0, "nodes_disagree": 0, "matched": true}, "restores": [{"after": 2, "bytes": 14, "sha256": "f5e669888edd5b58e8fc8d78dd407575ba8bf96321dbba96cce1fb2e5379a80e", "restore_ms": 23280, "records": 2, "missing": 2, "extra": 0, "changed": 0}, {"after": 4, "bytes": 28, "sha256": "0b9379ebfca7843457c5a088b87ded525f42258d91eda4f7af6cab2fdbf02ae4", "restore_ms": 23487, "records": 4, "missing": 0, "extra": 0, "changed": 0}], "verified": true, "duration_ms": 97896, "engine": "seaweedfs", "source": "c42bb68da90da8857d90002a63ce522b50f307fb", "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"}, {"observed_at": "2026-12-14T19:59:54+00:00", "acknowledged": 4, "partitioned": {"schema": 1, "pair": "clickhouse", "window": "partitioned", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 2, "missing": 2, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 2, "nodes_disagree": 2, "matched": false}, "reconnected": {"schema": 1, "pair": "clickhouse", "window": "reconnected", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 0, "nodes_disagree": 0, "matched": true}, "restores": [{"after": 2, "bytes": 72, "sha256": "6d8a02ecb9c79990fb18cc419e25ac183553fba8e1e59a0baecf44ed00ffeae3", "restore_ms": 482, "records": 2, "missing": 2, "extra": 0, "changed": 0}, {"after": 4, "bytes": 144, "sha256": "d4d9f867bc760f6712558eabb47defbb6979863ab4303882714c77c790c0a55e", "restore_ms": 488, "records": 4, "missing": 0, "extra": 0, "changed": 0}], "verified": true, "duration_ms": 28314, "engine": "clickhouse", "source": "ea74d76619f019c28eba4daf55198264d9dccfc9", "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"}, {"observed_at": "2026-12-14T20:00:23+00:00", "acknowledged": 4, "partitioned": {"schema": 1, "pair": "etcd", "window": "partitioned", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 2, "missing": 2, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 2, "nodes_disagree": 2, "matched": false}, "reconnected": {"schema": 1, "pair": "etcd", "window": "reconnected", "a": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "b": {"records": 4, "missing": 0, "extra": 0, "changed": 0}, "acknowledged": 4, "exceptions": 0, "nodes_disagree": 0, "matched": true}, "restores": [{"after": 2, "bytes": 20512, "sha256": "9c82c8670125ed89fcfbc850f406905b0eae13665083147415d39d09fab69d97", "restore_ms": 1690, "records": 2, "missing": 2, "extra": 0, "changed": 0}, {"after": 4, "bytes": 20512, "sha256": "37648fb5c10c3e8abe4380d667ba2d40da8391ea0a152d854df382e23569ffd2", "restore_ms": 965, "records": 4, "missing": 0, "extra": 0, "changed": 0}], "verified": true, "duration_ms": 15693, "engine": "etcd", "source": "77b151e038b60c02a1539777293366a5e6b48a68", "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"}]}</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const set = (id,text) => {el(id).textContent=text;};
+const data=JSON.parse(el("recording").textContent);
+const drills=data.drills;
+const engines={
+ valkey:["Valkey","valkeyduet","RDB","RDB"],
+ postgres:["PostgreSQL","pgduet","pg_dump · app","pg_dump · app"],
+ mariadb:["MariaDB","mariaduet","SQL · app","SQL · app"],
+ seaweedfs:["SeaweedFS","weedduet","Filer paths and files","Filer 경로와 파일"],
+ clickhouse:["ClickHouse","clickduet","Native · one table","Native · 테이블 1개"],
+ etcd:["etcd","etcdduet","etcd snapshot","etcd 스냅샷"]
+};
+const base="https://github.com/fjvbn2003/";
+const pages="https://fjvbn2003.github.io/duet-lab/";
+const params=new URLSearchParams(location.search);
+let index=Math.max(0,drills.findIndex(item=>item.engine===params.get("engine")));
+let checkpoint=params.get("after")==="4"?1:0;
+let ko=params.get("lang")==="ko";
+const t=(en,kr)=>ko?kr:en;
+const link=(id,label,url)=>{set(id,label);el(id).href=url;};
+function node(tag,text) {
+ const child=document.createElement(tag);
+ if (text!==undefined) child.textContent=text;
+ return child;
+}
+function cell(id,state) {
+ const box=node("div");
+ box.className="tile";
+ box.dataset.state=state;
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 24 24");
+ svg.setAttribute("aria-hidden","true");
+ const path=document.createElementNS(svg.namespaceURI,"path");
+ path.setAttribute("fill","none");
+ path.setAttribute("stroke","currentColor");
+ path.setAttribute("stroke-width",state==="receipt"?"1.9":"2.6");
+ path.setAttribute("stroke-linecap","round");
+ path.setAttribute("stroke-linejoin","round");
+ path.setAttribute("d",{
+   receipt:"M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h4",
+   ok:"M4 12l5 5L20 6",
+   missing:"M6 6l12 12M6 18L18 6"
+ }[state]);
+ svg.append(path);
+ const label=node("span",{
+   receipt:t("Acknowledged","승인됨"),ok:t("Restored","복원됨"),missing:t("Missing","누락됨")
+ }[state]);
+ label.className="sr-only";
+ box.append(svg,node("span",String(id).padStart(2,"0")),label);
+ return box;
+}
+function row(label,value) {
+ const line=node("div");
+ line.append(node("dt",label),node("dd",value));
+ el("details").append(line);
+}
+function draw() {
+ const current=drills[index];
+ const [name,repo,enFormat,krFormat]=engines[current.engine];
+ const copy=current.restores[checkpoint];
+ const full=copy.missing===0;
+ const lang=ko?"ko":"en";
+ const doc=ko?".ko.md":".md";
+ const path=base+"duet-lab/blob/main/docs/";
+ const q="?engine="+current.engine+"&lang="+lang;
+ document.documentElement.lang=lang;
+ el("language").lang=ko?"en":"ko";
+ set("language",t("한국어","English"));
+ const title=t("Which writes survived?","백업에 어떤 요청이 남았을까?");
+ set("headline",title);
+ document.title=name+" · "+title+" · Duet Lab";
+ set("subtitle",t("Four acknowledged writes. Two backups. Switch between the recorded restores.",
+ "성공 응답을 받은 요청 네 건을 두 시점의 백업에서 확인해 보세요."));
+ link("partition",t("Link failure","연결 단절"),pages+q+"&step=1");
+ link("catalog",t("12 tools","도구 12개"),pages+"tools.html?tool="+repo+"&lang="+lang);
+ el("engines").setAttribute("aria-label",t("Engine","엔진"));
+ [...el("engines").children].forEach((button,i)=>button.setAttribute("aria-pressed",i===index));
+ el("board").dataset.complete=String(full);
+ set("counter",t("Recovered writes","복원된 요청"));
+ set("found",copy.records);
+ set("received",current.acknowledged);
+ set("finding",full?t("All four match","네 건 모두 일치"):t("Two missing","두 건 누락"));
+ set("summary",t(name+" restored "+copy.records+" of 4.",name+" 요청 4건 중 "+copy.records+"건 복원."));
+ const rows=el("rows");
+ rows.replaceChildren(node("h3",t("Client log","성공 응답")));
+ for (let i=1;i<=current.acknowledged;i++) rows.append(cell(i,"receipt"));
+ rows.append(node("h3",t("Restored","복원 결과")));
+ for (let i=1;i<=current.acknowledged;i++) rows.append(cell(i,i<=copy.records?"ok":"missing"));
+ set("choose",t("Choose a backup","백업 시점 선택"));
+ set("old",t("After write 2","두 번째 요청 직후"));
+ set("fresh",t("After write 4","네 번째 요청 반영 후"));
+ el("old").setAttribute("aria-pressed",!full);
+ el("fresh").setAttribute("aria-pressed",full);
+ set("reason",full?t("All four writes survived","다시 연결한 뒤 네 건이 모두 담겼습니다"):
+                    t("The backup predates two writes","백업 이후에 두 건이 처리됐습니다"));
+ set("explain",full?
+   t("B caught up after reconnection. We took another backup of A, removed both nodes and checked each restored ID and value against the client log.",
+     "재연결 후 B가 따라온 것을 확인하고 A를 다시 백업했습니다. 두 노드를 정리한 뒤 복원한 요청 ID와 값을 클라이언트 기록과 대조했습니다."):
+   t("A acknowledged 03 and 04 while B was cut off. The earlier backup restored successfully. It could only contain 01 and 02.",
+     "연결이 끊긴 동안 A는 03과 04에 성공 응답을 보냈습니다. 첫 백업은 정상적으로 복원됐지만, 백업 당시의 01과 02만 남아 있었습니다."));
+ el("details").replaceChildren();
+ row(t("Restored from","복원 대상"),t(enFormat,krFormat));
+ row(t("Backup size","백업 크기"),copy.bytes.toLocaleString(lang)+t(" bytes","바이트"));
+ row(t("Isolated restore","격리 복원 시간"),copy.restore_ms.toLocaleString(lang)+" ms");
+ row(t("Changed values","내용이 다른 요청"),copy.changed);
+ set("command","./duet-lab restore "+current.engine+" --report restore.html");
+ link("run",t("Run this drill ↗","실습 방법 ↗"),path+"restore"+doc);
+ set("expand",t("View measurements and backup hashes","측정 기록과 백업 해시 보기"));
+ set("about",t("Run started ","실험 시작 시각 ")+current.observed_at+" · Docker "+data.docker);
+ link("source",repo+" · "+current.source.slice(0,8)+" ↗",base+repo+"/tree/"+current.source);
+ set("download",t("Download all results (JSON)","전체 결과 내려받기 (JSON)"));
+ set("json",JSON.stringify(current,null,2));
+ link("ledger",t("Compare your own receipts ↗","직접 대조하기 ↗"),path+"reconciliation"+doc);
+ link("network",t("Replay the broken link ↗","연결 단절 실험 ↗"),pages+q+"&step=1");
+ link("tool",repo+" ↗",base+repo+(ko?"/blob/main/README.ko.md":""));
+ set("limits",t("Recorded with synthetic data in Docker. Restore times include starting and removing the isolated containers. This test cannot guarantee a recovery time or authorize a promotion.",
+ "Docker에서 합성 데이터를 사용한 실험입니다. 시간에는 격리 컨테이너 시작과 정리가 포함됩니다. 실제 복구 시간을 보장하거나 승격을 승인하는 검사가 아닙니다."));
+ if (location.protocol==="https:"||location.protocol==="http:") {
+   history.replaceState(null,"",q+"&after="+copy.after);
+ }
+}
+drills.forEach(({engine},i)=>{
+ const button=node("button",engines[engine][0]);
+ button.type="button";
+ button.onclick=()=>{index=i;draw();};
+ el("engines").append(button);
+});
+el("language").onclick=()=>{ko=!ko;draw();};
+el("old").onclick=()=>{checkpoint=0;draw();};
+el("fresh").onclick=()=>{checkpoint=1;draw();};
+el("download").href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
+draw();
+</script>
+</body>
+</html>
