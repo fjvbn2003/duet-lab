@@ -126,3 +126,95 @@ class Collector(unittest.TestCase):
         check["reasons"] = ["a_private_path"]
         self.assertEqual(self.collect("print(%r)\nraise SystemExit(1)" % json.dumps(check)).returncode, 2)
         self.assertNotIn("a_private_path", self.dest.read_text())
+
+    def test_transfer_reports_have_strict_counts_and_endpoint_labels(self):
+        cases = [
+            (
+                "gitduet",
+                "source_refs missing_refs retained_refs different_refs",
+                "different_refs",
+                "different_refs",
+            ),
+            ("ociduet", "manifests blobs total_bytes missing_objects", "missing_objects", "missing_objects"),
+            (
+                "couchduet",
+                "source_docs target_docs attachments tombstones body_bytes conflicts pending_docs retained_docs",
+                "pending_changes",
+                "pending_docs",
+            ),
+            (
+                "s3duet",
+                "source_objects target_objects source_bytes retained_objects pending_objects conflicting_objects",
+                "conflicting_objects",
+                "conflicting_objects",
+            ),
+            (
+                "natsduet",
+                "source_messages target_messages source_bytes pending_messages",
+                "pending_messages",
+                "pending_messages",
+            ),
+        ]
+        for tool, fields, reason, drift in cases:
+            with self.subTest(tool=tool):
+                self.cli = self.base / tool
+                self.dest = self.base / ("duet_" + tool + "_west.prom")
+                payload = dict(
+                    schema=1,
+                    tool=tool,
+                    healthy=True,
+                    nodes={"a": True, "b": True},
+                    reasons=[],
+                    metrics=dict.fromkeys(fields.split(), 0),
+                )
+
+                def probe(rc, payload=payload):
+                    return self.collect("print(%r)\nraise SystemExit(%d)" % (json.dumps(payload), rc))
+
+                p = probe(0)
+                self.assertEqual(p.returncode, 0, p.stderr)
+                self.assertIn('duet_node_up{tool="%s",pair="west",node="a"} 1' % tool, self.dest.read_text())
+                self.assertNotIn("Measurement from", self.dest.read_text())
+                payload["metrics"][drift] = 1
+                self.assertEqual(probe(0).returncode, 2, "must reject a contradictory healthy report")
+                payload.update(healthy=False, reasons=[reason])
+                self.assertEqual(probe(1).returncode, 1)
+                self.assertIn('reason="%s"} 1' % reason, self.dest.read_text())
+                payload["reasons"] = ["private_document_name"]
+                self.assertEqual(probe(1).returncode, 2)
+                self.assertNotIn("private_document_name", self.dest.read_text())
+
+    def test_healthy_requires_the_same_number_of_items_on_both_sides(self):
+        from duet_lab.arena import LabError
+        from duet_lab.protocol import METRICS, validate_check
+
+        for tool, key in (
+            ("s3duet", "target_objects"),
+            ("natsduet", "target_messages"),
+            ("couchduet", "target_docs"),
+        ):
+            with self.subTest(tool=tool):
+                metrics = dict.fromkeys(METRICS[tool], 0)
+                metrics[key] = 1
+                with self.assertRaises(LabError):
+                    validate_check(
+                        tool,
+                        0,
+                        dict(
+                            schema=1,
+                            tool=tool,
+                            healthy=True,
+                            nodes={"a": True, "b": True},
+                            reasons=[],
+                            metrics=metrics,
+                        ),
+                    )
+
+    def test_every_allowed_metric_has_a_specific_help_message(self):
+        from duet_lab.collect import HELP
+        from duet_lab.protocol import METRICS
+
+        self.assertEqual(len(METRICS), 12)
+        for tool, fields in METRICS.items():
+            for field in fields:
+                self.assertIn("duet_%s_%s" % (tool, field), HELP)

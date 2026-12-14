@@ -88,3 +88,48 @@ for the configured size and adjust alert intervals for large archives.
 `duet_component_ok` reports `receipt` and `snapshot` individually.
 `duet_sqliteduet_age_seconds` measures the time since the backup began.
 These components cannot report whether the writer is online.
+
+## Backup and transfer checks
+
+Use the read-only credentials and limits documented by each project.
+These checks can read every selected object, document, blob or message.
+Budget for network costs, memory and time. Test a representative scan
+before setting the interval. In the examples below the CLI timeout is
+shorter than the collector deadline so a tool can report a failure first.
+
+```sh
+./duet-lab collect --pair release --directory "$out" --deadline 55 \
+  /usr/local/bin/gitduet https://github.com/fjvbn2003/duet-lab.git /srv/mirror/lab.git --timeout 45
+
+./duet-lab collect --pair app --directory "$out" --deadline 55 \
+  /usr/local/bin/ociduet https://registry-a.example.org/team/app:stable \
+  https://registry-b.example.org/recovery/app --timeout 45
+
+./duet-lab collect --pair receipts --directory "$out" --deadline 55 \
+  /usr/local/bin/couchduet https://db-a.example.org/orders https://db-b.example.org/orders --timeout 45
+
+./duet-lab collect --pair assets --directory "$out" --deadline 55 \
+  /usr/local/bin/s3duet https://store-a.example.org/assets https://store-b.example.org/assets \
+  --prefix 'published/' --timeout 45
+
+./duet-lab collect --pair events --directory "$out" --deadline 55 \
+  /usr/local/bin/natsduet tls://a.example.org/ORDERS tls://b.example.org/ORDERS --timeout 45
+```
+
+The two `duet_node_up` labels are `a` for source and `b` for target. With
+transfer tools the probe can reach both endpoints and still return a fault.
+Include `duet_healthy` and `duet_fault` on your dashboard. Metric values alone
+cannot prove a common history.
+
+| Tool | Example diagnostic | First check |
+| --- | --- | --- |
+| [gitduet](https://github.com/fjvbn2003/gitduet) | `duet_gitduet_different_refs` | Inspect both branch and tag IDs before any update |
+| [ociduet](https://github.com/fjvbn2003/ociduet) | `duet_ociduet_missing_objects` | Confirm the expected source digest and the registry retention policy |
+| [couchduet](https://github.com/fjvbn2003/couchduet) | `duet_couchduet_conflicts` | Reconcile document leaves and tombstones |
+| [s3duet](https://github.com/fjvbn2003/s3duet) | `duet_s3duet_conflicting_objects` | Check object bytes and the selected metadata |
+| [natsduet](https://github.com/fjvbn2003/natsduet) | `duet_natsduet_pending_messages` | Check for divergence even when the backlog is zero |
+
+The collector accepts only documented aggregate measurements and fixed
+reason codes. It rejects a healthy report with missing fields, nonzero
+drift counts or unequal inventory counts. It never passes an approval
+to a write command. Avoid logging command arguments or environment values.

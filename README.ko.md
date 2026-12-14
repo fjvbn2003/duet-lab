@@ -1,15 +1,15 @@
 # Duet Lab
 
-[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
+[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [12개 도구 비교](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
 
 **A에서 쓰기 성공을 확인한 직후 B를 읽었는데, 이전 값이 나온다면 어떻게 될까요?**
 
 두 노드 사이의 복제 연결을 끊고 A에 새 값을 쓴 뒤 양쪽에서 읽습니다.
 연결을 복구한 뒤 데이터가 다시 일치하는지도 확인합니다. 여섯 엔진에서
-기록한 읽기 결과와 상태 검사, 경과 시간을 [데모](https://fjvbn2003.github.io/duet-lab/)에서
-단계별로 볼 수 있습니다. 상단의 한국어 버튼을 누르세요.
+기록한 읽기 결과와 상태 검사, 경과 시간을 [데모](https://fjvbn2003.github.io/duet-lab/?lang=ko)에서
+단계별로 볼 수 있습니다. [12개 도구 가이드](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko)에서는 백업과 전송도 다룹니다.
 
-[![분리된 Valkey 노드에서 A는 v2, B는 v1을 반환하는 장면](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/)
+[![분리된 Valkey 노드에서 A는 v2, B는 v1을 반환하는 장면](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/?lang=ko)
 
 ## 인터넷 연결 없이 재생하기
 
@@ -46,6 +46,24 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 | `clickhouse` | 다른 노드에서 추가한 데이터가 로컬 SELECT에 아직 보이지 않습니다. | [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) |
 | `etcd` | learner에서 직렬화 가능한 읽기를 하면 이전 값이 보일 수 있습니다. | [etcdduet](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) |
 
+## 백업과 전송 실험
+
+[한국어 가이드](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko)에서 문제 상황과 검증 결과를 전환해 보세요.
+아래 도구는 각각 독립적으로 실행합니다. 두 VM의 기록과 검증에 사용한 커밋, 재현 명령을 함께 볼 수 있습니다.
+
+| 저장소 | 실험 내용 | 주의할 점 |
+| --- | --- | --- |
+| [sqliteduet](https://github.com/fjvbn2003/sqliteduet/blob/main/README.ko.md) | [SQLite · 쓰기를 계속하는 동안 받은 스냅샷 복원](https://fjvbn2003.github.io/duet-lab/tools.html?tool=sqliteduet&lang=ko) | 백업 이후 성공한 요청은 따로 대조 |
+| [couchduet](https://github.com/fjvbn2003/couchduet/blob/main/README.ko.md) | [CouchDB · 문서 리비전과 첨부 파일 검증](https://fjvbn2003.github.io/duet-lab/tools.html?tool=couchduet&lang=ko) | 최종 리비전이 충돌하면 일괄 작업 중단 |
+| [natsduet](https://github.com/fjvbn2003/natsduet/blob/main/README.ko.md) | [NATS JetStream · 순서가 있는 메시지 재생 재개](https://fjvbn2003.github.io/duet-lab/tools.html?tool=natsduet&lang=ko) | 앞부분이 다르면 발행 중단 |
+| [s3duet](https://github.com/fjvbn2003/s3duet/blob/main/README.ko.md) | [S3 · 보관용 버킷에 없는 객체만 생성](https://fjvbn2003.github.io/duet-lab/tools.html?tool=s3duet&lang=ko) | 키 충돌 시 전체 작업 중단 |
+| [ociduet](https://github.com/fjvbn2003/ociduet/blob/main/README.ko.md) | [OCI · 다이제스트로 멀티 플랫폼 이미지 복사](https://fjvbn2003.github.io/duet-lab/tools.html?tool=ociduet&lang=ko) | 태그 이동 시 기존 승인 만료 |
+| [gitduet](https://github.com/fjvbn2003/gitduet/blob/main/README.ko.md) | [Git · 베어 저장소의 브랜치 업데이트](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&lang=ko) | 태그 이동이나 브랜치 분기 시 중단 |
+
+모든 도구에서 운영자가 복구를 결정합니다. 두 번째 복사본과 별도로
+시점별 백업을 보관하고 실제 업무 데이터의 누락 여부를 확인하세요.
+[가이드 검증 방법](docs/validation.md#field-guide)도 공개했습니다.
+
 ## 운영 중인 두 노드 감시하기
 
 `collect`는 읽기 전용 상태 검사를 실행하고 Prometheus 수집용 파일을
@@ -63,9 +81,3 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 않으며, 운영자 승인 후 트래픽을 재개합니다. [취약점 비공개 제보](SECURITY.md).
 
 [MIT-0 라이선스](LICENSE)
-
-## SQLite를 사용한다면
-
-[sqliteduet](https://github.com/fjvbn2003/sqliteduet/blob/main/README.ko.md)로 실행 중인 SQLite를
-다른 노드에 백업하고 [백업 경과 시간과 파일 상태](monitoring/README.md#snapshot-checks)를
-확인할 수 있습니다. 백업 이후 성공한 쓰기가 빠져 있을 수 있으므로 요청 내역을 따로 대조하세요.

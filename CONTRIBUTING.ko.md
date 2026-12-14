@@ -38,3 +38,18 @@ python3 -m unittest discover -s tests -v
 복구 변경에는 거부되는 경우, 성공하는 경우, 중단 후 재시도를 포함하세요.
 판단할 수 없을 때에는 양쪽 원본을 보존하세요. 공개 자료에서 식별자, 인증 정보,
 내부 주소와 로컬 경로를 제거하세요. 취약점은 비공개로 제보해 주세요.
+
+### 대화형 실험 화면 바꾸기
+
+`duet_lab/`의 템플릿을 수정한 뒤 아래 명령으로 GitHub Pages에 올릴 파일을
+다시 만들고 같은 커밋에 넣어 주세요. 시험은 실험 기록과 소스 버전, 생성한
+페이지가 서로 일치하는지 확인합니다.
+
+```sh
+python3 -m duet_lab.catalog --build
+./duet-lab replay --report docs/index.html --replace
+python3 -m unittest discover -s tests
+```
+
+영어와 한국어 화면 모두 좁은 화면과 키보드로 사용해 보세요. 새 측정값을
+추가할 때는 커밋 ID와 예상한 실패, 합성 데이터로 [재현하는 방법](docs/validation.md#field-guide)을 남겨 주세요.

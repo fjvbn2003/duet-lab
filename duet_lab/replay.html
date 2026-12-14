@@ -139,6 +139,12 @@ footer {margin:0 3% 40px}
   h2 {font-size:22px}
   .detail p {font-size:16px}
 }
+@media(max-width:385px){
+  .brand {font-size:17px;gap:4px}
+  .brand svg {width:23px}
+  .tools {font-size:13px;gap:10px}
+  #download svg {display:none}
+}
 @media(prefers-reduced-motion:no-preference){
   .act,nav button {transition:background .14s,color .14s}
   .field.change .node svg {animation:reveal .26s ease-out}
@@ -157,6 +163,7 @@ footer {margin:0 3% 40px}
    <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
  </svg>Duet Lab</a>
  <div class="tools">
+   <a id="catalog" href="https://fjvbn2003.github.io/duet-lab/tools.html">12 tools</a>
    <button type="button" id="language" lang="ko">한국어</button>
    <a id="download" download="duet-results.json" href="#">
     <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>JSON
@@ -292,6 +299,8 @@ function draw() {
   const p = document.documentElement;
   p.lang = ko ? "ko" : "en";
   set("language", t("한국어", "English"));
+  set("catalog", t("12 tools", "도구 12개"));
+  byId("catalog").href = "https://fjvbn2003.github.io/duet-lab/tools.html?tool=" + sample.tool + "&lang=" + p.lang;
   byId("language").lang = ko ? "en" : "ko";
   set("headline", t("One write, two reads", "한 번 쓰고, 양쪽에서 읽기"));
   set("subtitle", t("A recorded network partition on two local Docker nodes.", "로컬 Docker 노드 두 대의 네트워크 단절 실험 기록입니다."));

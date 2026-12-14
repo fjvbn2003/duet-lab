@@ -13,12 +13,27 @@ TOOLS = {
     "etcd": "etcdduet",
 }
 
-# Snapshot/transfer checks have components distinct from live node probes.
+# The two SQLite components describe artifacts. Transfer checks name endpoints A and B.
+ENDPOINTS = {"pgduet", "weedduet", "gitduet", "ociduet", "couchduet", "s3duet", "natsduet"}
 COMPONENTS = {
     "sqliteduet": {"receipt", "snapshot"},
 }
 
+DRIFT = {
+    "gitduet": {"missing_refs", "retained_refs", "different_refs"},
+    "ociduet": {"missing_objects"},
+    "couchduet": {"conflicts", "pending_docs", "retained_docs"},
+    "s3duet": {"pending_objects", "retained_objects", "conflicting_objects"},
+    "natsduet": {"pending_messages"},
+}
+
 METRICS = {
+    "gitduet": DRIFT["gitduet"] | {"source_refs"},
+    "ociduet": DRIFT["ociduet"] | {"manifests", "blobs", "total_bytes"},
+    "couchduet": DRIFT["couchduet"]
+    | {"source_docs", "target_docs", "attachments", "tombstones", "body_bytes"},
+    "s3duet": DRIFT["s3duet"] | {"source_objects", "target_objects", "source_bytes"},
+    "natsduet": DRIFT["natsduet"] | {"source_messages", "target_messages", "source_bytes"},
     "sqliteduet": {"age_seconds", "snapshot_bytes"},
     "valkeyduet": {"lag_bytes", "local_primary"},
     "pgduet": {"lag_bytes", "retained_wal_bytes"},
@@ -35,7 +50,14 @@ def per_node(sides, fields):
 
 # Only known diagnostic codes can become labels or be included in shared reports.
 UNAVAILABLE = {"local_unavailable", "peer_unavailable"}
+TRANSFER_FAILURES = per_node("source target", "unavailable invalid") | {"timeout"}
 REASONS = {
+    "gitduet": DRIFT["gitduet"] | {"source_unavailable", "target_unavailable", "source_identity"},
+    "ociduet": TRANSFER_FAILURES | DRIFT["ociduet"],
+    "couchduet": TRANSFER_FAILURES | {"conflicts", "pending_changes", "retained_docs", "identity_mismatch"},
+    "s3duet": TRANSFER_FAILURES | DRIFT["s3duet"],
+    "natsduet": TRANSFER_FAILURES
+    | {"identity_mismatch", "stream_mismatch", "divergent_messages", "target_ahead", "pending_messages"},
     "sqliteduet": {
         "clock_skew",
         "snapshot_stale",
@@ -119,7 +141,7 @@ def parse_json(text):
 
 def validate_check(tool, rc, data):
     """Degraded probes may lack samples. Healthy ones must include every gauge."""
-    keys = COMPONENTS.get(tool) or ({"a", "b"} if tool in ("pgduet", "weedduet") else {"local", "peer"})
+    keys = COMPONENTS.get(tool) or ({"a", "b"} if tool in ENDPOINTS else {"local", "peer"})
     try:
         nodes, reasons, metrics = data["nodes"], data["reasons"], data["metrics"]
         if (
@@ -140,6 +162,14 @@ def validate_check(tool, rc, data):
             and isinstance(metrics, dict)
             and set(metrics) <= METRICS[tool]
             and (rc or set(metrics) == METRICS[tool])
+            and (rc or not any(metrics[k] for k in DRIFT.get(tool, ())))
+            and (
+                rc
+                or all(
+                    metrics.get("source_" + k) == metrics.get("target_" + k)
+                    for k in ("messages", "objects", "docs")
+                )
+            )
             and all(type(v) is int and 0 <= v < 2**64 for v in metrics.values())
             and all(metrics.get(k, 0) in (0, 1) for k in ("local_primary", "local_lead"))
         ):

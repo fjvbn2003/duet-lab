@@ -1,9 +1,9 @@
 {
   "valkey": {
     "tool": "valkeyduet",
-    "commit": "4f32c81c30b5df01304cb40a8b48490b8a6c0744",
+    "commit": "5a25245a04c5b4a6d4ccb8f95a2cf5172f01536e",
     "files": {
-      "bin/valkeyduet": "558b258b2a3e2b6850bc0c0c836a22eb75b88f1d7b92cb31d7659af1751aba92"
+      "bin/valkeyduet": "981f85c9663895773b8cd2bc89ea4d4c8ee40aecc7ed27260e777d248b6179c3"
     },
     "tag": "valkey/valkey:9.2",
     "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
@@ -29,18 +29,18 @@
   },
   "seaweedfs": {
     "tool": "weedduet",
-    "commit": "d4afcb4fa567e7c6b3e933ffc587e7d56785c290",
+    "commit": "c42bb68da90da8857d90002a63ce522b50f307fb",
     "files": {
-      "bin/weedduet": "788aaed8cffff7444f73276833477a128cf5e7fced378a16a3b3724c6fc28629"
+      "bin/weedduet": "8895b3e984b32e100035a4a86b2034ce43207c100f3cde8a62f4ba5e886aa0d0"
     },
     "tag": "chrislusf/seaweedfs:3.85",
     "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"
   },
   "clickhouse": {
     "tool": "clickduet",
-    "commit": "663483b64e23a277370dc5f6675781946ff4a15d",
+    "commit": "ea74d76619f019c28eba4daf55198264d9dccfc9",
     "files": {
-      "bin/clickduet": "01d67ddf1f2e0c0b86834a84a5116135948c3e2517fdc2373b53bdc639b4f4c0"
+      "bin/clickduet": "5584521041b8e6aadf28ae4daca9c6a37c4557eec15e366cecfe85f095bdfdbf"
     },
     "tag": "clickhouse/clickhouse-server:26.8",
     "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"

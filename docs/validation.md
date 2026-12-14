@@ -68,3 +68,40 @@ Look for missing records, duplicates, unresolved conflicts and missing
 privileges. Preserve both originals until the owner accepts the outcome.
 A named operator must approve routing changes and verify both sides.
 A timeout, stale heartbeat or healthy dashboard alone cannot authorize this.
+
+## Field guide
+
+The [guide](tools.html) covers twelve projects. The six replication examples
+use measurements from the two-host trials in each repository. The replay
+uses a separate recording from two Docker containers. Even when the
+sources match, timings, probe reasons and host topology can differ.
+
+Each [guide entry](../examples/fieldwork.json) identifies a commit, the hash
+of its executable, the UTC observation time and a small set of measured
+values. The numbers describe synthetic tests, including deliberate errors.
+A blocked operation in one phase and a verified copy in another phase
+can appear side by side. These samples do not establish a service-level objective.
+
+```sh
+python3 -m duet_lab.catalog
+python3 -m duet_lab.catalog --verify
+```
+
+The first check is offline. The second retrieves the pinned JSON and CLI
+from each GitHub repository, checks the executable digest and derives
+the displayed facts again. For PostgreSQL it also checks the SQL file.
+The six replication entries require a separate record of two verified
+guest reboots. Inspect the generator in [catalog.py](../duet_lab/catalog.py)
+and the exact linked observations before relying on any result. A digest
+links inputs to a recording. Reproducing the trial provides stronger evidence.
+
+To update an entry after reviewing a revised trial, run
+
+```sh
+python3 -m duet_lab.catalog --refresh natsduet "$REVIEWED_COMMIT"
+```
+
+Use the full 40-character ID from the project. For live engines update
+the corresponding source pin and rerun the replay trial as well.
+For a layout-only change edit [the template](../duet_lab/catalog.html)
+and run `python3 -m duet_lab.catalog --build` to regenerate the standalone page.

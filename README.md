@@ -1,6 +1,6 @@
 # Duet Lab
 
-[한국어](README.ko.md) · [Interactive replay](https://fjvbn2003.github.io/duet-lab/) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
+[한국어](README.ko.md) · [Interactive replay](https://fjvbn2003.github.io/duet-lab/) · [Compare 12 tools](https://fjvbn2003.github.io/duet-lab/tools.html) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
 
 **If a client gets an OK from A and immediately reads B, can it see the old value?**
 
@@ -48,6 +48,24 @@ before executing. Use a fresh output name, or opt into replacement with `--repla
 | `clickhouse` | A local SELECT can miss a replicated part | [clickduet](https://github.com/fjvbn2003/clickduet) · [trial](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) |
 | `etcd` | A serializable learner read can be stale | [etcdduet](https://github.com/fjvbn2003/etcdduet) · [trial](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) |
 
+## Backup and transfer drills
+
+[Explore the field guide](https://fjvbn2003.github.io/duet-lab/tools.html).
+Switch between a failure and a verified case, then follow the evidence
+to its source commit. Each of these six tools runs independently.
+
+| Project | Try this | Look for this failure |
+| --- | --- | --- |
+| [sqliteduet](https://github.com/fjvbn2003/sqliteduet) | [SQLite · Restore a snapshot taken while the writer kept running](https://fjvbn2003.github.io/duet-lab/tools.html?tool=sqliteduet) | A valid snapshot can miss later commits |
+| [couchduet](https://github.com/fjvbn2003/couchduet) | [CouchDB · Carry over revisions and attachment data](https://fjvbn2003.github.io/duet-lab/tools.html?tool=couchduet) | Competing leaves block a batch |
+| [natsduet](https://github.com/fjvbn2003/natsduet) | [NATS JetStream · Resume a small ordered replay](https://fjvbn2003.github.io/duet-lab/tools.html?tool=natsduet) | An unequal prefix blocks publishing |
+| [s3duet](https://github.com/fjvbn2003/s3duet) | [S3 · Add missing keys to a second archive](https://fjvbn2003.github.io/duet-lab/tools.html?tool=s3duet) | Conflicting keys stop the batch |
+| [ociduet](https://github.com/fjvbn2003/ociduet) | [OCI · Copy a multi-platform image by digest](https://fjvbn2003.github.io/duet-lab/tools.html?tool=ociduet) | A moved tag invalidates approval |
+| [gitduet](https://github.com/fjvbn2003/gitduet) | [Git · Advance a local bare standby](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet) | A moved tag or divergent branch blocks the update |
+
+Recovery stays with the operator. Keep a separate historical backup
+and reconcile acknowledged writes. [Verify the guide against the recorded trials](docs/validation.md#field-guide).
+
 ## Use the checks on an existing pair
 
 `collect` runs a read-only Duet check and atomically publishes a Prometheus
@@ -69,10 +87,3 @@ operator to approve returning traffic. An unhealthy probe never grants
 permission to promote. [Report a security issue privately](SECURITY.md).
 
 MIT-0 · [License](LICENSE)
-
-## Back up a different workload
-
-[sqliteduet](https://github.com/fjvbn2003/sqliteduet) streams a live SQLite
-backup to a second host. [Collect receipt age and image checks](monitoring/README.md#snapshot-checks)
-on the standby. Snapshot checks and live replication trials answer different
-questions. A fresh snapshot can still predate a client acknowledgement.

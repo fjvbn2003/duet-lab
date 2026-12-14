@@ -51,3 +51,19 @@ changing the pins, rerun all six trials, review the new recording, and run
 the published replay and pinned inputs to the recording. Keep English and
 Korean strings together in the template. Check mobile widths, keyboard
 navigation, reduced motion, replay controls and the JSON download.
+
+### Change an interactive example
+
+Edit the templates in `duet_lab/`. Generate the files served on GitHub
+Pages and include them in the same commit. The tests check that the
+recordings, pins and generated pages agree.
+
+```sh
+python3 -m duet_lab.catalog --build
+./duet-lab replay --report docs/index.html --replace
+python3 -m unittest discover -s tests
+```
+
+Try the English and Korean pages on a narrow screen and with just the
+keyboard. For new measurements, include the source ID, expected failure
+and a [reproducible drill](docs/validation.md#field-guide) with synthetic data.

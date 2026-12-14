@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Duet Lab · Two-node field guide</title>
+<meta name="description" content="Choose a two-host recovery drill. Inspect twelve recorded database, backup and transfer checks with commands, limits and source commits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ink: #112643;
+  --muted: #50637c;
+  --paper: #f5f8fd;
+  --line: #cfdceb;
+  --blue: #154fc5;
+  --aqua: #77efcb;
+  --orange: #ffae82;
+  color-scheme: light;
+  font:
+    16px/1.52 "Avenir Next",
+    "Segoe UI",
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+p,
+h1,
+h2,
+h3,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+}
+button,
+select,
+a {
+  font: inherit;
+  color: inherit;
+}
+:lang(ko) {
+  word-break: keep-all;
+}
+a,
+button,
+select,
+summary {
+  cursor: pointer;
+}
+a {
+  text-decoration: none;
+}
+a:hover,
+summary:hover {
+  text-decoration: underline;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  font-weight: 600;
+}
+button:hover {
+  color: var(--blue);
+}
+:focus-visible {
+  outline: 3px solid #cf5903;
+  outline-offset: 4px;
+}
+svg {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.top,
+main,
+footer {
+  width: min(1150px, 92%);
+  margin: auto;
+}
+.row,
+.top,
+.brand,
+.actions,
+.launch,
+.note,
+.foot-links,
+footer {
+  display: flex;
+  align-items: center;
+}
+.top,
+footer,
+.row {
+  justify-content: space-between;
+}
+.top {
+  height: 70px;
+}
+.brand {
+  gap: 11px;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.05em;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brand svg {
+  width: 39px;
+}
+.actions,
+.foot-links {
+  gap: 24px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.actions a:hover,
+.actions button:hover,
+.foot-links a,
+.links a {
+  color: var(--blue);
+}
+.intro {
+  padding: 35px 0 28px;
+}
+h1 {
+  font-size: clamp(34px, 4.3vw, 53px);
+  line-height: 1.14;
+  letter-spacing: -0.05em;
+}
+:lang(ko) h1 {
+  font-size: clamp(31px, 4vw, 45px);
+}
+.intro p {
+  color: var(--muted);
+  font-size: 17px;
+  margin-top: 8px;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(200px, 22%) minmax(0, 1fr);
+  gap: 4%;
+}
+nav h2,
+.eyebrow,
+.figure-label {
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+nav h2 {
+  color: var(--muted);
+  padding: 0 14px 7px;
+}
+nav section + section {
+  margin-top: 19px;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 0 14px;
+  gap: 13px;
+  width: 100%;
+  border-radius: 10px;
+  font-size: 16px;
+}
+nav button svg {
+  width: 21px;
+  height: 21px;
+  stroke: var(--muted);
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+nav button[aria-pressed="true"] {
+  background: #dfeaff;
+  color: #103e9f;
+}
+nav button[aria-pressed="true"]::after {
+  content: "";
+  margin-left: auto;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+}
+nav button:hover {
+  background: #eaf0fa;
+}
+nav button:hover svg,
+nav button[aria-pressed="true"] svg {
+  stroke: currentColor;
+}
+.compact {
+  display: none;
+}
+article {
+  min-width: 0;
+}
+.card {
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 6px 22px #10294c06;
+}
+.mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 40%);
+  align-items: center;
+  gap: 4%;
+  background-color: #122947;
+  color: white;
+  padding: 29px 4%;
+  position: relative;
+  isolation: isolate;
+}
+.mast:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(#ffffff25 1px, transparent 1px);
+  background-size: 15px 15px;
+  mask-image: linear-gradient(90deg, transparent 15%, black 80%);
+}
+.eyebrow {
+  color: #98c3ff;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.eyebrow:before {
+  width: 7px;
+  height: 7px;
+  border: 2px solid currentColor;
+  content: "";
+  border-radius: 50%;
+}
+h2#title {
+  font-size: clamp(31px, 3.7vw, 46px);
+  margin: 2px 0 5px;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+}
+#mission {
+  color: #d7e5fb;
+  font-size: 17px;
+  max-width: 34em;
+  min-height: 3.04em;
+}
+.launch {
+  margin-top: 20px;
+  gap: 19px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 650;
+}
+.launch a:first-child {
+  color: #10243b;
+  background: white;
+  border-radius: 26px;
+  padding: 10px 17px;
+}
+.launch a:first-child:hover {
+  background: #dbebff;
+  text-decoration: none;
+}
+.launch a:last-child {
+  color: #e6efff;
+}
+.launch a:focus-visible {
+  outline-color: var(--orange);
+}
+.mast figure {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 345px;
+  --wire: var(--orange);
+  --surface: #ffe6d8;
+  --shade: #e1a38c;
+  --side: #f7c6ad;
+}
+figure.clear {
+  --wire: var(--aqua);
+  --surface: #dbfdf3;
+  --shade: #72b2a4;
+  --side: #bce9d9;
+}
+figure.clear #cut,
+figure:not(.clear) #joined {
+  display: none;
+}
+#map {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+#map text {
+  font-family: inherit;
+  font-weight: 700;
+}
+#map .wire {
+  stroke: var(--wire);
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+}
+#map .label {
+  fill: #f3f7ff;
+  font-size: 16px;
+}
+#map .val {
+  fill: #112643;
+  font-size: 17px;
+  font-weight: 700;
+}
+figcaption {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wire);
+  margin-top: -5px;
+}
+.view {
+  padding: 22px 4% 23px;
+}
+.mode {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.mode button {
+  position: relative;
+  color: var(--muted);
+  text-align: left;
+}
+.mode button[aria-pressed="true"] {
+  color: var(--blue);
+}
+.mode button[aria-pressed="true"]:after {
+  content: "";
+  background: currentColor;
+  height: 3px;
+  border-radius: 3px;
+  position: absolute;
+  inset: auto 0 -1px;
+}
+h3 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+#lesson {
+  margin-top: 6px;
+  color: #3c5069;
+  min-height: 3.04em;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 20px 0 13px;
+}
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding-left: 13%;
+  border-left: 1px solid var(--line);
+}
+.stats div:first-child {
+  border: 0;
+  padding-left: 0;
+}
+dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+dd {
+  font-size: clamp(22px, 2.1vw, 28px);
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.note {
+  color: var(--muted);
+  font-size: 14px;
+  gap: 8px;
+  align-items: baseline;
+}
+.note a {
+  color: var(--blue);
+  font-weight: 600;
+}
+#stamp {
+  white-space: nowrap;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding: 6px 4%;
+  font-size: 15px;
+}
+summary {
+  font-weight: 650;
+  color: var(--blue);
+  padding: 11px 0;
+}
+details p {
+  padding-bottom: 11px;
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+details a {
+  color: var(--blue);
+  display: inline-block;
+  min-height: 34px;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.reproduce {
+  padding: 24px 1% 18px;
+}
+#needs {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+pre,
+code {
+  font:
+    14px/1.65 ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: #e5edf9;
+  padding: 15px 18px;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  margin: 10px 0;
+}
+#copy {
+  font-size: 14px;
+  color: var(--blue);
+  min-width: 70px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 15px;
+}
+footer {
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  margin: 20px auto 0;
+  padding: 20px 0 32px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.foot-links {
+  flex-shrink: 0;
+}
+@media (max-width: 1000px) {
+  .work {
+    gap: 2.5%;
+    grid-template-columns: 185px minmax(0, 1fr);
+  }
+  .mast {
+    grid-template-columns: minmax(0, 1fr) minmax(195px, 39%);
+    gap: 2%;
+  }
+  .launch {
+    gap: 14px;
+    font-size: 14px;
+  }
+  .launch a:first-child {
+    padding: 10px 13px;
+  }
+  .eyebrow {
+    font-size: 11px;
+  }
+  #mission {
+    font-size: 16px;
+  }
+}
+@media (max-width: 800px) {
+  .top {
+    height: 60px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  .actions {
+    font-size: 14px;
+    gap: 18px;
+  }
+  .intro {
+    padding: 23px 0 14px;
+  }
+  .intro p {
+    font-size: 15px;
+  }
+  .work {
+    display: block;
+  }
+  nav {
+    display: none;
+  }
+  .compact {
+    display: block;
+    margin: 0 0 15px;
+    position: relative;
+  }
+  select {
+    font-weight: 650;
+    color: var(--blue);
+    border: 1px solid #9db3d8;
+    appearance: none;
+    background: white;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+  .compact:after {
+    pointer-events: none;
+    content: "";
+    position: absolute;
+    right: 20px;
+    top: 17px;
+    width: 9px;
+    height: 9px;
+    border: solid var(--blue);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  footer {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 590px) {
+  .actions {
+    gap: 14px;
+  }
+  .actions a:nth-child(2) {
+    display: none;
+  }
+  .mast {
+    display: block;
+    padding: 22px 6% 18px;
+  }
+  #mission {
+    min-height: 0;
+    font-size: 15px;
+  }
+  .mast figure {
+    max-width: 245px;
+    margin-top: 12px;
+  }
+  .launch {
+    margin-top: 13px;
+  }
+  .view {
+    padding: 11px 5% 18px;
+  }
+  .mode {
+    gap: 18px;
+    font-size: 15px;
+  }
+  .stats {
+    gap: 7px;
+  }
+  .stats > div {
+    padding-left: 10%;
+    justify-content: end;
+  }
+  dt {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  dd {
+    font-size: clamp(16px, 4.4vw, 21px);
+    margin-bottom: 4px;
+  }
+  #lesson {
+    font-size: 15px;
+  }
+  h3 {
+    font-size: 19px;
+  }
+  .note {
+    display: block;
+    font-size: 13px;
+  }
+  #stamp {
+    display: block;
+    margin-bottom: 4px;
+  }
+  .foot-links {
+    font-size: 14px;
+  }
+  pre {
+    padding: 13px;
+    font-size: 13px;
+  }
+  details {
+    padding: 5px 5%;
+  }
+}
+@media (max-width: 365px) {
+  .top,
+  main,
+  footer {
+    width: 94%;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .actions {
+    gap: 11px;
+    font-size: 13px;
+  }
+  .launch {
+    gap: 11px;
+  }
+  .launch a:first-child {
+    padding: 9px 12px;
+  }
+  .mode {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .stats > div {
+    padding-left: 6%;
+  }
+  .stats {
+    gap: 3px;
+  }
+  dd {
+    font-size: 15px;
+  }
+  h1 {
+    font-size: 31px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wire {
+    transition: stroke 0.2s;
+  }
+  button,
+  a {
+    transition:
+      color 0.15s,
+      background-color 0.15s;
+  }
+}
+@media print {
+  nav,
+  .compact,
+  .actions,
+  .launch,
+  .mode,
+  #copy {
+    display: none;
+  }
+  .work {
+    display: block;
+  }
+  .mast {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+<a class="brand" href="index.html" id="home"><svg aria-hidden="true" viewBox="0 0 44 36">
+ <path d="M4 5h9c16 0 14 26 27 26M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+</svg>Duet Lab</a>
+<div class="actions"><a id="replay" href="index.html">Replay</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a><button id="language" type="button" lang="ko">한국어</button></div>
+</div></header>
+<main>
+<div class="intro"><h1 id="heading">Choose a two-node drill</h1><p id="subhead"></p></div>
+<noscript>Please enable JavaScript to use the interactive guide. <a href="https://github.com/fjvbn2003/duet-lab">See the project list on GitHub</a>.</noscript>
+<div class="work">
+<nav id="picker"></nav>
+<div class="compact"><select id="select" aria-label="Choose a project"></select></div>
+<article>
+<div class="card">
+<div class="mast">
+<div><div class="eyebrow" id="category"></div><h2 id="title"></h2><p id="mission"></p>
+<div class="launch"><a id="primary" href="index.html"></a><a id="repo" href="https://github.com/fjvbn2003/duet-lab">GitHub ↗</a></div>
+</div>
+<figure id="diagram">
+<svg id="map" viewBox="0 0 328 161" role="img" aria-label="A and B">
+<defs>
+<g id="stack" stroke="#112643" stroke-width="1.6" stroke-linejoin="round">
+ <path d="M1 29 60 49 119 29V82Q119 88 113 90L65 107Q60 109 55 107L7 90Q1 88 1 82Z" fill="var(--bottom)"/>
+ <path d="M1 29 60 49V108L7 90Q1 88 1 82Z" fill="var(--edge)"/>
+ <path d="M1 44 60 65 119 44 M1 59 60 80 119 59 M1 74 60 95 119 74" fill="none"/>
+ <path d="M4 23 54 5Q60 3 66 5L116 23Q124 27 116 31L65 49Q60 51 55 49L4 31Q-3 27 4 23Z" fill="var(--top)"/>
+ <path d="M11 50 19 53M11 65 19 68M11 80 19 83" stroke="#112643" stroke-linecap="round" stroke-width="2.3"/>
+</g>
+</defs>
+<g class="wire">
+<path id="joined" d="M114 87H215m-10-7 8 7-8 7"/>
+<path id="cut" d="M114 87H144m39 0H215M157 80l14 14m0-14-14 14"/>
+</g>
+<g transform="translate(1 32)" style="--top:#f0f6ff;--edge:#b5d2fb;--bottom:#84aae4"><use href="#stack"/></g>
+<g transform="translate(207 32)" style="--top:var(--surface);--edge:var(--side);--bottom:var(--shade)"><use href="#stack"/></g>
+<g text-anchor="middle"><text x="61" y="20" class="label">A</text><text x="267" y="20" class="label">B</text>
+<text x="61" y="65" class="val" id="left"></text><text x="267" y="65" class="val" id="right"></text></g>
+</svg>
+<figcaption id="caption"></figcaption></figure>
+</div>
+<div class="view">
+<div class="mode"><button type="button" id="risk"></button><button type="button" id="checked"></button></div>
+<div aria-live="polite" aria-atomic="true"><h3 id="finding"></h3><p id="lesson"></p></div>
+<dl class="stats"><div><dt id="key0"></dt><dd id="value0"></dd></div><div><dt id="key1"></dt><dd id="value1"></dd></div><div><dt id="key2"></dt><dd id="value2"></dd></div></dl>
+<p class="note"><a href="#" id="stamp"></a><span id="scope"></span></p>
+</div>
+<details id="evidence"><summary id="details"></summary><p><a id="revision" href="#"></a><br><code id="digest"></code></p><p><a id="boots" href="#"></a></p></details>
+</div>
+<section class="reproduce">
+<div class="row"><h3 id="try"></h3><button id="copy" type="button" aria-live="polite">Copy</button></div>
+<p id="needs"></p><pre id="code" tabindex="0"></pre>
+<div class="links"><a id="guide" href="#"></a><a id="contribute" href="#"></a><a id="workflow" href="#"></a></div>
+</section>
+</article></div>
+</main>
+<footer><p id="policy"></p><div class="foot-links"><a id="monitor" href="https://github.com/fjvbn2003/duet-lab/tree/main/monitoring"></a><a id="license" href="https://github.com/fjvbn2003/duet-lab/blob/main/LICENSE">MIT-0</a></div></footer>
+<script type="application/json" id="trials">@@RECORDS@@</script>
+<script>
+"use strict";
+const el = (id) => document.getElementById(id);
+const text = (id, s) => {
+  el(id).textContent = s;
+};
+const records = JSON.parse(el("trials").textContent);
+const params = new URLSearchParams(location.search);
+let language = params.get("lang") === "ko" ? "ko" : "en";
+let selected = Object.prototype.hasOwnProperty.call(records, params.get("tool"))
+  ? params.get("tool")
+  : "pgduet";
+let safe = params.get("view") === "verified";
+const t = (en, ko) => (language === "ko" ? ko : en);
+const say = (labels) => t(...labels);
+const svgNS = "http://www.w3.org/2000/svg";
+const icons = {
+  sql: "M3 6c0-5 18-5 18 0s-18 5-18 0Zm0 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0",
+  cache: "m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5",
+  files: "M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 11h20",
+  columns: "M4 20v-7h3v7Zm7 0V4h3v16Zm7 0V8h3v12Z",
+  key: "M14 3a7 7 0 1 1-1 13l-3 3H7v3H2v-5l6-6a7 7 0 0 1 6-8ZM16 8h.1",
+  file: "M5 2h10l4 4v16H5ZM14 2v5h5M8 12h8M8 16h6",
+  msg: "M2 5h20v14H2Zm0 1 10 8L22 6",
+  cube: "m12 2 10 5.5v10L12 23 2 17.5v-10Zm-10 5.5 10 5.4 10-5.4M12 23V13M7 5l10 5",
+  git: "M8 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5 8v8M22 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM19 8c0 8-9 3-13 9",
+  cloud: "M7 19a5 5 0 0 1-1-9 7 7 0 0 1 14-1 5 5 0 0 1-2 10Z",
+};
+const projects = {
+  pgduet: [
+    "PostgreSQL",
+    "sql",
+    "postgres",
+    [
+      "Compare logical slots and the rows each server returns.",
+      "논리 복제와 슬롯을 확인하고 실제로 읽히는 행을 비교합니다.",
+    ],
+    ["A committed row can be missing on B", "커밋 성공 직후에도 다른 노드는 예전 값을 읽습니다"],
+    [
+      "A returned v2 while B still selected v1. Check apply progress and retained WAL. Reconcile writes before routing a read to B.",
+      "A에서 v2가 커밋됐지만 B의 조회 결과는 v1이었습니다. 반영 상태와 보존된 WAL을 확인하고, 쓰기 내역을 대조한 뒤 읽기 경로를 바꾸세요.",
+    ],
+  ],
+  mariaduet: [
+    "MariaDB",
+    "sql",
+    "mariadb",
+    [
+      "Trace a committed row through binary log replication.",
+      "커밋된 행이 바이너리 로그를 통해 반영되는 과정을 추적합니다.",
+    ],
+    ["The second InnoDB row is still old", "두 번째 노드의 InnoDB 행은 아직 이전 값입니다"],
+    [
+      "A committed v2 and B returned v1. Inspect both replication threads and the configured source. Compare row contents before repairing drift.",
+      "A에서 v2를 커밋했지만 B는 v1을 반환했습니다. 두 복제 스레드와 원본 설정을 확인하고, 차이를 고치기 전에 행 내용을 대조하세요.",
+    ],
+  ],
+  valkeyduet: [
+    "Valkey",
+    "cache",
+    "valkey",
+    [
+      "Read the same key on a primary and a replica during a partition.",
+      "연결을 끊고 주 노드와 복제본에서 같은 키를 읽습니다.",
+    ],
+    ["A successful SET can precede a stale GET", "SET 성공 후 다른 노드에서 이전 값을 읽을 수 있습니다"],
+    [
+      "B returned v1 after A accepted v2. Check replication IDs and offsets. Keep B read-only while the former writer is unaccounted for.",
+      "A가 v2를 받은 뒤 B의 GET은 v1이었습니다. 복제 ID와 오프셋을 확인하세요. 기존 쓰기 노드가 격리되지 않았다면 B는 읽기 전용으로 유지하세요.",
+    ],
+  ],
+  weedduet: [
+    "SeaweedFS",
+    "files",
+    "seaweedfs",
+    [
+      "Check whether both filers return the same file bytes.",
+      "두 파일러가 같은 파일 바이트를 반환하는지 확인합니다.",
+    ],
+    ["A fresh listing can hide an old body", "목록만으로 파일 내용이 같은지 알 수 없습니다"],
+    [
+      "A served v2 and B served v1. Check heartbeat age, then use verify --read-data with a byte budget to compare file bodies before any repair.",
+      "A가 v2를 반환할 때 B는 v1을 반환했습니다. 하트비트 경과 시간을 확인한 뒤 verify --read-data에 바이트 한도를 지정해 복구 전에 본문을 비교하세요.",
+    ],
+  ],
+  clickduet: [
+    "ClickHouse",
+    "columns",
+    "clickhouse",
+    [
+      "Inspect local reads, replication queues and Keeper roles.",
+      "로컬 조회 결과와 복제 큐, Keeper 역할을 확인합니다.",
+    ],
+    ["A local SELECT can miss a new part", "로컬 SELECT에서 새 데이터 파트가 빠질 수 있습니다"],
+    [
+      "B read v1 while A held v2. Confirm Keeper membership, leadership epoch and replication queues before considering a manual handoff.",
+      "A는 v2를 저장했지만 B는 v1을 읽었습니다. 수동 전환을 검토하기 전에 Keeper 멤버 구성, 리더 세대, 복제 큐를 확인하세요.",
+    ],
+  ],
+  etcdduet: [
+    "etcd",
+    "key",
+    "etcd",
+    [
+      "Compare the voter with a learner using a serializable read.",
+      "투표 노드와 학습 노드의 serializable 읽기 결과를 비교합니다.",
+    ],
+    ["The learner can trail the voter", "학습 노드가 투표 노드보다 뒤처질 수 있습니다"],
+    [
+      "A accepted v2. A serializable read on B still returned v1. Confirm cluster identity and Raft progress. Losing the sole voter requires operator recovery.",
+      "A가 v2를 받았지만 B의 serializable 읽기 결과는 v1이었습니다. 클러스터 식별자와 Raft 진행 상황을 확인하세요. 유일한 투표 노드에 장애가 나면 운영자가 복구해야 합니다.",
+    ],
+  ],
+  sqliteduet: [
+    "SQLite",
+    "file",
+    null,
+    [
+      "Capture a live database and restore the verified file on a second host.",
+      "사용 중인 데이터베이스의 스냅샷을 받아 다른 호스트에서 복원합니다.",
+    ],
+    ["A valid snapshot can miss recent writes", "정상 스냅샷에도 최근 쓰기가 빠질 수 있습니다"],
+    [
+      "At writer stop, A had {live_rows} rows. The restore contained the first {restored_rows}. Decide which later writes to recover from an independent log.",
+      "쓰기를 멈췄을 때 A는 {live_rows}행, 복원본은 처음 {restored_rows}행까지 있었습니다. 이후 처리한 요청은 별도 로그와 대조하세요.",
+    ],
+    ["A fresh file passed the restore checks", "새 파일에서 복원 검사를 통과했습니다"],
+    [
+      "The digest, authenticated receipt and trigger counts matched. The tool refused a truncated image and an existing restore path.",
+      "해시와 인증된 영수증, 트리거 건수가 일치했습니다. 잘린 이미지와 이미 존재하는 복원 경로는 거부했습니다.",
+    ],
+  ],
+  couchduet: [
+    "CouchDB",
+    "sql",
+    null,
+    [
+      "Advance a document only when its revision history agrees.",
+      "리비전 이력이 이어지는 문서만 다음 버전으로 반영합니다.",
+    ],
+    ["Conflicts stop even unrelated creates", "충돌이 있으면 다른 문서 생성도 중단합니다"],
+    [
+      "The drill found {conflicts} conflicts and held a pending create. Resolve competing leaves and review tombstones before starting a new batch.",
+      "충돌 {conflicts}건을 감지해 별도 문서의 생성까지 보류했습니다. 서로 다른 최종 리비전과 삭제 표시를 확인하고 새 작업을 검토하세요.",
+    ],
+    ["Revisions and attachment bytes matched", "리비전과 첨부 파일 바이트가 일치했습니다"],
+    [
+      "The clean run checked {documents} documents and {attachment_bytes} attachment bytes. Deleting the source later left its copy on B.",
+      "정상 실험에서 문서 {documents}건과 첨부 파일 {attachment_bytes}바이트를 확인했습니다. 이후 A에서 삭제한 문서도 B에 남았습니다.",
+    ],
+  ],
+  natsduet: [
+    "NATS JetStream",
+    "msg",
+    null,
+    [
+      "Resume a short replay from the first missing sequence.",
+      "누락된 첫 번째 번호부터 짧은 스트림을 다시 재생합니다.",
+    ],
+    ["Matching counts can hide different messages", "건수가 같아도 메시지는 다를 수 있습니다"],
+    [
+      "Both streams had {divergent_size} events, but the last payload differed. Publishing stopped. Disconnect subscribers before any replay to avoid repeating side effects.",
+      "양쪽 모두 {divergent_size}건이었지만 마지막 본문이 달라 발행을 중단했습니다. 구독자의 중복 처리를 막으려면 재생 전에 모든 구독자를 격리하세요.",
+    ],
+    ["The matching prefix stayed intact", "일치한 앞부분은 그대로 보존했습니다"],
+    [
+      "Replay resumed at sequence {resume_at}. The target held {messages} ordered messages, including an empty event, binary data and repeated headers.",
+      "{resume_at}번째부터 재생해 {messages}건의 순서를 확인했습니다. 빈 이벤트, 바이너리 데이터와 반복 헤더도 보존했습니다.",
+    ],
+  ],
+  s3duet: [
+    "S3",
+    "cloud",
+    null,
+    [
+      "Copy missing objects while leaving existing keys in place.",
+      "기존 키를 보존하면서 누락된 객체만 복사합니다.",
+    ],
+    ["The second upload was refused", "이미 존재하는 키에 대한 생성을 거부했습니다"],
+    [
+      "RustFS returned HTTP {conditional_status} on a competing create and kept the original bytes. Verify this condition on your own service before applying.",
+      "RustFS는 경합한 생성 요청에 HTTP {conditional_status}를 반환하고 원본을 보존했습니다. 실제 대상 서비스에서도 이 조건이 적용되는지 먼저 확인하세요.",
+    ],
+    ["Payloads and selected metadata matched", "본문과 선택한 메타데이터가 일치했습니다"],
+    [
+      "The clean run checked {objects} keys and {payload_bytes} bytes, including Unicode and empty objects. A later source deletion left B intact.",
+      "유니코드 키와 빈 객체를 포함해 {objects}개 키의 {payload_bytes}바이트를 확인했습니다. 이후 원본을 삭제해도 B에 남았습니다.",
+    ],
+  ],
+  ociduet: [
+    "OCI registry",
+    "cube",
+    null,
+    [
+      "Move a multi-platform image by digest and preserve destination tags.",
+      "멀티 플랫폼 이미지를 다이제스트로 복사하고 기존 태그를 유지합니다.",
+    ],
+    ["A moving tag invalidates the plan", "태그가 바뀌면 이전 승인은 만료됩니다"],
+    [
+      "The source tag moved after review. The tool refused the stale plan and left the destination tag unchanged. Verify signatures separately.",
+      "승인 뒤 원본 태그가 이동하자 계획을 거부하고 대상 태그를 그대로 뒀습니다. 배포 서명은 별도로 확인하세요.",
+    ],
+    ["An existing layer was reused", "먼저 복사한 레이어를 재사용했습니다"],
+    [
+      "Independent reads checked {blobs} blobs and {manifests} manifests. The old digest remained readable after the source tag moved. Protect untagged data from garbage collection.",
+      "블롭 {blobs}개와 매니페스트 {manifests}개를 다시 읽었습니다. 태그를 옮겨도 이전 다이제스트로 읽을 수 있었습니다. 태그 없는 객체의 정리 정책을 확인하세요.",
+    ],
+  ],
+  gitduet: [
+    "Git",
+    "git",
+    null,
+    [
+      "Review branch advances and preserve tags in a second bare repository.",
+      "별도 베어 저장소에서 브랜치 진행 내역을 검토하고 기존 태그를 보존합니다.",
+    ],
+    ["A changed tag blocks the entire update", "태그 하나가 달라져도 업데이트 전체를 중단합니다"],
+    [
+      "A moved tag blocked a separate ref creation. A truncated bundle also failed verification. Reconcile the histories and keep a separate backup.",
+      "태그 이동을 발견해 다른 참조 생성도 중단했습니다. 잘린 번들도 검증을 통과하지 못했습니다. 양쪽 이력을 확인하고 별도 백업을 보관하세요.",
+    ],
+    ["A fast-forward preserved history", "기존 이력을 유지하며 브랜치를 전진시켰습니다"],
+    [
+      "The target matched {refs} branch and tag IDs in the clean run. The tool supports full bundles and verified HTTPS fetches. Check LFS content separately.",
+      "정상 실험에서 브랜치와 태그 {refs}개의 ID가 일치했습니다. 전체 번들과 HTTPS 가져오기를 시험했습니다. LFS 콘텐츠는 별도로 확인하세요.",
+    ],
+  ],
+};
+const labels = {
+  split_ms: ["Split sample · ms", "단절 관측 · ms"],
+  rejoined_ms: ["Rejoined · ms", "재연결 관측 · ms"],
+  reboots: ["Host reboots", "호스트 재부팅"],
+  live_rows: ["Final rows on A", "A의 최종 행"],
+  restored_rows: ["Restored on B", "B에 복원한 행"],
+  snapshot_bytes: ["Snapshot bytes", "백업 바이트"],
+  refs: ["Ref IDs matched", "일치한 참조"],
+  retag_blocks: ["Retags blocked", "태그 변경 거부"],
+  truncation_blocks: ["Bad bundles blocked", "잘린 번들 거부"],
+  documents: ["Live documents", "일치한 문서"],
+  attachment_bytes: ["Attachment bytes", "첨부 바이트"],
+  conflicts: ["Conflicts detected", "충돌 감지"],
+  messages: ["Messages verified", "확인한 메시지"],
+  resume_at: ["Resume sequence", "재개 번호"],
+  pending: ["Still missing", "남은 메시지"],
+  objects: ["Keys verified", "확인한 키"],
+  payload_bytes: ["Payload bytes", "본문 바이트"],
+  conditional_status: ["HTTP on conflict", "경합 시 HTTP"],
+  blobs: ["Blobs", "블롭"],
+  manifests: ["Manifests", "매니페스트"],
+  verified_gets: ["Separate GETs", "별도 GET 검사"],
+};
+function format(n) {
+  return n.toLocaleString(language === "ko" ? "ko-KR" : "en-US");
+}
+function fill(s) {
+  return say(s).replace(/\{(\w+)\}/g, (_, name) => format(records[selected].facts[name]));
+}
+function options() {
+  const groups = ["g0", "g1"];
+  for (const [index, group] of groups.entries()) {
+    const section = document.createElement("section");
+    const caption = document.createElement("h2");
+    caption.id = group;
+    const submenu = document.createElement("optgroup");
+    section.append(caption);
+    for (const [key, [name, icon, engine]] of Object.entries(projects)) {
+      if (Boolean(engine) !== (index === 0)) continue;
+      const b = document.createElement("button");
+      const svg = document.createElementNS(svgNS, "svg");
+      const path = document.createElementNS(svgNS, "path");
+      b.type = "button";
+      b.dataset.tool = key;
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      path.setAttribute("d", icons[icon]);
+      svg.append(path);
+      b.append(svg, name);
+      b.onclick = () => choose(key);
+      section.append(b);
+      submenu.append(new Option(name, key));
+    }
+    el("picker").append(section);
+    el("select").append(submenu);
+  }
+}
+function choose(key) {
+  selected = key;
+  safe = false;
+  el("evidence").open = false;
+  draw();
+}
+function draw() {
+  const [title, , engine, mission, riskHead, riskBody, okHead, okBody] = projects[selected];
+  const record = records[selected];
+  const f = record.facts;
+  const illustrated = {
+    sqliteduet: [
+      [format(f.live_rows || 0), format(f.restored_rows || 0), "Snapshot gap", "백업 이후의 차이"],
+      ["HMAC", "HMAC", "Receipt verified", "영수증 확인"],
+    ],
+    couchduet: [
+      ["rev A", "rev B", "Conflicting leaves", "리비전 충돌"],
+      ["docs", "docs", "Revisions verified", "리비전 확인"],
+    ],
+    gitduet: [
+      ["new tag", "old tag", "Update blocked", "변경 거부"],
+      ["refs", "refs", "IDs matched", "참조 일치"],
+    ],
+    natsduet: [
+      ["#" + f.divergent_size, "≠ #" + f.divergent_size, "Different payloads", "본문 불일치"],
+      ["1…" + f.messages, "1…" + f.messages, "Order verified", "순서 확인"],
+    ],
+    s3duet: [
+      ["PUT", "412", "Key protected", "덮어쓰기 거부"],
+      ["keys", "keys", "Bodies verified", "본문 일치"],
+    ],
+    ociduet: [
+      [":tag", "digest", "Tag moved", "태그 이동"],
+      ["SHA-256", "SHA-256", "Digests matched", "다이제스트 일치"],
+    ],
+  };
+  const [a, b, en, ko] = (
+    engine
+      ? [
+          ["v2", "v1", "Link interrupted", "네트워크 단절"],
+          ["v2", "v2", "Link restored", "재연결 후 일치"],
+        ]
+      : illustrated[selected]
+  )[Number(safe)];
+  const repo = "https://github.com/fjvbn2003/" + selected;
+  const guide = repo + "/blob/main/" + t("README.md", "README.ko.md");
+  const replay =
+    "index.html?engine=" + (engine || "postgres") + "&lang=" + language + "&step=" + (safe ? 2 : 1);
+  document.documentElement.lang = language;
+  document.title = title + " · " + t("Two-node field guide", "두 노드 실험 가이드") + " · Duet Lab";
+  el("home").href = replay;
+  text("replay", t("Replay a split", "단절 재생"));
+  el("replay").href = replay;
+  text("language", t("한국어", "English"));
+  el("language").lang = t("ko", "en");
+  text("heading", t("Choose a two-node drill", "두 노드에서 직접 검증하기"));
+  text(
+    "subhead",
+    t(
+      "Pick a workload. See what went wrong, what survived and how to repeat the test.",
+      "워크로드를 선택해 장애 상황과 복구 결과를 비교하고 같은 실험을 재현해 보세요.",
+    ),
+  );
+  text("g0", t("Replication", "복제 실험"));
+  text("g1", t("Backup & transfer", "백업과 전송"));
+  for (const [i, node] of Array.from(el("select").children).entries()) node.label = el("g" + i).textContent;
+  for (const node of [el("select"), el("picker")])
+    node.setAttribute("aria-label", t("Select a project", "프로젝트 선택"));
+  for (const btn of el("picker").querySelectorAll("button"))
+    btn.setAttribute("aria-pressed", btn.dataset.tool === selected);
+  el("select").value = selected;
+  text("category", selected + "  /  " + (engine ? el("g0") : el("g1")).textContent);
+  text("title", title);
+  text("mission", say(mission));
+  text("primary", engine ? t("Replay drill →", "실험 재생 →") : t("Open guide →", "사용법 보기 →"));
+  el("primary").href = engine ? replay : guide;
+  el("repo").href = repo;
+  el("diagram").classList.toggle("clear", safe);
+  text("left", a);
+  text("right", b);
+  text("caption", t(en, ko));
+  el("map").setAttribute("aria-label", t("A shows " + a + ", B shows " + b, "A는 " + a + ", B는 " + b));
+  text("risk", engine ? t("During the split", "연결 단절") : t("Failure case", "문제 상황"));
+  text("checked", engine ? t("After reconnect", "재연결 후") : t("Verified case", "검증 성공"));
+  el("risk").setAttribute("aria-pressed", !safe);
+  el("checked").setAttribute("aria-pressed", safe);
+  text(
+    "finding",
+    safe
+      ? engine
+        ? t("Both nodes returned v2", "두 노드 모두 v2를 반환했습니다")
+        : say(okHead)
+      : say(riskHead),
+  );
+  text(
+    "lesson",
+    safe
+      ? engine
+        ? t(
+            "The read-only probe recovered and both values matched. A separate drill restarted B, then A. Each host came back with its previous data and accepted the next test through the designated writer.",
+            "읽기 전용 검사가 정상으로 돌아오고 양쪽 값이 일치했습니다. 별도 실험에서는 B와 A를 차례로 재부팅했습니다. 각 재부팅 직후 기존 데이터를 읽고 지정한 쓰기 노드를 통해 새 값이 반영되는지 확인했습니다.",
+          )
+        : fill(okBody)
+      : fill(riskBody),
+  );
+  const keys = Object.keys(labels).filter((k) => Object.prototype.hasOwnProperty.call(f, k));
+  keys.forEach((k, i) => {
+    text("key" + i, say(labels[k]));
+    text("value" + i, format(f[k]));
+  });
+  const evidence = repo + "/blob/" + record.commit + (engine ? "/test/results/" : "/tests/");
+  el("stamp").href = evidence + "two-guest.json";
+  text("stamp", t("2 VMs · ", "VM 2대 · ") + record.observed_at.slice(0, 10) + " ↗");
+  text(
+    "scope",
+    engine
+      ? t(
+          "Offsets from trial start include polling. Reboots ran separately.",
+          "관측 시점은 폴링을 포함한 실험 경과 시간입니다. 재부팅은 따로 시험했습니다.",
+        )
+      : t("Recorded checks across both scenarios.", "두 시나리오에서 확인한 결과입니다."),
+  );
+  text("details", t("Evidence and tested revision", "실험 기록과 검증한 버전"));
+  el("revision").href = repo + "/commit/" + record.commit;
+  text("revision", selected + " @ " + record.commit + " ↗");
+  text("digest", "CLI SHA-256  " + record.source_sha256);
+  el("boots").parentElement.hidden = !engine;
+  el("boots").href = evidence + "rolling-reboot.json";
+  text("boots", t("Open the separate rolling reboot record ↗", "순차 재부팅 기록 열기 ↗"));
+  text("try", t("Run a disposable test", "실습 환경에서 재현하기"));
+  text(
+    "needs",
+    engine
+      ? t(
+          "From Duet Lab with Python 3.9+, Bash, OpenSSL and local Docker.",
+          "Duet Lab 폴더에서 Python 3.9 이상, Bash, OpenSSL, 로컬 Docker로 실행하세요.",
+        )
+      : selected === "sqliteduet"
+        ? t(
+            "Use a clean directory with Git, make and Python 3.9+. The writer uses a temporary database.",
+            "비어 있는 폴더에 Git, make, Python 3.9 이상이 필요합니다. 임시 데이터베이스에 씁니다.",
+          )
+        : selected === "gitduet"
+          ? t(
+              "Use a clean directory with Git 2.39+, make and Python 3.9+.",
+              "비어 있는 폴더에 Git 2.39 이상, make, Python 3.9 이상이 필요합니다.",
+            )
+          : t(
+              "Use a clean directory with Git, make, Python 3.9+ and Docker or Podman.",
+              "비어 있는 폴더에 Git, make, Python 3.9 이상과 Docker 또는 Podman이 필요합니다.",
+            ),
+  );
+  text(
+    "code",
+    engine
+      ? "./duet-lab run " + engine + " --json " + engine + ".json --report " + engine + ".html"
+      : "git clone " +
+          repo +
+          ".git &&\ncd " +
+          selected +
+          " &&\ngit switch --detach " +
+          record.commit +
+          " &&\nmake integration",
+  );
+  text("copy", t("Copy", "복사"));
+  text("guide", engine ? t("Setup guide ↗", "구성 방법 ↗") : t("Test source ↗", "실험 코드 ↗"));
+  el("guide").href = engine ? guide : evidence + "integration.py";
+  text("contribute", t("Contribute ↗", "기여 가이드 ↗"));
+  el("contribute").href = repo + "/blob/main/" + t("CONTRIBUTING.md", "CONTRIBUTING.ko.md");
+  text("workflow", t("CI runs ↗", "CI 결과 ↗"));
+  el("workflow").href = repo + "/actions";
+  text(
+    "policy",
+    t(
+      "Exactly two service nodes. No automatic promotion. Isolate the old writer and verify data before a manual recovery.",
+      "서비스 노드는 두 대로 유지합니다. 자동 승격은 없습니다. 이전 쓰기 노드를 격리하고 데이터를 확인한 뒤 운영자가 복구합니다.",
+    ),
+  );
+  text("monitor", t("Monitor all 12 tools ↗", "도구 12개 모니터링 ↗"));
+  if (location.protocol === "https:" || location.protocol === "http:") {
+    const url = new URL(location.href);
+    url.search = new URLSearchParams({ tool: selected, lang: language, view: safe ? "verified" : "risk" });
+    history.replaceState(null, "", url);
+  }
+}
+el("select").onchange = (e) => choose(e.target.value);
+el("language").onclick = () => {
+  language = t("ko", "en");
+  draw();
+};
+el("risk").onclick = () => {
+  safe = false;
+  draw();
+};
+el("checked").onclick = () => {
+  safe = true;
+  draw();
+};
+el("copy").onclick = async () => {
+  const command = el("code").textContent;
+  try {
+    await navigator.clipboard.writeText(command);
+    if (command === el("code").textContent) text("copy", t("Copied", "복사 완료"));
+  } catch {
+    el("code").focus();
+    const r = document.createRange();
+    r.selectNodeContents(el("code"));
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(r);
+    text("copy", t("Selected", "선택됨"));
+  }
+};
+options();
+draw();
+</script>
+</body>
+</html>

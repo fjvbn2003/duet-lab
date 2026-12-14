@@ -3,11 +3,11 @@
   "docker": "29.7.2",
   "runs": [
     {
-      "observed_at": "2026-12-14T17:33:15+00:00",
+      "observed_at": "2026-12-14T18:32:44+00:00",
       "steps": [
         {
           "phase": "connected",
-          "elapsed_ms": 372,
+          "elapsed_ms": 447,
           "a": "v1",
           "b": "v1",
           "check": {
@@ -27,7 +27,7 @@
         },
         {
           "phase": "partitioned",
-          "elapsed_ms": 3759,
+          "elapsed_ms": 4083,
           "a": "v2",
           "b": "v1",
           "check": {
@@ -46,7 +46,7 @@
         },
         {
           "phase": "reconnected",
-          "elapsed_ms": 5603,
+          "elapsed_ms": 5495,
           "a": "v2",
           "b": "v2",
           "check": {
@@ -66,17 +66,17 @@
         }
       ],
       "verified": true,
-      "duration_ms": 5831,
+      "duration_ms": 5855,
       "engine": "valkey",
-      "source": "4f32c81c30b5df01304cb40a8b48490b8a6c0744",
+      "source": "5a25245a04c5b4a6d4ccb8f95a2cf5172f01536e",
       "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
     },
     {
-      "observed_at": "2026-12-14T17:33:28+00:00",
+      "observed_at": "2026-12-14T18:33:03+00:00",
       "steps": [
         {
           "phase": "connected",
-          "elapsed_ms": 393,
+          "elapsed_ms": 887,
           "a": "v1",
           "b": "v1",
           "check": {
@@ -89,14 +89,14 @@
             },
             "reasons": [],
             "metrics": {
-              "lag_bytes": 608,
+              "lag_bytes": 368,
               "retained_wal_bytes": 3472
             }
           }
         },
         {
           "phase": "partitioned",
-          "elapsed_ms": 5705,
+          "elapsed_ms": 5711,
           "a": "v2",
           "b": "v1",
           "check": {
@@ -108,7 +108,6 @@
               "b": true
             },
             "reasons": [
-              "a_slot",
               "b_slot"
             ],
             "metrics": {}
@@ -116,7 +115,7 @@
         },
         {
           "phase": "reconnected",
-          "elapsed_ms": 13021,
+          "elapsed_ms": 13041,
           "a": "v2",
           "b": "v2",
           "check": {
@@ -129,24 +128,24 @@
             },
             "reasons": [],
             "metrics": {
-              "lag_bytes": 0,
-              "retained_wal_bytes": 288
+              "lag_bytes": 256,
+              "retained_wal_bytes": 1328
             }
           }
         }
       ],
       "verified": true,
-      "duration_ms": 13637,
+      "duration_ms": 13904,
       "engine": "postgres",
       "source": "32561a6662a8f44648609651182602cf56a5be75",
       "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f"
     },
     {
-      "observed_at": "2026-12-14T17:33:56+00:00",
+      "observed_at": "2026-12-14T18:33:37+00:00",
       "steps": [
         {
           "phase": "connected",
-          "elapsed_ms": 1946,
+          "elapsed_ms": 1027,
           "a": "v1",
           "b": "v1",
           "check": {
@@ -165,7 +164,7 @@
         },
         {
           "phase": "partitioned",
-          "elapsed_ms": 2460,
+          "elapsed_ms": 1954,
           "a": "v2",
           "b": "v1",
           "check": {
@@ -184,7 +183,7 @@
         },
         {
           "phase": "reconnected",
-          "elapsed_ms": 2879,
+          "elapsed_ms": 3590,
           "a": "v2",
           "b": "v2",
           "check": {
@@ -203,23 +202,23 @@
         }
       ],
       "verified": true,
-      "duration_ms": 3189,
+      "duration_ms": 4423,
       "engine": "mariadb",
       "source": "df55e48b2b095fcf12cb83694846bd585f0961cd",
       "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"
     },
     {
-      "observed_at": "2026-12-14T17:34:47+00:00",
+      "observed_at": "2026-12-14T18:34:21+00:00",
       "steps": [
         {
           "phase": "connected",
-          "elapsed_ms": 3771,
+          "elapsed_ms": 8836,
           "a": "v1",
           "b": "v1",
           "check": {
             "healthy": true,
             "metrics": {
-              "heartbeat_age_seconds": 1
+              "heartbeat_age_seconds": 0
             },
             "nodes": {
               "a": true,
@@ -232,7 +231,7 @@
         },
         {
           "phase": "partitioned",
-          "elapsed_ms": 7579,
+          "elapsed_ms": 13880,
           "a": "v2",
           "b": "v1",
           "check": {
@@ -253,13 +252,13 @@
         },
         {
           "phase": "reconnected",
-          "elapsed_ms": 11386,
+          "elapsed_ms": 15902,
           "a": "v2",
           "b": "v2",
           "check": {
             "healthy": true,
             "metrics": {
-              "heartbeat_age_seconds": 1
+              "heartbeat_age_seconds": 0
             },
             "nodes": {
               "a": true,
@@ -272,17 +271,17 @@
         }
       ],
       "verified": true,
-      "duration_ms": 11482,
+      "duration_ms": 16010,
       "engine": "seaweedfs",
-      "source": "d4afcb4fa567e7c6b3e933ffc587e7d56785c290",
+      "source": "c42bb68da90da8857d90002a63ce522b50f307fb",
       "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"
     },
     {
-      "observed_at": "2026-12-14T17:35:17+00:00",
+      "observed_at": "2026-12-14T18:34:56+00:00",
       "steps": [
         {
           "phase": "connected",
-          "elapsed_ms": 835,
+          "elapsed_ms": 999,
           "a": "v1",
           "b": "v1",
           "check": {
@@ -303,7 +302,7 @@
         },
         {
           "phase": "partitioned",
-          "elapsed_ms": 4515,
+          "elapsed_ms": 4766,
           "a": "v2",
           "b": "v1",
           "check": {
@@ -324,7 +323,7 @@
         },
         {
           "phase": "reconnected",
-          "elapsed_ms": 7890,
+          "elapsed_ms": 8102,
           "a": "v2",
           "b": "v2",
           "check": {
@@ -345,23 +344,23 @@
         }
       ],
       "verified": true,
-      "duration_ms": 8325,
+      "duration_ms": 8730,
       "engine": "clickhouse",
-      "source": "663483b64e23a277370dc5f6675781946ff4a15d",
+      "source": "ea74d76619f019c28eba4daf55198264d9dccfc9",
       "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"
     },
     {
-      "observed_at": "2026-12-14T17:35:34+00:00",
+      "observed_at": "2026-12-14T18:35:15+00:00",
       "steps": [
         {
           "phase": "connected",
-          "elapsed_ms": 408,
+          "elapsed_ms": 465,
           "a": "v1",
           "b": "v1",
           "check": {
             "healthy": true,
             "metrics": {
-              "certificate_expiration_timestamp_seconds": 2112629728,
+              "certificate_expiration_timestamp_seconds": 2112633309,
               "lag_entries": 0,
               "local_lead": 1
             },
@@ -376,13 +375,13 @@
         },
         {
           "phase": "partitioned",
-          "elapsed_ms": 3875,
+          "elapsed_ms": 3932,
           "a": "v2",
           "b": "v1",
           "check": {
             "healthy": false,
             "metrics": {
-              "certificate_expiration_timestamp_seconds": 2112629728
+              "certificate_expiration_timestamp_seconds": 2112633309
             },
             "nodes": {
               "local": true,
@@ -397,13 +396,13 @@
         },
         {
           "phase": "reconnected",
-          "elapsed_ms": 4296,
+          "elapsed_ms": 4372,
           "a": "v2",
           "b": "v2",
           "check": {
             "healthy": true,
             "metrics": {
-              "certificate_expiration_timestamp_seconds": 2112629728,
+              "certificate_expiration_timestamp_seconds": 2112633309,
               "lag_entries": 0,
               "local_lead": 1
             },
@@ -418,7 +417,7 @@
         }
       ],
       "verified": true,
-      "duration_ms": 4586,
+      "duration_ms": 4715,
       "engine": "etcd",
       "source": "77b151e038b60c02a1539777293366a5e6b48a68",
       "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"
