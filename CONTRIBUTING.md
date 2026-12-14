@@ -1,0 +1,53 @@
+# Contributing to duet-lab
+
+[한국어](CONTRIBUTING.ko.md) · [Branches and releases](BRANCHING.md) · [Security](SECURITY.md)
+
+A useful first contribution can be a failing test, clearer example,
+translation or a brief account of a restore drill. Add a collector fixture for one fault code or a keyboard test for one step in the replay.
+
+## Start with a small reproduction
+
+1. Check the [issues](https://github.com/fjvbn2003/duet-lab/issues) for related work.
+   Include the command, versions, expected behavior and the smallest
+   synthetic fixture that demonstrates the problem.
+2. Fork the project and create a short-lived branch from current `main`.
+3. Run the offline checks below, add a failing regression and run them again
+   after the fix. Exercise the changed behavior on a disposable host.
+4. Open a focused pull request against `main`. Describe the risk to existing
+   data, test output, compatibility and how an operator can roll back.
+   Drafts are welcome for early feedback.
+
+### Offline
+
+```sh
+python3 -m unittest discover -s tests -v
+./duet-lab replay --report sample.html
+```
+
+### Small live test
+
+Use a clean test account and a separate host. Integration scripts can
+create and remove containers, networks, volumes or local fixtures with
+reserved names. Keep production credentials and data off this host.
+
+```sh
+./duet-lab run valkey --json trial.json --report trial.html
+```
+
+## Safety and review
+
+Keep exactly two service endpoints. A third host may observe a test.
+A failed probe must never promote, replace, redirect or delete a writer.
+Show both refused and successful operations when changing recovery behavior.
+Cover a retry after interruption and preserve both originals on uncertainty.
+Redact identifiers, secrets, local paths and private network details from
+public output. Use [private reporting](SECURITY.md) for vulnerabilities.
+
+Review the engine-specific examples in [tests](tests/) and read
+[the validation guide](docs/validation.md) before changing the experiment.
+Use synthetic JSON. Never change a recorded measurement by hand. When
+changing the pins, rerun all six trials, review the new recording, and run
+`./duet-lab replay --report docs/index.html --replace`. A unit test compares
+the published replay and pinned inputs to the recording. Keep English and
+Korean strings together in the template. Check mobile widths, keyboard
+navigation, reduced motion, replay controls and the JSON download.

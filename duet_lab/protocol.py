@@ -1,0 +1,140 @@
+"""The fixed schema shared by live checks, recorded evidence and the textfile collector."""
+
+import json
+
+from .arena import LabError
+
+TOOLS = {
+    "valkey": "valkeyduet",
+    "postgres": "pgduet",
+    "mariadb": "mariaduet",
+    "seaweedfs": "weedduet",
+    "clickhouse": "clickduet",
+    "etcd": "etcdduet",
+}
+
+METRICS = {
+    "valkeyduet": {"lag_bytes", "local_primary"},
+    "pgduet": {"lag_bytes", "retained_wal_bytes"},
+    "mariaduet": {"lag_seconds"},
+    "weedduet": {"heartbeat_age_seconds"},
+    "clickduet": {"lag_seconds", "queue_size", "local_lead"},
+    "etcdduet": {"certificate_expiration_timestamp_seconds", "lag_entries", "local_lead"},
+}
+
+
+def per_node(sides, fields):
+    return {side + "_" + field for side in sides.split() for field in fields.split()}
+
+
+# Only known diagnostic codes can become labels or be included in shared reports.
+UNAVAILABLE = {"local_unavailable", "peer_unavailable"}
+REASONS = {
+    "pgduet": {"lag_exceeded"}
+    | per_node("a b", "unavailable unconfigured node_identity subscription publication triggers slot"),
+    "weedduet": {
+        "a_unavailable",
+        "b_unavailable",
+        "node_identity",
+        "heartbeat_sources",
+        "clock_skew",
+        "heartbeat_stale",
+    },
+    "mariaduet": UNAVAILABLE
+    | {"node_identity", "lag_exceeded"}
+    | per_node("local peer", "binlog_settings not_configured replication_stopped wrong_source lag_unknown"),
+    "valkeyduet": UNAVAILABLE
+    | {
+        "node_identity",
+        "split_brain",
+        "no_primary",
+        "synchronizing",
+        "failover_in_progress",
+        "writes_blocked",
+        "link_down",
+        "replication_id_mismatch",
+        "lag_exceeded",
+    },
+    "clickduet": UNAVAILABLE
+    | {
+        "state_unavailable",
+        "state_mismatch",
+        "node_identity",
+        "split_brain",
+        "invalid_roles",
+        "epoch_mismatch",
+        "keeper_membership",
+        "keeper_learner_detached",
+        "replica_count",
+        "local_replicas_unavailable",
+        "peer_replicas_unavailable",
+        "lag_exceeded",
+        "replica_stats_unavailable",
+    },
+    "etcdduet": UNAVAILABLE
+    | {
+        "state_unavailable",
+        "certificate_expiring",
+        "certificate_unreadable",
+        "endpoint_error",
+        "cluster_mismatch",
+        "node_identity",
+        "invalid_roles",
+        "leader_mismatch",
+        "lag_exceeded",
+        "membership_mismatch",
+        "membership_unavailable",
+    },
+}
+
+
+def parse_json(text):
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("duplicate key")
+        return obj
+
+    def invalid(_):
+        raise ValueError("non-finite number")
+
+    try:
+        return json.loads(text, object_pairs_hook=unique, parse_constant=invalid)
+    except (RecursionError, ValueError) as exc:
+        raise LabError("Invalid JSON document.") from exc
+
+
+def validate_check(tool, rc, data):
+    """Degraded probes may lack samples. Healthy ones must include every gauge."""
+    keys = {"a", "b"} if tool in ("pgduet", "weedduet") else {"local", "peer"}
+    try:
+        nodes, reasons, metrics = data["nodes"], data["reasons"], data["metrics"]
+        if (
+            set(data) == {"schema", "tool", "healthy", "nodes", "reasons", "metrics"}
+            and type(data["schema"]) is int
+            and data["schema"] == 1
+            and data["tool"] == tool
+            and rc in (0, 1)
+            and data["healthy"] is (rc == 0)
+            and isinstance(nodes, dict)
+            and set(nodes) == keys
+            and all(type(v) is bool for v in nodes.values())
+            and (rc or all(nodes.values()))
+            and isinstance(reasons, list)
+            and bool(reasons) == bool(rc)
+            and len(set(reasons)) == len(reasons)
+            and set(reasons) <= REASONS[tool]
+            and isinstance(metrics, dict)
+            and set(metrics) <= METRICS[tool]
+            and (rc or set(metrics) == METRICS[tool])
+            and all(type(v) is int and 0 <= v < 2**64 for v in metrics.values())
+            and all(metrics.get(k, 0) in (0, 1) for k in ("local_primary", "local_lead"))
+        ):
+            return data
+    except (KeyError, TypeError):
+        pass
+    raise LabError("Unexpected check response from " + tool)
+
+
+def observe(tool, rc, text):
+    return validate_check(tool, rc, parse_json(text))

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Duet Lab · Replication replay</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#132947; --muted:#52657d; --paper:#f7f9fd; --blue:#1752ce;
+  --line:#cfdaea; --ok:#08775f; --fault:#b63a20;
+  font:16px/1.55 "Avenir Next","Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+  color:var(--ink); background:var(--paper);
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd {margin:0}
+button,a {font:inherit;color:inherit}
+button {border:0;cursor:pointer;background:none;padding:0;min-height:44px}
+button:focus-visible,a:focus-visible,summary:focus-visible,pre:focus-visible {outline:3px solid #df6d12;outline-offset:4px}
+button:hover,a:hover {color:var(--blue)}
+svg {display:block}
+[hidden] {display:none!important}
+header {border-bottom:1px solid var(--line);background:white}
+.top,main {width:min(1060px,90%);margin:auto}
+.top,.brand,.tools,.heading,.controls,.act,nav,.detail-head {display:flex;align-items:center}
+.top,.heading,.detail-head {justify-content:space-between}
+.top {height:72px}
+.brand {gap:12px;font-size:24px;font-weight:700;letter-spacing:-1.1px}
+.brand svg {width:40px}
+.tools,.controls {gap:22px;font-size:15px;font-weight:600}
+.tools a,.tools button {display:flex;align-items:center;gap:7px;text-decoration:none}
+.tools svg,.act svg {width:19px;height:19px}
+.heading {margin:38px 0 24px;gap:18px}
+h1 {font-size:clamp(36px,4.6vw,56px);line-height:1.09;letter-spacing:-.035em;font-weight:700}
+:lang(ko) {word-break:keep-all}
+:lang(ko) h1 {font-size:clamp(31px,4vw,48px)}
+.heading p {margin-top:10px;color:var(--muted);font-size:17px}
+.act {justify-content:center;gap:9px;background:var(--blue);color:white;font-weight:650;
+      padding:0 18px;min-height:46px;white-space:nowrap;border-radius:24px}
+.act:hover {background:#0c3eaa;color:white}
+nav {gap:28px;font-size:17px;font-weight:600;flex-wrap:wrap}
+nav button {position:relative;min-height:54px;color:var(--muted)}
+nav button[aria-pressed=true] {color:var(--blue)}
+nav button[aria-pressed=true]:after {content:"";height:4px;background:currentColor;
+  position:absolute;left:0;right:0;bottom:-1px;border-radius:3px 3px 0 0;z-index:1}
+figure {margin:0;background:white;border:1px solid var(--line);border-radius:0 22px 22px 22px;overflow:hidden}
+.field {--accent:var(--ok);--pale:#d2f4e7;--note:#bff8e5;--wire:#72dac3;
+  display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;
+  padding:27px 10% 29px;color:white;
+  background-color:#132947;background-image:radial-gradient(#ffffff1e 1px,transparent 1px);
+  background-position:center;background-size:17px 17px}
+.field.cut {--accent:var(--fault);--pale:#ffe1d3;--note:#ffcab5;--wire:#ff9e79}
+.node {--face:#edfaf5;--edge:#a6ddd2;--under:#50877d;--light:#00ffd0;
+  display:grid;text-align:center;justify-items:center;position:relative;z-index:1}
+.node:first-child {--face:#f0f6ff;--edge:#bccffb;--under:#5376b4;--light:#80b4ff}
+.cut .node:last-child {--face:#fff5eb;--edge:#ffc5a6;--under:#ad664d;--light:#ff8850}
+.node p {font-size:18px;font-weight:650;letter-spacing:-.03em}
+.node span {color:#bed1e8;font-size:15px;margin-top:3px}
+.node svg {width:100%;max-width:230px;margin:3px 0;overflow:visible}
+.node text {font-size:60px;font-weight:700;letter-spacing:-1px;fill:var(--ink)}
+.cable {position:relative;align-self:stretch;display:grid;place-items:center}
+.cable svg {width:137%;height:110px;position:absolute;overflow:visible;stroke:var(--wire);fill:none;
+  stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.cable span {position:absolute;top:calc(50% + 38px);color:var(--note);font-weight:650;text-align:center;line-height:1.2}
+.cut .whole,.field:not(.cut) .broken {display:none}
+.steps {display:grid;grid-template-columns:repeat(3,1fr);padding:0 3%;gap:8px}
+.steps button {position:relative;text-align:left;padding:22px 0 20px 34px}
+.steps button:before {position:absolute;top:35px;left:0;right:-10px;content:"";height:2px;background:var(--line)}
+.steps button:last-child:before {right:10px}
+.steps button:after {position:absolute;content:"";top:29px;left:8px;width:10px;height:10px;
+  border:2px solid #879ab4;background:white;border-radius:50%}
+.steps button[aria-pressed=true] {color:var(--blue)}
+.steps button[aria-pressed=true]:after {border-color:white;background:var(--blue);box-shadow:0 0 0 3px var(--blue)}
+.steps b {font-size:18px;position:relative;background:white;padding:0 10px 0 0;letter-spacing:-.025em}
+.steps small {font-size:14px;color:var(--muted);display:block;margin-top:3px}
+.detail {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:8%;padding:30px 3%}
+h2 {font-size:25px;line-height:1.25;letter-spacing:-.035em}
+.detail p {margin-top:9px;color:#3e546e;font-size:17px}
+.detail-head {gap:5px;margin-bottom:6px}
+h3 {font-size:17px;font-weight:650}
+.badge {color:var(--ok);font-size:14px;font-weight:700}
+.badge.warning {color:var(--fault)}
+dl div {display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);
+  font-size:14px;overflow-wrap:anywhere}
+dt {color:var(--muted)}
+dd {font-weight:600;text-align:right}
+details {padding:18px 3% 26px;border-top:1px solid var(--line)}
+summary {cursor:pointer;color:var(--blue);font-weight:600}
+details p,footer {font-size:14px;color:var(--muted);margin:10px 0}
+details a {font-weight:600;color:var(--blue)}
+pre {overflow:auto;max-height:400px;font-size:13px;background:#eaf0fc;border-radius:8px;padding:16px}
+footer {margin:0 3% 40px}
+@media(min-width:1200px){
+  .cable svg {width:150%}
+}
+@media(max-width:850px){
+  nav {gap:20px;font-size:16px}
+  .field {padding:24px 5%}
+  .detail {gap:5%}
+  .steps b {font-size:16px}
+}
+@media(max-width:695px){
+  .top,main {width:92%}
+  .top {height:60px}
+  .brand {font-size:20px;gap:7px}
+  .brand svg {width:30px}
+  .tools {gap:15px;font-size:14px}
+  .heading {margin:24px 0 15px;display:block}
+  .heading p {font-size:15px;margin:8px 0 14px}
+  .act {min-height:42px;padding:0 15px;font-size:14px}
+  nav {gap:0;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:10px}
+  nav button {font-size:15px;min-height:44px}
+  nav button[aria-pressed=true] {background:#e3edff;border-radius:10px}
+  nav button[aria-pressed=true]:after {display:none}
+  figure {border-radius:16px}
+  .field {grid-template-columns:1.1fr .8fr 1.1fr;padding:20px 3% 24px}
+  .node p {font-size:16px}
+  .node span,.cable span {font-size:13px}
+  .cable span {top:calc(50% + 19px)}
+  .cable svg {width:142%;height:55px}
+  .node svg {margin:8px 0}
+  .steps {padding:0 2%;gap:0}
+  .steps button {padding:34px 0 14px;text-align:center;line-height:1.2}
+  .steps button:before {top:20px;right:0}
+  .steps button:first-child:before {left:50%}
+  .steps button:last-child:before {right:50%}
+  .steps button:after {top:14px;left:calc(50% - 7px)}
+  .steps b {font-size:clamp(12px,3.3vw,15px);padding:0}
+  .steps small {font-size:12px}
+  .detail {grid-template-columns:1fr;gap:20px;padding:24px 2%}
+  h2 {font-size:22px}
+  .detail p {font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .act,nav button {transition:background .14s,color .14s}
+  .field.change .node svg {animation:reveal .26s ease-out}
+  @keyframes reveal {from {transform:translateY(4px);opacity:.8}}
+}
+@media print {
+  .act,.tools,nav button[aria-pressed=false],details {display:none}
+  .field {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 44 36">
+   <path d="M4 5h9c16 0 14 26 27 26M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+   <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+ </svg>Duet Lab</div>
+ <div class="tools">
+   <button type="button" id="language" lang="ko">한국어</button>
+   <a id="download" download="duet-results.json" href="#">
+    <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>JSON
+   </a>
+ </div>
+</div></header>
+<main>
+ <div class="heading">
+  <div><h1 id="headline">One write, two reads</h1><p id="subtitle"></p></div>
+  <button class="act" id="play" type="button">
+    <svg viewBox="0 0 22 22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a8 8 0 1 1-.2 6M4 3v5h5"/></svg>
+    <span id="play-label">Replay</span>
+  </button>
+ </div>
+ <nav id="engines" aria-label="Engine"></nav>
+ <figure>
+   <div class="field cut" id="field" aria-live="polite" aria-atomic="true">
+     <div class="node"><p id="node-a"></p><span id="role-a"></span></div>
+     <div class="cable">
+       <svg aria-hidden="true" viewBox="0 0 360 110" preserveAspectRatio="xMidYMid meet">
+        <g class="broken"><path d="M0 55H92C120 55 122 36 148 36M360 55H268C240 55 238 74 212 74"/>
+         <g fill="#132947"><circle cx="150" cy="36" r="6"/><circle cx="210" cy="74" r="6"/></g>
+         <path d="M193 26 167 84" stroke-width="5"/></g>
+        <g class="whole"><path d="M0 55H360"/><circle cx="180" cy="55" r="16" fill="#132947"/><path d="m173 55 5 5 10-11"/></g>
+       </svg>
+       <span id="link"></span>
+     </div>
+     <div class="node"><p id="node-b"></p><span id="role-b"></span></div>
+   </div>
+   <figcaption class="steps" id="steps">
+     <button type="button"><b></b><small></small></button>
+     <button type="button"><b></b><small></small></button>
+     <button type="button"><b></b><small></small></button>
+   </figcaption>
+ </figure>
+ <section class="detail" aria-live="polite">
+   <div><h2 id="event"></h2><p id="explanation"></p></div>
+   <div><div class="detail-head"><h3 id="probe"></h3><span class="badge" id="state"></span></div><dl id="metrics"></dl></div>
+ </section>
+ <details><summary id="expand"></summary><p id="about"></p><a id="code"></a><pre id="json" tabindex="0"></pre></details>
+ <footer id="footer"></footer>
+</main>
+<template id="device">
+ <svg viewBox="0 0 230 148" aria-hidden="true">
+   <path fill="var(--under)" d="M13 81h204v40a20 20 0 0 1-20 20H33a20 20 0 0 1-20-20Z"/>
+   <rect x="8" y="30" width="214" height="99" rx="22" fill="var(--edge)" stroke="#132947" stroke-width="4"/>
+   <rect x="4" y="14" width="222" height="100" rx="22" fill="var(--face)" stroke="#132947" stroke-width="4"/>
+   <rect x="24" y="37" width="13" height="13" rx="6.5" fill="var(--light)" stroke="#132947" stroke-width="3"/>
+   <path d="M196 54v21m9-21v21" stroke="var(--under)" stroke-width="3.5" stroke-linecap="round"/>
+   <text x="114" y="83" text-anchor="middle"></text>
+ </svg>
+</template>
+<script type="application/json" id="recording">@@RECORDING@@</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const set = (id, value) => { byId(id).textContent = value; };
+const data = JSON.parse(byId("recording").textContent);
+const engines = {
+  valkey: ["Valkey", "Primary", "Replica", "프라이머리", "복제본",
+    "GET on the replica returned the old value. Promoting B now could lose the last acknowledged SET.",
+    "복제본에서 GET을 실행하니 이전 값이 나왔습니다. 지금 B를 승격하면 A가 처리한 마지막 SET이 사라질 수 있습니다."],
+  postgres: ["PostgreSQL", "Writer", "Writer", "쓰기 노드", "쓰기 노드",
+    "Both databases allow writes. The new row exists only on A while logical replication is interrupted.",
+    "두 데이터베이스 모두 쓰기를 허용합니다. 논리 복제가 멈춘 동안 새 행은 A에만 있습니다."],
+  mariadb: ["MariaDB", "Writer", "Writer", "쓰기 노드", "쓰기 노드",
+    "Both servers can accept writes. The new row is missing on B. Concurrent changes to the same key can diverge even after the link returns.",
+    "두 서버 모두 쓰기가 가능하지만 B에는 새 행이 없습니다. 같은 키를 양쪽에서 바꾸면 연결 복구 후에도 값이 다를 수 있습니다."],
+  seaweedfs: ["SeaweedFS", "Filer", "Filer", "파일러", "파일러",
+    "Both filers answer HTTP requests. B still serves the old file and the replicated heartbeat has stopped advancing.",
+    "두 파일러가 HTTP 요청에 응답하지만 B는 이전 파일을 반환합니다. 상대편에서 오는 하트비트도 더 이상 갱신되지 않습니다."],
+  clickhouse: ["ClickHouse", "Voting Keeper", "Learner", "투표권이 있는 Keeper", "학습자",
+    "A accepted a new INSERT. A local SELECT on B still returned the previous row. A readable table can be behind.",
+    "A는 새 INSERT를 처리했습니다. B의 로컬 SELECT는 이전 행을 반환했습니다. 조회가 성공해도 데이터가 오래됐을 수 있습니다."],
+  etcd: ["etcd", "Voter", "Learner", "투표 멤버", "학습자",
+    "A confirmed a PUT. A serializable read from the learner still returned v1. The learner cannot confirm a linearizable read.",
+    "A는 PUT을 처리했습니다. 학습자에서 직렬화 가능 읽기를 실행하면 여전히 v1이 나옵니다. 학습자는 선형화 가능한 읽기를 보장할 수 없습니다."]
+};
+let ko = location.hash === "#ko";
+let index = 0;
+let phase = 1;
+let timer;
+const t = (en, korean) => ko ? korean : en;
+const steps = [...document.querySelectorAll("#steps button")];
+const nodes = [...document.querySelectorAll(".node")];
+nodes.forEach(node => node.insertBefore(byId("device").content.cloneNode(true), node.querySelector("span")));
+byId("download").href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], {type:"application/json"}));
+data.runs.forEach((run, i) => {
+  const button = document.createElement("button");
+  button.textContent = engines[run.engine][0];
+  button.onclick = () => { stop(); index = i; draw(); };
+  byId("engines").append(button);
+});
+steps.forEach((button, i) => {
+  button.onclick = () => { stop(); phase = i; draw(); };
+});
+function row(label, value) {
+  const el = document.createElement("div");
+  const dt = document.createElement("dt");
+  const dd = document.createElement("dd");
+  dt.textContent = label;
+  dd.textContent = value;
+  el.append(dt, dd);
+  byId("metrics").append(el);
+}
+function stop() {
+  clearInterval(timer);
+  timer = undefined;
+}
+byId("play").onclick = () => {
+  if (timer) { stop(); draw(); return; }
+  phase = 0;
+  timer = setInterval(() => {
+    phase++;
+    if (phase === 2) stop();
+    draw();
+  }, 3500);
+  draw();
+};
+byId("language").onclick = () => { ko = !ko; draw(); };
+function draw() {
+  const run = data.runs[index];
+  const spec = engines[run.engine];
+  const step = run.steps[phase];
+  const sample = step.check;
+  const cut = phase === 1;
+  const p = document.documentElement;
+  p.lang = ko ? "ko" : "en";
+  set("language", t("한국어", "English"));
+  byId("language").lang = ko ? "en" : "ko";
+  set("headline", t("One write, two reads", "한 번 쓰고, 양쪽에서 읽기"));
+  set("subtitle", t("A recorded network partition on two local Docker nodes.", "로컬 Docker 노드 두 대의 네트워크 단절 실험 기록입니다."));
+  set("play-label", timer ? t("Pause", "일시 정지") : t("Replay", "다시 재생"));
+  byId("engines").setAttribute("aria-label", t("Engine", "엔진"));
+  [...byId("engines").children].forEach((b, i) => b.setAttribute("aria-pressed", i === index));
+  ["a","b"].forEach((side, i) => {
+    set("node-" + side, t("Node ", "노드 ") + side.toUpperCase());
+    set("role-" + side, spec[i + (ko ? 3 : 1)]);
+    nodes[i].querySelector("text").textContent = step[side];
+    nodes[i].setAttribute("role","img");
+    nodes[i].setAttribute("aria-label", t("Node ", "노드 ") + side.toUpperCase() + ", " +
+      spec[i + (ko ? 3 : 1)] + ", " + step[side]);
+  });
+  const field = byId("field");
+  field.classList.toggle("cut", cut);
+  field.classList.remove("change");
+  void field.offsetWidth;
+  field.classList.add("change");
+  set("link", cut ? t("Link cut", "연결 끊김") : t("Linked", "연결됨"));
+  const labels = t(["Connected", "Partitioned", "Reconnected"], ["연결 정상", "통신 단절", "연결 복구"]);
+  steps.forEach((b, i) => {
+    b.setAttribute("aria-pressed", i === phase);
+    b.querySelector("b").textContent = labels[i];
+    b.querySelector("small").textContent = "+" + (run.steps[i].elapsed_ms/1000).toFixed(2) + t(" s", "초");
+  });
+  set("event", [t("Both nodes return v1", "두 노드 모두 v1을 반환합니다"),
+    t("A acknowledged v2. B still reads v1.", "A는 v2를 저장했지만 B는 v1을 읽습니다"),
+    t("Both nodes return v2", "두 노드 모두 v2를 반환합니다")][phase]);
+  set("explanation", [t("The first write crossed the replication link. Both local reads returned v1 and the read-only health check passed.",
+                         "첫 쓰기가 복제됐습니다. 두 노드의 로컬 읽기 결과가 v1으로 일치하고 읽기 전용 상태 점검도 통과했습니다."),
+    spec[ko ? 6 : 5], t("The link was restored. B caught up without a promotion. The final data comparison passed on this test dataset.",
+                       "연결을 복구하자 승격 없이 B에 변경 사항이 반영됐습니다. 실험 데이터의 최종 비교도 통과했습니다.")][phase]);
+  set("probe", sample.tool + " check");
+  set("state", cut ? t("Degraded", "이상 감지") : t("Healthy", "정상"));
+  byId("state").classList.toggle("warning", cut);
+  byId("metrics").replaceChildren();
+  if (cut) row(t("Signals", "감지 항목"), sample.reasons.join(", "));
+  for (const [name, value] of Object.entries(sample.metrics)) row(name, value);
+  row(t("Final verification", "복구 후 검증"), t("Passed", "통과"));
+  set("expand", t("View recorded checks and source", "상태 점검 기록과 소스 보기"));
+  set("about", t("Run started ", "실험 시작 시각 ") + run.observed_at + " (Docker " + data.docker + ")");
+  const ref = /^[0-9a-f]{40}$/.test(run.source) ? run.source : "main";
+  byId("code").href = "https://github.com/fjvbn2003/" + sample.tool + "/tree/" + ref;
+  set("code", t("View " + sample.tool + " on GitHub", "GitHub에서 " + sample.tool + " 보기"));
+  set("json", JSON.stringify(run, null, 2));
+  set("footer", t("Times are offsets from the first write attempt in this recording. They include polling and command overhead.",
+                  "시각은 첫 쓰기 시도부터 잰 경과 시간입니다. 상태 점검과 명령 실행 시간도 포함합니다."));
+}
+draw();
+</script>
+</body>
+</html>

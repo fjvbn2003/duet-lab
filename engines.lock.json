@@ -1,0 +1,57 @@
+{
+  "valkey": {
+    "tool": "valkeyduet",
+    "commit": "b564c22598a076b7f19f9f082632929ab1341943",
+    "files": {
+      "bin/valkeyduet": "558b258b2a3e2b6850bc0c0c836a22eb75b88f1d7b92cb31d7659af1751aba92"
+    },
+    "tag": "valkey/valkey:9.2",
+    "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
+  },
+  "postgres": {
+    "tool": "pgduet",
+    "commit": "e24ab27258a00d286511a945d850a52a7715cf01",
+    "files": {
+      "bin/pgduet": "470bea6f2157d7bd442cf4b45b58036daee835f9ac075146288ff79ef08db31a",
+      "sql/pgduet.sql": "39d30cb50428571f2a17aa7d929df237e3c9d63f286787bb404be3c098654c68"
+    },
+    "tag": "postgres:16",
+    "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f"
+  },
+  "mariadb": {
+    "tool": "mariaduet",
+    "commit": "1ce76f3278fb7a14ad4a6c1163843f4cc01a106f",
+    "files": {
+      "bin/mariaduet": "68c29198f6aea3e55684d1f18033fbf719b175d61484ffb0e7b9c9992c206275"
+    },
+    "tag": "mariadb:11.8",
+    "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"
+  },
+  "seaweedfs": {
+    "tool": "weedduet",
+    "commit": "1104ce2acb737a757ad9a629973e55db62a1a28c",
+    "files": {
+      "bin/weedduet": "788aaed8cffff7444f73276833477a128cf5e7fced378a16a3b3724c6fc28629"
+    },
+    "tag": "chrislusf/seaweedfs:3.85",
+    "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"
+  },
+  "clickhouse": {
+    "tool": "clickduet",
+    "commit": "ef6055a64793b40a09382473b961bff496b71f8d",
+    "files": {
+      "bin/clickduet": "dd40a437fc72129eacc55ce19a0fc5b046edb9e718d38bae0a846288186f30ec"
+    },
+    "tag": "clickhouse/clickhouse-server:26.8",
+    "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"
+  },
+  "etcd": {
+    "tool": "etcdduet",
+    "commit": "5f787a12eb1f9994112295c0eac84a919ef8b31d",
+    "files": {
+      "bin/etcdduet": "34d9ec5b8d82518fab11704b39220224831418a6dd159297f45abc7a2a76ffcd"
+    },
+    "tag": "gcr.io/etcd-development/etcd:v3.7.4",
+    "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"
+  }
+}

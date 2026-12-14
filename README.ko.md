@@ -1,0 +1,65 @@
+# Duet Lab
+
+[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
+
+**A에서 쓰기 성공을 확인한 직후 B를 읽었는데, 이전 값이 나온다면 어떻게 될까요?**
+
+두 노드 사이의 복제 연결을 끊고 A에 새 값을 쓴 뒤 양쪽에서 읽습니다.
+연결을 복구한 뒤 데이터가 다시 일치하는지도 확인합니다. 여섯 엔진에서
+기록한 읽기 결과와 상태 검사, 경과 시간을 [데모](https://fjvbn2003.github.io/duet-lab/)에서
+단계별로 볼 수 있습니다. 상단의 한국어 버튼을 누르세요.
+
+[![분리된 Valkey 노드에서 A는 v2, B는 v1을 반환하는 장면](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/)
+
+## 인터넷 연결 없이 재생하기
+
+저장소를 내려받은 뒤 브라우저에서 [docs/index.html](docs/index.html)을 열면
+됩니다. 외부 스크립트와 추적 코드를 사용하지 않습니다.
+[녹화 원본](examples/results.json)에서 직접 HTML 파일을 만들 수도 있습니다.
+
+```sh
+git clone https://github.com/fjvbn2003/duet-lab.git
+cd duet-lab
+./duet-lab replay --report report.html
+```
+
+## 직접 장애 실험하기
+
+별도 Linux 또는 macOS 테스트 환경에 Python 3.9 이상, Bash, OpenSSL,
+Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외부 패키지는
+필요 없습니다. 처음 실행할 때 [고정된 이미지와 검증할 소스](engines.lock.json)를
+받습니다. 별도의 네트워크와 볼륨을 사용하며 각 실행의 이름에 임의 식별자가 붙습니다.
+
+```sh
+./duet-lab run valkey --json run.json --report valkey.html
+./duet-lab run all --json all.json --report six.html
+```
+
+새 출력 이름을 지정하세요. 기존 결과를 바꾸려면 `--replace`가 필요합니다.
+
+| 실행 인자 | 연결이 끊겼을 때 B에서 확인할 동작 | 두 VM에서 재현한 기록 |
+| --- | --- | --- |
+| `valkey` | 복제본의 GET은 주 노드보다 늦을 수 있습니다. | [valkeyduet](https://github.com/fjvbn2003/valkeyduet/blob/main/test/results/operations.md) |
+| `postgres` | 논리 복제가 반영되기 전의 행을 읽습니다. | [pgduet](https://github.com/fjvbn2003/pgduet/blob/main/test/results/operations.md) |
+| `mariadb` | binlog의 변경분이 아직 보이지 않을 수 있습니다. | [mariaduet](https://github.com/fjvbn2003/mariaduet/blob/main/test/results/operations.md) |
+| `seaweedfs` | 반대쪽 파일러에서 이전 파일을 받을 수 있습니다. | [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/test/results/operations.md) |
+| `clickhouse` | 다른 노드에서 추가한 데이터가 로컬 SELECT에 아직 보이지 않습니다. | [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) |
+| `etcd` | learner에서 직렬화 가능한 읽기를 하면 이전 값이 보일 수 있습니다. | [etcdduet](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) |
+
+## 운영 중인 두 노드 감시하기
+
+`collect`는 읽기 전용 상태 검사를 실행하고 Prometheus 수집용 파일을
+원자적으로 교체합니다. 복제 이상과 수집 실패를 구분합니다.
+[수집기 설정과 다섯 가지 경보](monitoring/README.md)를 참고하세요.
+
+## 실험 범위
+
+기록은 한쪽에서만 쓰기를 수행한 실험입니다. 두 노드의 동시 쓰기, 데이터 손실
+상한, 서비스 복구 시간, 정족수 보장을 증명하지 않습니다. 경과 시간에는
+폴링과 명령 실행 시간이 포함됩니다. [재현 방법과 한계](docs/validation.md).
+
+핵심 서비스는 별도 경로로 이전 쓰기 노드를 격리하고 성공 응답을 받은 요청을
+대조하세요. 백업은 격리된 환경에서 복원한 뒤 검증하세요. 자동 승격은 하지
+않으며, 운영자 승인 후 트래픽을 재개합니다. [취약점 비공개 제보](SECURITY.md).
+
+[MIT-0 라이선스](LICENSE)

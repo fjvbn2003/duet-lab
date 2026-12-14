@@ -1,0 +1,104 @@
+import fcntl
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from test_lab import sample
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Collector(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.base = Path(self.folder.name)
+        self.cli = self.base / "valkeyduet"
+        self.dest = self.base / "duet_valkeyduet_west.prom"
+
+    def collect(self, script, *, pair="west"):
+        self.cli.write_text("#!/usr/bin/env python3\n" + script)
+        self.cli.chmod(0o700)
+        return subprocess.run(
+            [
+                str(ROOT / "duet-lab"),
+                "collect",
+                "--directory",
+                str(self.base),
+                "--pair",
+                pair,
+                "--deadline",
+                "1",
+                str(self.cli),
+                "--name",
+                "one",
+            ],
+            text=True,
+            capture_output=True,
+            timeout=5,
+        )
+
+    def test_healthy_is_atomic_and_adds_a_pair_label(self):
+        self.dest.write_text("last sample")
+        with self.dest.open() as old:
+            script = (
+                "import sys\nassert sys.argv[1:] == ['check', '--json', '--name', 'one']\n"
+                "print(%r)" % json.dumps(sample(True, metrics={"lag_bytes": 123, "local_primary": 1}))
+            )
+            p = self.collect(script)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(old.read(), "last sample")
+        text = self.dest.read_text()
+        self.assertIn('duet_healthy{tool="valkeyduet",pair="west"} 1\n', text)
+        self.assertIn('duet_valkeyduet_lag_bytes{tool="valkeyduet",pair="west"} 123\n', text)
+        self.assertIn("duet_sample_timestamp_seconds", text)
+        self.assertIn("# HELP duet_collector_success ", text)
+        self.assertIn("# TYPE duet_valkeyduet_lag_bytes gauge", text)
+        self.assertEqual(self.dest.stat().st_mode & 0o777, 0o644)
+
+    def test_degraded_is_collected_even_with_exit_one(self):
+        p = self.collect("print(%r)\nraise SystemExit(1)" % json.dumps(sample(False)))
+        self.assertEqual(p.returncode, 1)
+        text = self.dest.read_text()
+        self.assertIn('duet_healthy{tool="valkeyduet",pair="west"} 0\n', text)
+        self.assertIn('duet_collector_success{tool="valkeyduet",pair="west"} 1\n', text)
+        self.assertIn('reason="peer_unavailable"} 1', text)
+
+    def test_hung_or_malformed_probe_cannot_leave_stale_green_health(self):
+        for script in (
+            "import time; time.sleep(10)",
+            "print('do not publish')",
+            "raise SystemExit('do not publish')",
+            "print(%r)" % json.dumps(sample(True, metrics={"do not publish": 1})),
+        ):
+            self.dest.write_text("old healthy result")
+            p = self.collect(script)
+            self.assertEqual(p.returncode, 2)
+            text = self.dest.read_text()
+            self.assertNotIn("do not publish", text + p.stdout + p.stderr)
+            self.assertNotIn("old healthy result", text)
+            self.assertIn('duet_collector_success{tool="valkeyduet",pair="west"} 0\n', text)
+            self.assertIn('duet_healthy{tool="valkeyduet",pair="west"} 0\n', text)
+
+    def test_pair_must_be_safe_in_a_label_and_filename(self):
+        for key in ("../x", "bad\nvalue", 'a"b', "", "a" * 1000):
+            self.assertEqual(self.collect("pass", pair=key).returncode, 2)
+        self.assertFalse(list(self.base.glob("*.prom")))
+
+    def test_lock_symlink_is_rejected_without_creating_a_target(self):
+        outside = self.base / "other"
+        lock = self.base / ("." + self.dest.name + ".lock")
+        lock.symlink_to(outside)
+        p = self.collect("print(%r)" % json.dumps(sample(True)))
+        self.assertEqual(p.returncode, 2)
+        self.assertFalse(outside.exists())
+        self.assertFalse(self.dest.exists())
+
+    def test_overlap_does_not_publish_a_partial_or_outdated_result(self):
+        self.dest.write_text("current")
+        with (self.base / ("." + self.dest.name + ".lock")).open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self.assertEqual(self.collect("pass").returncode, 2)
+        self.assertEqual(self.dest.read_text(), "current")

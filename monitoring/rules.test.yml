@@ -1,0 +1,106 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+tests:
+  - name: A broken link, a failed probe, and a normal pair
+    interval: 1m
+    input_series:
+      - series: 'duet_healthy{tool="valkeyduet",pair="west"}'
+        values: "1 0 0 0 1"
+      - series: 'duet_collector_success{tool="valkeyduet",pair="west"}'
+        values: "1x4"
+      - series: 'duet_sample_timestamp_seconds{tool="valkeyduet",pair="west"}'
+        values: "0+60x4"
+      - series: 'duet_healthy{tool="valkeyduet",pair="east"}'
+        values: "0x4"
+      - series: 'duet_collector_success{tool="valkeyduet",pair="east"}'
+        values: "0x4"
+      - series: 'duet_sample_timestamp_seconds{tool="valkeyduet",pair="east"}'
+        values: "0+60x4"
+      - series: 'duet_healthy{tool="valkeyduet",pair="north"}'
+        values: "1x4"
+      - series: 'duet_collector_success{tool="valkeyduet",pair="north"}'
+        values: "1x4"
+      - series: 'duet_sample_timestamp_seconds{tool="valkeyduet",pair="north"}'
+        values: "0+60x4"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DuetReplicationDegraded
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetReplicationDegraded
+        exp_alerts:
+          - exp_labels:
+              tool: valkeyduet
+              pair: west
+              severity: warning
+            exp_annotations:
+              summary: "valkeyduet on west reports degraded replication"
+      - eval_time: 3m
+        alertname: DuetCollectorFailed
+        exp_alerts:
+          - exp_labels:
+              tool: valkeyduet
+              pair: east
+              severity: warning
+            exp_annotations:
+              summary: "No valid valkeyduet check for east"
+      - eval_time: 4m
+        alertname: DuetReplicationDegraded
+        exp_alerts: []
+
+  - name: A stopped timer and a deleted file
+    interval: 1m
+    input_series:
+      - series: 'duet_sample_timestamp_seconds{tool="pgduet",pair="billing"}'
+        values: "0x7"
+      - series: 'duet_expected{tool="pgduet",pair="billing"}'
+        values: "1x7"
+      - series: 'duet_expected{tool="pgduet",pair="catalog"}'
+        values: "1x7"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: DuetSampleStale
+        exp_alerts:
+          - exp_labels:
+              tool: pgduet
+              pair: billing
+              severity: warning
+            exp_annotations:
+              summary: "The pgduet sample for billing is stale"
+      - eval_time: 5m
+        alertname: DuetSampleMissing
+        exp_alerts:
+          - exp_labels:
+              tool: pgduet
+              pair: catalog
+              severity: warning
+            exp_annotations:
+              summary: "Expected pgduet metrics for catalog are absent"
+
+  - name: An ahead-of-time collector cannot mask its stopped timer
+    interval: 1m
+    input_series:
+      - series: 'duet_sample_timestamp_seconds{tool="valkeyduet",pair="west"}'
+        values: "450x8"
+      - series: 'duet_collector_success{tool="valkeyduet",pair="west"}'
+        values: "1x8"
+      - series: 'duet_healthy{tool="valkeyduet",pair="west"}'
+        values: "0x8"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: DuetClockSkew
+        exp_alerts:
+          - exp_labels:
+              tool: valkeyduet
+              pair: west
+              severity: warning
+            exp_annotations:
+              summary: "The valkeyduet sample for west is over a minute ahead"
+      - eval_time: 3m
+        alertname: DuetReplicationDegraded
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: DuetClockSkew
+        exp_alerts: []

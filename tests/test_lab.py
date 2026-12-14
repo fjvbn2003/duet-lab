@@ -1,0 +1,217 @@
+"""Offline tests. These must never call a real container runtime."""
+
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from duet_lab.arena import Arena, LabError, run
+from duet_lab.sources import fetch, load_source
+from duet_lab.trials import Trial, observe
+
+
+def sample(healthy, **overrides):
+    obj = dict(
+        schema=1,
+        tool="valkeyduet",
+        healthy=healthy,
+        nodes={"local": True, "peer": healthy},
+        reasons=[] if healthy else ["peer_unavailable"],
+        metrics={"lag_bytes": 0, "local_primary": 1} if healthy else {},
+    )
+    obj.update(overrides)
+    return obj
+
+
+class Assets(unittest.TestCase):
+    def test_staging_is_pinned_and_one_bad_file_stops_startup(self):
+        data = b"#!/bin/sh\n"
+        record = {
+            "commit": "a" * 40,
+            "tool": "pgduet",
+            "files": {"bin/pgduet": hashlib.sha256(data).hexdigest(), "sql/pgduet.sql": "0" * 64},
+        }
+        with tempfile.TemporaryDirectory() as d, patch("duet_lab.sources.fetch", return_value=data) as get:
+            with self.assertRaisesRegex(LabError, "digest"):
+                load_source(record, Path(d))
+            self.assertEqual(get.call_count, 2)
+            self.assertTrue(all(("a" * 40) in c.args[0] for c in get.call_args_list))
+            self.assertFalse((Path(d) / "bin/pgduet").exists())
+
+    def test_unexpected_source_paths_are_refused_before_download(self):
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch("duet_lab.sources.fetch", return_value=b"source") as get,
+        ):
+            for name in ("../other", "/unrelated", "bin/another", "sql/other.sql"):
+                record = dict(tool="valkeyduet", commit="a" * 40, files={name: "0" * 64})
+                with self.assertRaises(LabError):
+                    load_source(record, Path(d))
+            get.assert_not_called()
+
+    def test_fetched_assets_are_bounded(self):
+        reply = Mock()
+        reply.read.return_value = b"x" * (1024 * 1024 + 1)
+        with patch("duet_lab.sources.urlopen") as request:
+            request.return_value.__enter__.return_value = reply
+            with self.assertRaises(LabError):
+                fetch("https://example.invalid/test")
+            self.assertEqual(reply.read.call_args.args[0], 1024 * 1024 + 1)
+
+    def test_local_source_is_explicit_and_staged_even_if_path_has_spaces(self):
+        with tempfile.TemporaryDirectory(prefix="lab source ") as d:
+            directory = Path(d)
+            (directory / "valkeyduet/bin").mkdir(parents=True)
+            src = directory / "valkeyduet/bin/valkeyduet"
+            src.write_text("fixture")
+            with patch("duet_lab.sources.fetch") as get:
+                result = load_source(
+                    {"tool": "valkeyduet", "files": {"bin/valkeyduet": ""}},
+                    directory / "stage",
+                    source=directory,
+                )
+                get.assert_not_called()
+            self.assertNotEqual(result, src)
+            self.assertEqual(result.read_text(), "fixture")
+            self.assertEqual(result.stat().st_mode & 0o777, 0o700)
+
+
+class Isolation(unittest.TestCase):
+    def test_errors_do_not_echo_the_command_or_the_child_output(self):
+        for code in ("import sys;sys.exit('secret')", "import time; time.sleep(3) # secret"):
+            with self.assertRaises(LabError) as error:
+                run([sys.executable, "-c", code], timeout=0.3)
+            self.assertNotIn("secret", str(error.exception))
+
+    def test_ownership_requires_the_run_network_or_a_verified_namespace(self):
+        arena = Arena(Path("/tmp"), "valkey")
+        arena.networks = {arena.lan("a"): "my-network-id"}
+        name = arena.name("a")
+        info = {
+            "Name": "/" + name,
+            "Id": "mine",
+            "HostConfig": {},
+            "NetworkSettings": {"Networks": {arena.lan("a"): {"NetworkID": "other"}}},
+        }
+        self.assertFalse(arena.owns(info))
+        info["NetworkSettings"]["Networks"][arena.lan("a")]["NetworkID"] = "my-network-id"
+        self.assertTrue(arena.owns(info))
+        info["Name"] = "/unrelated"
+        self.assertFalse(arena.owns(info))
+        arena.ids[name] = "4" * 64
+        sync = {
+            "Name": "/" + name + "-sync",
+            "Id": "mine2",
+            "NetworkSettings": {},
+            "HostConfig": {"NetworkMode": "container:" + "4" * 64},
+        }
+        self.assertTrue(arena.owns(sync))
+        sync["HostConfig"]["NetworkMode"] = "container:" + "0" * 64
+        self.assertFalse(arena.owns(sync))
+
+    def test_clickhouse_keeper_and_data_volumes_are_both_tracked(self):
+        arena = Arena(Path("/tmp"), "clickhouse")
+        arena.base = "10.1.2."
+        arena.docker = Mock(return_value=json.dumps(dict([arena.label.split("=", 1)])))
+        trial = Trial(arena, Path("clickduet"), "test-image")
+        argv = trial.up_args("a", "b")
+        self.assertIn("--keeper-data", argv)
+        self.assertEqual(
+            arena.volumes, {argv[argv.index("--data") + 1], argv[argv.index("--keeper-data") + 1]}
+        )
+
+    def test_a_reused_volume_is_refused_before_a_node_can_write_to_it(self):
+        arena = Arena(Path("/tmp"), "valkey")
+        arena.docker = Mock(return_value='{"owner":"another"}')
+        with self.assertRaises(LabError):
+            arena.volume("a")
+        self.assertFalse(arena.volumes)
+
+    def test_changed_labels_prevent_removal_even_after_partial_start(self):
+        arena = Arena(Path("/tmp"), "valkey")
+        arena.docker = Mock(return_value="null")
+        arena.volumes.add(arena.name("a") + "-data")
+        arena.networks[arena.link] = "test-network-id"
+        with self.assertRaisesRegex(LabError, "Cleanup incomplete"):
+            arena.cleanup()
+        self.assertFalse([c for c in arena.docker.call_args_list if c.args[:2] == ("volume", "rm")])
+        arena.docker.assert_any_call("network", "rm", "test-network-id")
+
+    def test_interrupt_unwinds_the_arena(self):
+        arena = Arena(Path("/tmp"), "valkey")
+        arena.prepare = Mock()
+        arena.cleanup = Mock()
+        with self.assertRaises(KeyboardInterrupt):
+            with arena:
+                raise KeyboardInterrupt
+        arena.cleanup.assert_called_once()
+
+    def test_cleanup_never_removes_unknown_objects(self):
+        arena = Arena(Path("/tmp"), "valkey")
+        arena.docker = Mock(return_value="")
+        arena.cleanup()
+        arena.docker.assert_not_called()
+
+    def test_partial_setup_failure_still_runs_cleanup(self):
+        arena = Arena(Path("/tmp"), "valkey")
+        arena.prepare = Mock(side_effect=LabError("no more networks"))
+        arena.cleanup = Mock()
+        with self.assertRaisesRegex(LabError, "no more networks"):
+            with arena:
+                self.fail("setup should have failed")
+        arena.cleanup.assert_called_once()
+
+
+class Evidence(unittest.TestCase):
+    def test_monitor_is_not_allowed_to_report_an_inconsistent_or_wrong_pair(self):
+        for report, rc in (
+            (sample(True), 1),
+            (sample(False), 0),
+            (sample(True, tool="another"), 0),
+            (sample(True, schema=2), 0),
+            (sample(True, reasons=["secret!"]), 0),
+            (sample(False, reasons=[]), 1),
+            (sample(False), 2),
+            (sample(True, metrics={"lag_bytes": "a password"}), 0),
+        ):
+            with self.assertRaises(LabError):
+                observe("valkeyduet", rc, json.dumps(report))
+        self.assertEqual(observe("valkeyduet", 1, json.dumps(sample(False))), sample(False))
+
+    def test_unrecognized_protocol_fields_and_values_fail_closed(self):
+        for report in (
+            sample(True, schema=True),
+            sample(True, schema=1.0),
+            sample(True, secret="ignored"),
+            sample(True, metrics={}),
+            sample(True, metrics={"lag_bytes": 0, "local_primary": 2}),
+            sample(True, metrics={"lag_bytes": -1, "local_primary": 0}),
+            sample(True, metrics={"lag_bytes": 0, "local_primary": 1, "unknown": 2}),
+            sample(False, reasons=["confidential_value"]),
+            sample(False, reasons=["peer_unavailable", "peer_unavailable"]),
+        ):
+            with self.subTest(report=report), self.assertRaises(LabError):
+                observe("valkeyduet", int(not report["healthy"]), json.dumps(report))
+        text = json.dumps(sample(True)).replace('"schema": 1', '"schema": 2, "schema": 1')
+        with self.assertRaises(LabError):
+            observe("valkeyduet", 0, text)
+
+    def test_report_requires_observed_staleness_and_verified_recovery(self):
+        trial = Mock(spec=Trial)
+        trial.probe.side_effect = [sample(True), sample(False), sample(True)]
+        trial.read.side_effect = [("v1", "v1"), ("v2", "v1"), ("v2", "v2")]
+        trial.verify.side_effect = LabError("verification failed")
+        with self.assertRaisesRegex(LabError, "verification failed"):
+            Trial.exercise(trial)
+        trial.cut.assert_called_once()
+        trial.heal.assert_called_once()
+        trial.verify.assert_called_once()
+        trial.write.assert_any_call("v1")
+        trial.write.assert_any_call("v2")
+
+
+if __name__ == "__main__":
+    unittest.main()

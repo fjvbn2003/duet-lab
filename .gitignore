@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.work/
+/report.html
+/results.json
+.ruff_cache/

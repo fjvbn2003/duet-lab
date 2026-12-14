@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Replay and collector on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+      - run: |
+          ./duet-lab replay --report "$RUNNER_TEMP/replay.html"
+          cmp docs/index.html "$RUNNER_TEMP/replay.html"
+      - name: Check alert behavior with promtool
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm --network none -v "$PWD/monitoring:/rules:ro" \
+            --entrypoint /bin/promtool -w /rules \
+            prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996 \
+            test rules rules.test.yml
+  partition:
+    needs: offline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [valkey, postgres, mariadb, seaweedfs, clickhouse, etcd]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Break and restore one disposable replication link
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          ./duet-lab run "$ENGINE" --json "$RUNNER_TEMP/test.json" --report "$RUNNER_TEMP/live.html"
+          ./duet-lab replay "$RUNNER_TEMP/test.json" --report "$RUNNER_TEMP/replay.html"
+          cmp "$RUNNER_TEMP/live.html" "$RUNNER_TEMP/replay.html"

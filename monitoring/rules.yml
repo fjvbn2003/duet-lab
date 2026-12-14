@@ -1,0 +1,47 @@
+groups:
+  - name: duet
+    interval: 1m
+    rules:
+      - alert: DuetReplicationDegraded
+        expr: |
+          (duet_healthy == 0)
+            and (duet_collector_success == 1)
+            and (time() - duet_sample_timestamp_seconds <= 180)
+            and (duet_sample_timestamp_seconds - time() <= 60)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.tool }} on {{ $labels.pair }} reports degraded replication"
+      - alert: DuetCollectorFailed
+        expr: |
+          (duet_collector_success == 0)
+            and (time() - duet_sample_timestamp_seconds <= 180)
+            and (duet_sample_timestamp_seconds - time() <= 60)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No valid {{ $labels.tool }} check for {{ $labels.pair }}"
+      - alert: DuetSampleStale
+        expr: time() - duet_sample_timestamp_seconds > 180
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The {{ $labels.tool }} sample for {{ $labels.pair }} is stale"
+      # Optional inventory. Keep duet_expected in a separate, static .prom file.
+      - alert: DuetSampleMissing
+        expr: (duet_expected == 1) unless on (instance, job, tool, pair) duet_sample_timestamp_seconds
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Expected {{ $labels.tool }} metrics for {{ $labels.pair }} are absent"
+      - alert: DuetClockSkew
+        expr: duet_sample_timestamp_seconds - time() > 60
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The {{ $labels.tool }} sample for {{ $labels.pair }} is over a minute ahead"
