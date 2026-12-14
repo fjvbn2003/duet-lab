@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
@@ -38,7 +38,6 @@ jobs:
             prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996 \
             test rules rules.test.yml
   partition:
-    needs: offline
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:

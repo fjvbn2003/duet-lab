@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from .arena import LabError, run
-from .protocol import TOOLS, observe
+from .protocol import COMPONENTS, METRICS, observe
 from .report import publish
 
 
@@ -26,7 +26,10 @@ def options(sub):
 HELP = {
     "duet_collector_success": "Whether the last check returned a valid health report.",
     "duet_sample_timestamp_seconds": "Completion time of the last collector attempt in Unix seconds.",
-    "duet_healthy": "Whether both probes passed all configured replication checks.",
+    "duet_healthy": "Whether all configured checks for this pair passed.",
+    "duet_component_ok": "Whether this part of the backup or transfer check passed.",
+    "duet_sqliteduet_age_seconds": "Seconds since the SQLite snapshot began, floored at zero.",
+    "duet_sqliteduet_snapshot_bytes": "Size of the verified SQLite snapshot in bytes.",
     "duet_node_up": "Whether the node answered the read-only probe.",
     "duet_fault": "An active fault reported by the replication check.",
     "duet_pgduet_lag_bytes": "Largest distance from current WAL to confirmed flush across the two slots in bytes.",
@@ -66,7 +69,10 @@ def values(name, pair, result):
     if result is None:
         return
     for node, up in sorted(result["nodes"].items()):
-        yield 'duet_node_up{%s,node="%s"} %d' % (labels, node, up)
+        if name in COMPONENTS:
+            yield 'duet_component_ok{%s,component="%s"} %d' % (labels, node, up)
+        else:
+            yield 'duet_node_up{%s,node="%s"} %d' % (labels, node, up)
     for fault in sorted(set(result["reasons"])):
         yield 'duet_fault{%s,reason="%s"} 1' % (labels, fault)
     for key, value in sorted(result["metrics"].items()):
@@ -75,7 +81,7 @@ def values(name, pair, result):
 
 def collect(args, parser):
     name = Path(args.tool).name
-    if name not in TOOLS.values():
+    if name not in METRICS:
         parser.error("specify a Duet executable")
     if not re.fullmatch("[A-Za-z0-9][A-Za-z0-9_.-]{0,62}", args.pair):
         parser.error(

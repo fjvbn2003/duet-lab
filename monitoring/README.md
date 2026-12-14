@@ -71,3 +71,20 @@ registered targets to your service inventory outside that exporter.
 2. For replication faults, read `duet_fault` and confirm via the CLI on both sides.
 3. Keep writes on hold if ownership is uncertain. Save both histories, verify
    fencing, compare data and get operator approval before recovery.
+
+## Snapshot checks
+
+For [sqliteduet](https://github.com/fjvbn2003/sqliteduet), collect on B.
+The first pair name is the metric label. The second checks the identity in
+the receipt. The probe reads the entire copy. Set a deadline long enough
+for the configured size and adjust alert intervals for large archives.
+
+```sh
+./duet-lab collect --pair shop --directory "$out" --deadline 55 \
+  /usr/local/bin/sqliteduet /srv/snapshots/order-001.db --pair shop \
+  --key-file /etc/shop/receipt.key --max-age-seconds 3600 --timeout 50
+```
+
+`duet_component_ok` reports `receipt` and `snapshot` individually.
+`duet_sqliteduet_age_seconds` measures the time since the backup began.
+These components cannot report whether the writer is online.

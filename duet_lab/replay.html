@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Duet Lab · Replication replay</title>
+<title>Duet Lab · One write, two reads</title>
+<meta name="description" content="Replay a real network partition across two nodes. Compare six databases, inspect both reads and see what happens after reconnection.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root {
   color-scheme: light;
@@ -27,7 +30,7 @@ header {border-bottom:1px solid var(--line);background:white}
 .top,.brand,.tools,.heading,.controls,.act,nav,.detail-head {display:flex;align-items:center}
 .top,.heading,.detail-head {justify-content:space-between}
 .top {height:72px}
-.brand {gap:12px;font-size:24px;font-weight:700;letter-spacing:-1.1px}
+.brand {text-decoration:none;gap:12px;font-size:24px;font-weight:700;letter-spacing:-1.1px}
 .brand svg {width:40px}
 .tools,.controls {gap:22px;font-size:15px;font-weight:600}
 .tools a,.tools button {display:flex;align-items:center;gap:7px;text-decoration:none}
@@ -92,6 +95,9 @@ details p,footer {font-size:14px;color:var(--muted);margin:10px 0}
 details a {font-weight:600;color:var(--blue)}
 pre {overflow:auto;max-height:400px;font-size:13px;background:#eaf0fc;border-radius:8px;padding:16px}
 footer {margin:0 3% 40px}
+.links {display:flex;align-items:center;gap:8px 25px;flex-wrap:wrap;margin:0 3% 15px}
+.links a {color:var(--blue);font-size:15px;font-weight:600;text-decoration:none}
+.links a:hover {text-decoration:underline}
 @media(min-width:1200px){
   .cable svg {width:150%}
 }
@@ -146,10 +152,10 @@ footer {margin:0 3% 40px}
 </head>
 <body>
 <header><div class="top">
- <div class="brand"><svg aria-hidden="true" viewBox="0 0 44 36">
+ <a class="brand" href="https://github.com/fjvbn2003/duet-lab"><svg aria-hidden="true" viewBox="0 0 44 36">
    <path d="M4 5h9c16 0 14 26 27 26M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
    <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
- </svg>Duet Lab</div>
+ </svg>Duet Lab</a>
  <div class="tools">
    <button type="button" id="language" lang="ko">한국어</button>
    <a id="download" download="duet-results.json" href="#">
@@ -191,6 +197,11 @@ footer {margin:0 3% 40px}
    <div><div class="detail-head"><h3 id="probe"></h3><span class="badge" id="state"></span></div><dl id="metrics"></dl></div>
  </section>
  <details><summary id="expand"></summary><p id="about"></p><a id="code"></a><pre id="json" tabindex="0"></pre></details>
+ <div class="links">
+  <a id="try" href="https://github.com/fjvbn2003/duet-lab"></a>
+  <a id="engine-link"></a>
+  <a id="guide" href="https://github.com/fjvbn2003/duet-lab/blob/main/CONTRIBUTING.md"></a>
+ </div>
  <footer id="footer"></footer>
 </main>
 <template id="device">
@@ -229,9 +240,10 @@ const engines = {
     "A confirmed a PUT. A serializable read from the learner still returned v1. The learner cannot confirm a linearizable read.",
     "A는 PUT을 처리했습니다. 학습자에서 직렬화 가능 읽기를 실행하면 여전히 v1이 나옵니다. 학습자는 선형화 가능한 읽기를 보장할 수 없습니다."]
 };
-let ko = location.hash === "#ko";
-let index = 0;
-let phase = 1;
+const selected = new URLSearchParams(location.search);
+let ko = location.hash === "#ko" || selected.get("lang") === "ko";
+let index = Math.max(0, data.runs.findIndex(run => run.engine === selected.get("engine")));
+let phase = ["0","1","2"].includes(selected.get("step")) ? Number(selected.get("step")) : 1;
 let timer;
 const t = (en, korean) => ko ? korean : en;
 const steps = [...document.querySelectorAll("#steps button")];
@@ -326,6 +338,18 @@ function draw() {
   byId("code").href = "https://github.com/fjvbn2003/" + sample.tool + "/tree/" + ref;
   set("code", t("View " + sample.tool + " on GitHub", "GitHub에서 " + sample.tool + " 보기"));
   set("json", JSON.stringify(run, null, 2));
+  const base = "https://github.com/fjvbn2003/";
+  const localized = ko ? "/blob/main/README.ko.md" : "";
+  set("try", t("Run this drill", "직접 실험하기") + " ↗");
+  byId("try").href = base + "duet-lab" + localized + (ko ? "#직접-장애-실험하기" : "#run-your-own-drill");
+  set("engine-link", sample.tool + " ↗");
+  byId("engine-link").href = base + sample.tool + localized;
+  set("guide", t("Contribute", "기여 안내") + " ↗");
+  byId("guide").href = base + "duet-lab/blob/main/CONTRIBUTING" + (ko ? ".ko" : "") + ".md";
+  if (location.protocol === "https:" || location.protocol === "http:") {
+    const query = new URLSearchParams({engine: run.engine, step: String(phase), lang: ko ? "ko" : "en"});
+    history.replaceState(null, "", "?" + query.toString());
+  }
   set("footer", t("Times are offsets from the first write attempt in this recording. They include polling and command overhead.",
                   "시각은 첫 쓰기 시도부터 잰 경과 시간입니다. 상태 점검과 명령 실행 시간도 포함합니다."));
 }

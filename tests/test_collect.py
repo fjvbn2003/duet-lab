@@ -102,3 +102,27 @@ class Collector(unittest.TestCase):
             fcntl.flock(lock, fcntl.LOCK_EX)
             self.assertEqual(self.collect("pass").returncode, 2)
         self.assertEqual(self.dest.read_text(), "current")
+
+    def test_sqlite_archive_components_have_distinct_meanings(self):
+        self.cli = self.base / "sqliteduet"
+        self.dest = self.base / "duet_sqliteduet_west.prom"
+        check = dict(
+            schema=1,
+            tool="sqliteduet",
+            healthy=True,
+            reasons=[],
+            nodes={"receipt": True, "snapshot": True},
+            metrics={"snapshot_bytes": 8192, "age_seconds": 60},
+        )
+        result = self.collect("print(%r)" % json.dumps(check))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('duet_sqliteduet_age_seconds{tool="sqliteduet",pair="west"} 60', self.dest.read_text())
+        self.assertIn(
+            'duet_component_ok{tool="sqliteduet",pair="west",component="receipt"} 1', self.dest.read_text()
+        )
+        self.assertNotIn("duet_node_up", self.dest.read_text())
+        check.update(healthy=False, reasons=["snapshot_stale"])
+        self.assertEqual(self.collect("print(%r)\nraise SystemExit(1)" % json.dumps(check)).returncode, 1)
+        check["reasons"] = ["a_private_path"]
+        self.assertEqual(self.collect("print(%r)\nraise SystemExit(1)" % json.dumps(check)).returncode, 2)
+        self.assertNotIn("a_private_path", self.dest.read_text())

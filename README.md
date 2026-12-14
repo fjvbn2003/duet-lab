@@ -69,3 +69,10 @@ operator to approve returning traffic. An unhealthy probe never grants
 permission to promote. [Report a security issue privately](SECURITY.md).
 
 MIT-0 · [License](LICENSE)
+
+## Back up a different workload
+
+[sqliteduet](https://github.com/fjvbn2003/sqliteduet) streams a live SQLite
+backup to a second host. [Collect receipt age and image checks](monitoring/README.md#snapshot-checks)
+on the standby. Snapshot checks and live replication trials answer different
+questions. A fresh snapshot can still predate a client acknowledgement.

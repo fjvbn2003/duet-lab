@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>Duet Lab · Replication replay</title>
+<title>Duet Lab · One write, two reads</title>
+<meta name="description" content="Replay a real network partition across two nodes. Compare six databases, inspect both reads and see what happens after reconnection.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root {
   color-scheme: light;
@@ -27,7 +30,7 @@ header {border-bottom:1px solid var(--line);background:white}
 .top,.brand,.tools,.heading,.controls,.act,nav,.detail-head {display:flex;align-items:center}
 .top,.heading,.detail-head {justify-content:space-between}
 .top {height:72px}
-.brand {gap:12px;font-size:24px;font-weight:700;letter-spacing:-1.1px}
+.brand {text-decoration:none;gap:12px;font-size:24px;font-weight:700;letter-spacing:-1.1px}
 .brand svg {width:40px}
 .tools,.controls {gap:22px;font-size:15px;font-weight:600}
 .tools a,.tools button {display:flex;align-items:center;gap:7px;text-decoration:none}
@@ -92,6 +95,9 @@ details p,footer {font-size:14px;color:var(--muted);margin:10px 0}
 details a {font-weight:600;color:var(--blue)}
 pre {overflow:auto;max-height:400px;font-size:13px;background:#eaf0fc;border-radius:8px;padding:16px}
 footer {margin:0 3% 40px}
+.links {display:flex;align-items:center;gap:8px 25px;flex-wrap:wrap;margin:0 3% 15px}
+.links a {color:var(--blue);font-size:15px;font-weight:600;text-decoration:none}
+.links a:hover {text-decoration:underline}
 @media(min-width:1200px){
   .cable svg {width:150%}
 }
@@ -146,10 +152,10 @@ footer {margin:0 3% 40px}
 </head>
 <body>
 <header><div class="top">
- <div class="brand"><svg aria-hidden="true" viewBox="0 0 44 36">
+ <a class="brand" href="https://github.com/fjvbn2003/duet-lab"><svg aria-hidden="true" viewBox="0 0 44 36">
    <path d="M4 5h9c16 0 14 26 27 26M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
    <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
- </svg>Duet Lab</div>
+ </svg>Duet Lab</a>
  <div class="tools">
    <button type="button" id="language" lang="ko">한국어</button>
    <a id="download" download="duet-results.json" href="#">
@@ -191,6 +197,11 @@ footer {margin:0 3% 40px}
    <div><div class="detail-head"><h3 id="probe"></h3><span class="badge" id="state"></span></div><dl id="metrics"></dl></div>
  </section>
  <details><summary id="expand"></summary><p id="about"></p><a id="code"></a><pre id="json" tabindex="0"></pre></details>
+ <div class="links">
+  <a id="try" href="https://github.com/fjvbn2003/duet-lab"></a>
+  <a id="engine-link"></a>
+  <a id="guide" href="https://github.com/fjvbn2003/duet-lab/blob/main/CONTRIBUTING.md"></a>
+ </div>
  <footer id="footer"></footer>
 </main>
 <template id="device">
@@ -203,7 +214,7 @@ footer {margin:0 3% 40px}
    <text x="114" y="83" text-anchor="middle"></text>
  </svg>
 </template>
-<script type="application/json" id="recording">{"schema": 1, "docker": "29.7.2", "runs": [{"observed_at": "2026-12-14T16:36:19+00:00", "steps": [{"phase": "connected", "elapsed_ms": 300, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"lag_bytes": 0, "local_primary": 1}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "valkeyduet"}}, {"phase": "partitioned", "elapsed_ms": 3667, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {}, "nodes": {"local": true, "peer": false}, "reasons": ["peer_unavailable"], "schema": 1, "tool": "valkeyduet"}}, {"phase": "reconnected", "elapsed_ms": 5525, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"lag_bytes": 0, "local_primary": 1}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "valkeyduet"}}], "verified": true, "duration_ms": 5738, "engine": "valkey", "source": "b564c22598a076b7f19f9f082632929ab1341943", "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"}, {"observed_at": "2026-12-14T16:36:30+00:00", "steps": [{"phase": "connected", "elapsed_ms": 393, "a": "v1", "b": "v1", "check": {"schema": 1, "tool": "pgduet", "healthy": true, "nodes": {"a": true, "b": true}, "reasons": [], "metrics": {"lag_bytes": 368, "retained_wal_bytes": 3464}}}, {"phase": "partitioned", "elapsed_ms": 5674, "a": "v2", "b": "v1", "check": {"schema": 1, "tool": "pgduet", "healthy": false, "nodes": {"a": true, "b": true}, "reasons": ["a_slot", "b_slot"], "metrics": {}}}, {"phase": "reconnected", "elapsed_ms": 13172, "a": "v2", "b": "v2", "check": {"schema": 1, "tool": "pgduet", "healthy": true, "nodes": {"a": true, "b": true}, "reasons": [], "metrics": {"lag_bytes": 0, "retained_wal_bytes": 288}}}], "verified": true, "duration_ms": 13823, "engine": "postgres", "source": "e24ab27258a00d286511a945d850a52a7715cf01", "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f"}, {"observed_at": "2026-12-14T16:36:59+00:00", "steps": [{"phase": "connected", "elapsed_ms": 1959, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"lag_seconds": 0}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "mariaduet"}}, {"phase": "partitioned", "elapsed_ms": 2485, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {}, "nodes": {"local": true, "peer": false}, "reasons": ["peer_unavailable"], "schema": 1, "tool": "mariaduet"}}, {"phase": "reconnected", "elapsed_ms": 2910, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"lag_seconds": 0}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "mariaduet"}}], "verified": true, "duration_ms": 3261, "engine": "mariadb", "source": "1ce76f3278fb7a14ad4a6c1163843f4cc01a106f", "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"}, {"observed_at": "2026-12-14T16:37:44+00:00", "steps": [{"phase": "connected", "elapsed_ms": 3845, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"heartbeat_age_seconds": 1}, "nodes": {"a": true, "b": true}, "reasons": [], "schema": 1, "tool": "weedduet"}}, {"phase": "partitioned", "elapsed_ms": 7625, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {"heartbeat_age_seconds": 5}, "nodes": {"a": true, "b": true}, "reasons": ["heartbeat_stale"], "schema": 1, "tool": "weedduet"}}, {"phase": "reconnected", "elapsed_ms": 11406, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"heartbeat_age_seconds": 1}, "nodes": {"a": true, "b": true}, "reasons": [], "schema": 1, "tool": "weedduet"}}], "verified": true, "duration_ms": 11508, "engine": "seaweedfs", "source": "1104ce2acb737a757ad9a629973e55db62a1a28c", "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"}, {"observed_at": "2026-12-14T16:38:20+00:00", "steps": [{"phase": "connected", "elapsed_ms": 2517, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"lag_seconds": 0, "local_lead": 1, "queue_size": 0}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "clickduet"}}, {"phase": "partitioned", "elapsed_ms": 7411, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {"local_lead": 1}, "nodes": {"local": true, "peer": false}, "reasons": ["peer_unavailable"], "schema": 1, "tool": "clickduet"}}, {"phase": "reconnected", "elapsed_ms": 10178, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"lag_seconds": 0, "local_lead": 1, "queue_size": 0}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "clickduet"}}], "verified": true, "duration_ms": 11102, "engine": "clickhouse", "source": "ef6055a64793b40a09382473b961bff496b71f8d", "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"}, {"observed_at": "2026-12-14T16:39:01+00:00", "steps": [{"phase": "connected", "elapsed_ms": 923, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"certificate_expiration_timestamp_seconds": 2112626319, "lag_entries": 0, "local_lead": 1}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "etcdduet"}}, {"phase": "partitioned", "elapsed_ms": 5293, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {"certificate_expiration_timestamp_seconds": 2112626319}, "nodes": {"local": true, "peer": false}, "reasons": ["peer_unavailable"], "schema": 1, "tool": "etcdduet"}}, {"phase": "reconnected", "elapsed_ms": 6279, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"certificate_expiration_timestamp_seconds": 2112626319, "lag_entries": 0, "local_lead": 1}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "etcdduet"}}], "verified": true, "duration_ms": 6897, "engine": "etcd", "source": "5f787a12eb1f9994112295c0eac84a919ef8b31d", "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"}]}</script>
+<script type="application/json" id="recording">{"schema": 1, "docker": "29.7.2", "runs": [{"observed_at": "2026-12-14T17:33:15+00:00", "steps": [{"phase": "connected", "elapsed_ms": 372, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"lag_bytes": 0, "local_primary": 1}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "valkeyduet"}}, {"phase": "partitioned", "elapsed_ms": 3759, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {}, "nodes": {"local": true, "peer": false}, "reasons": ["peer_unavailable"], "schema": 1, "tool": "valkeyduet"}}, {"phase": "reconnected", "elapsed_ms": 5603, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"lag_bytes": 0, "local_primary": 1}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "valkeyduet"}}], "verified": true, "duration_ms": 5831, "engine": "valkey", "source": "4f32c81c30b5df01304cb40a8b48490b8a6c0744", "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"}, {"observed_at": "2026-12-14T17:33:28+00:00", "steps": [{"phase": "connected", "elapsed_ms": 393, "a": "v1", "b": "v1", "check": {"schema": 1, "tool": "pgduet", "healthy": true, "nodes": {"a": true, "b": true}, "reasons": [], "metrics": {"lag_bytes": 608, "retained_wal_bytes": 3472}}}, {"phase": "partitioned", "elapsed_ms": 5705, "a": "v2", "b": "v1", "check": {"schema": 1, "tool": "pgduet", "healthy": false, "nodes": {"a": true, "b": true}, "reasons": ["a_slot", "b_slot"], "metrics": {}}}, {"phase": "reconnected", "elapsed_ms": 13021, "a": "v2", "b": "v2", "check": {"schema": 1, "tool": "pgduet", "healthy": true, "nodes": {"a": true, "b": true}, "reasons": [], "metrics": {"lag_bytes": 0, "retained_wal_bytes": 288}}}], "verified": true, "duration_ms": 13637, "engine": "postgres", "source": "32561a6662a8f44648609651182602cf56a5be75", "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f"}, {"observed_at": "2026-12-14T17:33:56+00:00", "steps": [{"phase": "connected", "elapsed_ms": 1946, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"lag_seconds": 0}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "mariaduet"}}, {"phase": "partitioned", "elapsed_ms": 2460, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {}, "nodes": {"local": true, "peer": false}, "reasons": ["peer_unavailable"], "schema": 1, "tool": "mariaduet"}}, {"phase": "reconnected", "elapsed_ms": 2879, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"lag_seconds": 0}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "mariaduet"}}], "verified": true, "duration_ms": 3189, "engine": "mariadb", "source": "df55e48b2b095fcf12cb83694846bd585f0961cd", "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24"}, {"observed_at": "2026-12-14T17:34:47+00:00", "steps": [{"phase": "connected", "elapsed_ms": 3771, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"heartbeat_age_seconds": 1}, "nodes": {"a": true, "b": true}, "reasons": [], "schema": 1, "tool": "weedduet"}}, {"phase": "partitioned", "elapsed_ms": 7579, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {"heartbeat_age_seconds": 5}, "nodes": {"a": true, "b": true}, "reasons": ["heartbeat_stale"], "schema": 1, "tool": "weedduet"}}, {"phase": "reconnected", "elapsed_ms": 11386, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"heartbeat_age_seconds": 1}, "nodes": {"a": true, "b": true}, "reasons": [], "schema": 1, "tool": "weedduet"}}], "verified": true, "duration_ms": 11482, "engine": "seaweedfs", "source": "d4afcb4fa567e7c6b3e933ffc587e7d56785c290", "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a"}, {"observed_at": "2026-12-14T17:35:17+00:00", "steps": [{"phase": "connected", "elapsed_ms": 835, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"lag_seconds": 0, "local_lead": 1, "queue_size": 0}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "clickduet"}}, {"phase": "partitioned", "elapsed_ms": 4515, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {"local_lead": 1}, "nodes": {"local": true, "peer": false}, "reasons": ["peer_unavailable"], "schema": 1, "tool": "clickduet"}}, {"phase": "reconnected", "elapsed_ms": 7890, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"lag_seconds": 0, "local_lead": 1, "queue_size": 0}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "clickduet"}}], "verified": true, "duration_ms": 8325, "engine": "clickhouse", "source": "663483b64e23a277370dc5f6675781946ff4a15d", "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"}, {"observed_at": "2026-12-14T17:35:34+00:00", "steps": [{"phase": "connected", "elapsed_ms": 408, "a": "v1", "b": "v1", "check": {"healthy": true, "metrics": {"certificate_expiration_timestamp_seconds": 2112629728, "lag_entries": 0, "local_lead": 1}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "etcdduet"}}, {"phase": "partitioned", "elapsed_ms": 3875, "a": "v2", "b": "v1", "check": {"healthy": false, "metrics": {"certificate_expiration_timestamp_seconds": 2112629728}, "nodes": {"local": true, "peer": false}, "reasons": ["peer_unavailable"], "schema": 1, "tool": "etcdduet"}}, {"phase": "reconnected", "elapsed_ms": 4296, "a": "v2", "b": "v2", "check": {"healthy": true, "metrics": {"certificate_expiration_timestamp_seconds": 2112629728, "lag_entries": 0, "local_lead": 1}, "nodes": {"local": true, "peer": true}, "reasons": [], "schema": 1, "tool": "etcdduet"}}], "verified": true, "duration_ms": 4586, "engine": "etcd", "source": "77b151e038b60c02a1539777293366a5e6b48a68", "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"}]}</script>
 <script>
 "use strict";
 const byId = id => document.getElementById(id);
@@ -229,9 +240,10 @@ const engines = {
     "A confirmed a PUT. A serializable read from the learner still returned v1. The learner cannot confirm a linearizable read.",
     "A는 PUT을 처리했습니다. 학습자에서 직렬화 가능 읽기를 실행하면 여전히 v1이 나옵니다. 학습자는 선형화 가능한 읽기를 보장할 수 없습니다."]
 };
-let ko = location.hash === "#ko";
-let index = 0;
-let phase = 1;
+const selected = new URLSearchParams(location.search);
+let ko = location.hash === "#ko" || selected.get("lang") === "ko";
+let index = Math.max(0, data.runs.findIndex(run => run.engine === selected.get("engine")));
+let phase = ["0","1","2"].includes(selected.get("step")) ? Number(selected.get("step")) : 1;
 let timer;
 const t = (en, korean) => ko ? korean : en;
 const steps = [...document.querySelectorAll("#steps button")];
@@ -326,6 +338,18 @@ function draw() {
   byId("code").href = "https://github.com/fjvbn2003/" + sample.tool + "/tree/" + ref;
   set("code", t("View " + sample.tool + " on GitHub", "GitHub에서 " + sample.tool + " 보기"));
   set("json", JSON.stringify(run, null, 2));
+  const base = "https://github.com/fjvbn2003/";
+  const localized = ko ? "/blob/main/README.ko.md" : "";
+  set("try", t("Run this drill", "직접 실험하기") + " ↗");
+  byId("try").href = base + "duet-lab" + localized + (ko ? "#직접-장애-실험하기" : "#run-your-own-drill");
+  set("engine-link", sample.tool + " ↗");
+  byId("engine-link").href = base + sample.tool + localized;
+  set("guide", t("Contribute", "기여 안내") + " ↗");
+  byId("guide").href = base + "duet-lab/blob/main/CONTRIBUTING" + (ko ? ".ko" : "") + ".md";
+  if (location.protocol === "https:" || location.protocol === "http:") {
+    const query = new URLSearchParams({engine: run.engine, step: String(phase), lang: ko ? "ko" : "en"});
+    history.replaceState(null, "", "?" + query.toString());
+  }
   set("footer", t("Times are offsets from the first write attempt in this recording. They include polling and command overhead.",
                   "시각은 첫 쓰기 시도부터 잰 경과 시간입니다. 상태 점검과 명령 실행 시간도 포함합니다."));
 }

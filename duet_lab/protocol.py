@@ -13,7 +13,13 @@ TOOLS = {
     "etcd": "etcdduet",
 }
 
+# Snapshot/transfer checks have components distinct from live node probes.
+COMPONENTS = {
+    "sqliteduet": {"receipt", "snapshot"},
+}
+
 METRICS = {
+    "sqliteduet": {"age_seconds", "snapshot_bytes"},
     "valkeyduet": {"lag_bytes", "local_primary"},
     "pgduet": {"lag_bytes", "retained_wal_bytes"},
     "mariaduet": {"lag_seconds"},
@@ -30,6 +36,13 @@ def per_node(sides, fields):
 # Only known diagnostic codes can become labels or be included in shared reports.
 UNAVAILABLE = {"local_unavailable", "peer_unavailable"}
 REASONS = {
+    "sqliteduet": {
+        "clock_skew",
+        "snapshot_stale",
+        "snapshot_invalid",
+        "receipt_invalid",
+        "deadline_exceeded",
+    },
     "pgduet": {"lag_exceeded"}
     | per_node("a b", "unavailable unconfigured node_identity subscription publication triggers slot"),
     "weedduet": {
@@ -106,7 +119,7 @@ def parse_json(text):
 
 def validate_check(tool, rc, data):
     """Degraded probes may lack samples. Healthy ones must include every gauge."""
-    keys = {"a", "b"} if tool in ("pgduet", "weedduet") else {"local", "peer"}
+    keys = COMPONENTS.get(tool) or ({"a", "b"} if tool in ("pgduet", "weedduet") else {"local", "peer"})
     try:
         nodes, reasons, metrics = data["nodes"], data["reasons"], data["metrics"]
         if (

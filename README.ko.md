@@ -1,6 +1,6 @@
 # Duet Lab
 
-[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
+[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
 
 **A에서 쓰기 성공을 확인한 직후 B를 읽었는데, 이전 값이 나온다면 어떻게 될까요?**
 
@@ -63,3 +63,9 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 않으며, 운영자 승인 후 트래픽을 재개합니다. [취약점 비공개 제보](SECURITY.md).
 
 [MIT-0 라이선스](LICENSE)
+
+## SQLite를 사용한다면
+
+[sqliteduet](https://github.com/fjvbn2003/sqliteduet/blob/main/README.ko.md)로 실행 중인 SQLite를
+다른 노드에 백업하고 [백업 경과 시간과 파일 상태](monitoring/README.md#snapshot-checks)를
+확인할 수 있습니다. 백업 이후 성공한 쓰기가 빠져 있을 수 있으므로 요청 내역을 따로 대조하세요.

@@ -1,7 +1,7 @@
 {
   "valkey": {
     "tool": "valkeyduet",
-    "commit": "b564c22598a076b7f19f9f082632929ab1341943",
+    "commit": "4f32c81c30b5df01304cb40a8b48490b8a6c0744",
     "files": {
       "bin/valkeyduet": "558b258b2a3e2b6850bc0c0c836a22eb75b88f1d7b92cb31d7659af1751aba92"
     },
@@ -10,7 +10,7 @@
   },
   "postgres": {
     "tool": "pgduet",
-    "commit": "e24ab27258a00d286511a945d850a52a7715cf01",
+    "commit": "32561a6662a8f44648609651182602cf56a5be75",
     "files": {
       "bin/pgduet": "470bea6f2157d7bd442cf4b45b58036daee835f9ac075146288ff79ef08db31a",
       "sql/pgduet.sql": "39d30cb50428571f2a17aa7d929df237e3c9d63f286787bb404be3c098654c68"
@@ -20,7 +20,7 @@
   },
   "mariadb": {
     "tool": "mariaduet",
-    "commit": "1ce76f3278fb7a14ad4a6c1163843f4cc01a106f",
+    "commit": "df55e48b2b095fcf12cb83694846bd585f0961cd",
     "files": {
       "bin/mariaduet": "68c29198f6aea3e55684d1f18033fbf719b175d61484ffb0e7b9c9992c206275"
     },
@@ -29,7 +29,7 @@
   },
   "seaweedfs": {
     "tool": "weedduet",
-    "commit": "1104ce2acb737a757ad9a629973e55db62a1a28c",
+    "commit": "d4afcb4fa567e7c6b3e933ffc587e7d56785c290",
     "files": {
       "bin/weedduet": "788aaed8cffff7444f73276833477a128cf5e7fced378a16a3b3724c6fc28629"
     },
@@ -38,18 +38,18 @@
   },
   "clickhouse": {
     "tool": "clickduet",
-    "commit": "ef6055a64793b40a09382473b961bff496b71f8d",
+    "commit": "663483b64e23a277370dc5f6675781946ff4a15d",
     "files": {
-      "bin/clickduet": "dd40a437fc72129eacc55ce19a0fc5b046edb9e718d38bae0a846288186f30ec"
+      "bin/clickduet": "01d67ddf1f2e0c0b86834a84a5116135948c3e2517fdc2373b53bdc639b4f4c0"
     },
     "tag": "clickhouse/clickhouse-server:26.8",
     "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6"
   },
   "etcd": {
     "tool": "etcdduet",
-    "commit": "5f787a12eb1f9994112295c0eac84a919ef8b31d",
+    "commit": "77b151e038b60c02a1539777293366a5e6b48a68",
     "files": {
-      "bin/etcdduet": "34d9ec5b8d82518fab11704b39220224831418a6dd159297f45abc7a2a76ffcd"
+      "bin/etcdduet": "31fe0e1b1cabd9a3f6daf1b93a92e4e77643d9f27b8949a99a7eb9900db57199"
     },
     "tag": "gcr.io/etcd-development/etcd:v3.7.4",
     "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4"
