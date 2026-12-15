@@ -68,7 +68,7 @@ def options(sub):
         metavar=("NAME", "FILE"),
         action="append",
         required=True,
-        help="reviewed plan, SQLite receipt, client seal JSON or weedduet tree reference (repeatable)",
+        help="reviewed plan, SQLite receipt, client or uncertain seal JSON or weedduet tree reference (repeatable)",
     )
     build.add_argument(
         "--out", required=True, type=Path, help="new record file to review and sign separately"
@@ -132,7 +132,10 @@ def from_input(raw, pair, window=None):
     row = parse_json(raw.decode("utf-8"))
     require(isinstance(row, dict) and type(row.get("schema")) is int)
     if set(row) == CLIENT and row["schema"] == 1:
-        require(row["source"] == "client" and label(window), "Expected client seal output.")
+        require(
+            row["source"] in ("client", "uncertain") and label(window),
+            "Expected client or uncertain seal output.",
+        )
         require(row["pair"] == pair and row["window"] == window, "Client pair or window mismatch.")
         require(type(row["count"]) is int and 1 <= row["count"] <= MAX_ROWS)
         require(hex_digest(row["sha256"]))
@@ -153,7 +156,7 @@ def from_input(raw, pair, window=None):
     tool = row.get("tool")
     require(
         row["schema"] == 1 and isinstance(tool, str) and tool in PLANS and set(row) == PLANS[tool],
-        "Expected a reviewed plan, challenged SQLite receipt, client seal JSON or weedduet tree reference.",
+        "Expected a reviewed plan, challenged SQLite receipt, client or uncertain seal JSON or weedduet tree reference.",
     )
     require(hex_digest(row["approval"]) and hex_digest(row["standby_sha256"]))
     if tool != "gitduet":

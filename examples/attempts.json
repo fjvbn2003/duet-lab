@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "docker": "29.7.2",
+  "pairs": [
+    {
+      "engine": "valkey",
+      "source": "49603164562df1a22ace9bb188bbe26217671e5a",
+      "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91",
+      "started": "2026-12-15T08:13:32+00:00",
+      "first_response": "WAIT 1",
+      "baseline": {
+        "a": [
+          "v1"
+        ],
+        "b": [
+          "v1"
+        ]
+      },
+      "response": "WAIT 0",
+      "elapsed_ms": 177,
+      "samples": [
+        {
+          "phase": "cut",
+          "a": [
+            "v1",
+            "v2"
+          ],
+          "b": [
+            "v1"
+          ],
+          "healthy": false,
+          "observation": {
+            "both": "partial",
+            "b_only": "absent"
+          }
+        },
+        {
+          "phase": "cut_again",
+          "a": [
+            "v1",
+            "v2"
+          ],
+          "b": [
+            "v1"
+          ],
+          "healthy": false,
+          "observation": {
+            "both": "partial",
+            "b_only": "absent"
+          }
+        },
+        {
+          "phase": "reconnected",
+          "a": [
+            "v1",
+            "v2"
+          ],
+          "b": [
+            "v1",
+            "v2"
+          ],
+          "healthy": true,
+          "observation": {
+            "both": "present",
+            "b_only": "present"
+          }
+        },
+        {
+          "phase": "later",
+          "a": [
+            "v1",
+            "v2"
+          ],
+          "b": [
+            "v1",
+            "v2"
+          ],
+          "healthy": true,
+          "observation": {
+            "both": "present",
+            "b_only": "present"
+          }
+        }
+      ]
+    },
+    {
+      "engine": "clickhouse",
+      "source": "883c8fd6effcb27b92a0e37eba8d5dd04b64ac56",
+      "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6",
+      "started": "2026-12-15T08:14:19+00:00",
+      "first_response": "Quorum 2",
+      "baseline": {
+        "a": [
+          "v1"
+        ],
+        "b": [
+          "v1"
+        ]
+      },
+      "response": "UNKNOWN_STATUS_OF_INSERT (319)",
+      "elapsed_ms": 5124,
+      "samples": [
+        {
+          "phase": "cut",
+          "a": [
+            "v1",
+            "v2"
+          ],
+          "b": [
+            "v1"
+          ],
+          "healthy": false,
+          "observation": {
+            "both": "partial",
+            "b_only": "absent"
+          }
+        },
+        {
+          "phase": "cut_again",
+          "a": [
+            "v1",
+            "v2"
+          ],
+          "b": [
+            "v1"
+          ],
+          "healthy": false,
+          "observation": {
+            "both": "partial",
+            "b_only": "absent"
+          }
+        },
+        {
+          "phase": "reconnected",
+          "a": [
+            "v1",
+            "v2"
+          ],
+          "b": [
+            "v1",
+            "v2"
+          ],
+          "healthy": true,
+          "observation": {
+            "both": "present",
+            "b_only": "present"
+          }
+        },
+        {
+          "phase": "later",
+          "a": [
+            "v1",
+            "v2"
+          ],
+          "b": [
+            "v1",
+            "v2"
+          ],
+          "healthy": true,
+          "observation": {
+            "both": "present",
+            "b_only": "present"
+          }
+        }
+      ]
+    }
+  ]
+}

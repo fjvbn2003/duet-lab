@@ -31,6 +31,10 @@ For a larger reproducible case, reserve 400 MiB of scratch space and run
 receipts. The comparison streams one ordered record per input. Disk use
 scales with the export size and the number of exceptions.
 
+If the application never received the required acknowledgement, keep that
+attempt in a [separate uncertain ledger](attempts.md). Use both independent
+hashes with `--uncertain`. A matching row on both sides still needs review.
+
 ## Prepare your own exports
 
 1. Fence the old writer and suspend writes through all paths. Keep both

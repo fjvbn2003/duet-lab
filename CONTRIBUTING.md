@@ -141,6 +141,15 @@ after reviewing the difference. Keep the archive out of Git. Run
 and run each reviewed command with `--version` and `--help`. Only trusted
 main builds publish a short-lived artifact after the other CI jobs pass.
 
+### Test missing client responses
+
+Use `python3 -m duet_lab.attempts` for the [offline replay](docs/attempts.md).
+Test the receipt and attempt ledgers separately, then test their signatures,
+conflicting IDs and a substituted file after the final row. For a new run
+on an isolated Docker machine, use `--record fresh.json`. Check the actual
+database response and both reads. Never turn uncertain attempts into successes
+or retry the second write to produce a desired outcome.
+
 ### Browser checks
 
 For changes to any of the interactive pages, use Node.js 20 or later and Chrome.

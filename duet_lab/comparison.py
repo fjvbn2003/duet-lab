@@ -196,6 +196,45 @@ def filer_tables(revision):
     return tables
 
 
+def receipt_tables(trials):
+    from . import attempts
+
+    records = []
+    for filename in ("attempts.json", "attempts.linux.json"):
+        recording = read_recording(ROOT / "examples" / filename)
+        attempts.validate(recording, replay=False)
+        records.append(recording["pairs"])
+    tables = {}
+    for i, engine in enumerate(attempts.CASES):
+        name = "valkeyduet" if engine == "valkey" else "clickduet"
+        tables[name] = {}
+        for lang in ("en", "ko"):
+            ko = lang == "ko"
+            table = [
+                ["관찰 시점", "응답", "A 요청", "B 요청"]
+                if ko
+                else ["Observation", "Reply", "IDs on A", "IDs on B"]
+            ]
+            for system, recording in zip(("macOS", "Ubuntu"), records):
+                pair = recording[i]
+                require(pair["source"] == trials[name]["commit"])
+                response = "319" if engine == "clickhouse" else pair["response"]
+                for sample, when, outcome in [
+                    (pair["samples"][1], "단절" if ko else "cut", response),
+                    (pair["samples"][3], "복구" if ko else "healed", "재시도 없음" if ko else "No retry"),
+                ]:
+                    table.append(
+                        [
+                            system + " · " + when,
+                            outcome,
+                            *[", ".join(v[1:] for v in sample[k]) for k in ("a", "b")],
+                        ]
+                    )
+            check_table(table)
+            tables[name][lang] = table
+    return tables
+
+
 def compile_rows(data, trials):
     """Treat citations as links only. Network activity is never part of rendering."""
     catalog.validate(trials)
@@ -263,6 +302,8 @@ def compile_rows(data, trials):
     entries["pgduet"]["policies"] = commit_tables(trials["pgduet"]["commit"])
     entries["sqliteduet"]["history"] = history_tables(trials["sqliteduet"]["commit"])
     entries["weedduet"]["log_reads"] = filer_tables(trials["weedduet"]["commit"])
+    for name, tables in receipt_tables(trials).items():
+        entries[name]["attempts"] = tables
     return entries
 
 
@@ -481,6 +522,35 @@ def markdown(rows, lang):
                 t(
                     "**Can the receiver reject an older snapshot?**",
                     "**이전 요청에 대한 백업을 거부할 수 있나요?**",
+                ),
+                "",
+            ]
+        if name in ("valkeyduet", "clickduet"):
+            valkey = name == "valkeyduet"
+            extra = [
+                t("**Was the second request applied?**", "**두 번째 요청이 반영됐을까요?**"),
+                "",
+                t(
+                    "SET returned OK, but WAIT 1 100 on the same connection reported zero replica acknowledgements. The application required one. We read both keys before and after reconnection.",
+                    "SET은 OK를 반환했지만 같은 연결에서 WAIT 1 100으로 확인한 복제본은 0대였습니다. 앱의 완료 조건은 1대였습니다. 연결을 복구하기 전과 후에 두 키를 직접 읽었습니다.",
+                )
+                if valkey
+                else t(
+                    "With insert_quorum set to 2, the client saw UNKNOWN_STATUS_OF_INSERT (319) after five seconds. We queried both replicas before and after reconnection.",
+                    "insert_quorum을 2로 설정했더니 약 5초 뒤 UNKNOWN_STATUS_OF_INSERT(319)가 왔습니다. 연결을 복구하기 전과 후에 두 사본을 조회했습니다.",
+                ),
+                "",
+                *markdown_table(row["attempts"][lang]),
+                "",
+                t(
+                    "We sent request 2 once. The client outcome still needs review even though the value was on both sides at the last reading.",
+                    "요청 2는 한 번만 보냈습니다. 마지막에 양쪽에서 값이 읽혔어도 고객에게 어떤 결과를 전달했는지 확인해야 합니다.",
+                ),
+                "",
+                "`python3 -m duet_lab.attempts` · "
+                + link(
+                    t("Evidence and reproduction", "실제 응답과 재현 절차"),
+                    t("attempts.md", "attempts.ko.md"),
                 ),
                 "",
             ]

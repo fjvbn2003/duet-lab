@@ -31,7 +31,7 @@ def options(sub):
         parser.add_argument(
             "--key-file", type=Path, required=True, help="private file with 32 random bytes"
         )
-    seal.add_argument("--source", choices=ROLES, required=True)
+    seal.add_argument("--source", choices=(*ROLES, "uncertain"), required=True)
     seal.add_argument("--count", type=int, required=True, help="row count from the source of the export")
     seal.add_argument(
         "--input", type=Path, required=True, help="sorted ID<TAB>sha256 lines, LF terminated"
@@ -44,6 +44,13 @@ def options(sub):
             "--client-sha256",
             required=parser is survivor,
             help="expected SHA-256 of the complete sealed client ledger from a trusted, separate record",
+        )
+        parser.add_argument(
+            "--uncertain", type=Path, help="separate ledger of attempts with unresolved client outcomes"
+        )
+        parser.add_argument(
+            "--uncertain-sha256",
+            help="independent SHA-256 of the sealed uncertain ledger, also requires --client-sha256",
         )
         parser.add_argument("--details", type=Path, help="new private TSV of exceptions, including IDs")
         parser.add_argument("--json", action="store_true", help="print counts without IDs")
@@ -79,8 +86,12 @@ def snapshot(path, private=False):
 
 
 def header(pair, window, role, count):
-    if not (0 <= count <= MAX_ROWS) or (role == "client" and count == 0):
-        raise LabError("Invalid record count. A client ledger must have at least one acknowledgement.")
+    if role not in (*ROLES, "uncertain"):
+        raise LabError("Unexpected ledger source.")
+    if not (0 <= count <= MAX_ROWS) or (role in ("client", "uncertain") and count == 0):
+        raise LabError(
+            "Invalid record count. Client and uncertain ledgers must each contain at least one record."
+        )
     return f"DUET1\t{pair}\t{window}\t{role}\t{count}\n".encode("ascii")
 
 
@@ -121,9 +132,9 @@ def seal(path, output, key, pair, window, role, count):
     return fingerprint.hexdigest()
 
 
-def check_pin(pin):
+def check_pin(pin, role="client"):
     if not isinstance(pin, str) or not re.fullmatch("[a-f0-9]{64}", pin):
-        raise LabError("Expected 64 lowercase hex digits for --client-sha256.")
+        raise LabError(f"Expected 64 lowercase hex digits for --{role}-sha256.")
 
 
 def verified_rows(stream, key, pair, window, role, expected=None):
@@ -140,7 +151,7 @@ def verified_rows(stream, key, pair, window, role, expected=None):
     if fingerprint is not None:
         fingerprint.update(tag)
         if not hmac.compare_digest(fingerprint.hexdigest(), expected):
-            raise LabError("The sealed client ledger differs from the independent SHA-256 record.")
+            raise LabError(f"The sealed {role} ledger differs from the independent SHA-256 record.")
 
 
 def classify(client, value):
@@ -151,13 +162,39 @@ def classify(client, value):
     return "match" if value == client else "changed"
 
 
-def merge(readers, details, nodes=("a", "b")):
+def attempted(seen, nodes, counts):
+    """Compare attempted payloads only against the inspected copies, never infer a client outcome."""
+    if "client" in seen:
+        raise LabError(
+            "An ID appears in both acknowledged and uncertain exports. Review the client journal."
+        )
+    states = [
+        "absent" if n not in seen else "present" if seen[n] == seen["uncertain"] else "different"
+        for n in nodes
+    ]
+    if "different" in states:
+        outcome = "different"
+    elif len(set(states)) > 1:
+        outcome = "partial"
+    else:
+        outcome = states[0]
+    counts["records"] += 1
+    counts[outcome] += 1
+    return states
+
+
+def merge(readers, details, nodes=("a", "b"), *, include_uncertain=False):
     """Always require exactly the declared sources. Never infer the scope from missing files."""
-    if nodes not in (("a",), ("b",), ("a", "b")) or set(readers) != {"client", *nodes}:
+    roles = {"client", *nodes}
+    if include_uncertain:
+        roles.add("uncertain")
+    if nodes not in (("a",), ("b",), ("a", "b")) or set(readers) != roles:
         raise LabError("Incomplete or unexpected set of ledgers.")
     both = len(nodes) == 2
     result = {n: dict(records=0, missing=0, extra=0, changed=0) for n in nodes}
     result.update(acknowledged=0, exceptions=0)
+    if include_uncertain:
+        result["uncertain"] = dict(records=0, present=0, partial=0, absent=0, different=0)
     if both:
         result["nodes_disagree"] = 0
     if details:
@@ -175,20 +212,24 @@ def merge(readers, details, nodes=("a", "b")):
                 current[role] = next(readers[role], None)
         client = seen.get("client")
         result["acknowledged"] += int(client is not None)
-        states = []
         for node in nodes:
-            state = classify(client, seen.get(node))
-            states.append(state)
             result[node]["records"] += int(node in seen)
-            if state in ("missing", "changed", "extra"):
-                result[node][state] += 1
-        if any(state != "match" for state in states):
+        if "uncertain" in seen:
+            receipt = "uncertain"
+            states = attempted(seen, nodes, result["uncertain"])
+        else:
+            receipt = "ack" if client is not None else "unknown"
+            states = [classify(client, seen.get(node)) for node in nodes]
+            for node, state in zip(nodes, states):
+                if state in ("missing", "changed", "extra"):
+                    result[node][state] += 1
+        if receipt == "uncertain" or any(state != "match" for state in states):
             result["exceptions"] += 1
             if both:
                 disagree = seen.get("a") != seen.get("b")
                 result["nodes_disagree"] += int(disagree)
             if details:
-                fields = [operation.decode("ascii"), "ack" if client else "unknown", *states]
+                fields = [operation.decode("ascii"), receipt, *states]
                 if both:
                     fields.append("different" if disagree else "equal")
                 details.write("\t".join(fields) + "\n")
@@ -196,33 +237,66 @@ def merge(readers, details, nodes=("a", "b")):
     return result
 
 
-def _compare(files, key, pair, window, details, nodes, client_sha256):
+def _compare(files, key, pair, window, details, nodes, client_sha256, uncertain, uncertain_sha256):
     # Validate the HMAC and any independent digest on the same bytes in a
     # single pass. Keep the exceptions private until all inputs close cleanly.
-    if client_sha256 is not None:
-        check_pin(client_sha256)
-    roles = ("client", *nodes)
-    if set(files) != set(roles):
+    if set(files) != {"client", *nodes}:
         raise LabError("Incomplete or unexpected set of ledgers.")
+    if client_sha256 is not None or uncertain is not None:
+        check_pin(client_sha256)
+    if (uncertain is None) != (uncertain_sha256 is None):
+        raise LabError("Supply --uncertain and --uncertain-sha256 together.")
+    if uncertain is not None:
+        check_pin(uncertain_sha256, "uncertain")
+        files = {**files, "uncertain": uncertain}
+    pins = {"client": client_sha256, "uncertain": uncertain_sha256}
     with atomic_output(details) if details else nullcontext() as out, ExitStack() as inputs:
         streams = {}
-        for role in roles:
-            stream = inputs.enter_context(snapshot(files[role]))
-            expected = client_sha256 if role == "client" else None
-            streams[role] = verified_rows(stream, key, pair, window, role, expected)
-        counts = merge(streams, out, nodes)
-    return dict(schema=1, pair=pair, window=window, **counts)
+        for role, path in files.items():
+            stream = inputs.enter_context(snapshot(path))
+            streams[role] = verified_rows(stream, key, pair, window, role, pins.get(role))
+        if uncertain is None:
+            counts = merge(streams, out, nodes)
+        else:
+            counts = merge(streams, out, nodes, include_uncertain=True)
+    return dict(schema=1 if uncertain is None else 2, pair=pair, window=window, **counts)
 
 
-def reconcile(files, key, pair, window, details=None, client_sha256=None):
-    return _compare(files, key, pair, window, details, ("a", "b"), client_sha256)
+def reconcile(
+    files, key, pair, window, details=None, client_sha256=None, *, uncertain=None, uncertain_sha256=None
+):
+    return _compare(
+        files, key, pair, window, details, ("a", "b"), client_sha256, uncertain, uncertain_sha256
+    )
 
 
-def inspect_survivor(client, node, path, key, pair, window, client_sha256, details=None):
+def inspect_survivor(
+    client,
+    node,
+    path,
+    key,
+    pair,
+    window,
+    client_sha256,
+    details=None,
+    *,
+    uncertain=None,
+    uncertain_sha256=None,
+):
     if node not in ("a", "b"):
         raise LabError("Choose exactly one surviving node.")
     check_pin(client_sha256)
-    report = _compare({"client": client, node: path}, key, pair, window, details, (node,), client_sha256)
+    report = _compare(
+        {"client": client, node: path},
+        key,
+        pair,
+        window,
+        details,
+        (node,),
+        client_sha256,
+        uncertain,
+        uncertain_sha256,
+    )
     return dict(scope="single_node", node=node, unobserved="b" if node == "a" else "a", **report)
 
 
@@ -254,6 +328,7 @@ def command(args):
                 print(f"Sealed {args.count} records from {args.source}.")
             return 0
         single = args.action == "inspect-survivor"
+        unresolved = dict(uncertain=args.uncertain, uncertain_sha256=args.uncertain_sha256)
         if single:
             node = "a" if args.a is not None else "b"
             report = inspect_survivor(
@@ -265,10 +340,13 @@ def command(args):
                 args.window,
                 args.client_sha256,
                 args.details,
+                **unresolved,
             )
         else:
             paths = {role: getattr(args, role) for role in ROLES}
-            report = reconcile(paths, key, args.pair, args.window, args.details, args.client_sha256)
+            report = reconcile(
+                paths, key, args.pair, args.window, args.details, args.client_sha256, **unresolved
+            )
     except (LabError, OSError, ValueError) as exc:
         print(f"duet-lab {args.action}: {exc}", file=sys.stderr)
         return 2
@@ -280,6 +358,14 @@ def command(args):
         if not single:
             message += f", {report['nodes_disagree']} differences between nodes"
         print(message)
+        if "uncertain" in report:
+            pending = report["uncertain"]
+            print(
+                f"{pending['records']} uncertain attempts on the inspected copies. "
+                f"Present on all {pending['present']}, on some {pending['partial']}, "
+                f"absent on all {pending['absent']}, differing payloads {pending['different']}."
+            )
+            print("Check application effects before retrying, even if all copies agree.")
         nodes = (report["node"],) if single else ("a", "b")
         for node in nodes:
             counts = report[node]

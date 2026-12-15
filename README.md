@@ -153,6 +153,13 @@ Try `python3 examples/acknowledgements.py --signed` to check a
 [signed client record](docs/signed-window.md) without keeping the reviewer’s
 private key. The same record can bind a frozen SeaweedFS directory.
 
+[An insert timed out. Would you retry?](docs/attempts.md) We found the
+row on A after ClickHouse returned `UNKNOWN_STATUS_OF_INSERT`. It appeared
+on B later without another INSERT. A Valkey client that required a replica
+acknowledgement saw a similar outcome. Replay both cases offline with
+`python3 -m duet_lab.attempts`. `--uncertain` separates unresolved requests from
+confirmed success even when both copies have the same data.
+
 ## Use the checks on an existing pair
 
 `collect` runs a read-only Duet check and atomically publishes a Prometheus

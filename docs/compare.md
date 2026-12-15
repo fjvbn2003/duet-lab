@@ -96,6 +96,21 @@ Upstream sources  [Galera quorum](https://mariadb.com/docs/galera-cluster/high-a
 - Automatic failover conflicts with manual approval. If you change that policy, evaluate Sentinel placement and client discovery first.
 - Keep automatic failover disabled. With valkeyduet, compare client receipts on B before approving a promotion. Rehearse cache rebuilds.
 
+**Was the second request applied?**
+
+SET returned OK, but WAIT 1 100 on the same connection reported zero replica acknowledgements. The application required one. We read both keys before and after reconnection.
+
+| Observation | Reply | IDs on A | IDs on B |
+| --- | --- | --- | --- |
+| macOS · cut | WAIT 0 | 1, 2 | 1 |
+| macOS · healed | No retry | 1, 2 | 1, 2 |
+| Ubuntu · cut | WAIT 0 | 1, 2 | 1 |
+| Ubuntu · healed | No retry | 1, 2 | 1, 2 |
+
+We sent request 2 once. The client outcome still needs review even though the value was on both sides at the last reading.
+
+`python3 -m duet_lab.attempts` · [Evidence and reproduction](attempts.md)
+
 **Matched test**  On four healthy Valkey 9.2.2 pairs, FAILOVER and switch each left only B writable. A direct detach left A and B with different values for one key. The emergency plan refused to start. On another pair we stopped one of two Sentinels. CKQUORUM reported no majority even with quorum 1. A still wrote and B received the new value. We did not trigger an election. The table shows separate tests with a two-second cut before A was killed. WAIT counts only replica-confirmed writes. Zero observed loss is no guarantee.
 
 | Host and policy | Confirmed | Absent on B | WAIT unconfirmed |
@@ -121,6 +136,21 @@ Upstream sources  [Sentinel](https://valkey.io/topics/sentinel/) · [WAIT](https
 
 - Set insert_quorum to 2 for the required writes. Test a timeout and reconcile the row before retrying.
 - With clickduet, retain a replayable input log outside the pair. Compare acknowledged IDs against B before rerouting ingestion.
+
+**Was the second request applied?**
+
+With insert_quorum set to 2, the client saw UNKNOWN_STATUS_OF_INSERT (319) after five seconds. We queried both replicas before and after reconnection.
+
+| Observation | Reply | IDs on A | IDs on B |
+| --- | --- | --- | --- |
+| macOS · cut | 319 | 1, 2 | 1 |
+| macOS · healed | No retry | 1, 2 | 1, 2 |
+| Ubuntu · cut | 319 | 1, 2 | 1 |
+| Ubuntu · healed | No retry | 1, 2 | 1, 2 |
+
+We sent request 2 once. The client outcome still needs review even though the value was on both sides at the last reading.
+
+`python3 -m duet_lab.attempts` · [Evidence and reproduction](attempts.md)
 
 **Matched test**  With B stopped, Keeper on A answered imok in both layouts. With two voters a new session failed and the value stayed v1. With B as learner A accepted v2 and both had v2 after restart. In a separate SQL test a quorum insert timed out with code 319 but its row was visible on A. The table totals three load tests per host. Rejoining the original disk recovered missing IDs. A lost disk could leave permanent gaps.
 

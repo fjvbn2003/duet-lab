@@ -447,6 +447,26 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaises(LabError):
             comparison.compile_rows(self.alts, bad)
 
+    def test_uncertain_request_tables_keep_both_observed_hosts_and_response_types(self):
+        rows = comparison.compile_rows(self.alts, self.trials)
+        for lang in ("en", "ko"):
+            guide = comparison.markdown(rows, lang)
+            for name, response in (("valkeyduet", "WAIT 0"), ("clickduet", "319")):
+                table = rows[name]["attempts"][lang]
+                self.assertEqual(len(table), 5)
+                for i in (1, 3):
+                    self.assertIn(response, table[i][1])
+                    self.assertEqual(table[i][2:], ["1, 2", "1"])
+                    self.assertEqual(table[i + 1][2:], ["1, 2", "1, 2"])
+                for row in table:
+                    self.assertIn("| " + " | ".join(row) + " |", guide)
+            self.assertIn("python3 -m duet_lab.attempts", guide)
+            self.assertIn("attempts.ko.md" if lang == "ko" else "attempts.md", guide)
+        wrong = copy.deepcopy(self.trials)
+        wrong["clickduet"]["commit"] = "0" * 40
+        with self.assertRaises(LabError):
+            comparison.compile_rows(self.alts, wrong)
+
     def test_filer_control_compares_visible_names_and_body_reads_on_two_hosts(self):
         rows = comparison.compile_rows(self.alts, self.trials)
         for lang in ("ko", "en"):

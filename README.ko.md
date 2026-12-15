@@ -151,6 +151,12 @@ B에 2건만 남았습니다. `python3 -m duet_lab.incident`로 세 엔진의 �
 [승인한 요청 기록](docs/signed-window.ko.md)을 확인해 보세요. 변경을 막은
 SeaweedFS 디렉터리의 기준값도 함께 서명할 수 있습니다.
 
+[응답을 받지 못한 요청은 다시 보내도 될까요?](docs/attempts.ko.md)
+ClickHouse가 삽입 결과를 알 수 없다고 응답한 뒤 A에서 행을 찾았습니다.
+다시 보내지 않아도 나중에 B에 나타났습니다. `python3 -m duet_lab.attempts`로
+두 엔진의 사례를 서버 없이 확인하세요. `--uncertain`을 쓰면 두 사본이 일치해도
+미확인 요청을 성공 기록과 구분합니다.
+
 ## 운영 중인 두 노드 감시하기
 
 `collect`는 읽기 전용 상태 검사를 실행하고 Prometheus 수집용 파일을

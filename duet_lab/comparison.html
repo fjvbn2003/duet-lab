@@ -307,7 +307,7 @@ function draw() {
   text("alternative",row.alternative);
   text("trade", t("Duet limits", "Duet의 한계"));
   el("evidence").dataset.kind = row.kind;
-  const policy = Boolean(row.policies || row.history || row.log_reads);
+  const policy = Boolean(row.policies || row.history || row.log_reads || row.attempts);
   el("commit-control").hidden = el("bench-title").hidden = !policy;
   el("results").setAttribute("aria-labelledby", policy ? "bench-title" : "kind");
   if (row.policies) {
@@ -340,6 +340,20 @@ function draw() {
     text("commit-source", t("Reproduce the interruptions ↗", "중단 실험과 원자료 ↗"));
     el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("seaweed.md", "seaweed.ko.md");
     text("bench-title", t("Writing with a disconnected volume", "볼륨 연결을 끊은 뒤 쓰기"));
+  } else if (row.attempts) {
+    const vk = selected === "valkeyduet";
+    text("commit-title",t("Was request 2 applied?", "요청 2가 반영됐을까요?"));
+    text("commit-description", vk ? t(
+      "SET returned OK. WAIT 1 100 on the same connection reported zero replica acknowledgements. The application required one. We reconnected without retrying and read both keys.",
+      "SET은 OK를 반환했습니다. 같은 연결에서 WAIT 1 100으로 확인한 복제본은 0대였습니다. 앱이 요구한 수는 1대였습니다. 재시도 없이 연결을 복구한 뒤 두 키를 읽었습니다.",
+    ) : t(
+      "With insert_quorum set to 2, the client saw UNKNOWN_STATUS_OF_INSERT (319). We reconnected without retrying and read the IDs from both replicas. Check the application outcome before any retry.",
+      "insert_quorum을 2로 설정했습니다. UNKNOWN_STATUS_OF_INSERT(319)를 받은 뒤 재시도 없이 연결을 복구하고 양쪽에서 ID를 읽었습니다. 다시 보내기 전에 실제 처리 결과를 확인하세요.",
+    ));
+    renderResults(el("policy-table"), row.attempts[language]);
+    text("commit-source",t("Replay the two responses ↗","두 응답과 실제 데이터 대조 ↗"));
+    el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("attempts.md","attempts.ko.md");
+    text("bench-title",vk ? t("Acknowledged writes after a stop","노드 종료 뒤 남은 성공 응답") : t("Checking received inserts","실제로 남은 삽입 요청"));
   }
   renderResults(el("results"), local.results);
   text("kind", t("What the matched test showed", "대조 시험에서 확인한 점"));
