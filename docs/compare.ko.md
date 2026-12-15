@@ -76,6 +76,20 @@ B의 연결을 끊고 A에 v2를 한 번 썼습니다. 대기 서버를 지정�
 - 동일한 투표권을 가진 Galera 두 대로 통신을 끊고 양쪽 쓰기가 멈추는지 확인하세요. 수동 복구 시간도 잡아 두세요.
 - mariaduet 양쪽을 읽기 전용으로 시작해 앱 쓰기를 한쪽만 여세요. 시험용 행을 충돌시킨 뒤 수리 미리보기를 확인하세요.
 
+**반동기 복제에서 B가 수신한 행을 바로 읽을 수 있을까요?**
+
+A에서만 썼습니다. B에서 반영만 멈추니 v2의 수신 확인은 왔지만 조회 결과는 v1이었습니다. 반영을 재개한 뒤 연결까지 끊자 A는 2초 제한을 넘겨 비동기로 바뀌었습니다. GTID 대기의 -1은 시간 초과, 0은 지정한 위치에 도달했다는 뜻입니다.
+
+| 상태 | 반동기 | GTID 대기 | B 최신 행 |
+| --- | --- | --- | --- |
+| v1 정상 | ON | 0 | v1 |
+| v2 반영 정지 | ON | -1 | v1 |
+| v3 단절 | OFF | -1 | v2 |
+| v4 단절 지속 | OFF | -1 | v2 |
+| 재연결 | ON | 0 | v4 |
+
+[세 환경의 기록과 실행 방법](confirmations.ko.md)
+
 **대조 시험**  MariaDB 11.8.10에서 통신을 끊고 서로 다른 키를 넣자 기본 mariaduet은 양쪽에서 받았고 각 1표인 Galera는 양쪽 모두 WSREP 오류 1047로 거부했습니다. 복구 후 두 구성 모두 새 행이 복제됐습니다. 표는 같은 키로 충돌을 일으킨 별도 GTID 실험입니다. IDEMPOTENT는 복제 상태가 정상이었지만 두 행의 값이 뒤바뀌었습니다.
 
 | 설정 | 충돌 | 이후 쓰기 | 수리 후 |
@@ -114,6 +128,19 @@ SET은 OK를 반환했지만 같은 연결에서 WAIT 1 100으로 확인한 복�
 요청 2는 한 번만 보냈습니다. 마지막에 양쪽에서 값이 읽혔어도 고객에게 어떤 결과를 전달했는지 확인해야 합니다.
 
 `python3 -m duet_lab.attempts` · [실제 응답과 재현 절차](attempts.ko.md)
+
+**B에서 읽은 값이 AOF에도 기록됐을까요?**
+
+같은 연결에서 SET, WAIT, WAITAOF를 순서대로 실행했습니다. 별도 실험에서 B만 RDB로 설정하자 WAIT는 1을 반환했고 B에서도 값을 읽었습니다. WAITAOF가 확인한 AOF 동기화는 A 한 대뿐이었습니다.
+
+| 조건 | WAIT | WAITAOF A / B | B 조회 |
+| --- | --- | --- | --- |
+| 양쪽 AOF | 1 | 1 / 1 | v1 |
+| 단절 | 0 | 1 / 0 | 없음 |
+| 복구 후 | 1 | 1 / 1 | v3 |
+| B는 RDB | 1 | 1 / 0 | v1 |
+
+[세 환경의 기록과 실행 방법](confirmations.ko.md)
 
 **대조 시험**  정상 연결된 Valkey 9.2.2 쌍을 네 번 새로 만들었습니다. FAILOVER와 switch는 전환 후 각각 B만 쓰기를 받았습니다. B를 직접 분리하면 양쪽에 같은 키의 다른 값이 남았습니다. 장애 승격 계획은 연결이 살아 있어 거부됐습니다. 별도 시험에서 Sentinel 두 개 중 하나만 멈추면 quorum 1이어도 CKQUORUM은 과반 부족으로 실패했습니다. A는 계속 쓰기를 받았고 B에도 값이 도착했습니다. 선출은 실행하지 않았습니다. 표는 별도 시험으로 복제망을 끊고 2초 뒤 A를 종료했습니다. WAIT는 복제본이 응답한 건만 집계했습니다. 누락 0건이 무손실을 보장하지 않습니다.
 
@@ -419,6 +446,7 @@ insert_quorum을 2로 설정했더니 약 5초 뒤 UNKNOWN_STATUS_OF_INSERT(319)
 
 | 저장소 | 실행 방법 |
 | --- | --- |
+| duet-lab | `python3 -m duet_lab.confirmations --record new-confirmations.json` |
 | duet-lab | `python3 -m duet_lab.nats_control --record new-mirrors.json` |
 | duet-lab | `./duet-lab compare-postgres --json comparison.json` |
 | duet-lab | `./duet-lab compare-sqlite --litestream /path/to/litestream --fetch` |

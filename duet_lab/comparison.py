@@ -133,6 +133,81 @@ def commit_tables(revision):
     return tables
 
 
+def confirmation_tables(trials):
+    from .confirmations import FILES, validate
+
+    runs = [read_recording(path) for path in FILES]
+    for record in runs:
+        validate(record)
+        for engine, name in (("mariadb", "mariaduet"), ("valkey", "valkeyduet")):
+            trial = trials[name]
+            require(record[engine]["commit"] == trial["commit"])
+            require(record[engine]["sha256"] == trial["source_sha256"])
+    require([record["hosts"] for record in runs] == [1, 1, 2])
+    steps = runs[-1]["mariadb"]["steps"]
+    vk = runs[-1]["valkey"]
+    result = {"mariaduet": {}, "valkeyduet": {}}
+    for lang in ("ko", "en"):
+        ko = lang == "ko"
+        labels = (
+            ["v1 정상", "v2 반영 정지", "v3 단절", "v4 단절 지속", "재연결"]
+            if ko
+            else ["v1 baseline", "v2 paused apply", "v3 link cut", "v4 still cut", "Reconnected"]
+        )
+        table = [
+            ["상태", "반동기", "GTID 대기", "B 최신 행"]
+            if ko
+            else ["Step", "Semi-sync", "GTID wait", "Last on B"]
+        ]
+        for label, index in zip(labels, (0, 1, 3, 4, 5)):
+            row = steps[index]
+            table.append([label, row["status"], str(row["wait"]), row["b"][-1]])
+        check_table(table)
+        result["mariaduet"][lang] = dict(
+            title="반동기 복제에서 B가 수신한 행을 바로 읽을 수 있을까요?"
+            if ko
+            else "Can B read a row as soon as it acknowledges receipt?",
+            note=(
+                "A에서만 썼습니다. B에서 반영만 멈추니 v2의 수신 확인은 왔지만 조회 결과는 v1이었습니다. 반영을 재개한 뒤 연결까지 끊자 A는 2초 제한을 넘겨 비동기로 바뀌었습니다. GTID 대기의 -1은 시간 초과, 0은 지정한 위치에 도달했다는 뜻입니다."
+                if ko
+                else "We wrote only to A. With replay paused on B, A received a relay acknowledgement for v2 but B still read v1. We resumed replay and cut the link. A switched to asynchronous delivery after a two-second timeout. A GTID wait of -1 means timeout and 0 means B reached the position."
+            ),
+            table=table,
+        )
+        labels = (
+            ["양쪽 AOF", "단절", "복구 후", "B는 RDB"]
+            if ko
+            else ["Both AOF", "Link cut", "Recovered", "B on RDB"]
+        )
+        table = [
+            ["조건", "WAIT", "WAITAOF A / B", "B 조회"]
+            if ko
+            else ["Setup", "WAIT", "WAITAOF A / B", "Read on B"]
+        ]
+        for label, row in zip(labels, [*vk["aof"], vk["rdb"]]):
+            table.append(
+                [
+                    label,
+                    str(row["wait"]),
+                    " / ".join(map(str, row["fsync"])),
+                    row["b"] or ("없음" if ko else "Absent"),
+                ]
+            )
+        check_table(table)
+        result["valkeyduet"][lang] = dict(
+            title="B에서 읽은 값이 AOF에도 기록됐을까요?"
+            if ko
+            else "Can B read a value without an AOF confirmation?",
+            note=(
+                "같은 연결에서 SET, WAIT, WAITAOF를 순서대로 실행했습니다. 별도 실험에서 B만 RDB로 설정하자 WAIT는 1을 반환했고 B에서도 값을 읽었습니다. WAITAOF가 확인한 AOF 동기화는 A 한 대뿐이었습니다."
+                if ko
+                else "We ran SET, WAIT and WAITAOF on the same connection. On a fresh pair with B using RDB snapshots only, WAIT returned 1 and we could read the value on B. Only A confirmed an AOF sync."
+            ),
+            table=table,
+        )
+    return result
+
+
 def mirror_tables(trial):
     from .nats_control import RECORDINGS, validate
 
@@ -337,6 +412,8 @@ def compile_rows(data, trials):
     entries["pgduet"]["policies"] = commit_tables(trials["pgduet"]["commit"])
     entries["sqliteduet"]["history"] = history_tables(trials["sqliteduet"]["commit"])
     entries["weedduet"]["log_reads"] = filer_tables(trials["weedduet"]["commit"])
+    for name, tables in confirmation_tables(trials).items():
+        entries[name]["confirmation"] = tables
     for name, tables in receipt_tables(trials).items():
         entries[name]["attempts"] = tables
     return entries
@@ -623,6 +700,23 @@ def markdown(rows, lang):
                 ),
                 "",
             ]
+        if "confirmation" in row:
+            case = row["confirmation"][lang]
+            extra.extend(
+                [
+                    "**" + case["title"] + "**",
+                    "",
+                    case["note"],
+                    "",
+                    *markdown_table(case["table"]),
+                    "",
+                    link(
+                        t("Compare the three environments", "세 환경의 기록과 실행 방법"),
+                        t("confirmations.md", "confirmations.ko.md"),
+                    ),
+                    "",
+                ]
+            )
         if name == "weedduet":
             extra = [
                 t(
@@ -694,6 +788,7 @@ def markdown(rows, lang):
             "",
             t("| Repository | Reproduce |", "| 저장소 | 실행 방법 |"),
             "| --- | --- |",
+            "| duet-lab | `python3 -m duet_lab.confirmations --record new-confirmations.json` |",
             "| duet-lab | `python3 -m duet_lab.nats_control --record new-mirrors.json` |",
             "| duet-lab | `./duet-lab compare-postgres --json comparison.json` |",
             "| duet-lab | `./duet-lab compare-sqlite --litestream /path/to/litestream --fetch` |",

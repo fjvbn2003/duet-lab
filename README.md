@@ -20,6 +20,10 @@ identifies what we ran, what comes from upstream docs and what can still
 go wrong. The [Git and SQLite controls](examples/controls.json) run on a
 laptop without containers.
 
+[What did B confirm?](docs/confirmations.md) MariaDB acknowledged a row
+before we could read it on B. With Valkey we could read a key without an
+AOF sync on B. Replay both cases with `python3 -m duet_lab.confirmations`.
+
 In our [PostgreSQL test](docs/postgres.md), the asynchronous writer
 returned success while B still showed `v1`. With a named standby and
 `remote_apply` the client waited until B had applied `v2`. Setting only

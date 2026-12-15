@@ -141,6 +141,11 @@ and again after it closes. Run `python3 -m duet_lab.order_page` to recheck
 the offline demo. Rebuild with `--build` only after reviewing all three
 recordings. The live command requires a fresh Docker pair.
 
+For [MariaDB and Valkey confirmations](docs/confirmations.md), run
+`python3 -m duet_lab.confirmations`. Preserve the same client session
+for each insert and its GTID, and for SET and both waits. Keep the
+first healthy sample separate from the later key read. They can differ.
+
 For the [JetStream exercise](docs/mirrors.md), check all three recordings
 with `python3 -m duet_lab.nats_control`. Delete one message that had arrived
 and another published while B was down. Verify each payload and the retained

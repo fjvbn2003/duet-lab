@@ -19,6 +19,10 @@
 기존 솔루션의 공식 자료, 도입 시 한계를 구분했습니다.
 [Git과 SQLite 대조 시험](examples/controls.json)은 컨테이너 없이 실행할 수 있습니다.
 
+[B가 받았다는 응답은 어디까지 보장할까요?](docs/confirmations.ko.md)
+MariaDB에서는 수신을 확인해도 행을 읽을 수 없었습니다. Valkey에서는 값이 읽혀도
+B의 AOF 동기화 확인이 없었습니다. `python3 -m duet_lab.confirmations`로 두 사례를 대조하세요.
+
 [PostgreSQL 여섯 가지 실험](docs/postgres.ko.md) 중 비동기 복제에서는 성공 응답
 직후 B에서 `v1`을 읽었습니다. 대기 서버를 지정한 `remote_apply`에서는 B에
 `v2`가 반영될 때까지 클라이언트가 기다렸습니다. 앱에서 한 거래만 `local`로

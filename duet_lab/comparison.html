@@ -84,10 +84,10 @@ body { overflow-wrap: anywhere; }
 #evidence { padding: 22px 4% 26px; background: #f1f6fe; border-top: 1px solid var(--line); }
 #evidence h3, .references h3 { font-size:17px; display:flex; align-items:center; gap:8px; margin-bottom: 8px; }
 #evidence h3 svg { width: 20px; height: 20px; color:var(--blue); }
-#commit-control { padding:4px 0 18px; }
-#commit-control p { font-size:15px; }
-#commit-control h4, #bench-title { font-size:16px; margin:0 0 6px; }
-#commit-control, #bench-title { break-inside:avoid; }
+#commit-control, #confirmation { padding:4px 0 18px; }
+#commit-control p, #confirmation p { font-size:15px; }
+#commit-control h4, #confirmation h4, #bench-title { font-size:16px; margin:0 0 6px; }
+#commit-control, #confirmation, #bench-title { break-inside:avoid; }
 .measurements {
   margin-top:16px; width:100%; table-layout:fixed; border-spacing:0;
   border:1px solid #cad8ec; border-radius:10px; overflow:hidden;
@@ -208,6 +208,12 @@ footer { gap:22px; margin:32px auto 0; border-top:1px solid var(--line); padding
   <p id="commit-description"></p>
   <table id="policy-table" class="measurements" aria-labelledby="commit-title"></table>
   <div class="links"><a id="commit-source" href="#"></a><a id="order-link" href="orders.html" hidden></a></div>
+</div>
+<div id="confirmation" hidden>
+  <h4 id="confirmation-title"></h4>
+  <p id="confirmation-note"></p>
+  <table id="confirmation-table" class="measurements" aria-labelledby="confirmation-title"></table>
+  <div class="links"><a id="confirmation-source" href="#"></a></div>
 </div>
 <h4 id="bench-title" hidden></h4>
 <p id="outcome"></p>
@@ -367,6 +373,20 @@ function draw() {
     text("commit-source",t("Replay the two responses ↗","두 응답과 실제 데이터 대조 ↗"));
     el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("attempts.md","attempts.ko.md");
     text("bench-title",vk ? t("Acknowledged writes after a stop","노드 종료 뒤 남은 성공 응답") : t("Checking received inserts","실제로 남은 삽입 요청"));
+  }
+  const confirmation = row.confirmation && row.confirmation[language];
+  el("confirmation").hidden = !confirmation;
+  if (confirmation) {
+    text("confirmation-title", confirmation.title);
+    text("confirmation-note", confirmation.note);
+    renderResults(el("confirmation-table"), confirmation.table);
+    text("confirmation-source", t("Compare the three environments ↗", "세 환경의 기록과 실행 방법 ↗"));
+    el("confirmation-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("confirmations.md", "confirmations.ko.md");
+  }
+  if (selected === "mariaduet") {
+    el("bench-title").hidden = false;
+    el("results").setAttribute("aria-labelledby", "bench-title");
+    text("bench-title", t("Separate tests of Galera votes and GTID conflicts", "별도 실험 · Galera 투표와 GTID 충돌"));
   }
   renderResults(el("results"), local.results);
   text("kind", t("What the matched test showed", "대조 시험에서 확인한 점"));

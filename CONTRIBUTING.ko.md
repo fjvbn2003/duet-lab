@@ -119,6 +119,11 @@ GitHub에서 자료를 내려받아 대조합니다. 내려받은 파일은 실�
 `python3 -m duet_lab.order_page`로 오프라인 데모를 검사하고 세 환경의 기록을
 검토한 뒤에만 `--build`로 다시 만드세요. 실제 실험은 새 Docker 쌍에서 실행합니다.
 
+[MariaDB와 Valkey의 확인 범위](docs/confirmations.ko.md)를 변경하면
+`python3 -m duet_lab.confirmations`를 실행하세요. 행 삽입과 GTID 확인은 같은
+연결에서, SET과 두 대기 명령도 같은 연결에서 수행합니다. 상태 검사 직후 값이
+바뀔 수 있으므로 첫 정상 응답과 그 뒤의 키 조회를 따로 기록하세요.
+
 [NATS 미러 실험](docs/mirrors.ko.md)은 `python3 -m duet_lab.nats_control`로
 세 환경의 기록을 대조합니다. 먼저 도착한 메시지와 B가 중지된 동안 발행된 메시지를
 각각 삭제하세요. 지연과 마지막 순번이 같아도 본문과 메시지 개수를 따로 확인해야 합니다.

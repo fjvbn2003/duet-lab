@@ -76,6 +76,20 @@ Upstream sources  [Streaming replication](https://www.postgresql.org/docs/curren
 - Test Galera with two equal votes. Both sides must stop accepting writes on a partition. Budget for manual recovery.
 - Start both mariaduet sites read-only, open one application writer, then rehearse the repair preview on conflicting test rows.
 
+**Can B read a row as soon as it acknowledges receipt?**
+
+We wrote only to A. With replay paused on B, A received a relay acknowledgement for v2 but B still read v1. We resumed replay and cut the link. A switched to asynchronous delivery after a two-second timeout. A GTID wait of -1 means timeout and 0 means B reached the position.
+
+| Step | Semi-sync | GTID wait | Last on B |
+| --- | --- | --- | --- |
+| v1 baseline | ON | 0 | v1 |
+| v2 paused apply | ON | -1 | v1 |
+| v3 link cut | OFF | -1 | v2 |
+| v4 still cut | OFF | -1 | v2 |
+| Reconnected | ON | 0 | v4 |
+
+[Compare the three environments](confirmations.md)
+
 **Matched test**  On MariaDB 11.8.10 we cut the link and tried two different keys. Default mariaduet accepted both. Two equal Galera voters refused both with WSREP error 1047. We restored the link and verified a new write on each pair. The table shows separate GTID tests where the sites used the same keys. IDEMPOTENT kept replication running even though two rows had swapped values.
 
 | Mode | Conflict | Later writes | After repair |
@@ -114,6 +128,19 @@ SET returned OK, but WAIT 1 100 on the same connection reported zero replica ack
 We sent request 2 once. The client outcome still needs review even though the value was on both sides at the last reading.
 
 `python3 -m duet_lab.attempts` · [Evidence and reproduction](attempts.md)
+
+**Can B read a value without an AOF confirmation?**
+
+We ran SET, WAIT and WAITAOF on the same connection. On a fresh pair with B using RDB snapshots only, WAIT returned 1 and we could read the value on B. Only A confirmed an AOF sync.
+
+| Setup | WAIT | WAITAOF A / B | Read on B |
+| --- | --- | --- | --- |
+| Both AOF | 1 | 1 / 1 | v1 |
+| Link cut | 0 | 1 / 0 | Absent |
+| Recovered | 1 | 1 / 1 | v3 |
+| B on RDB | 1 | 1 / 0 | v1 |
+
+[Compare the three environments](confirmations.md)
 
 **Matched test**  On four healthy Valkey 9.2.2 pairs, FAILOVER and switch each left only B writable. A direct detach left A and B with different values for one key. The emergency plan refused to start. On another pair we stopped one of two Sentinels. CKQUORUM reported no majority even with quorum 1. A still wrote and B received the new value. We did not trigger an election. The table shows separate tests with a two-second cut before A was killed. WAIT counts only replica-confirmed writes. Zero observed loss is no guarantee.
 
@@ -419,6 +446,7 @@ Use the linked version of each project on a dedicated test host. Confirm both co
 
 | Repository | Reproduce |
 | --- | --- |
+| duet-lab | `python3 -m duet_lab.confirmations --record new-confirmations.json` |
 | duet-lab | `python3 -m duet_lab.nats_control --record new-mirrors.json` |
 | duet-lab | `./duet-lab compare-postgres --json comparison.json` |
 | duet-lab | `./duet-lab compare-sqlite --litestream /path/to/litestream --fetch` |

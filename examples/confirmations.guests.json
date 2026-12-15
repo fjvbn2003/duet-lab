@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-15T10:43:40+00:00",
+  "runtime": "Podman 5.8.2",
+  "hosts": 2,
+  "transport": "WireGuard",
+  "mariadb": {
+    "commit": "e06f6717d951a83ab1c9c7901caeb0634c3bc645",
+    "image": "mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24",
+    "sha256": "756ad87ae55230a82275e47d6034b7e2b3bc23e627ec055056b460b5217ad902",
+    "version": "11.8.10",
+    "sync_relay_log": 1,
+    "wait_point": "AFTER_COMMIT",
+    "timeout_ms": 2000,
+    "steps": [
+      {
+        "phase": "initial",
+        "gtid": "1-1-3",
+        "elapsed_ms": 248,
+        "wait": 0,
+        "status": "ON",
+        "yes": 1,
+        "no": 0,
+        "a": [
+          "v1"
+        ],
+        "b": [
+          "v1"
+        ]
+      },
+      {
+        "phase": "applier_paused",
+        "gtid": "1-1-4",
+        "elapsed_ms": 288,
+        "wait": -1,
+        "status": "ON",
+        "yes": 2,
+        "no": 0,
+        "a": [
+          "v1",
+          "v2"
+        ],
+        "b": [
+          "v1"
+        ]
+      },
+      {
+        "phase": "applier_resumed",
+        "gtid": "1-1-4",
+        "elapsed_ms": null,
+        "wait": 0,
+        "status": "ON",
+        "yes": 2,
+        "no": 0,
+        "a": [
+          "v1",
+          "v2"
+        ],
+        "b": [
+          "v1",
+          "v2"
+        ]
+      },
+      {
+        "phase": "disconnected",
+        "gtid": "1-1-5",
+        "elapsed_ms": 2258,
+        "wait": -1,
+        "status": "OFF",
+        "yes": 2,
+        "no": 1,
+        "a": [
+          "v1",
+          "v2",
+          "v3"
+        ],
+        "b": [
+          "v1",
+          "v2"
+        ]
+      },
+      {
+        "phase": "still_disconnected",
+        "gtid": "1-1-6",
+        "elapsed_ms": 423,
+        "wait": -1,
+        "status": "OFF",
+        "yes": 2,
+        "no": 2,
+        "a": [
+          "v1",
+          "v2",
+          "v3",
+          "v4"
+        ],
+        "b": [
+          "v1",
+          "v2"
+        ]
+      },
+      {
+        "phase": "reconnected",
+        "gtid": "1-1-6",
+        "elapsed_ms": null,
+        "wait": 0,
+        "status": "ON",
+        "yes": 2,
+        "no": 2,
+        "a": [
+          "v1",
+          "v2",
+          "v3",
+          "v4"
+        ],
+        "b": [
+          "v1",
+          "v2",
+          "v3",
+          "v4"
+        ]
+      },
+      {
+        "phase": "final",
+        "gtid": "1-1-7",
+        "elapsed_ms": 211,
+        "wait": 0,
+        "status": "ON",
+        "yes": 3,
+        "no": 2,
+        "a": [
+          "v1",
+          "v2",
+          "v3",
+          "v4",
+          "v5"
+        ],
+        "b": [
+          "v1",
+          "v2",
+          "v3",
+          "v4",
+          "v5"
+        ]
+      }
+    ]
+  },
+  "valkey": {
+    "commit": "49603164562df1a22ace9bb188bbe26217671e5a",
+    "image": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91",
+    "sha256": "0bdc5eb0fd867413fdd2addfcf633ddc17430428cb87c8ac5d025ffebfd4b337",
+    "version": "9.2.2",
+    "aof": [
+      {
+        "wait": 1,
+        "fsync": [
+          1,
+          1
+        ],
+        "a": "v1",
+        "b": "v1"
+      },
+      {
+        "wait": 0,
+        "fsync": [
+          1,
+          0
+        ],
+        "a": "v2",
+        "b": ""
+      },
+      {
+        "wait": 1,
+        "fsync": [
+          1,
+          1
+        ],
+        "a": "v3",
+        "b": "v3"
+      }
+    ],
+    "first_healthy": {
+      "lag_bytes": 148,
+      "b": "v2"
+    },
+    "caught_up": true,
+    "rdb": {
+      "wait": 1,
+      "fsync": [
+        1,
+        0
+      ],
+      "a": "v1",
+      "b": "v1"
+    }
+  }
+}

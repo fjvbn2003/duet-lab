@@ -492,6 +492,38 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaises(LabError):
             comparison.compile_rows(self.alts, old)
 
+    def test_same_connection_waits_and_applied_rows_are_in_both_guides(self):
+        rows = comparison.compile_rows(self.alts, self.trials)
+        for lang in ("ko", "en"):
+            guide = comparison.markdown(rows, lang)
+            piece = rows["mariaduet"]["confirmation"][lang]
+            self.assertEqual(
+                [r[1:] for r in piece["table"][1:]],
+                [
+                    ["ON", "0", "v1"],
+                    ["ON", "-1", "v1"],
+                    ["OFF", "-1", "v2"],
+                    ["OFF", "-1", "v2"],
+                    ["ON", "0", "v4"],
+                ],
+            )
+            vk = rows["valkeyduet"]["confirmation"][lang]
+            self.assertEqual(
+                [r[1:3] for r in vk["table"][1:]],
+                [["1", "1 / 1"], ["0", "1 / 0"], ["1", "1 / 1"], ["1", "1 / 0"]],
+            )
+            self.assertIn("python3 -m duet_lab.confirmations", guide)
+            self.assertIn("confirmations.ko.md" if lang == "ko" else "confirmations.md", guide)
+            for case in (piece, vk):
+                self.assertIn(case["title"], guide)
+                for r in case["table"]:
+                    self.assertIn("| " + " | ".join(r) + " |", guide)
+        for name in ("valkeyduet", "mariaduet"):
+            old = copy.deepcopy(self.trials)
+            old[name]["source_sha256"] = "f" * 64
+            with self.assertRaises(LabError):
+                comparison.compile_rows(self.alts, old)
+
     def test_mirror_lag_is_recorded_separately_from_retained_sequences(self):
         rows = comparison.compile_rows(self.alts, self.trials)
         for lang in ("ko", "en"):

@@ -285,6 +285,27 @@ for (const [lang, width] of layouts) {
         assert.match(await page.getAttribute("#commit-source", "href"),
           lang === "ko" ? /attempts\.ko\.md$/ : /attempts\.md$/);
       }
+      const confirmation = page.locator("#confirmation");
+      const hasWait = ["mariaduet", "valkeyduet"].includes(tool);
+      assert.equal(await confirmation.isVisible(), hasWait);
+      if (hasWait) {
+        assert.match(await page.getAttribute("#confirmation-source", "href"),
+          lang === "ko" ? /confirmations\.ko\.md$/ : /confirmations\.md$/);
+        const record = example("confirmations.guests.json");
+        const cells = await confirmation.locator("tbody tr").evaluateAll((rows) =>
+          rows.map((r) => Array.from(r.querySelectorAll("td"), (c) => c.textContent)));
+        if (tool === "mariaduet") {
+          const steps = record.mariadb.steps;
+          assert.deepEqual(cells, [0, 1, 3, 4, 5].map((i) => [
+            steps[i].status, String(steps[i].wait), steps[i].b.at(-1),
+          ]));
+        } else {
+          const pair = record.valkey;
+          assert.deepEqual(cells, [...pair.aof, pair.rdb].map((r) => [
+            String(r.wait), r.fsync.join(" / "), r.b || (lang === "ko" ? "없음" : "Absent"),
+          ]));
+        }
+      }
       const table = page.locator("#results");
       assert.deepEqual(await table.locator("tr").evaluateAll((rows) =>
         rows.map((r) => Array.from(r.cells, (c) => c.textContent))), entry[lang].results);
