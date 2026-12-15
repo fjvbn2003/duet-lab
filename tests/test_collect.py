@@ -18,10 +18,10 @@ class Collector(unittest.TestCase):
         self.cli = self.base / "valkeyduet"
         self.dest = self.base / "duet_valkeyduet_west.prom"
 
-    def collect(self, script, *, pair="west"):
+    def collect(self, script, *, pair="west", deadline=None):
         self.cli.write_text("#!/usr/bin/env python3\n" + script)
         self.cli.chmod(0o700)
-        return subprocess.run(
+        result = subprocess.run(
             [
                 str(ROOT / "duet-lab"),
                 "collect",
@@ -29,16 +29,25 @@ class Collector(unittest.TestCase):
                 str(self.base),
                 "--pair",
                 pair,
-                "--deadline",
-                "1",
+                *(["--deadline", str(deadline)] if deadline is not None else []),
                 str(self.cli),
                 "--name",
                 "one",
             ],
             text=True,
             capture_output=True,
-            timeout=5,
+            timeout=15,
         )
+        if deadline is None:
+            # A launch delay must never stand in for a rejected response.
+            self.assertNotIn("timed out", result.stderr)
+        return result
+
+    def test_default_allows_a_probe_that_needs_more_than_one_second(self):
+        probe = "import time\ntime.sleep(1.1)\nprint(%r)" % json.dumps(sample(True))
+        result = self.collect(probe)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('duet_healthy{tool="valkeyduet",pair="west"} 1\n', self.dest.read_text())
 
     def test_healthy_is_atomic_and_adds_a_pair_label(self):
         self.dest.write_text("last sample")
@@ -67,15 +76,17 @@ class Collector(unittest.TestCase):
         self.assertIn('reason="peer_unavailable"} 1', text)
 
     def test_hung_or_malformed_probe_cannot_leave_stale_green_health(self):
-        for script in (
-            "import time; time.sleep(10)",
-            "print('do not publish')",
-            "raise SystemExit('do not publish')",
-            "print(%r)" % json.dumps(sample(True, metrics={"do not publish": 1})),
+        for deadline, script in (
+            (1, "import time; time.sleep(30)"),
+            (None, "print('do not publish')"),
+            (None, "raise SystemExit('do not publish')"),
+            (None, "print(%r)" % json.dumps(sample(True, metrics={"do not publish": 1}))),
         ):
             self.dest.write_text("old healthy result")
-            p = self.collect(script)
+            p = self.collect(script, deadline=deadline)
             self.assertEqual(p.returncode, 2)
+            if deadline is not None:
+                self.assertIn("timed out after 1", p.stderr)
             text = self.dest.read_text()
             self.assertNotIn("do not publish", text + p.stdout + p.stderr)
             self.assertNotIn("old healthy result", text)
