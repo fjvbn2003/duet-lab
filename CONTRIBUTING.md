@@ -5,6 +5,8 @@
 A useful first contribution can be a failing test, clearer example,
 translation or a brief account of a restore drill. Add a collector fixture for one fault code or a keyboard test for one step in the replay.
 
+**Improve a page.** Edit the [Wiki sources](wiki/) in a fork. [Rebuild the searchable guide](handbook/README.md) and open a PR. No Wiki write access is required. For a short report use [Try a restore](https://github.com/fjvbn2003/duet-lab/issues/new?template=tryout.yml) and include only the public example.
+
 ## Start with a small reproduction
 
 1. Check the [issues](https://github.com/fjvbn2003/duet-lab/issues) for related work.

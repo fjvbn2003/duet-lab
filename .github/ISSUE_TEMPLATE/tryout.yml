@@ -1,0 +1,52 @@
+name: Try a restore / 복원 실습 후기
+description: Tell us where the guide worked or got in your way. 처음 막힌 단계나 도움이 된 점을 알려주세요.
+title: "[Guide] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Korean. This issue is **public**. Use examples from the demo only.
+        Keep your worksheet, hostnames, screenshots, logs, credentials and customer data private.
+        For a vulnerability use [private reporting](https://github.com/fjvbn2003/duet-lab/security/advisories/new).
+
+        **공개 이슈**입니다. 한국어나 영어로 예시 데이터만 사용해 주세요.
+        평가표, 접속 정보, 캡처, 원본 로그, 키와 고객 기록은 올리지 마세요. 취약점은 비공개로 신고해 주세요.
+  - type: dropdown
+    id: route
+    attributes:
+      label: What did you try? / 어떤 경로를 이용했나요?
+      options:
+        - Browser replay / 브라우저 실습
+        - Downloaded ZIP / 배포 ZIP
+        - Git checkout / Git 복제
+        - Two test hosts / 시험 호스트 두 대
+        - Wiki or offline guide / 위키 또는 오프라인 안내서
+        - Other / 기타
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: How far did you get? / 어디까지 진행했나요?
+      options:
+        - Finished without help / 혼자 완료
+        - Finished with help / 도움을 받아 완료
+        - Stopped for safety / 안전을 위해 중단
+        - Got stuck / 진행이 막힘
+        - Still exploring / 살펴보는 중
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: First surprise or useful step / 예상과 달랐거나 도움이 된 첫 단계
+      description: Give the page title, language and what you saw. 페이지 제목, 언어와 실제 결과를 알려주세요.
+      placeholder: I restored order 42 but expected 43 as well. / 42를 복원했는데 43도 있을 줄 알았습니다.
+    validations:
+      required: true
+  - type: input
+    id: timing
+    attributes:
+      label: Optional rough duration / 대략 걸린 시간 (선택)
+      description: Separate setup from the exercise. 준비와 실습을 구분해 주세요.
+      placeholder: 5 min setup, 8 min exercise / 준비 5분, 실습 8분

@@ -42,6 +42,17 @@ def first_use(archive, digest):
         or sample["second_restore"] != [42, 43]
     ):
         raise SystemExit("The SQLite exercise deviated from the published steps.")
+    # Compare the human-readable examples with the real client.
+    for language, suffix in (("en", ""), ("ko", "-KO")):
+        chapter = (ROOT / "wiki" / f"First-restore{suffix}.md").read_text(encoding="utf-8")
+        actual = subprocess.check_output(
+            [*LAB, "demo", "--archive", archive, "--lang", language],
+            env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"},
+            timeout=120,
+        ).decode("utf-8")
+        quoted = [line[3:-1] for line in chapter.splitlines() if line.startswith("> `") and line.endswith("`")]
+        if not quoted or actual.splitlines() != quoted:
+            raise SystemExit(f"Review the expected output in First-restore{suffix}.md.")
     print("First use verified with an empty PATH and disposable SQLite orders.")
 
 

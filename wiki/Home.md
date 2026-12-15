@@ -1,0 +1,33 @@
+## 주문이 성공했는데 왜 B에서는 보이지 않을까요?
+
+A에서 주문을 받고 B에서 읽습니다. 두 노드 사이의 연결을 끊으면 무엇이 달라질까요?
+[연결을 끊어 보기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [주문을 다시 넣어 보기](https://fjvbn2003.github.io/duet-lab/orders.html?lang=ko)
+
+## A accepted the order. Can B read it?
+
+Follow one write through a broken replication link. Then choose whether to retry it.
+[Replay a partition](https://fjvbn2003.github.io/duet-lab/) · [Try a second checkout](https://fjvbn2003.github.io/duet-lab/orders.html)
+
+[v0.1.0-rc.1 · 평가판 / Evaluation](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1) · [검증](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO) · [Verify](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) · [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.1/Duet-offline.zip)
+
+| 한국어 | English |
+| --- | --- |
+| [주문 두 건 복원하기](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO) | [Restore two orders](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) |
+| [도구 12개 비교하기](https://github.com/fjvbn2003/duet-lab/wiki/Choose-a-tool-KO) | [Choose one of 12 tools](https://github.com/fjvbn2003/duet-lab/wiki/Choose-a-tool) |
+| [시험한 버전과 업그레이드 점검](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions-KO) | [Check versions before an upgrade](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions) |
+| [설치·업데이트·롤백](https://github.com/fjvbn2003/duet-lab/wiki/Client-rollout-KO) | [Install and roll back](https://github.com/fjvbn2003/duet-lab/wiki/Client-rollout) |
+| [두 서버에서 SQLite 복원하기](https://github.com/fjvbn2003/duet-lab/wiki/SQLite-transfer-KO) | [Restore SQLite across hosts](https://github.com/fjvbn2003/duet-lab/wiki/SQLite-transfer) |
+| [장애 시 쓰기 판단](https://github.com/fjvbn2003/duet-lab/wiki/Recovery-decisions-KO) | [Decide when to resume writes](https://github.com/fjvbn2003/duet-lab/wiki/Recovery-decisions) |
+| [누락·중복·불확실한 요청](https://github.com/fjvbn2003/duet-lab/wiki/Verify-data-KO) | [Find gaps and uncertain writes](https://github.com/fjvbn2003/duet-lab/wiki/Verify-data) |
+| [관측과 운영 도입 기준](https://github.com/fjvbn2003/duet-lab/wiki/Operations-KO) | [Monitor and assess readiness](https://github.com/fjvbn2003/duet-lab/wiki/Operations) |
+| [우리 팀에서 도입 시험하기](https://github.com/fjvbn2003/duet-lab/wiki/Pilot-KO) | [Run a pilot with your team](https://github.com/fjvbn2003/duet-lab/wiki/Pilot) |
+| [실패한 단계부터 확인하기](https://github.com/fjvbn2003/duet-lab/wiki/Troubleshooting-KO) | [Troubleshoot a failed step](https://github.com/fjvbn2003/duet-lab/wiki/Troubleshooting) |
+| [첫 기여와 브랜치 전략](https://github.com/fjvbn2003/duet-lab/wiki/Contributing-KO) | [Make a first contribution](https://github.com/fjvbn2003/duet-lab/wiki/Contributing) |
+
+> **서비스 노드는 두 대입니다.** 기존 쓰기 경로의 차단과 데이터 대조가 끝날 때까지 승격을 보류합니다. 운영자가 직접 복구를 승인합니다.
+>
+> **Two service nodes.** Keep B in its current role until an operator verifies that A cannot write, reconciles receipts and approves recovery.
+
+[브라우저에서 12개 실습 보기](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [Evidence behind the examples](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md) · [Source](https://github.com/fjvbn2003/duet-lab)
+
+[검색·오프라인 저장](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko) · [Search or save the guide](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en)

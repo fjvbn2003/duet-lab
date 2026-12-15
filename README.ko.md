@@ -1,6 +1,8 @@
 # Duet Lab
 
-[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [백업 두 개 비교](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko) · [쓰기 전환 연습](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko) · [12개 실험](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
+[English](README.md) · [브라우저 실습](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [Wiki](https://github.com/fjvbn2003/duet-lab/wiki) · [문서 검색과 오프라인 저장](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko) · [도입 시험](https://github.com/fjvbn2003/duet-lab/wiki/Pilot-KO) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
+
+Duet Lab은 두 노드에 장애가 났을 때 **성공 응답을 받은 요청 중 무엇이 남았는지** 확인하는 실습 도구입니다. 브라우저에서 기록을 보고 내 컴퓨터에서 직접 복원해 보세요. 복구는 운영자가 승인합니다. 자동 전환이 필요하다면 [다른 구성도 비교](https://fjvbn2003.github.io/duet-lab/compare.html?lang=ko)하세요.
 
 **A에서 쓰기 성공을 확인한 직후 B를 읽었는데, 이전 값이 나온다면 어떻게 될까요?**
 
@@ -13,8 +15,10 @@
 
 ## 한 번의 복원으로 시작하기
 
-[릴리스 목록](https://github.com/fjvbn2003/duet-lab/releases)에서 `Duet-offline.zip`을
-[검증하고](docs/release.ko.md) 풀어 `Duet/START.html`을 열어 보세요.
+**평가용으로 먼저 사용하세요.** 준비를 마친 뒤 10분 정도를 잡으세요. [Wiki](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)는 `main` 기준입니다. 배포본을 검증할 때는 [해당 버전의 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/release.ko.md)를 따르세요.
+
+[사전 릴리스 v0.1.0-rc.1](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1)에서 검증한 `Duet-offline.zip`을
+풀어 `Duet/START.html`을 열어 보세요.
 Linux·macOS에서 Python 3.9 이상과 SQLite 3.31 이상이 있다면
 `Duet/duet-lab`에서 서버 없이 주문 두 건을 직접 복원할 수 있습니다.
 

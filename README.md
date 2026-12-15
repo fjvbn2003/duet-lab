@@ -1,6 +1,8 @@
 # Duet Lab
 
-[한국어](README.ko.md) · [Interactive replay](https://fjvbn2003.github.io/duet-lab/) · [Restore two backups](https://fjvbn2003.github.io/duet-lab/recovery.html) · [Practice a handover](https://fjvbn2003.github.io/duet-lab/manual.html) · [12 field drills](https://fjvbn2003.github.io/duet-lab/tools.html) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
+[한국어](README.ko.md) · [Try it in a browser](https://fjvbn2003.github.io/duet-lab/) · [Wiki](https://github.com/fjvbn2003/duet-lab/wiki) · [Search or save the guide](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en) · [Run a pilot](https://github.com/fjvbn2003/duet-lab/wiki/Pilot) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
+
+Duet Lab helps operators check **which accepted writes survived** a two-node failure. Start with a recording, then repeat a restore on your machine. The tools leave recovery decisions to an operator. Teams that require automatic failover should [compare other approaches](https://fjvbn2003.github.io/duet-lab/compare.html).
 
 **If a client gets an OK from A and immediately reads B, can it see the old value?**
 
@@ -13,8 +15,10 @@ and the elapsed time. No account or install is needed to [open the demo](https:/
 
 ## Restore your first two orders
 
-[Verify](docs/release.md) and unpack `Duet-offline.zip` from the
-[releases page](https://github.com/fjvbn2003/duet-lab/releases). Open `Duet/START.en.html`
+**For evaluation.** Allow ten minutes after setup. The [Wiki](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) follows `main`. For the exact files shipped in the prerelease use [its verification guide](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/release.md).
+
+Verify and unpack `Duet-offline.zip` from the
+[v0.1.0-rc.1 prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1). Open `Duet/START.en.html`
 in a browser. On Linux or macOS with Python 3.9+ and SQLite 3.31+, try a real
 restore in `Duet/duet-lab` without starting a server.
 

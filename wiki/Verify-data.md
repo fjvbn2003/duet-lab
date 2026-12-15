@@ -1,0 +1,31 @@
+[Duet Lab](https://github.com/fjvbn2003/duet-lab/wiki) · [한국어](https://github.com/fjvbn2003/duet-lab/wiki/Verify-data-KO)
+
+## Find gaps and uncertain writes
+
+After reconnection both copies can agree and still miss the same order. In the [six-copy exercise](https://github.com/fjvbn2003/duet-lab/blob/main/docs/copies.md), all six matched their reviewed points. Six later writes were absent.
+
+### Practice offline
+
+Run from `Duet/duet-lab` or a Lab checkout. The first command compares synthetic data. The second reads recorded Valkey and ClickHouse trials.
+
+```sh
+python3 -B examples/acknowledgements.py
+python3 -B -m duet_lab.attempts
+```
+
+| Observation | First response |
+| --- | --- |
+| Both sides agree but the receipt log contains more entries | Close the window and compare application receipts by ID and payload hash. |
+| An insert times out | Record the outcome as uncertain. Check both nodes and external effects before considering a retry. |
+| The order is the same but the request ID changed | Look up the existing result and check duplicate protection. Review any difference in amount or quantity. |
+| Only B is available | Audit B against the approved scope and point in time. Leave A explicitly unchecked. |
+
+### Follow a real example
+
+[Change both IDs](https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&lang=en) to see why the application reserved three more units. The [order SQL](https://github.com/fjvbn2003/duet-lab/blob/main/docs/reservations.md) assumes one writer. Shipping, payments and other external effects need their own duplicate checks and reconciliation.
+
+[Reconcile receipts](https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.md) · [Uncertain attempts](https://github.com/fjvbn2003/duet-lab/blob/main/docs/attempts.md) · [Signed windows](https://github.com/fjvbn2003/duet-lab/blob/main/docs/signed-window.md) · [What B confirmed](https://github.com/fjvbn2003/duet-lab/blob/main/docs/confirmations.md)
+
+---
+
+[Decide when to resume writes](https://github.com/fjvbn2003/duet-lab/wiki/Recovery-decisions) · [Monitor and assess readiness](https://github.com/fjvbn2003/duet-lab/wiki/Operations)

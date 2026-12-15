@@ -5,6 +5,8 @@
 첫 기여로 실패하는 테스트, 재현 가능한 예제, 번역이나 복구 실습 기록을 환영합니다.
 장애 코드 하나에 대한 수집기 테스트나 재생 화면의 키보드 조작 테스트를 추가해 보세요.
 
+**문서부터 기여해 보세요.** 포크에서 [Wiki 원본](wiki/)을 수정하고 [검색용 안내서를 생성](handbook/README.ko.md)해 PR을 엽니다. Wiki 쓰기 권한은 필요 없습니다. 짧은 의견은 공개 예시만 사용해 [복원 실습 후기](https://github.com/fjvbn2003/duet-lab/issues/new?template=tryout.yml)에 남기세요.
+
 ## 시작하기
 
 1. [이슈 목록](https://github.com/fjvbn2003/duet-lab/issues)에서 같은 작업을 확인하세요.

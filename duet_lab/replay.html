@@ -210,6 +210,7 @@ footer {margin:0 3% 40px}
   <a id="manual"></a>
   <a id="compare"></a>
   <a id="engine-link"></a>
+  <a id="handbook"></a>
   <a id="guide" href="https://github.com/fjvbn2003/duet-lab/blob/main/CONTRIBUTING.md"></a>
  </div>
  <footer id="footer"></footer>
@@ -362,6 +363,8 @@ function draw() {
   byId("compare").href = "https://fjvbn2003.github.io/duet-lab/compare.html?tool=" + sample.tool + "&lang=" + p.lang;
   set("engine-link", sample.tool + " ↗");
   byId("engine-link").href = base + sample.tool + localized;
+  set("handbook", t("Search the Wiki", "위키 검색") + " ↗");
+  byId("handbook").href = "https://fjvbn2003.github.io/duet-lab/guide.html?lang=" + p.lang;
   set("guide", t("Contribute", "기여 안내") + " ↗");
   byId("guide").href = base + "duet-lab/blob/main/CONTRIBUTING" + (ko ? ".ko" : "") + ".md";
   if (location.protocol === "https:" || location.protocol === "http:") {

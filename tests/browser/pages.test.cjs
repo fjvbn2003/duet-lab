@@ -1,6 +1,7 @@
 // Exercise the generated files exactly as a reader would open them offline.
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
+const { createServer } = require("node:http");
 const { resolve } = require("node:path");
 const { before, after, test } = require("node:test");
 const { pathToFileURL } = require("node:url");
@@ -79,7 +80,112 @@ async function checkWidth(page) {
   assert.deepEqual(overflow, []);
 }
 
+test("read all Wiki pages and commands when scripts are disabled", async (t) => {
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 800 },
+    javaScriptEnabled: false,
+    offline: true,
+    serviceWorkers: "block",
+  });
+  t.after(() => page.close());
+  const url = pathToFileURL(resolve(root, "docs/guide.html"));
+  url.hash = "First-restore";
+  await page.goto(url.href);
+  assert.ok((await page.locator("article:visible").count()) >= 22);
+  assert.equal(await page.locator("button:visible, input:visible").count(), 0);
+  for (const suffix of ["", "-KO"]) {
+    const first = page.locator("#First-restore" + suffix);
+    assert.equal(await first.isVisible(), true);
+    assert.match(await first.textContent(), /python3 -B duet-lab\/duet-lab demo/);
+    assert.equal(await page.locator('#contents a[href="#Pilot' + suffix + '"]').isVisible(), true);
+  }
+  assert.equal(await page.locator("html").evaluate((el) => el.scrollWidth), 320);
+});
+
+test("save the exact guide for later use", async (t) => {
+  // Downloads can bypass Playwright interception. Serve only this file over loopback.
+  const html = readFileSync(resolve(root, "docs/guide.html"));
+  const guide = "/duet-lab/guide.html";
+  const server = createServer((request, response) => {
+    if (request.method !== "GET" || request.url.split("?")[0] !== guide) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(html);
+  });
+  t.after(() => server.close());
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const origin = "http://127.0.0.1:" + server.address().port + guide;
+  const page = await browser.newPage({
+    locale: "en-US",
+    viewport: { width: 320, height: 700 },
+    serviceWorkers: "block",
+  });
+  const issues = [];
+  page.setDefaultTimeout(5000);
+  page.on("pageerror", (error) => issues.push(error.message));
+  t.after(async () => {
+    await page.close();
+    assert.deepEqual(issues, []);
+  });
+  await page.context().route("**/*", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin + url.pathname !== origin || request.method() !== "GET") {
+      issues.push(request.url());
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto(origin);
+  assert.equal(await page.getAttribute("html", "lang"), "en");
+  await page.goto(origin + "?lang=en#Pilot-KO");
+  assert.equal(await page.getAttribute("html", "lang"), "ko");
+  await page.locator("#language").press("Enter");
+  await page.waitForURL("**#Pilot");
+  await page.locator("#Pilot").waitFor();
+  const save = page.locator("#save");
+  assert.equal(await save.isVisible(), true);
+  assert.ok((await save.boundingBox()).y < 250);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  const [file] = await Promise.all([page.waitForEvent("download"), save.press("Enter")]);
+  assert.equal(file.suggestedFilename(), "Duet-Wiki.html");
+  assert.deepEqual(readFileSync(await file.path()), html);
+});
+
 for (const [lang, width] of layouts) {
+  test("searchable guide, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const suffix = lang === "ko" ? "-KO" : "";
+    const edition = page.locator("article:visible");
+    assert.equal(await edition.getAttribute("id"), "Home" + suffix);
+    assert.equal(await page.locator("#download").isVisible(), false);
+    assert.equal(await page.locator("#save").isVisible(), false);
+    await edition.locator('[data-backup="new"]').press("Enter");
+    assert.equal(await edition.locator(".present").isVisible(), true);
+    await page.locator("#language").press("Enter");
+    await page.waitForURL("**#Home" + (suffix ? "" : "-KO"));
+    await page.locator("#Home" + (suffix ? "" : "-KO")).waitFor();
+    assert.equal(await edition.locator(".present").isVisible(), true);
+    await page.locator("#language").press("Enter");
+    await page.waitForURL("**#Home" + suffix);
+    await page.locator("#Home" + suffix).waitFor();
+    if (width <= 880) await page.locator("#menu").press("Enter");
+    await page.fill("#query", "DuetReplicationDegraded");
+    const target = page.locator('.hit[href="#Operations' + suffix + '"]');
+    assert.equal(await target.isVisible(), true);
+    await target.press("Enter");
+    await page.waitForURL("**#Operations" + suffix);
+    await page.locator("#Operations" + suffix).waitFor();
+    assert.equal(await edition.getAttribute("id"), "Operations" + suffix);
+    assert.equal(await page.inputValue("#query"), "");
+    assert.equal(await page.locator("#read").evaluate((el) => el.inert), false);
+    await audit(page);
+  });
+
   test("manual recovery, " + lang, async (t) => {
     const page = await open(t, "manual.html", lang, width);
     const next = page.locator("#next");
@@ -133,6 +239,10 @@ for (const [lang, width] of layouts) {
 
   test("partition and restore, " + lang, async (t) => {
     const replay = await open(t, "index.html", lang, width);
+    assert.equal(
+      await replay.getAttribute("#handbook", "href"),
+      "https://fjvbn2003.github.io/duet-lab/guide.html?lang=" + lang,
+    );
     const restore = await open(t, "recovery.html", lang, width);
     const reports = example("restores.json").drills;
     for (const [i, engine] of engines.entries()) {
@@ -162,6 +272,7 @@ for (const [lang, width] of layouts) {
 
   test("field guide, " + lang, async (t) => {
     const page = await open(t, "tools.html", lang, width);
+    assert.equal(await page.getAttribute("#handbook", "href"), "guide.html?lang=" + lang);
     const records = example("fieldwork.json");
     assert.equal(await page.locator("#picker button").count(), 12);
     for (const [tool, record] of Object.entries(records)) {

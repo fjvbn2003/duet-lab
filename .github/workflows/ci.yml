@@ -67,6 +67,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Rebuild the standalone Wiki and check it against the reviewed pages
+        env:
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
+        run: |
+          python3 -m venv "$RUNNER_TEMP/guide-env"
+          py="$RUNNER_TEMP/guide-env/bin/python"
+          "$py" -I -m pip install --require-hashes --only-binary=:all: --no-deps -r handbook/requirements.txt
+          "$py" -B -m handbook.build
       - run: npm --prefix tests/browser ci --ignore-scripts --no-fund --no-audit
       - run: npm --prefix tests/browser test
   partition:

@@ -1,0 +1,31 @@
+[Duet Lab](https://github.com/fjvbn2003/duet-lab/wiki) · [한국어](https://github.com/fjvbn2003/duet-lab/wiki/Operations-KO)
+
+## Monitor and assess readiness
+
+### Which signal is missing?
+
+The [collector](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md) writes a Prometheus textfile from an installed client's read-only `check --json`. Review the [ten alerts](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml) alongside their [tests](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml). Use alerts to page an operator. Keep promotion, restart and DNS changes out of the alert handler.
+
+| Signal | Follow up |
+| --- | --- |
+| `DuetReplicationDegraded` | Check roles, replication position and actual requests on both nodes. |
+| `DuetCollectorFailed` | Check the account, executable, timeout and permissions. Collection failure alone cannot establish data loss. |
+| `DuetSampleStale`, `DuetSampleMissing`, `DuetClockSkew` | Check frequency, clocks, node inventory and exporter access. |
+| `DuetWindowExceptions` | Review missing, changed or unresolved requests in the approved window. |
+
+[Audit a signed window](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md) · [Check a SeaweedFS tree](https://github.com/fjvbn2003/duet-lab/blob/main/docs/seaweed.md)
+
+### Moving service images offline
+
+Record the trusted origin, approved platform digest, config ID and ordered layer DiffIDs. [Save the image](https://docs.podman.io/en/latest/markdown/podman-save.1.html) in a trusted environment and deliver the archive hash independently. Verify the file before [loading it](https://docs.podman.io/en/latest/markdown/podman-load.1.html) into a fresh isolated store. Format conversion can change the manifest digest. Preserve the original approval and compare the config ID, OS, architecture and [ordered layers](https://github.com/opencontainers/image-spec/blob/main/config.md#layer-diffid). Stop on a mismatch.
+
+### Before using real data
+
+- Define acceptable data loss (RPO) and recovery time (RTO) in application terms. Measure through recovery with realistic peak load and disk usage.
+- Identify failures shared by both hosts. Rehearse access restrictions, certificate rotation, independent fencing and prevention of automatic restart.
+- Retain historical backups separately. Restore and compare them with receipts. Rehearse situations where the operator must refuse a switch.
+- For a new engine build, check replication, interruption, restore and retry under the intended configuration before approval. Recorded trials cannot establish zero loss or a service level.
+
+---
+
+[Find gaps and uncertain writes](https://github.com/fjvbn2003/duet-lab/wiki/Verify-data) · [Run a pilot with your team](https://github.com/fjvbn2003/duet-lab/wiki/Pilot)
