@@ -15,13 +15,13 @@ class CancelWait(unittest.TestCase):
         pin = read_pins(ROOT / "engines.lock.json")["postgres"]
         for f in ("postgres.json", "postgres.linux.json"):
             data = read_recording(ROOT / "examples" / f)
-            self.assertEqual(data["schema"], 2)
+            self.assertEqual(data["schema"], 3)
             self.assertEqual(
                 [p["mode"] for p in data["policies"]],
-                ["async", "remote_apply", "local_override", "pgduet", "cancel_wait"],
+                ["async", "remote_apply", "local_override", "pgduet", "cancel_wait", "statement_timeout"],
             )
             pg.check_recording(data, pin)
-            last = data["policies"][-1]
+            last = data["policies"][4]
             self.assertEqual(last["ack"], "warning_during_cut")
             self.assertEqual(last["during"], ["v2", "v1"])
             self.assertEqual(last["after"], ["v2", "v2"])
@@ -48,7 +48,7 @@ class CancelWait(unittest.TestCase):
                 (None, "first_read_b", "v2"),
             ]:
                 bad = copy.deepcopy(data)
-                target = bad["policies"][-1]
+                target = bad["policies"][4]
                 (target if name is None else target[name])[field] = value
                 with self.subTest(field=field), self.assertRaises(LabError):
                     pg.check_recording(bad, pin)
@@ -56,6 +56,9 @@ class CancelWait(unittest.TestCase):
             with self.assertRaises(LabError):
                 pg.check_recording(short, pin)
             pg.check_recording(dict(short, schema=1), pin)
+            pg.check_recording(dict(data, policies=data["policies"][:5], schema=2), pin)
+            with self.assertRaises(LabError):
+                pg.check_recording(dict(data, schema=2), pin)
             with self.assertRaises(LabError):
                 pg.check_recording(dict(data, schema=1), pin)
 

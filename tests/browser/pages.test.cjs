@@ -220,9 +220,12 @@ for (const [lang, width] of layouts) {
         );
         assert.match(await page.getAttribute("#commit-source", "href"),
           lang === "ko" ? /postgres\.ko\.md$/ : /postgres\.md$/);
-        const warning = await scope.locator("tbody tr:last-child").innerText();
+        const warning = await scope.locator("tbody tr:nth-last-child(2)").innerText();
         assert.match(warning, lang === "ko" ? /경고/ : /warning/i);
         assert.match(warning, /0/);
+        const deadline = await scope.locator("tbody tr:last-child").innerText();
+        assert.match(deadline, /5/);
+        assert.match(deadline, lang === "ko" ? /재연결 후/ : /After reconnect/);
         assert.match(await scope.locator("#commit-description").innerText(), /INSERT 0 1/);
       }
       if (tool === "sqliteduet") {

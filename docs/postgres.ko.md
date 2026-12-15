@@ -1,12 +1,12 @@
 # PostgreSQL은 언제 성공 응답을 보낼까요?
 
-[English](postgres.md) · [도구 비교](compare.ko.md#pgduet) · [시험 코드](../duet_lab/postgres_control.py) · [macOS 기록](../examples/postgres.json) · [Ubuntu 기록](../examples/postgres.linux.json)
+[English](postgres.md) · [도구 비교](compare.ko.md#pgduet) · [시험 코드](../duet_lab/postgres_control.py) · [macOS 기록](../examples/postgres.json) · [Ubuntu 기록](../examples/postgres.linux.json) · [서로 다른 호스트 기록](../examples/postgres.guests.json)
 
-같은 PostgreSQL 16.16 이미지로 다섯 조건마다 서버 두 대를 새로 띄웠습니다.
+같은 PostgreSQL 16.16 이미지로 여섯 조건마다 서버 두 대를 새로 띄웠습니다.
 양쪽에서 `v1`을 읽은 뒤 복제망을 끊고 A에 `v2`를 한 번만 삽입했습니다.
 다른 세션으로 두 노드를 각각 읽고, 같은 두 노드의 연결을 복구한 뒤
 역할과 두 행 전체를 확인했습니다. 어떤 노드도 승격하지 않았습니다.
-macOS arm64와 Ubuntu amd64에서 결과가 같았습니다.
+macOS arm64, Ubuntu amd64, 서로 다른 물리 호스트의 Rocky Linux VM 두 대에서 결과가 같았습니다.
 
 | 구성 | 단절 중 A / B | 클라이언트 응답 | 응답 직후 B 읽기 |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ macOS arm64와 Ubuntu amd64에서 결과가 같았습니다.
 | 같은 동기 구성에서 해당 거래만 `local` | v2 / v1 | 단절 중 | v1 |
 | pgduet으로 A에서만 쓰기 | v2 / v1 | 단절 중 | v1 |
 | 같은 동기 구성에서 복제 대기 취소 | v2 / v1 | 단절 중 종료 0과 경고 | v1 |
+| 같은 동기 구성에서 쿼리 제한만 5초 | v1 / v1 | 재연결 후 | v2 |
 
 **성공한 결제가 다른 노드에도 반영돼야 한다면** 단일 쓰기와
 [동기식 스트리밍 복제](https://www.postgresql.org/docs/16/warm-standby.html#SYNCHRONOUS-REPLICATION)를
@@ -50,7 +51,7 @@ B로 받아 복구 모드로 시작했습니다. A에서 `duet_b` 한 대만 스
 기다려야 합니다. 시간 초과나 쿼리 지연, 클라이언트 오류만으로는 통과하지
 못합니다. 재연결 후 원래 요청이 재시도 없이 성공하고 직후 B에서 `v2`가
 읽혀야 합니다. 기본 비동기, 거래별 local과 pgduet은 **재연결 전** 성공 응답과 B의 이전 값을
-확인했습니다. 복구 직후 중복 시험 전에는 다섯 구성 모두 `v2 / v2`였습니다.
+확인했습니다. 복구 직후 중복 시험 전에는 여섯 구성 모두 `v2 / v2`였습니다.
 
 ## 종료 코드는 0인데 경고가 나온 경우
 
@@ -63,7 +64,7 @@ B로 받아 복구 모드로 시작했습니다. A에서 `duet_b` 한 대만 스
 
 `psql`은 `INSERT 0 1`을 출력하고 종료 코드 **0**을 반환했습니다. 동시에
 대기가 취소됐다는 경고와 로컬 커밋을 알리는 상세 메시지도 보냈습니다.
-두 메시지를 [PostgreSQL 16.16의 대기 취소 처리](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c)와
+두 메시지를 [PostgreSQL 16.16의 대기 취소 처리](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c#L295-L313)와
 대조했습니다. A에서는 `v2`가 보였지만 B는 여전히 `v1`이었습니다.
 재시도 없이 연결만 복구하자 B에서도 `v2`가 읽혔습니다.
 서버 설정은 여전히 `remote_apply`였습니다. 조용히 연결이 끊기거나 다른
@@ -89,9 +90,44 @@ B로 받아 복구 모드로 시작했습니다. A에서 `duet_b` 한 대만 스
 동시 쓰기, 결제 시스템과 메시지 발행은 이 실험에 포함되지 않습니다.
 실제 장애에서는 [미확인 요청을 따로 대조](attempts.ko.md)하세요.
 
-새 기록은 스키마 2입니다. `cancel_wait` 항목에 클라이언트 응답, 두 노드의
-조회 결과와 복구 뒤 ID 실험을 담았습니다. 검증기는 기존 네 조건의 스키마 1도
-읽습니다. 다섯 조건을 비교하는 화면에는 스키마 2의 완전한 기록만 사용합니다.
+## 쿼리 제한을 5초로 두면 충분할까요?
+
+[statement_timeout](https://www.postgresql.org/docs/16/runtime-config-client.html#GUC-STATEMENT-TIMEOUT)을
+5,000 ms로 설정했습니다. 9초간 기다리는 `pg_sleep` 쿼리는 취소됐습니다.
+같은 주 서버에 새로 연결해 삽입문을 보낼 세션에서 이 설정을 다시 확인했습니다.
+복제망을 끊고 암시적 트랜잭션으로 한 번만 삽입했습니다. 첫 대기 관측에서 6초
+이상 지난 뒤에도 같은 서버 프로세스는 `SyncRep` 상태였고 응답은 오지 않았습니다.
+
+| 환경 | 대기 상태 확인 간격 | 두 번째 확인 시 A / B | 성공 응답 뒤 B |
+| --- | ---: | --- | --- |
+| macOS Docker | 6,229 ms | v1 / v1 | v2 |
+| Ubuntu Docker | 6,109 ms | v1 / v1 | v2 |
+| Rocky Linux 호스트 두 대 | 6,375 ms | v1 / v1 | v2 |
+
+표의 시간은 두 번 확인한 사이의 간격입니다. 이때까지도 클라이언트는 대기 중이었습니다.
+이후 복제망을 복구하고 경고 없이 성공 응답을 받았습니다.
+[PostgreSQL 16.16의 명령 처리 코드](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/tcop/postgres.c#L2624-L2633)는
+`CommitTransactionCommand`를 호출하기 전에 구문 제한 타이머를 끕니다.
+이번에는 psql에서 간단한 SQL을 하나씩 실행했습니다. 사용하는 드라이버의
+쿼리 프로토콜, 트랜잭션 경계와 취소 동작도 따로 확인하세요. 앱의 전체 대기 시간과
+대기할 요청 수를 정하고 응답을 알기 전에 대기를 포기하면 요청 ID를 보존하세요.
+
+## 서로 다른 호스트에서 확인한 방법
+
+위 Docker 명령은 한 호스트에 컨테이너 두 개를 만듭니다. 별도 시험에서는 서로
+다른 Kubernetes 워커에 있는 Rocky Linux 9.8 VM 두 대에서 조건별로 새
+rootless Podman 쌍을 만들었습니다. SELinux는 Enforcing이었고 PostgreSQL은
+WireGuard를 통해 통신했습니다. B에서 A와 교환하는 PostgreSQL 패킷만 버렸습니다.
+매번 실제로 차단한 패킷 수를 확인했고 각 호스트에서는 로컬로 조회할 수 있었습니다.
+차단 규칙을 지우고 원래 쌍을 확인한 다음 컨테이너와 볼륨을 정리했습니다.
+[실험 기록](../examples/postgres.guests.json)에는 이미지 해시, 관측한 값과 차단한 패킷 수가
+있습니다. `packet_drop_ms`에는 시험용 차단 규칙을 관리한 시간도 포함돼 있습니다.
+실서비스의 장애 지속 시간을 예측하는 수치로 사용하지 마세요.
+
+스키마 3은 `cancel_wait`에 응답과 재시도 실험을, `statement_timeout`에
+실제 설정, 대조 쿼리와 관찰 간격을 저장합니다. 검증기는 네 조건의 스키마 1과
+다섯 조건의 스키마 2도 읽습니다. 여섯 조건의 비교표를 만들 때는 스키마 3인
+세 기록이 조회 간격을 제외한 모든 결과에서 일치해야 합니다.
 
 ## 실제 쓰기 경로 점검
 
@@ -105,6 +141,6 @@ B로 받아 복구 모드로 시작했습니다. A에서 `duet_b` 한 대만 스
 - 복구 시 기존 서버의 쓰기를 외부에서 차단하고 백업, 로그, 업무 기록을
   확인한 뒤 운영자가 역할 변경을 결정합니다.
 
-각 쌍은 한 호스트에 배치했습니다. 이 시험은 한 건의 삽입에 대해 망 단절 중
+이 시험은 한 건의 삽입에 대해 망 단절 중
 언제 응답하고 무엇이 보이는지 확인했습니다. 충돌이나 전원 장애 후의 내구성,
 처리량, 최대 지연, 장애 시 진행 중인 거래 전체와 전환 관리자는 평가하지 않았습니다.

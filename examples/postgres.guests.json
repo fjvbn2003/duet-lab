@@ -1,0 +1,197 @@
+{
+  "schema": 3,
+  "guests": {
+    "runtime": "Podman 5.8.2",
+    "os": "Rocky Linux 9.8",
+    "architecture": "amd64",
+    "nodes": 2,
+    "workers": 2,
+    "rootless": true,
+    "selinux": "Enforcing",
+    "link": "WireGuard",
+    "transport": "TCP",
+    "manifest": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+    "image_id": "sha256:a026aff735540e5492c2ac4a782edd7dffa9b3b816dbda710d63b7a84f2c9b82"
+  },
+  "source": "d74633660f4ecbe3fd4bf659d893af1697ab3def",
+  "observed_at": "2026-12-15T08:46:12+00:00",
+  "policies": [
+    {
+      "mode": "async",
+      "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "synchronous_commit": "on",
+      "synchronous_standby_names": "",
+      "b_in_recovery": true,
+      "ack": "during_cut",
+      "during": [
+        "v2",
+        "v1"
+      ],
+      "first_read_b": "v1",
+      "after": [
+        "v2",
+        "v2"
+      ],
+      "sync_rep_waits": 0
+    },
+    {
+      "mode": "remote_apply",
+      "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "synchronous_commit": "remote_apply",
+      "synchronous_standby_names": "FIRST 1 (duet_b)",
+      "b_in_recovery": true,
+      "ack": "after_heal",
+      "during": [
+        "v1",
+        "v1"
+      ],
+      "first_read_b": "v2",
+      "after": [
+        "v2",
+        "v2"
+      ],
+      "sync_rep_waits": 2
+    },
+    {
+      "mode": "local_override",
+      "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "synchronous_commit": "remote_apply",
+      "synchronous_standby_names": "FIRST 1 (duet_b)",
+      "b_in_recovery": true,
+      "ack": "during_cut",
+      "during": [
+        "v2",
+        "v1"
+      ],
+      "first_read_b": "v1",
+      "after": [
+        "v2",
+        "v2"
+      ],
+      "sync_rep_waits": 0
+    },
+    {
+      "mode": "pgduet",
+      "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "synchronous_commit": "on",
+      "synchronous_standby_names": "",
+      "b_in_recovery": false,
+      "ack": "during_cut",
+      "during": [
+        "v2",
+        "v1"
+      ],
+      "first_read_b": "v1",
+      "after": [
+        "v2",
+        "v2"
+      ],
+      "sync_rep_waits": 0
+    },
+    {
+      "mode": "cancel_wait",
+      "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "synchronous_commit": "remote_apply",
+      "synchronous_standby_names": "FIRST 1 (duet_b)",
+      "b_in_recovery": true,
+      "ack": "warning_during_cut",
+      "during": [
+        "v2",
+        "v1"
+      ],
+      "before_cancel": [
+        "v1",
+        "v1"
+      ],
+      "first_read_b": "v1",
+      "after": [
+        "v2",
+        "v2"
+      ],
+      "sync_rep_waits": 2,
+      "client": {
+        "exit": 0,
+        "status": "INSERT 0 1",
+        "local_commit_warning": true
+      },
+      "retry": {
+        "copies_of_v2": [
+          2,
+          2
+        ],
+        "same_id": "existing_match",
+        "changed_body": "existing_mismatch",
+        "new_id": "inserted"
+      }
+    },
+    {
+      "mode": "statement_timeout",
+      "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "synchronous_commit": "remote_apply",
+      "synchronous_standby_names": "FIRST 1 (duet_b)",
+      "b_in_recovery": true,
+      "ack": "after_heal",
+      "before": [
+        "v1",
+        "v1"
+      ],
+      "during": [
+        "v1",
+        "v1"
+      ],
+      "after": [
+        "v2",
+        "v2"
+      ],
+      "first_read_b": "v2",
+      "statement_timeout_ms": 5000,
+      "wait_observed_ms": 6375,
+      "sleep_ms": 9000,
+      "sleep_cancelled": true,
+      "sync_rep_waits": 2,
+      "client": {
+        "exit": 0,
+        "status": "INSERT 0 1",
+        "local_commit_warning": false
+      }
+    }
+  ],
+  "interruptions": [
+    {
+      "mode": "async",
+      "started_at": "2026-12-15T08:43:48+00:00",
+      "packet_drop_ms": 623,
+      "packets_dropped": 2
+    },
+    {
+      "mode": "remote_apply",
+      "started_at": "2026-12-15T08:44:05+00:00",
+      "packet_drop_ms": 2619,
+      "packets_dropped": 7
+    },
+    {
+      "mode": "local_override",
+      "started_at": "2026-12-15T08:44:26+00:00",
+      "packet_drop_ms": 674,
+      "packets_dropped": 2
+    },
+    {
+      "mode": "pgduet",
+      "started_at": "2026-12-15T08:44:45+00:00",
+      "packet_drop_ms": 948,
+      "packets_dropped": 5
+    },
+    {
+      "mode": "cancel_wait",
+      "started_at": "2026-12-15T08:41:13+00:00",
+      "packet_drop_ms": 1612,
+      "packets_dropped": 4
+    },
+    {
+      "mode": "statement_timeout",
+      "started_at": "2026-12-15T08:46:12+00:00",
+      "packet_drop_ms": 7397,
+      "packets_dropped": 16
+    }
+  ]
+}

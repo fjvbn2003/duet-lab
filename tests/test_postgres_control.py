@@ -239,7 +239,7 @@ class RecordedPolicies(unittest.TestCase):
     def test_two_recordings_support_the_same_commit_table(self):
         for data in self.files:
             pg.check_recording(data, self.pin)
-        self.assertEqual(self.files[0]["policies"], self.files[1]["policies"])
+        self.assertEqual(pg.outcomes(self.files[0]), pg.outcomes(self.files[1]))
 
     def test_missing_mode_wrong_pin_and_fabricated_ack_are_rejected(self):
         import copy

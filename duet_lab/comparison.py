@@ -94,15 +94,17 @@ def markdown_table(rows):
 
 
 def commit_tables(revision):
-    from .postgres_control import check_recording
+    from .postgres_control import check_recording, outcomes
 
     pin = read_pins(ROOT / "engines.lock.json")["postgres"]
     require(pin["commit"] == revision)
-    pair = [read_recording(ROOT / "examples" / name) for name in ("postgres.json", "postgres.linux.json")]
-    for recording in pair:
-        check_recording(recording, pin)
-    require(pair[0]["schema"] == pair[1]["schema"] == 2)
-    require(pair[0]["policies"] == pair[1]["policies"])
+    rows = []
+    for suffix in ("", ".linux", ".guests"):
+        recording = read_recording(ROOT / "examples" / ("postgres" + suffix + ".json"))
+        check_recording(recording, pin, guests=suffix == ".guests")
+        require(recording["schema"] == 3)
+        rows.append(outcomes(recording))
+    require(rows[0] == rows[1] == rows[2])
     tables = {}
     for lang in ("en", "ko"):
         ko = lang == "ko"
@@ -112,13 +114,14 @@ def commit_tables(revision):
             "local_override": "동기 + 거래별 local" if ko else "Sync + local override",
             "pgduet": "pgduet",
             "cancel_wait": "동기 대기 취소" if ko else "Sync wait cancelled",
+            "statement_timeout": "동기 + 쿼리 제한 5초" if ko else "Sync + 5 s statement limit",
         }
         table = [
             ["조건", "클라이언트 응답", "직후 B 읽기"]
             if ko
             else ["Condition", "Client response", "First read on B"]
         ]
-        for policy in pair[0]["policies"]:
+        for policy in rows[0]:
             when = {
                 "after_heal": "재연결 후" if ko else "After reconnect",
                 "during_cut": "단절 중" if ko else "During cut",
@@ -490,11 +493,14 @@ def markdown(rows, lang):
         if name == "pgduet":
             detail = t("postgres.md", "postgres.ko.md")
             extra = [
-                t("**Does exit code 0 mean B can read the new row?**", "**종료 코드가 0이면 B에서도 새 행이 읽힐까요?**"),
+                t(
+                    "**Does exit code 0 mean B can read the new row?**",
+                    "**종료 코드가 0이면 B에서도 새 행이 읽힐까요?**",
+                ),
                 "",
                 t(
-                    "We disconnected B and wrote v2 to A once. With remote_apply and a named standby, the client waited for B unless we changed the transaction setting or cancelled its replication wait. In the cancellation test psql returned INSERT 0 1 and a warning. B still showed v1. We repeated this separately from pgbench on macOS and Ubuntu.",
-                    "B의 연결을 끊고 A에 v2를 한 번 썼습니다. 대기 서버를 지정한 remote_apply에서는 B의 반영을 기다렸습니다. 하지만 거래별 설정을 바꾸거나 복제 대기를 취소하면 결과가 달라졌습니다. 대기를 취소하자 psql은 INSERT 0 1과 경고를 반환했고 B에서는 v1이 읽혔습니다. 아래 처리량 시험과 별개로 macOS와 Ubuntu에서 재현했습니다.",
+                    "We disconnected B and wrote v2 to A once. With remote_apply and a named standby, the client waited for B unless we changed the transaction setting or cancelled its replication wait. In the cancellation test psql returned INSERT 0 1 and a warning. B still showed v1. A 5 s statement timeout cancelled a long query but did not bound the replication wait. The results matched on macOS, Ubuntu and two Rocky Linux guests.",
+                    "B의 연결을 끊고 A에 v2를 한 번 썼습니다. 대기 서버를 지정한 remote_apply에서는 B의 반영을 기다렸습니다. 하지만 거래별 설정을 바꾸거나 복제 대기를 취소하면 결과가 달라졌습니다. 대기를 취소하자 psql은 INSERT 0 1과 경고를 반환했고 B에서는 v1이 읽혔습니다. 5초 쿼리 제한은 긴 쿼리를 취소했지만 복제 대기는 5초를 넘었습니다. macOS, Ubuntu, 별도 호스트의 Rocky Linux VM 두 대에서 결과가 일치했습니다.",
                 ),
                 "",
                 *markdown_table(row["policies"][lang]),

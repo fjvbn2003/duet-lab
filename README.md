@@ -25,7 +25,8 @@ returned success while B still showed `v1`. With a named standby and
 `remote_apply` the client waited until B had applied `v2`. Setting only
 the application's transaction to `local` changed the result. Cancelling the
 replication wait returned exit code 0 and a warning while B still showed
-`v1`. Run `./duet-lab compare-postgres` to check all five cases and see
+`v1`. A five-second statement timeout left the client waiting for replication.
+Run `./duet-lab compare-postgres` to check all six cases and see
 what happens when a retry uses a new ID.
 
 [An order deleted between snapshots](docs/sqlite.md) appeared in a

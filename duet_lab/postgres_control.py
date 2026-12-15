@@ -11,8 +11,10 @@ from .recovery_view import exact
 from .trials import until
 
 LEGACY_MODES = ("async", "remote_apply", "local_override", "pgduet")
-MODES = (*LEGACY_MODES, "cancel_wait")
-SYNCHRONOUS_STANDBY = ("remote_apply", "local_override", "cancel_wait")
+CANCEL_MODES = (*LEGACY_MODES, "cancel_wait")
+MODES = (*CANCEL_MODES, "statement_timeout")
+SCHEMAS = {1: LEGACY_MODES, 2: CANCEL_MODES, 3: MODES}
+SYNCHRONOUS_STANDBY = ("remote_apply", "local_override", "cancel_wait", "statement_timeout")
 # The signal is restricted to one fresh local container and one known request.
 # Check the same pid, statement and wait event again in the cancellation query.
 APP = "duet_lab_sync_cancel"
@@ -76,6 +78,97 @@ def send_cancellable(trial):
         cwd=a.root,
         timeout=45,
         purpose="disposable synchronous commit",
+    )
+
+
+def cli_with_timeout(trial, sql):
+    a = trial.a
+    return run(
+        [
+            "docker",
+            "exec",
+            "-e",
+            "PGAPPNAME=" + APP,
+            "-e",
+            "PGOPTIONS=-c statement_timeout=5000",
+            a.ids[a.name("a")],
+            "psql",
+            "-XAt",
+            "-U",
+            "postgres",
+            "-d",
+            "app",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            "SELECT setting FROM pg_settings WHERE name = 'statement_timeout'",
+            "-c",
+            sql,
+        ],
+        env=a.env,
+        cwd=a.root,
+        timeout=45,
+        accept=(0, 1),
+        purpose="statement timeout comparison in a disposable database",
+    )
+
+
+def sleep_control(trial):
+    p = cli_with_timeout(trial, "SELECT pg_sleep(9)")
+    if (
+        p.returncode != 1
+        or p.stdout != "5000"
+        or p.stderr != "ERROR:  canceling statement due to statement timeout"
+    ):
+        raise LabError("The statement timeout did not cancel the control query.")
+
+
+def timeout_insert(trial):
+    p = cli_with_timeout(trial, INSERT)
+    if p.returncode != 0 or p.stdout != "5000\nINSERT 0 1" or p.stderr:
+        raise LabError(
+            "Expected the original insert with a five-second statement timeout and no warning."
+        )
+    return dict(exit=p.returncode, status=p.stdout.splitlines()[1], local_commit_warning=False)
+
+
+def wait_past_timeout(trial):
+    """Check the same backend before and after the configured five-second timeout."""
+    sleep_control(trial)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        trial.cut()
+        try:
+            write = pool.submit(timeout_insert, trial)
+            pid = until(lambda: waiting_pid(trial), "the timeout test to reach IPC/SyncRep", timeout=15)
+            start = time.monotonic()
+            before = trial.read()
+            if before != ("v1", "v1") or write.done():
+                raise LabError("The statement finished before the first wait sample.")
+            time.sleep(6)
+            elapsed = int((time.monotonic() - start) * 1000)
+            if elapsed < 6000 or waiting_pid(trial) != pid:
+                raise LabError("The original backend did not stay in SyncRep past statement_timeout.")
+            during = trial.read()
+            if during != before or write.done():
+                raise LabError("The write finished or became visible before reconnecting.")
+        finally:
+            trial.heal()
+        reply = write.result()
+    after = trial.read()
+    if after != ("v2", "v2"):
+        raise LabError("The standby did not show the original row after acknowledgement.")
+    return dict(
+        ack="after_heal",
+        before=list(before),
+        during=list(during),
+        after=list(after),
+        first_read_b=after[1],
+        statement_timeout_ms=5000,
+        wait_observed_ms=elapsed,
+        sleep_ms=9000,
+        sleep_cancelled=True,
+        sync_rep_waits=2,
+        client=reply,
     )
 
 
@@ -369,7 +462,12 @@ def measure(trial, mode):
         raise LabError("The two PostgreSQL versions differ.")
     trial.write("v1")
     until(lambda: trial.read() == ("v1", "v1"), "the initial event on A and B")
-    result = cancel_and_observe(trial) if mode == "cancel_wait" else cut_and_observe(trial, mode)
+    if mode == "cancel_wait":
+        result = cancel_and_observe(trial)
+    elif mode == "statement_timeout":
+        result = wait_past_timeout(trial)
+    else:
+        result = cut_and_observe(trial, mode)
     if mode == "pgduet":
         trial.verify()
     else:
@@ -407,22 +505,71 @@ def compare(root, binary, image):
     return rows
 
 
-def check_recording(data, pin):
+GUEST_ENV = dict(
+    runtime="Podman 5.8.2",
+    os="Rocky Linux 9.8",
+    architecture="amd64",
+    nodes=2,
+    workers=2,
+    rootless=True,
+    selinux="Enforcing",
+    link="WireGuard",
+    transport="TCP",
+    manifest="sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+    image_id="sha256:a026aff735540e5492c2ac4a782edd7dffa9b3b816dbda710d63b7a84f2c9b82",
+)
+
+
+def check_guest_context(data):
+    from datetime import datetime
+
+    if (
+        data["schema"] != 3
+        or not exact(data["guests"], GUEST_ENV)
+        or not isinstance(data["interruptions"], list)
+        or len(data["interruptions"]) != len(MODES)
+    ):
+        raise ValueError
+    for mode, observation, row in zip(MODES, data["interruptions"], data["policies"]):
+        if (
+            set(observation) != {"mode", "started_at", "packet_drop_ms", "packets_dropped"}
+            or observation["mode"] != mode
+            or datetime.fromisoformat(observation["started_at"]).utcoffset() is None
+            or any(
+                type(observation[k]) is not int or not 0 < observation[k] < 2**53
+                for k in ("packet_drop_ms", "packets_dropped")
+            )
+            or (mode == "statement_timeout" and observation["packet_drop_ms"] < row["wait_observed_ms"])
+        ):
+            raise ValueError
+
+
+def check_recording(data, pin, *, guests=False):
     """Check the complete control before rendering a conclusion from it."""
     from datetime import datetime
 
     try:
-        modes = MODES if data["schema"] == 2 else LEGACY_MODES
+        fields = {"schema", "observed_at", "source", "policies"}
+        if guests:
+            fields.update(("guests", "interruptions"))
+        else:
+            fields.update(("docker", "image"))
         if (
-            set(data) != {"schema", "docker", "observed_at", "source", "image", "policies"}
+            not isinstance(data, dict)
+            or set(data) != fields
             or type(data["schema"]) is not int
-            or data["schema"] not in (1, 2)
-            or data["image"] != pin["image"]
+            or data["schema"] not in SCHEMAS
             or data["source"] != pin["commit"]
-            or not re.fullmatch(r"\d+\.\d+(?:\.\d+)?[a-zA-Z0-9.+_-]*", data["docker"])
             or datetime.fromisoformat(data["observed_at"]).utcoffset() is None
             or not isinstance(data["policies"], list)
-            or len(data["policies"]) != len(modes)
+            or len(data["policies"]) != len(SCHEMAS[data["schema"]])
+        ):
+            raise ValueError
+        modes = SCHEMAS[data["schema"]]
+        if guests:
+            check_guest_context(data)
+        elif data["image"] != pin["image"] or not re.fullmatch(
+            r"\d+\.\d+(?:\.\d+)?[a-zA-Z0-9.+_-]*", data["docker"]
         ):
             raise ValueError
         server = data["policies"][0]["server"]
@@ -430,7 +577,7 @@ def check_recording(data, pin):
             raise ValueError
         for mode, row in zip(modes, data["policies"]):
             named = mode in SYNCHRONOUS_STANDBY
-            waiting = mode == "remote_apply"
+            waiting = mode in ("remote_apply", "statement_timeout")
             expected = dict(
                 mode=mode,
                 server=server,
@@ -456,9 +603,29 @@ def check_recording(data, pin):
                         copies_of_v2=[2, 2],
                     ),
                 )
+            if mode == "statement_timeout":
+                elapsed = row["wait_observed_ms"]
+                if type(elapsed) is not int or not 6000 <= elapsed < 45000:
+                    raise ValueError
+                expected.update(
+                    before=["v1", "v1"],
+                    statement_timeout_ms=5000,
+                    wait_observed_ms=elapsed,
+                    sleep_ms=9000,
+                    sleep_cancelled=True,
+                    client=dict(exit=0, status="INSERT 0 1", local_commit_warning=False),
+                )
             if not exact(row, expected):
                 raise ValueError
     except (ValueError, KeyError, TypeError, IndexError, OverflowError) as exc:
         raise LabError(
             "Invalid or incomplete PostgreSQL comparison. Check the policy, pins and receipts."
         ) from exc
+
+
+def outcomes(recording):
+    """Compare validated cases across hosts, excluding just the elapsed wait."""
+    return [
+        {key: value for key, value in row.items() if key != "wait_observed_ms"}
+        for row in recording["policies"]
+    ]

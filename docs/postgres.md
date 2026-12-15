@@ -1,13 +1,14 @@
 # When does PostgreSQL return success?
 
-[한국어](postgres.ko.md) · [Compare the tools](compare.md#pgduet) · [Test code](../duet_lab/postgres_control.py) · [macOS recording](../examples/postgres.json) · [Ubuntu recording](../examples/postgres.linux.json)
+[한국어](postgres.ko.md) · [Compare the tools](compare.md#pgduet) · [Test code](../duet_lab/postgres_control.py) · [macOS recording](../examples/postgres.json) · [Ubuntu recording](../examples/postgres.linux.json) · [Two separate hosts](../examples/postgres.guests.json)
 
-We used the same PostgreSQL 16.16 image for five fresh pairs on each
+We used the same PostgreSQL 16.16 image for six fresh pairs on each
 Docker host. Both sides could read `v1`. We disconnected the replication
 link, inserted `v2` on A exactly once and asked both nodes for the latest
 value from other sessions. B stayed available for reads. We reconnected
 the same two nodes and verified both original rows and both roles.
-No node was promoted. The results matched on macOS arm64 and Ubuntu amd64.
+No node was promoted. The results matched on macOS arm64, Ubuntu amd64 and
+a second setup with the two replicas on separate Rocky Linux VMs.
 
 | Setup | Values on A / B while disconnected | Client response | First read on B after the response |
 | --- | --- | --- | --- |
@@ -16,6 +17,7 @@ No node was promoted. The results matched on macOS arm64 and Ubuntu amd64.
 | Same named standby, transaction set to `local` | v2 / v1 | During partition | v1 |
 | pgduet with one client writing on A | v2 / v1 | During partition | v1 |
 | Same synchronous setup, wait cancelled | v2 / v1 | Exit 0 with warning during partition | v1 |
+| Same synchronous setup, 5 s statement timeout | v1 / v1 | After reconnect | v2 |
 
 **For a debit that must reach the other node before success**, investigate
 a single writer and [synchronous streaming replication](https://www.postgresql.org/docs/16/warm-standby.html#SYNCHRONOUS-REPLICATION).
@@ -53,7 +55,7 @@ In the uninterrupted synchronous case two samples at least one second apart had 
 client error fails the test. After reconnect we required the original
 command to succeed without retry. The first read on B then had to return
 `v2`. For async, local override and pgduet we required a successful acknowledgement
-and checked B **before** restoring the link. All five pairs showed `v2 / v2` after reconnecting and before testing duplicate IDs.
+and checked B **before** restoring the link. All six pairs showed `v2 / v2` after reconnecting and before testing duplicate IDs.
 
 ## Exit code 0 with a warning
 
@@ -68,7 +70,7 @@ on that one test session. No host or production database can be supplied.
 The process returned status **0** with `INSERT 0 1`. The client also
 received a warning about the cancelled wait and a detail describing the
 local commit. We checked both messages against
-[PostgreSQL 16.16's cancellation path](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c).
+[PostgreSQL 16.16's cancellation path](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c#L295-L313).
 A could read `v2` while B still showed `v1`. B got the row after the link
 healed, without a retry. The server setting was still `remote_apply`.
 A silent disconnect or a timeout at another stage can behave differently.
@@ -95,10 +97,49 @@ before retrying. This example has no concurrent writers, payment system
 or message publisher. The two checks are separate SQL statements.
 [Keep uncertain outcomes separate](attempts.md) when reviewing an incident.
 
-New recordings use schema 2. The `cancel_wait` entry stores the client
-response, both readings and the later ID experiment. The validator still
-reads the original four-policy schema 1. Only full schema 2 recordings are
-used to publish the five rows above.
+## Is a five-second query timeout enough?
+
+We set [statement_timeout](https://www.postgresql.org/docs/16/runtime-config-client.html#GUC-STATEMENT-TIMEOUT)
+to 5,000 ms. It cancelled a nine-second `pg_sleep` query. Then on the same
+primary with a new connection, we checked the setting in the session
+that sent a single, implicit-transaction INSERT. We interrupted replication
+before the INSERT. The client had no response when the same backend was
+observed in `SyncRep` again, more than six seconds after the first sample.
+
+| Deployment | Interval between wait checks | A / B at second check | B after client success |
+| --- | ---: | --- | --- |
+| macOS Docker | 6,229 ms | v1 / v1 | v2 |
+| Ubuntu Docker | 6,109 ms | v1 / v1 | v2 |
+| Rocky Linux, two hosts | 6,375 ms | v1 / v1 | v2 |
+
+These intervals measure when we looked. The client was still waiting.
+We then restored the link and got a successful response without a warning.
+In [PostgreSQL 16.16's command processing](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/tcop/postgres.c#L2624-L2633),
+the server disables the statement timer before calling `CommitTransactionCommand`.
+This client used psql with separate simple commands. Check your driver's
+query protocol, transaction boundaries and cancellation behavior separately.
+Set an application deadline, bound the number of waiting requests, and
+retain their IDs if the client gives up before learning the outcome.
+
+## How we checked the second host
+
+The Docker command above creates two containers per run on one machine.
+We also repeated each case on a new pair of rootless Podman containers on
+two Rocky Linux 9.8 guests on separate Kubernetes workers with SELinux
+enforcing. PostgreSQL communicated over WireGuard. On B we dropped only
+the PostgreSQL packets exchanged with A and checked counters for every
+case. Each node remained readable locally. We removed the packet filter,
+observed the original pair and removed each test pair and its volumes.
+The [host recording](../examples/postgres.guests.json) includes the
+image digest, observed values and packet counts. The `packet_drop_ms`
+measurement includes managing the test filter. It cannot predict how long
+a production network disruption will last.
+
+Schema 3 retains the client response and retry control from `cancel_wait`,
+and the effective setting, timeout control and elapsed observation in
+`statement_timeout`. We still validate four-case schema 1 and five-case
+schema 2 inputs. Rebuilding the comparison requires all three schema 3
+recordings to agree on every outcome, except for the interval between polls.
 
 ## Check the real write path
 
@@ -115,7 +156,7 @@ used to publish the five rows above.
 - For recovery, fence the old writer externally and verify your backups,
   logs and business records before an operator approves any role change.
 
-Each pair ran on one machine. This measures acknowledgement and visibility
+This experiment measures acknowledgement and visibility
 for one INSERT through a network partition. It does not measure crash
 durability, throughput, maximum lag, transactions in flight at power loss
 or the behavior of a failover manager.

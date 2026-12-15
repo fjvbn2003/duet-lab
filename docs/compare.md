@@ -36,7 +36,7 @@ A matched test compares only the feature named in the observation. Other alterna
 
 **Does exit code 0 mean B can read the new row?**
 
-We disconnected B and wrote v2 to A once. With remote_apply and a named standby, the client waited for B unless we changed the transaction setting or cancelled its replication wait. In the cancellation test psql returned INSERT 0 1 and a warning. B still showed v1. We repeated this separately from pgbench on macOS and Ubuntu.
+We disconnected B and wrote v2 to A once. With remote_apply and a named standby, the client waited for B unless we changed the transaction setting or cancelled its replication wait. In the cancellation test psql returned INSERT 0 1 and a warning. B still showed v1. A 5 s statement timeout cancelled a long query but did not bound the replication wait. The results matched on macOS, Ubuntu and two Rocky Linux guests.
 
 | Condition | Client response | First read on B |
 | --- | --- | --- |
@@ -45,6 +45,7 @@ We disconnected B and wrote v2 to A once. With remote_apply and a named standby,
 | Sync + local override | During cut | v1 |
 | pgduet | During cut | v1 |
 | Sync wait cancelled | Exit 0 with warning during cut | v1 |
+| Sync + 5 s statement limit | After reconnect | v2 |
 
 [Commit replies and duplicate IDs](postgres.md)
 
