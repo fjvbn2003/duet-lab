@@ -96,6 +96,46 @@ value. Require exit 0. A valid signature can still cover an old or incomplete
 backup. Verify all expected items and all required scopes against B. The
 record groups independent observations and cannot make them simultaneous.
 
+## Check one signed item on B
+
+`audit-standby` verifies the signature, the **exact original bytes** of one approved file and the client pinned by this Duet Lab revision. It runs the reviewed bytes from a private directory against the B you specify. It does not forward A credentials or use the signing key. After reading B it rechecks the signer, record age, input file and program.
+
+Set `TOOLS` to the unpacked [verified bundle](bundle.md). Set `TRUSTED_SIGNERS` and `REVOKED` to independently distributed signer and revocation files. These two items match the `batch-9` example above. Supply your approved destinations, window, limits and required item names from a trusted host.
+
+```bash
+set -euo pipefail
+check=(./duet-lab audit-standby --pair shop --window batch-9
+  --record recovery.json --identity reviewer
+  --allowed-signers "$TRUSTED_SIGNERS" --revoked-keys "$REVOKED"
+  --max-age-seconds 3600 --deadline 300 --json)
+
+"${check[@]}" --item repo --input repo.plan.json \
+  --tool "$TOOLS/bin/gitduet" --target standby.git --expect-head refs/heads/main
+"${check[@]}" --item orders --input B.db.duet.json \
+  --tool "$TOOLS/bin/sqliteduet" --target B.db \
+  --key-file "$RECEIPT_KEY" --challenge-file request.hex \
+  --max-snapshot-age-seconds 300
+```
+
+For network checks, include each reviewed plan in the signed record under its own label. Pass the independent B URL as `--target`. It must match the plan exactly. Supply the tool's own `*_B_*` credentials with minimal read access to B.
+
+| Tool | Target on B and additional arguments |
+| --- | --- |
+| `couchduet` | Include the database, as in `https://couch-b.example.org/orders`. |
+| `natsduet` | Include the stream, as in `tls://stream-b.example.org:4222/ORDERS`. Add `--tls-first` only when the server negotiates TLS before INFO. |
+| `s3duet` | Use `https://store-b.example.org/safe-copy` with the reviewed `--prefix '2026/12/'`. Explicitly pass `--prefix ''` for the entire bucket. |
+| `ociduet` | In `https://registry-b.example.org/team/app@sha256:…` supply all 64 digest characters. Tags are rejected. |
+
+For a private CA, set `--ca-file`. Reserve `--allow-loopback-plaintext` for local fixtures on a literal loopback IP. Network scans accept `--max-items` and all but Git accept `--max-bytes`. `--deadline` is the command budget in seconds. Use external supervision for stuck filesystem calls. Process arguments may expose target names, digests and SQLite challenges. Keep passwords and tokens out of URLs.
+
+| Exit | Interpretation |
+| --- | --- |
+| 0 | `verified=true` for one item at its reviewed point. The other `other_items` entries were skipped. |
+| 1 | The client produced a structured mismatch. Check the contents or expected default branch. |
+| 2 | No reliable check. Inspect trust, age, scope, keys and read errors. This includes some missing OCI objects and SQLite verification failures. |
+
+Hold traffic for any nonzero or absent result. Even after all required items pass, reconcile the [signed application window](../monitoring/window.md) separately. In a [two-VM drill](copies.md) all six copies matched while six later writes were missing.
+
 ## Run the appropriate check
 
 Use the tool's own B credentials and transport settings. Examples use Bash.

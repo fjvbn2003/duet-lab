@@ -248,7 +248,18 @@ def guide_template(name):
 
 def render(rows):
     validate(rows)
+    from . import copies
+
+    example = read_recording(copies.EXAMPLE)
+    copies.replay(example)
     page = guide_template("catalog.html")
+    for key, filename in (("@@COPY_SCRIPT@@", "copy-panel.js"), ("@@COPY_STYLE@@", "copy-panel.css")):
+        require(page.count(key) == 1)
+        page = page.replace(key + "\n", (ROOT / "duet_lab" / filename).read_text(encoding="utf-8"))
+    page = page.replace(
+        "@@COPY_DATA@@", json.dumps(example["receipts"], sort_keys=True).replace("<", "\\u003c")
+    )
+
     return page.replace("@@RECORDS@@", json.dumps(rows, sort_keys=True).replace("<", "\\u003c"))
 
 

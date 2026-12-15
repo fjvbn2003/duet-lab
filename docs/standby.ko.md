@@ -92,6 +92,46 @@ ORDERS_SHA256=$("${review[@]}" --select orders sqliteduet --input B.db.duet.json
 모든 필수 항목과 범위를 B에서 다시 확인하세요. 여러 기록을 묶어도 같은 순간에 복사했다는
 보장은 없습니다.
 
+## 서명한 항목 하나를 B에서 검사하기
+
+`audit-standby`는 위에서 만든 서명서, 승인한 **원본 파일 전체**와 [검증한 도구 묶음](bundle.ko.md)의 실행 파일을 함께 확인합니다. 운영자가 독립적으로 지정한 B만 읽습니다. A의 인증 정보나 서명 개인키를 넘기지 않습니다. 서명 권한과 기록의 유효 기간, 원본 파일, 실행 파일을 검사 후 다시 확인합니다.
+
+`TOOLS`에는 압축을 푼 디렉터리, `TRUSTED_SIGNERS`와 `REVOKED`에는 별도 배포한 허용·폐기 키 파일 경로를 넣으세요. 아래 두 항목은 위의 `batch-9` 예시에 해당합니다. 실제 서비스에서는 신뢰하는 호스트에서 승인한 대상, 회차, 허용 시간과 항목을 지정합니다.
+
+```bash
+set -euo pipefail
+check=(./duet-lab audit-standby --pair shop --window batch-9
+  --record recovery.json --identity reviewer
+  --allowed-signers "$TRUSTED_SIGNERS" --revoked-keys "$REVOKED"
+  --max-age-seconds 3600 --deadline 300 --json)
+
+"${check[@]}" --item repo --input repo.plan.json \
+  --tool "$TOOLS/bin/gitduet" --target standby.git --expect-head refs/heads/main
+"${check[@]}" --item orders --input B.db.duet.json \
+  --tool "$TOOLS/bin/sqliteduet" --target B.db \
+  --key-file "$RECEIPT_KEY" --challenge-file request.hex \
+  --max-snapshot-age-seconds 300
+```
+
+다음 항목들은 각각 원래 계획을 검토하고 서명서에 해당 이름으로 넣었을 때만 검사합니다. `--target`에 인벤토리의 URL을 지정하세요. 네트워크 도구는 서명한 계획의 대상과 글자 단위로 대조합니다. B에서 읽을 최소 권한의 인증 정보만 해당 도구의 `*_B_*` 환경 변수로 준비하세요.
+
+| 도구 | B 대상과 추가 인자 |
+| --- | --- |
+| `couchduet` | `https://couch-b.example.org/orders`처럼 데이터베이스까지 지정 |
+| `natsduet` | `tls://stream-b.example.org:4222/ORDERS`처럼 스트림까지 지정. INFO 전에 TLS로 연결하는 서버만 `--tls-first` 사용 |
+| `s3duet` | `https://store-b.example.org/safe-copy`와 승인한 `--prefix '2026/12/'`. 버킷 전체는 `--prefix ''`로 명시 |
+| `ociduet` | `https://registry-b.example.org/team/app@sha256:…`에서 생략 부분을 64자리 다이제스트로 대체. 태그 사용 금지 |
+
+사설 CA는 `--ca-file`로 지정합니다. `--allow-loopback-plaintext`는 숫자로 적은 루프백 주소의 로컬 시험용입니다. 네트워크 검사에는 `--max-items`, Git을 제외한 검사에는 `--max-bytes`로 제한을 줄 수 있습니다. `--deadline`은 초 단위의 명령 실행 예산입니다. 운영체제에서 파일 접근 자체가 멈출 수 있으므로 외부에서도 시간을 제한하세요. 실행 인자에는 대상 주소, 다이제스트, SQLite 요청값이 보일 수 있습니다. 비밀번호나 토큰을 URL에 넣지 마세요.
+
+| 종료 코드 | 해석 |
+| --- | --- |
+| 0 | `verified=true`인 한 항목만 해당 복구 시점과 일치. `other_items`개는 검사하지 않음 |
+| 1 | 도구가 구조화된 불일치를 보고함. 대상이나 기본 브랜치 확인 |
+| 2 | 검증 불가. 서명·유효 시간·대상 범위·키·읽기 오류 등을 점검. SQLite 검증 실패와 OCI 객체 누락도 여기에 포함될 수 있음 |
+
+결과에 문제가 있거나 결과가 없으면 쓰기를 열지 마세요. 필수 항목 전체를 확인한 뒤에도 [서명된 앱 기록](../monitoring/window.ko.md)을 별도로 대조하세요. [두 VM 실험](copies.ko.md)에서는 여섯 사본 모두 검증됐지만 최근 쓰기 여섯 건이 B에 없었습니다.
+
 ## 도구별 검사
 
 각 도구의 B용 인증 정보와 전송 설정을 사용합니다. 아래 Bash 예시의 변수에는

@@ -439,6 +439,7 @@ footer {
     -webkit-print-color-adjust: exact;
   }
 }
+@@COPY_STYLE@@
 </style>
 </head>
 <body>
@@ -489,6 +490,30 @@ footer {
 <dl class="stats"><div><dt id="key0"></dt><dd id="value0"></dd></div><div><dt id="key1"></dt><dd id="value1"></dd></div><div><dt id="key2"></dt><dd id="value2"></dd></div></dl>
 <p class="note"><a href="#" id="stamp"></a><span id="scope"></span></p>
 </div>
+<section id="copies" aria-labelledby="copy-title" hidden>
+  <p class="context" id="copy-context"></p>
+  <h3 id="copy-title"></h3>
+  <div id="phases" role="group">
+    <button type="button" id="phase-b_alone"></button>
+    <button type="button" id="phase-before"></button>
+    <button type="button" id="phase-after"></button>
+    <button type="button" id="phase-after_b_restart"></button>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <dl class="counts">
+      <div><dt id="count-client"></dt><dd id="seen-client"></dd></div>
+      <div><dt id="count-a"></dt><dd id="seen-a"></dd></div>
+      <div><dt id="count-b"></dt><dd id="seen-b"></dd></div>
+    </dl>
+    <p id="verdict"></p>
+  </div>
+  <table aria-labelledby="copy-title" aria-describedby="key-b">
+    <thead><tr><th scope="col" id="column-service"></th><th scope="col" id="column-first"></th><th scope="col" id="column-later"></th></tr></thead>
+    <tbody id="applications"></tbody>
+  </table>
+  <p class="key" id="key-b"></p>
+  <div class="links"><a id="copy-how" href="#"></a><a id="copy-evidence" href="#"></a></div>
+</section>
 <details id="evidence"><summary id="details"></summary><p><a id="revision" href="#"></a><br><code id="digest"></code></p><p><a id="boots" href="#"></a></p></details>
 </div>
 <section class="reproduce">
@@ -499,6 +524,7 @@ footer {
 </article></div>
 </main>
 <footer><p id="policy"></p><div class="foot-links"><a id="manual" href="manual.html"></a><a id="monitor" href="https://github.com/fjvbn2003/duet-lab/tree/main/monitoring"></a><a id="license" href="https://github.com/fjvbn2003/duet-lab/blob/main/LICENSE">MIT-0</a></div></footer>
+<script type="application/json" id="copy-data">@@COPY_DATA@@</script>
 <script type="application/json" id="trials">@@RECORDS@@</script>
 <script>
 "use strict";
@@ -795,7 +821,9 @@ function format(n) {
 function fill(s) {
   return say(s).replace(/\{(\w+)\}/g, (_, name) => format(records[selected].facts[name]));
 }
+@@COPY_SCRIPT@@
 function choose(key) {
+  phase = "b_alone";
   selected = key;
   mode = "risk";
   el("evidence").open = false;
@@ -806,6 +834,8 @@ function draw() {
   if (mode !== "verified" && (mode !== "standby" || engine)) mode = "risk";
   const safe = mode === "verified";
   const alone = mode === "standby";
+  el("copies").hidden = !alone;
+  if (alone) showCopies();
   const record = records[selected];
   const f = record.facts;
   const illustrated = {
@@ -1000,6 +1030,8 @@ function draw() {
   if (location.protocol === "https:" || location.protocol === "http:") {
     const url = new URL(location.href);
     url.search = new URLSearchParams({ tool: selected, lang: language, view: mode });
+    if (alone && phase !== "b_alone") url.searchParams.set("phase", phase);
+    if (!alone && url.hash === "#copies") url.hash = "";
     history.replaceState(null, "", url);
   }
 }

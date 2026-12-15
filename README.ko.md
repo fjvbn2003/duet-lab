@@ -138,7 +138,11 @@ B에 2건만 남았습니다. `python3 -m duet_lab.incident`로 세 엔진의 �
 **A에 접속할 수 없을 때 B는 믿을 수 있을까요?** [Git 실험](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&view=standby&lang=ko)과
 [도구별 검증 절차](docs/standby.ko.md)를 확인하세요. 다섯 도구는 별도 보관한 해시를
 기준으로 B만 검사하고, SQLite는 일회용 요청값과 스냅샷을 대조합니다.
-`checkpoint` 명령으로 여러 검증값을 모아 서명된 기록을 오프라인에서 확인할 수 있습니다.
+`checkpoint`로 서명한 복구 기록을 확인하고 `audit-standby`로 B에서 승인한 항목을 하나씩 검사할 수 있습니다.
+
+[사본 6개가 검증됐는데 요청 6건이 빠졌습니다.](https://fjvbn2003.github.io/duet-lab/tools.html?tool=s3duet&view=standby&lang=ko#copies)
+A가 중지된 시점부터 수동 복구까지 단계별로 살펴보세요. `python3 -m duet_lab.copies --fetch`로
+[Git과 SQLite에서 재현](docs/copies.ko.md)할 수 있습니다. 컨테이너 없이 일회용 서명 키로 실행합니다.
 
 모든 도구에서 운영자가 복구를 결정합니다. 두 번째 복사본과 별도로
 시점별 백업을 보관하고 실제 업무 데이터의 누락 여부를 확인하세요.

@@ -6,6 +6,8 @@ Start with the decision you would make after losing A. These tools assume exactl
 
 A matched test compares only the feature named in the observation. Other alternatives are described from the linked upstream sources. An engine drill compares stages or settings within a Duet deployment. Neither establishes a service level, zero loss or a speed ranking.
 
+[Six approved copies passed while six writes were missing.](copies.md) Compare the copy checks with the application ledger before and after manual recovery.
+
 | Project | Consider the alternative for | Consider Duet for |
 | --- | --- | --- |
 | [pgduet](#pgduet) | Every debit must count | Independent edits can overwrite one another |

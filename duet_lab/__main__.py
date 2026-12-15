@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import bundle, checkpoint, collect, ledger, restore, window
+from . import bundle, checkpoint, collect, ledger, restore, standby, window
 from .arena import Arena, LabError, preflight, run
 from .protocol import TOOLS
 from .report import ROOT, publish, read_recording, render, validate
@@ -165,6 +165,7 @@ def main():
     collect.options(sub)
     ledger.options(sub)
     window.options(sub)
+    standby.options(sub)
     args = parser.parse_args()
     if args.action == "bundle":
         return bundle.command(args)
@@ -172,6 +173,8 @@ def main():
         return checkpoint.command(args, parser)
     if args.action in ("seal", "reconcile", "inspect-survivor"):
         return ledger.command(args)
+    if args.action == "audit-standby":
+        return standby.command(args)
     if args.action == "audit-window":
         return window.command(args, parser)
     if args.action == "collect":

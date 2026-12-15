@@ -715,6 +715,143 @@ footer {
     -webkit-print-color-adjust: exact;
   }
 }
+#copies {
+  scroll-margin: 16px;
+  padding: 24px 4%;
+  border-top: 1px solid var(--line);
+}
+#copies .context {
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 13px;
+}
+#copies h3 {
+  font-size: clamp(21px, 2.5vw, 27px);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  margin: 5px 0 15px;
+}
+#phases {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #eef3fc;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 9px;
+}
+#phases button {
+  color: #304665;
+  min-height: 42px;
+  border-radius: 6px;
+  padding: 6px 4px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+#phases button:hover {
+  background: #dbe6f8;
+}
+#phases button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+#phases button:focus-visible {
+  outline-offset: 2px;
+}
+#copies .counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 7px;
+  margin: 19px 0 13px;
+}
+#copies dt {
+  color: var(--muted);
+  line-height: 1.4;
+  font-size: 14px;
+  min-height: 0;
+}
+#copies dd {
+  font-weight: 700;
+  font-size: 29px;
+  line-height: 1.15;
+  margin-top: 4px;
+}
+#verdict {
+  font-size: 16px;
+  line-height: 1.54;
+}
+#copies table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 15px 0;
+  font-size: 14px;
+  text-align: left;
+}
+#copies td,
+#copies th {
+  padding: 8px 3px;
+  vertical-align: middle;
+  border-bottom: 1px solid #e0e8f4;
+  overflow-wrap: anywhere;
+}
+#copies th:first-child {
+  width: 28%;
+}
+#copies thead th {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+#applications span {
+  display: inline-block;
+  min-width: 1.4em;
+  font-size: 1em;
+  font-weight: 700;
+}
+#applications .present {
+  color: #096044;
+}
+#applications .missing {
+  color: #a12f16;
+}
+#copies .key {
+  font-size: 14px;
+  color: var(--muted);
+}
+#copies .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 12px 0 0;
+  font-size: 15px;
+}
+@media(max-width: 600px) {
+  #copies {
+    padding: 19px 5%;
+  }
+  #phases {
+    grid-template-columns: 1fr 1fr;
+  }
+  #copies dt,
+  #copies .key,
+  #copies table {
+    font-size: 13px;
+  }
+  #copies dd {
+    font-size: 26px;
+  }
+  #copies td,
+  #copies th {
+    padding: 8px 2px;
+  }
+  #applications span {
+    min-width: 1.18em;
+  }
+  #verdict {
+    font-size: 15px;
+  }
+}
 </style>
 </head>
 <body>
@@ -765,6 +902,30 @@ footer {
 <dl class="stats"><div><dt id="key0"></dt><dd id="value0"></dd></div><div><dt id="key1"></dt><dd id="value1"></dd></div><div><dt id="key2"></dt><dd id="value2"></dd></div></dl>
 <p class="note"><a href="#" id="stamp"></a><span id="scope"></span></p>
 </div>
+<section id="copies" aria-labelledby="copy-title" hidden>
+  <p class="context" id="copy-context"></p>
+  <h3 id="copy-title"></h3>
+  <div id="phases" role="group">
+    <button type="button" id="phase-b_alone"></button>
+    <button type="button" id="phase-before"></button>
+    <button type="button" id="phase-after"></button>
+    <button type="button" id="phase-after_b_restart"></button>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    <dl class="counts">
+      <div><dt id="count-client"></dt><dd id="seen-client"></dd></div>
+      <div><dt id="count-a"></dt><dd id="seen-a"></dd></div>
+      <div><dt id="count-b"></dt><dd id="seen-b"></dd></div>
+    </dl>
+    <p id="verdict"></p>
+  </div>
+  <table aria-labelledby="copy-title" aria-describedby="key-b">
+    <thead><tr><th scope="col" id="column-service"></th><th scope="col" id="column-first"></th><th scope="col" id="column-later"></th></tr></thead>
+    <tbody id="applications"></tbody>
+  </table>
+  <p class="key" id="key-b"></p>
+  <div class="links"><a id="copy-how" href="#"></a><a id="copy-evidence" href="#"></a></div>
+</section>
 <details id="evidence"><summary id="details"></summary><p><a id="revision" href="#"></a><br><code id="digest"></code></p><p><a id="boots" href="#"></a></p></details>
 </div>
 <section class="reproduce">
@@ -775,6 +936,7 @@ footer {
 </article></div>
 </main>
 <footer><p id="policy"></p><div class="foot-links"><a id="manual" href="manual.html"></a><a id="monitor" href="https://github.com/fjvbn2003/duet-lab/tree/main/monitoring"></a><a id="license" href="https://github.com/fjvbn2003/duet-lab/blob/main/LICENSE">MIT-0</a></div></footer>
+<script type="application/json" id="copy-data">{"after": {"a": {"changed": 0, "extra": 0, "missing": 0, "records": 12}, "acknowledged": 12, "b": {"changed": 0, "extra": 0, "missing": 0, "records": 12}, "exceptions": 0, "matched": true, "nodes_disagree": 0, "pair": "shop", "schema": 1, "window": "orders-2"}, "after_b_restart": {"a": {"changed": 0, "extra": 0, "missing": 0, "records": 12}, "acknowledged": 12, "b": {"changed": 0, "extra": 0, "missing": 0, "records": 12}, "exceptions": 0, "matched": true, "nodes_disagree": 0, "pair": "shop", "schema": 1, "window": "orders-2"}, "b_alone": {"acknowledged": 12, "b": {"changed": 0, "extra": 0, "missing": 6, "records": 6}, "exceptions": 6, "matches_client": false, "node": "b", "pair": "shop", "schema": 1, "scope": "single_node", "unobserved": "a", "window": "orders-2"}, "before": {"a": {"changed": 0, "extra": 0, "missing": 0, "records": 12}, "acknowledged": 12, "b": {"changed": 0, "extra": 0, "missing": 6, "records": 6}, "exceptions": 6, "matched": false, "nodes_disagree": 6, "pair": "shop", "schema": 1, "window": "orders-2"}}</script>
 <script type="application/json" id="trials">{"clickduet": {"commit": "883c8fd6effcb27b92a0e37eba8d5dd04b64ac56", "facts": {"reboots": 2, "rejoined_ms": 10828, "split_ms": 6306}, "guests": 2, "observed_at": "2026-12-15T03:31:43+00:00", "source_sha256": "19e4e7abfec32d397114d333377d9296607ee05d80f1efbd3a4d8682576e11ec"}, "couchduet": {"commit": "b29ad714494be51aedc7859048c5bfdd25146e21", "facts": {"attachment_bytes": 8756, "conflicts": 2, "documents": 3}, "guests": 2, "observed_at": "2026-12-15T00:02:56+00:00", "source_sha256": "35ba09e7ec39fa3cb502dccf8d389219282568ea0db4f1a360ae1b4a029f7419"}, "etcdduet": {"commit": "1641d807751e4ea7a44733e86206c7ea67d004aa", "facts": {"reboots": 2, "rejoined_ms": 9177, "split_ms": 5213}, "guests": 2, "observed_at": "2026-12-15T03:49:26+00:00", "source_sha256": "ee13053babc5d70a39559fc5f2e67b1d365727e6713087cd6a634ff4233723fa"}, "gitduet": {"commit": "5247cff7246a26669cee6971cb833bf88b209e91", "facts": {"refs": 3, "retag_blocks": 1, "truncation_blocks": 1}, "guests": 2, "observed_at": "2026-12-15T00:19:52+00:00", "source_sha256": "4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c"}, "mariaduet": {"commit": "e06f6717d951a83ab1c9c7901caeb0634c3bc645", "facts": {"reboots": 2, "rejoined_ms": 8923, "split_ms": 4850}, "guests": 2, "observed_at": "2026-12-15T03:30:56+00:00", "source_sha256": "756ad87ae55230a82275e47d6034b7e2b3bc23e627ec055056b460b5217ad902"}, "natsduet": {"commit": "029f085d8861ae487ac38e8cfd9a1a8e4629b727", "facts": {"divergent_size": 4, "messages": 3, "pending": 0, "resume_at": 2}, "guests": 2, "observed_at": "2026-12-15T00:05:00+00:00", "source_sha256": "1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f"}, "ociduet": {"commit": "1f0c500d52639c5ce20e47410c551f3e14700f77", "facts": {"blobs": 3, "manifests": 3, "verified_gets": 6}, "guests": 2, "observed_at": "2026-12-15T00:14:56+00:00", "source_sha256": "38e390d30995b916f6566eadef6f325b0114f397f876c3f9a026e966cf6297df"}, "pgduet": {"commit": "d74633660f4ecbe3fd4bf659d893af1697ab3def", "facts": {"reboots": 2, "rejoined_ms": 5464, "split_ms": 4732}, "guests": 2, "observed_at": "2026-12-15T03:30:27+00:00", "source_sha256": "9c2bcece931b0d332aa6beb3ef38584197085403ec5f42b010960599bff855e4"}, "s3duet": {"commit": "5851c89cd0bff021e84e17ba37617e061c39171f", "facts": {"conditional_status": 412, "objects": 5, "payload_bytes": 1280016}, "guests": 2, "observed_at": "2026-12-14T23:59:17+00:00", "source_sha256": "02205519ee6598e3d0b6c2b7a6c4fab4b4003eef6fd1f4c6bb8e8a022f7c21d2"}, "sqliteduet": {"commit": "bd1063e3334ea434763bd210501bb4c87934dc4a", "facts": {"live_rows": 2007, "restored_rows": 1524, "snapshot_bytes": 6926336}, "guests": 2, "observed_at": "2026-12-14T23:52:24+00:00", "source_sha256": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361"}, "valkeyduet": {"commit": "49603164562df1a22ace9bb188bbe26217671e5a", "facts": {"reboots": 2, "rejoined_ms": 5594, "split_ms": 4653}, "guests": 2, "observed_at": "2026-12-15T03:33:45+00:00", "source_sha256": "0bdc5eb0fd867413fdd2addfcf633ddc17430428cb87c8ac5d025ffebfd4b337"}, "weedduet": {"commit": "3ef5ce00812f95dcff68b0c29eeac3e5ca22d081", "facts": {"reboots": 2, "rejoined_ms": 7615, "split_ms": 5496}, "guests": 2, "observed_at": "2026-12-15T06:36:18+00:00", "source_sha256": "9671fa9429bde4022a6f7c40da0cabf0eab0e176f905f1ed91a16ab1f008c839"}}</script>
 <script>
 "use strict";
@@ -1111,7 +1273,100 @@ function format(n) {
 function fill(s) {
   return say(s).replace(/\{(\w+)\}/g, (_, name) => format(records[selected].facts[name]));
 }
+// Separate two-VM trial. A successful check of an older copy can coexist with newer writes.
+const receiptWindow = JSON.parse(el("copy-data").textContent);
+const checkpoints = {
+  b_alone: ["A stopped", "A 중지"],
+  before: ["A returns", "A 복귀"],
+  after: ["Manual copy", "수동 복구"],
+  after_b_restart: ["B restarted", "B 재시작"],
+};
+let phase = Object.hasOwn(checkpoints, params.get("phase")) ? params.get("phase") : "b_alone";
+
+function showCopies() {
+  const row = receiptWindow[phase];
+  const labels = {
+    b_alone: [
+      "B passed all six checks against the approved copies. Each service had accepted another write on A after the copy. B lacked all six later writes.",
+      "B의 사본 6개가 모두 승인 시점과 일치했습니다. 복사 후 A에서 서비스마다 쓰기 한 건이 더 성공했고, B에는 여섯 건이 모두 빠져 있었습니다.",
+    ],
+    before: [
+      "The operator started the services on A in isolation. All 12 sampled operations were there. The old approvals could not be reused.",
+      "운영자가 A를 격리한 채 서비스를 시작했습니다. 표본 12건이 A에 모두 남아 있었습니다. 이전 승인으로는 변경분을 복사할 수 없었습니다.",
+    ],
+    after: [
+      "The operator reviewed the differences, approved the new copies and compared each ID and content on both nodes. The previous SQLite file and OCI image still passed their original checks.",
+      "운영자가 차이를 검토하고 새 사본을 승인한 뒤 양쪽에서 ID와 내용을 대조했습니다. 이전 SQLite 파일과 OCI 이미지도 원래 기준으로 검사하면 여전히 통과했습니다.",
+    ],
+    after_b_restart: [
+      "After restarting the four network services on B, all 12 sampled operations still matched both copies. The exercise kept application traffic closed throughout.",
+      "B의 네트워크 서비스 네 개를 재시작한 뒤에도 양쪽에서 표본 12건이 모두 일치했습니다. 실험 내내 앱의 접근은 차단했습니다.",
+    ],
+  };
+  text("copy-context", t("Separate test · Two VMs · Six tools", "별도 시험 · VM 2대 · 도구 6개"));
+  text("copy-title", t("Did B receive the last write?", "마지막 쓰기까지 B에 도착했을까요?"));
+  el("phases").setAttribute("aria-label", t("Recovery stage", "복구 단계"));
+  for (const [name, words] of Object.entries(checkpoints)) {
+    const button = el("phase-" + name);
+    button.textContent = say(words);
+    button.setAttribute("aria-pressed", phase === name);
+  }
+  text("count-client", t("Confirmed", "성공 응답"));
+  text("count-a", t("Read on A", "A에서 확인"));
+  text("count-b", t("Read on B", "B에서 확인"));
+  text("seen-client", format(row.acknowledged));
+  text("seen-a", row.a ? format(row.a.records) : "—");
+  text("seen-b", format(row.b.records));
+  text("verdict", say(labels[phase]));
+  text("column-service", t("Service", "서비스"));
+  text("column-first", t("Before copy", "복사 전 요청"));
+  text("column-later", t("After copy", "복사 후 요청"));
+  const applications = el("applications");
+  applications.replaceChildren();
+  const samples = [
+    ["Git", "v1", "v2"],
+    ["SQLite", "#1000", "#1001"],
+    ["CouchDB", "shipped", "after"],
+    ["NATS", "#1", "#4"],
+    ["S3", "orders/42", "orders/43"],
+    ["OCI", t("Image 1", "이미지 1"), t("Image 2", "이미지 2")],
+  ];
+  for (const [service, first, later] of samples) {
+    const tr = document.createElement("tr");
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = service;
+    tr.append(heading);
+    for (const [sample, found] of [[first, true], [later, row.b.missing === 0]]) {
+      const cell = document.createElement("td");
+      const mark = document.createElement("span");
+      mark.textContent = found ? "✓" : "×";
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", found ? t("Found on B", "B에 있음") : t("Missing on B", "B에 없음"));
+      cell.className = found ? "present" : "missing";
+      cell.append(mark, sample);
+      tr.append(cell);
+    }
+    applications.append(tr);
+  }
+  text("key-b", t(
+    "✓ Found on B    × Missing on B. Two requests per service were sampled. A dash means a node was offline.",
+    "✓ B에 있음   × B에 없음. 서비스마다 요청 두 건을 골랐습니다. 꺼진 노드는 —로 표시합니다.",
+  ));
+  text("copy-how", t("Reproduce with Git and SQLite ↗", "Git과 SQLite로 재현 ↗"));
+  text("copy-evidence", t("View the recording ↗", "실험 기록 보기 ↗"));
+  const base = "https://github.com/fjvbn2003/duet-lab/blob/main/";
+  el("copy-how").href = base + "docs/" + t("copies.md", "copies.ko.md");
+  el("copy-evidence").href = base + "examples/approved-copies.json";
+}
+for (const name of Object.keys(checkpoints)) {
+  el("phase-" + name).onclick = () => {
+    phase = name;
+    draw();
+  };
+}
 function choose(key) {
+  phase = "b_alone";
   selected = key;
   mode = "risk";
   el("evidence").open = false;
@@ -1122,6 +1377,8 @@ function draw() {
   if (mode !== "verified" && (mode !== "standby" || engine)) mode = "risk";
   const safe = mode === "verified";
   const alone = mode === "standby";
+  el("copies").hidden = !alone;
+  if (alone) showCopies();
   const record = records[selected];
   const f = record.facts;
   const illustrated = {
@@ -1316,6 +1573,8 @@ function draw() {
   if (location.protocol === "https:" || location.protocol === "http:") {
     const url = new URL(location.href);
     url.search = new URLSearchParams({ tool: selected, lang: language, view: mode });
+    if (alone && phase !== "b_alone") url.searchParams.set("phase", phase);
+    if (!alone && url.hash === "#copies") url.hash = "";
     history.replaceState(null, "", url);
   }
 }

@@ -150,7 +150,12 @@ Verify the full set and the affected subset. Reject altered archives and keep
 the exact SQL file with pgduet. Update `examples/duet-tools.sha256` only
 after reviewing the difference. Keep the archive out of Git. Run
 `python3 tests/verify_bundle.py --checkouts /reviewed` to check the digest
-and run each reviewed command with `--version` and `--help`. Only trusted
+and run each reviewed command with `--version` and `--help`. This also runs the
+[Git and SQLite exercise](docs/copies.md) against the unpacked bytes. Keep
+a regression where both copies pass and the later receipts fail. For a
+network change, verify B with A off and repeat with the signer revoked
+and with the service CA withheld. Regenerate the field guide with
+`python3 -m duet_lab.catalog --build` after reviewing the observations. Only trusted
 main builds publish a short-lived artifact after the other CI jobs pass.
 
 ### Test missing client responses

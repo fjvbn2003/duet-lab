@@ -127,7 +127,11 @@ GitHub에서 자료를 내려받아 대조합니다. 내려받은 파일은 실�
 pgduet과 같은 커밋의 SQL을 함께 배포합니다. 변경 내용을 검토한 뒤에만
 `examples/duet-tools.sha256`을 갱신하세요. 실제 묶음은 Git에 넣지 않습니다.
 `python3 tests/verify_bundle.py --checkouts /reviewed`로 해시를 대조한 뒤 각 명령의
-`--version`과 `--help`를 실행할 수 있습니다. main에서 다른 CI가 모두 통과한 경우에만
+`--version`과 `--help`를 실행합니다. [Git과 SQLite 실험](docs/copies.ko.md)도 압축을 푼 도구로
+함께 실행합니다. 사본이 일치해도 이후 요청은 누락되는 회귀 시험을 유지하세요.
+네트워크 도구를 바꾸면 A를 끄고 B를 검사한 뒤, 서명자 폐기와 신뢰할 CA가 없는 조건도
+각각 시험하세요. 관측값을 검토한 뒤 `python3 -m duet_lab.catalog --build`로 가이드를 다시 만듭니다.
+main에서 다른 CI가 모두 통과한 경우에만
 보관 기한이 있는 파일을 게시합니다.
 
 ### 결과를 확인하지 못한 요청 시험하기

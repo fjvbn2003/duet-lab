@@ -55,6 +55,13 @@ def verify(output, origin):
             if not version.startswith(name + " "):
                 raise SystemExit("Unexpected driver version.")
             print(version.strip())
+        subprocess.run(
+            [sys.executable, "-m", "duet_lab.copies", "--bundle-dir", folder, *pin],
+            cwd=ROOT,
+            timeout=180,
+            check=True,
+            env=env,
+        )
         if report != check("verify", folder, *pin):
             raise SystemExit("The staged directory changed during the smoke test.")
     print("All twelve commands verified", digest)

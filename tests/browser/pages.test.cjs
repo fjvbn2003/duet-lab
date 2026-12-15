@@ -176,6 +176,7 @@ for (const [lang, width] of layouts) {
       const hasStandby = Object.hasOwn(record.facts, "reboots") === false;
       assert.equal(await page.locator("#alone").isVisible(), hasStandby);
       const manual = await page.getAttribute("#manual", "href");
+      assert.equal(await page.locator("#copies").isVisible(), false);
       if (hasStandby) {
         assert.ok(manual.endsWith((lang === "ko" ? "/standby.ko.md#" : "/standby.md#") + tool));
         await page.locator("#alone").press("Enter");
@@ -188,6 +189,21 @@ for (const [lang, width] of layouts) {
         assert.ok((await page.getAttribute("#primary", "href")).endsWith(
           (lang === "ko" ? "/standby.ko.md#" : "/standby.md#") + tool,
         ));
+        assert.equal(await page.locator("#copies").isVisible(), true);
+        const fixture = example("approved-copies.json");
+        assert.equal(await page.locator("#applications tr").count(), 6);
+        for (const key of ["b_alone", "before", "after", "after_b_restart"]) {
+          const step = page.locator("#phase-" + key);
+          await step.press("Enter");
+          const counts = fixture.receipts[key];
+          assert.equal(await step.getAttribute("aria-pressed"), "true");
+          assert.equal(await page.textContent("#seen-a"), String(counts.a?.records ?? "—"));
+          assert.equal(await page.textContent("#seen-b"), String(counts.b.records));
+          assert.equal(await page.locator("#applications .missing").count(), counts.exceptions);
+          assert.equal(await page.locator("#applications .present").count(), counts.b.records);
+          assert.ok((await page.textContent("#verdict")).length > 0);
+          await checkWidth(page);
+        }
         await audit(page);
       }
       if (!hasStandby) assert.equal(manual, "manual.html?engine=" + pairs[tool] + "&lang=" + lang);

@@ -478,6 +478,11 @@ def markdown(rows, lang):
         ),
         "",
         t(
+            "[Six approved copies passed while six writes were missing.](copies.md) Compare the copy checks with the application ledger before and after manual recovery.",
+            "[사본 6개가 일치해도 성공한 쓰기 6건이 빠졌습니다.](copies.ko.md) 수동 복구 전후에 사본 검증과 앱 장부 대조가 각각 무엇을 확인했는지 비교하세요.",
+        ),
+        "",
+        t(
             "| Project | Consider the alternative for | Consider Duet for |",
             "| 프로젝트 | 기존 방식이 유리한 요구 | Duet이 유리한 요구 |",
         ),
@@ -507,7 +512,9 @@ def markdown(rows, lang):
                 "",
                 link(t("Commit replies and duplicate IDs", "커밋 응답과 중복 요청 ID 실험"), detail)
                 + " · "
-                + link(t("Retry a reservation", "주문 다시 넣어 보기"), SITE + "orders.html?lang=" + lang),
+                + link(
+                    t("Retry a reservation", "주문 다시 넣어 보기"), SITE + "orders.html?lang=" + lang
+                ),
                 "",
             ]
         if name == "sqliteduet":

@@ -144,7 +144,12 @@ to its source commit. Each of these six tools runs independently.
 **Can you check B when A is gone?** [Try the Git drill](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&view=standby)
 or [verify a reviewed recovery point](docs/standby.md). Five tools audit B
 against an independently stored hash. SQLite validates a challenged snapshot.
-Use the optional `checkpoint` command to collect and verify signed records offline.
+Use `checkpoint` for signed records and `audit-standby` to check one approved item on B.
+
+[All six copies matched, yet six writes were missing.](https://fjvbn2003.github.io/duet-lab/tools.html?tool=s3duet&view=standby&lang=en#copies)
+Walk through the shutdown and recovery, or [reproduce it locally](docs/copies.md)
+with `python3 -m duet_lab.copies --fetch`. The local version uses Git, SQLite
+and temporary signing keys. It needs no containers.
 
 Recovery stays with the operator. Keep a separate historical backup
 and reconcile acknowledged writes. [Verify the guide against the recorded trials](docs/validation.md#field-guide).

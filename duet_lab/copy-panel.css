@@ -1,0 +1,137 @@
+#copies {
+  scroll-margin: 16px;
+  padding: 24px 4%;
+  border-top: 1px solid var(--line);
+}
+#copies .context {
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 13px;
+}
+#copies h3 {
+  font-size: clamp(21px, 2.5vw, 27px);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  margin: 5px 0 15px;
+}
+#phases {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #eef3fc;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 9px;
+}
+#phases button {
+  color: #304665;
+  min-height: 42px;
+  border-radius: 6px;
+  padding: 6px 4px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+#phases button:hover {
+  background: #dbe6f8;
+}
+#phases button[aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+#phases button:focus-visible {
+  outline-offset: 2px;
+}
+#copies .counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 7px;
+  margin: 19px 0 13px;
+}
+#copies dt {
+  color: var(--muted);
+  line-height: 1.4;
+  font-size: 14px;
+  min-height: 0;
+}
+#copies dd {
+  font-weight: 700;
+  font-size: 29px;
+  line-height: 1.15;
+  margin-top: 4px;
+}
+#verdict {
+  font-size: 16px;
+  line-height: 1.54;
+}
+#copies table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 15px 0;
+  font-size: 14px;
+  text-align: left;
+}
+#copies td,
+#copies th {
+  padding: 8px 3px;
+  vertical-align: middle;
+  border-bottom: 1px solid #e0e8f4;
+  overflow-wrap: anywhere;
+}
+#copies th:first-child {
+  width: 28%;
+}
+#copies thead th {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+#applications span {
+  display: inline-block;
+  min-width: 1.4em;
+  font-size: 1em;
+  font-weight: 700;
+}
+#applications .present {
+  color: #096044;
+}
+#applications .missing {
+  color: #a12f16;
+}
+#copies .key {
+  font-size: 14px;
+  color: var(--muted);
+}
+#copies .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 12px 0 0;
+  font-size: 15px;
+}
+@media(max-width: 600px) {
+  #copies {
+    padding: 19px 5%;
+  }
+  #phases {
+    grid-template-columns: 1fr 1fr;
+  }
+  #copies dt,
+  #copies .key,
+  #copies table {
+    font-size: 13px;
+  }
+  #copies dd {
+    font-size: 26px;
+  }
+  #copies td,
+  #copies th {
+    padding: 8px 2px;
+  }
+  #applications span {
+    min-width: 1.18em;
+  }
+  #verdict {
+    font-size: 15px;
+  }
+}

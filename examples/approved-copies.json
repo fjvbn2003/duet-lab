@@ -1,0 +1,199 @@
+{
+  "hypervisor": "KubeVirt",
+  "observations": {
+    "automatic_promotion": false,
+    "new_items_verified": 6,
+    "original_items_verified_with_a_stopped": 6,
+    "previous_challenge_refusals": 1,
+    "previous_plan_refusals": 5,
+    "revoked_signer_refusals": 6,
+    "traffic_opened": false,
+    "untrusted_issuer_refusals": 4
+  },
+  "receipts": {
+    "after": {
+      "a": {
+        "changed": 0,
+        "extra": 0,
+        "missing": 0,
+        "records": 12
+      },
+      "acknowledged": 12,
+      "b": {
+        "changed": 0,
+        "extra": 0,
+        "missing": 0,
+        "records": 12
+      },
+      "exceptions": 0,
+      "matched": true,
+      "nodes_disagree": 0,
+      "pair": "shop",
+      "schema": 1,
+      "window": "orders-2"
+    },
+    "after_b_restart": {
+      "a": {
+        "changed": 0,
+        "extra": 0,
+        "missing": 0,
+        "records": 12
+      },
+      "acknowledged": 12,
+      "b": {
+        "changed": 0,
+        "extra": 0,
+        "missing": 0,
+        "records": 12
+      },
+      "exceptions": 0,
+      "matched": true,
+      "nodes_disagree": 0,
+      "pair": "shop",
+      "schema": 1,
+      "window": "orders-2"
+    },
+    "b_alone": {
+      "acknowledged": 12,
+      "b": {
+        "changed": 0,
+        "extra": 0,
+        "missing": 6,
+        "records": 6
+      },
+      "exceptions": 6,
+      "matches_client": false,
+      "node": "b",
+      "pair": "shop",
+      "schema": 1,
+      "scope": "single_node",
+      "unobserved": "a",
+      "window": "orders-2"
+    },
+    "before": {
+      "a": {
+        "changed": 0,
+        "extra": 0,
+        "missing": 0,
+        "records": 12
+      },
+      "acknowledged": 12,
+      "b": {
+        "changed": 0,
+        "extra": 0,
+        "missing": 6,
+        "records": 6
+      },
+      "exceptions": 6,
+      "matched": false,
+      "nodes_disagree": 6,
+      "pair": "shop",
+      "schema": 1,
+      "window": "orders-2"
+    }
+  },
+  "runtime": "rootless Podman 5.8.2",
+  "schema": 1,
+  "service_images": {
+    "couchduet": "docker.io/library/couchdb@sha256:0ba6b4b8dd823232185fa2c7de04634b925be62f97c9b7cbece7dd9119470e17",
+    "natsduet": "docker.io/library/nats@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a",
+    "ociduet": "docker.io/library/registry@sha256:478f5cb50b0be69cec368703677c25cfc92f69b47dc35ad0d79f797f461f00d2",
+    "s3duet": "docker.io/rustfs/rustfs@sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c"
+  },
+  "service_nodes": 2,
+  "system": "Rocky Linux 9.8",
+  "timeline": {
+    "approved": "2026-12-15T10:02:25+00:00",
+    "back": "2026-12-15T10:01:06+00:00",
+    "events_time": "2026-12-15T10:00:09+00:00",
+    "final_at": "2026-12-15T10:02:34+00:00",
+    "observe_at": "2026-12-15T10:01:45+00:00",
+    "offline_end": "2026-12-15T10:00:43+00:00",
+    "offline_start": "2026-12-15T10:00:38+00:00",
+    "postrestart_at": "2026-12-15T10:03:09+00:00",
+    "preflight_time": "2026-12-15T10:00:07+00:00",
+    "restart_b": "2026-12-15T10:03:05+00:00",
+    "reverified": "2026-12-15T10:02:38+00:00",
+    "stopped": "2026-12-15T10:00:36+00:00"
+  },
+  "tls": "TLSv1.3",
+  "tools": {
+    "couchduet": {
+      "commit": "b29ad714494be51aedc7859048c5bfdd25146e21",
+      "first": {
+        "attachments": 1,
+        "documents": 2,
+        "tombstones": 0
+      },
+      "original_still_verifies": false,
+      "reviewed_after_recovery": {
+        "attachments": 1,
+        "documents": 3,
+        "tombstones": 0
+      },
+      "source_sha256": "35ba09e7ec39fa3cb502dccf8d389219282568ea0db4f1a360ae1b4a029f7419"
+    },
+    "gitduet": {
+      "commit": "5247cff7246a26669cee6971cb833bf88b209e91",
+      "first": {
+        "refs": 3
+      },
+      "original_still_verifies": false,
+      "reviewed_after_recovery": {
+        "refs": 4
+      },
+      "source_sha256": "4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c"
+    },
+    "natsduet": {
+      "commit": "029f085d8861ae487ac38e8cfd9a1a8e4629b727",
+      "first": {
+        "messages": 3
+      },
+      "original_still_verifies": false,
+      "reviewed_after_recovery": {
+        "messages": 4
+      },
+      "source_sha256": "1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f"
+    },
+    "ociduet": {
+      "commit": "1f0c500d52639c5ce20e47410c551f3e14700f77",
+      "first": {
+        "blobs": 3,
+        "manifests": 3,
+        "total_bytes": 11829
+      },
+      "original_still_verifies": true,
+      "reviewed_after_recovery": {
+        "blobs": 3,
+        "manifests": 3,
+        "total_bytes": 11829
+      },
+      "source_sha256": "38e390d30995b916f6566eadef6f325b0114f397f876c3f9a026e966cf6297df"
+    },
+    "s3duet": {
+      "commit": "5851c89cd0bff021e84e17ba37617e061c39171f",
+      "first": {
+        "bytes": 1280006,
+        "objects": 3
+      },
+      "original_still_verifies": false,
+      "reviewed_after_recovery": {
+        "bytes": 1280015,
+        "objects": 4
+      },
+      "source_sha256": "02205519ee6598e3d0b6c2b7a6c4fab4b4003eef6fd1f4c6bb8e8a022f7c21d2"
+    },
+    "sqliteduet": {
+      "commit": "bd1063e3334ea434763bd210501bb4c87934dc4a",
+      "first": {
+        "snapshot_bytes": 16384
+      },
+      "original_still_verifies": true,
+      "reviewed_after_recovery": {
+        "snapshot_bytes": 16384
+      },
+      "source_sha256": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361"
+    }
+  },
+  "workers": 2
+}
