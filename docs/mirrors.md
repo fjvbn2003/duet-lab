@@ -16,7 +16,7 @@ and reported zero lag, but they returned different messages.
 [JetStream mirrors have independent retention.](https://docs.nats.io/learn/jetstream/mirrors-and-sources)
 Start with a mirror when continuous delivery and automatic catch-up matter.
 The retained copy of message 2 can help recovery. If a deletion must reach
-every store, verify it in each store. The [lag field](https://github.com/nats-io/nats-server/blob/v2.15.3/server/stream.go#L436-L441)
+every store, verify it in each store. The [`StreamSourceInfo.Lag` field](https://github.com/nats-io/nats-server/blob/v2.15.3/server/stream.go)
 alone cannot answer either question.
 
 [natsduet](https://github.com/fjvbn2003/natsduet/blob/029f085d8861ae487ac38e8cfd9a1a8e4629b727/README.md)

@@ -16,7 +16,7 @@
 [JetStream 미러는 보존 정책을 독립적으로 적용합니다.](https://docs.nats.io/learn/jetstream/mirrors-and-sources)
 실시간 복제와 자동 추격이 필요하면 미러를 먼저 검토하세요. 이전에 도착한 2번이 남아서
 복구에 유리할 수 있습니다. 반대로 원본에서 지운 자료가 사본에서도 사라져야 한다면
-각 저장소의 삭제를 별도로 확인해야 합니다. [지연 값](https://github.com/nats-io/nats-server/blob/v2.15.3/server/stream.go#L436-L441)만으로는
+각 저장소의 삭제를 별도로 확인해야 합니다. [지연 값 `StreamSourceInfo.Lag`](https://github.com/nats-io/nats-server/blob/v2.15.3/server/stream.go)만으로는
 이 두 요구를 판단할 수 없습니다.
 
 [natsduet](https://github.com/fjvbn2003/natsduet/blob/029f085d8861ae487ac38e8cfd9a1a8e4629b727/README.ko.md)은

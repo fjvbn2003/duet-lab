@@ -43,6 +43,6 @@ macOS Docker 29.7.2와 Ubuntu Docker 29.1.3에서 같은 결과를 얻었습니�
 
 ## 실제 장애가 나면
 
-[3.85 변경 알림](https://github.com/seaweedfs/seaweedfs/blob/3.85/weed/filer/filer_notify.go#L79-L98)은 [주기적으로 비우는 버퍼](https://github.com/seaweedfs/seaweedfs/blob/3.85/weed/util/log_buffer/log_buffer.go#L172-L188)를 사용합니다. [Filer가 지정하는 간격은 1분](https://github.com/seaweedfs/seaweedfs/blob/3.85/weed/filer/filer.go#L26)입니다. 시험에서는 `/topics/.system/log/`에서 보이는 파일 안에 합성 이름의 바이트가 있는지만 확인했습니다. 알림을 해석하거나 디스크 영속성, 재생 위치, 손실 확률을 측정하지 않았습니다. 1분 기다리는 것만으로 복구를 판단하지 마세요.
+[SeaweedFS 3.85의 `logMetaEvent`](https://github.com/seaweedfs/seaweedfs/blob/3.85/weed/filer/filer_notify.go)은 [`loopInterval`에서 주기적으로 비우는 버퍼](https://github.com/seaweedfs/seaweedfs/blob/3.85/weed/util/log_buffer/log_buffer.go)를 사용합니다. [`LogFlushInterval` 기본값은 1분](https://github.com/seaweedfs/seaweedfs/blob/3.85/weed/filer/filer.go)입니다. 시험에서는 `/topics/.system/log/`에서 보이는 파일 안에 합성 이름의 바이트가 있는지만 확인했습니다. 알림을 해석하거나 디스크 영속성, 재생 위치, 손실 확률을 측정하지 않았습니다. 1분 기다리는 것만으로 복구를 판단하지 마세요.
 
 양쪽 이력과 클라이언트 기록을 보존하세요. 기존 쓰기 노드를 격리하고 복구 작업 전에는 쓰기와 동기화를 멈추세요. 승인한 구간과 대조하고 의도한 삭제나 내용 충돌이 있는지 먼저 조사하세요. [별도의 두 호스트 복구 훈련](isolated-writer.ko.md)에서는 10개 경로를 복원하고 본문을 검증한 뒤 쓰기 전환은 운영자가 별도로 결정했습니다. 자동 승격은 없습니다.

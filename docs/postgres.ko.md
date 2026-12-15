@@ -68,7 +68,7 @@ B로 받아 복구 모드로 시작했습니다. A에서 `duet_b` 한 대만 스
 
 `psql`은 `INSERT 0 1`을 출력하고 종료 코드 **0**을 반환했습니다. 동시에
 대기가 취소됐다는 경고와 로컬 커밋을 알리는 상세 메시지도 보냈습니다.
-두 메시지를 [PostgreSQL 16.16의 대기 취소 처리](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c#L295-L313)와
+두 메시지를 [PostgreSQL 16.16의 `SyncRepWaitForLSN` 취소 처리](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c)와
 대조했습니다. A에서는 `v2`가 보였지만 B는 여전히 `v1`이었습니다.
 재시도 없이 연결만 복구하자 B에서도 `v2`가 읽혔습니다.
 서버 설정은 여전히 `remote_apply`였습니다. 조용히 연결이 끊기거나 다른
@@ -110,7 +110,7 @@ B로 받아 복구 모드로 시작했습니다. A에서 `duet_b` 한 대만 스
 
 표의 시간은 두 번 확인한 사이의 간격입니다. 이때까지도 클라이언트는 대기 중이었습니다.
 이후 복제망을 복구하고 경고 없이 성공 응답을 받았습니다.
-[PostgreSQL 16.16의 명령 처리 코드](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/tcop/postgres.c#L2624-L2633)는
+[PostgreSQL 16.16의 `finish_xact_command`](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/tcop/postgres.c)는
 `CommitTransactionCommand`를 호출하기 전에 구문 제한 타이머를 끕니다.
 이번에는 psql에서 간단한 SQL을 하나씩 실행했습니다. 사용하는 드라이버의
 쿼리 프로토콜, 트랜잭션 경계와 취소 동작도 따로 확인하세요. 앱의 전체 대기 시간과

@@ -31,7 +31,10 @@ in a minor release. For an urgent patch, reproduce the problem, fix it on
 a short-lived branch based on its last tag. Re-run that version's tests.
 Document any irreversible migration before rollout.
 
-For an evaluation build, use a fresh prerelease suffix such as `-rc.1`.\nFollow the [rebuild and verification steps](docs/release.md) before publication.\n\n## 한국어
+For an evaluation build, use a fresh prerelease suffix such as `-rc.1`.
+Follow the [rebuild and verification steps](docs/release.md) before publication.
+
+## 한국어
 
 장기 브랜치는 `main` 하나입니다. 포크에서 작업별로 짧은 브랜치를 만들고
 테스트와 롤백 방법을 포함한 PR을 엽니다. 공개 브랜치의 이력을 덮어쓰지
@@ -42,4 +45,6 @@ For an evaluation build, use a fresh prerelease suffix such as `-rc.1`.\nFollow 
 기록합니다. 1.0 이전에 호환성이 깨지면 마이너 버전을 올립니다. 긴급 수정도
 먼저 `main`에서 검증합니다. 지원하는 이전 버전이 있을 때만 해당 태그에서
 수정분을 가져와 재검증합니다. 공개 태그의 대상 커밋은 바꾸지 않습니다.
-\n평가용 빌드는 `-rc.1`과 같은 새 사전 릴리스 번호로 구분하세요.\n게시하기 전에 [재현 빌드와 검증 절차](docs/release.ko.md)를 따르세요.\n
+
+평가용 빌드는 `-rc.1`과 같은 새 사전 릴리스 번호로 구분하세요.
+게시하기 전에 [재현 빌드와 검증 절차](docs/release.ko.md)를 따르세요.

@@ -74,7 +74,7 @@ on that one test session. No host or production database can be supplied.
 The process returned status **0** with `INSERT 0 1`. The client also
 received a warning about the cancelled wait and a detail describing the
 local commit. We checked both messages against
-[PostgreSQL 16.16's cancellation path](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c#L295-L313).
+[the cancellation branch of `SyncRepWaitForLSN` in PostgreSQL 16.16](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c).
 A could read `v2` while B still showed `v1`. B got the row after the link
 healed, without a retry. The server setting was still `remote_apply`.
 A silent disconnect or a timeout at another stage can behave differently.
@@ -118,7 +118,7 @@ observed in `SyncRep` again, more than six seconds after the first sample.
 
 These intervals measure when we looked. The client was still waiting.
 We then restored the link and got a successful response without a warning.
-In [PostgreSQL 16.16's command processing](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/tcop/postgres.c#L2624-L2633),
+In [`finish_xact_command` in PostgreSQL 16.16](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/tcop/postgres.c),
 the server disables the statement timer before calling `CommitTransactionCommand`.
 This client used psql with separate simple commands. Check your driver's
 query protocol, transaction boundaries and cancellation behavior separately.
