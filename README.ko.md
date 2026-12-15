@@ -19,11 +19,12 @@
 기존 솔루션의 공식 자료, 도입 시 한계를 구분했습니다.
 [Git과 SQLite 대조 시험](examples/controls.json)은 컨테이너 없이 실행할 수 있습니다.
 
-[PostgreSQL 네 가지 설정](docs/postgres.ko.md) 중 비동기 복제에서는 성공 응답
+[PostgreSQL 다섯 가지 실험](docs/postgres.ko.md) 중 비동기 복제에서는 성공 응답
 직후 B에서 `v1`을 읽었습니다. 대기 서버를 지정한 `remote_apply`에서는 B에
 `v2`가 반영될 때까지 클라이언트가 기다렸습니다. 앱에서 한 거래만 `local`로
-바꿔도 결과가 달라졌습니다. 로컬 시험 환경에서 `./duet-lab compare-postgres`로
-재현해 보세요.
+바꿔도 결과가 달라졌습니다. 복제 대기를 취소하면 `psql`이 경고와 종료 코드
+0을 돌려줘도 B에는 `v1`이 남았습니다. `./duet-lab compare-postgres`로
+직접 재현하고 복구 뒤 같은 ID와 새 ID로 각각 요청한 결과를 확인해 보세요.
 
 [두 백업 사이에 생겼다가 지워진 주문](docs/sqlite.ko.md)은 Litestream에서
 삭제 전 트랜잭션 ID로 복원했을 때만 확인할 수 있었습니다. 수동 백업 두 개와

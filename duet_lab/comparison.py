@@ -101,6 +101,7 @@ def commit_tables(revision):
     pair = [read_recording(ROOT / "examples" / name) for name in ("postgres.json", "postgres.linux.json")]
     for recording in pair:
         check_recording(recording, pin)
+    require(pair[0]["schema"] == pair[1]["schema"] == 2)
     require(pair[0]["policies"] == pair[1]["policies"])
     tables = {}
     for lang in ("en", "ko"):
@@ -110,18 +111,19 @@ def commit_tables(revision):
             "remote_apply": "동기 remote_apply" if ko else "Sync remote_apply",
             "local_override": "동기 + 거래별 local" if ko else "Sync + local override",
             "pgduet": "pgduet",
+            "cancel_wait": "동기 대기 취소" if ko else "Sync wait cancelled",
         }
         table = [
-            ["쓰기 방식", "성공 응답 시점", "직후 B 읽기"]
+            ["조건", "클라이언트 응답", "직후 B 읽기"]
             if ko
-            else ["Commit policy", "Success returned", "First read on B"]
+            else ["Condition", "Client response", "First read on B"]
         ]
         for policy in pair[0]["policies"]:
-            when = (
-                ("재연결 후" if ko else "After reconnect")
-                if policy["ack"] == "after_heal"
-                else ("단절 중" if ko else "During cut")
-            )
+            when = {
+                "after_heal": "재연결 후" if ko else "After reconnect",
+                "during_cut": "단절 중" if ko else "During cut",
+                "warning_during_cut": "단절 중 종료 0과 경고" if ko else "Exit 0 with warning during cut",
+            }[policy["ack"]]
             table.append([labels[policy["mode"]], when, policy["first_read_b"]])
         check_table(table)
         tables[lang] = table
@@ -488,16 +490,16 @@ def markdown(rows, lang):
         if name == "pgduet":
             detail = t("postgres.md", "postgres.ko.md")
             extra = [
-                t("**When does the client get success?**", "**클라이언트는 언제 성공 응답을 받나요?**"),
+                t("**Does exit code 0 mean B can read the new row?**", "**종료 코드가 0이면 B에서도 새 행이 읽힐까요?**"),
                 "",
                 t(
-                    "We disconnected B, wrote v2 to A once and checked B immediately after the client returned. Only remote_apply with a named standby and no local override waited for replay. We repeated this separately from pgbench on macOS and Ubuntu.",
-                    "B의 연결을 끊고 A에 v2를 한 번 쓴 뒤 성공 응답 직후 B를 읽었습니다. 대기 서버를 지정하고 거래별 설정을 바꾸지 않은 remote_apply만 재생을 기다렸습니다. 아래 처리량 시험과 별개로 macOS와 Ubuntu에서 재현했습니다.",
+                    "We disconnected B and wrote v2 to A once. With remote_apply and a named standby, the client waited for B unless we changed the transaction setting or cancelled its replication wait. In the cancellation test psql returned INSERT 0 1 and a warning. B still showed v1. We repeated this separately from pgbench on macOS and Ubuntu.",
+                    "B의 연결을 끊고 A에 v2를 한 번 썼습니다. 대기 서버를 지정한 remote_apply에서는 B의 반영을 기다렸습니다. 하지만 거래별 설정을 바꾸거나 복제 대기를 취소하면 결과가 달라졌습니다. 대기를 취소하자 psql은 INSERT 0 1과 경고를 반환했고 B에서는 v1이 읽혔습니다. 아래 처리량 시험과 별개로 macOS와 Ubuntu에서 재현했습니다.",
                 ),
                 "",
                 *markdown_table(row["policies"][lang]),
                 "",
-                link(t("Commit records and method", "커밋 기록과 실험 절차"), detail),
+                link(t("Commit replies and duplicate IDs", "커밋 응답과 중복 요청 ID 실험"), detail),
                 "",
             ]
         if name == "sqliteduet":

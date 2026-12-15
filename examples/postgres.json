@@ -1,9 +1,9 @@
 {
-  "schema": 1,
+  "schema": 2,
   "docker": "29.7.2",
   "image": "postgres@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f",
   "source": "d74633660f4ecbe3fd4bf659d893af1697ab3def",
-  "observed_at": "2026-12-15T06:51:11+00:00",
+  "observed_at": "2026-12-15T08:34:09+00:00",
   "policies": [
     {
       "mode": "async",
@@ -76,6 +76,42 @@
         "v2"
       ],
       "sync_rep_waits": 0
+    },
+    {
+      "mode": "cancel_wait",
+      "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+      "synchronous_commit": "remote_apply",
+      "synchronous_standby_names": "FIRST 1 (duet_b)",
+      "b_in_recovery": true,
+      "ack": "warning_during_cut",
+      "during": [
+        "v2",
+        "v1"
+      ],
+      "before_cancel": [
+        "v1",
+        "v1"
+      ],
+      "first_read_b": "v1",
+      "after": [
+        "v2",
+        "v2"
+      ],
+      "sync_rep_waits": 2,
+      "client": {
+        "exit": 0,
+        "status": "INSERT 0 1",
+        "local_commit_warning": true
+      },
+      "retry": {
+        "copies_of_v2": [
+          2,
+          2
+        ],
+        "same_id": "existing_match",
+        "changed_body": "existing_mismatch",
+        "new_id": "inserted"
+      }
     }
   ]
 }

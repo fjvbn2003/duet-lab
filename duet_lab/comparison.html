@@ -311,13 +311,13 @@ function draw() {
   el("commit-control").hidden = el("bench-title").hidden = !policy;
   el("results").setAttribute("aria-labelledby", policy ? "bench-title" : "kind");
   if (row.policies) {
-    text("commit-title", t("What does B show just after success?", "성공 응답 직후 B에는 어떤 값이 있을까요?"));
+    text("commit-title", t("Does exit code 0 mean B can read the new row?", "종료 코드가 0이면 B에서도 새 행이 읽힐까요?"));
     text("commit-description", t(
-      "We cut the link and wrote v2 on A once. With remote_apply the client waited for B to replay the change. With a transaction set to local, the same pair returned success with B still on v1.",
-      "복제망을 끊고 A에 v2를 한 번 썼습니다. 동기 복제는 B의 반영을 기다렸습니다. 같은 구성에서 해당 거래만 local로 바꾸면 B에 v1이 남아 있는데도 성공 응답이 왔습니다.",
+      "We cut the link and wrote v2 on A. With remote_apply the client waited for B. When we explicitly cancelled the replication wait, psql returned INSERT 0 1 and a warning. B still showed v1.",
+      "복제망을 끊고 A에 v2를 썼습니다. remote_apply는 B의 반영을 기다렸습니다. 하지만 복제 대기를 명시적으로 취소하자 psql은 INSERT 0 1과 경고를 반환했습니다. B에는 여전히 v1이 남아 있었습니다.",
     ));
     renderResults(el("policy-table"), row.policies[language]);
-    text("commit-source", t("Inspect the four policies ↗", "네 가지 설정과 원자료 ↗"));
+    text("commit-source", t("Check five cases and a retry ↗", "다섯 가지 조건과 재시도 실험 ↗"));
     el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("postgres.md", "postgres.ko.md");
     text("bench-title", t("Throughput with two-way logical replication", "양방향 논리 복제의 처리량"));
   } else if (row.history) {

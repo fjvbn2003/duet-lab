@@ -34,18 +34,19 @@ A matched test compares only the feature named in the observation. Other alterna
 - Use one writer and synchronous streaming replication. Check the application transaction’s synchronous_commit setting, then disconnect B and observe a pending commit.
 - Try simultaneous edits to different columns of the same row. Use pgduet only if the business can accept either complete row.
 
-**When does the client get success?**
+**Does exit code 0 mean B can read the new row?**
 
-We disconnected B, wrote v2 to A once and checked B immediately after the client returned. Only remote_apply with a named standby and no local override waited for replay. We repeated this separately from pgbench on macOS and Ubuntu.
+We disconnected B and wrote v2 to A once. With remote_apply and a named standby, the client waited for B unless we changed the transaction setting or cancelled its replication wait. In the cancellation test psql returned INSERT 0 1 and a warning. B still showed v1. We repeated this separately from pgbench on macOS and Ubuntu.
 
-| Commit policy | Success returned | First read on B |
+| Condition | Client response | First read on B |
 | --- | --- | --- |
 | Async streaming | During cut | v1 |
 | Sync remote_apply | After reconnect | v2 |
 | Sync + local override | During cut | v1 |
 | pgduet | During cut | v1 |
+| Sync wait cancelled | Exit 0 with warning during cut | v1 |
 
-[Commit records and method](postgres.md)
+[Commit replies and duplicate IDs](postgres.md)
 
 **Matched test**  PostgreSQL 16.16, one writer, pgbench simple updates. We ran all six mode orders. TPS is the median of the six medians. Change is the median of within-order differences against plain two-way logical replication. Caches and shared load vary. We measured commit behavior separately. The TPS comparison excludes streaming replication and Patroni.
 

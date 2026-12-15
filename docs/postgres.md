@@ -2,19 +2,20 @@
 
 [한국어](postgres.ko.md) · [Compare the tools](compare.md#pgduet) · [Test code](../duet_lab/postgres_control.py) · [macOS recording](../examples/postgres.json) · [Ubuntu recording](../examples/postgres.linux.json)
 
-We used the same PostgreSQL 16.16 image for four fresh pairs on each
+We used the same PostgreSQL 16.16 image for five fresh pairs on each
 Docker host. Both sides could read `v1`. We disconnected the replication
 link, inserted `v2` on A exactly once and asked both nodes for the latest
 value from other sessions. B stayed available for reads. We reconnected
 the same two nodes and verified both original rows and both roles.
 No node was promoted. The results matched on macOS arm64 and Ubuntu amd64.
 
-| Setup | Values on A / B while disconnected | When the client got success | First read on B after success |
+| Setup | Values on A / B while disconnected | Client response | First read on B after the response |
 | --- | --- | --- | --- |
 | Built-in asynchronous streaming | v2 / v1 | During partition | v1 |
 | Streaming with a named standby and `remote_apply` | v1 / v1 | After reconnect | v2 |
 | Same named standby, transaction set to `local` | v2 / v1 | During partition | v1 |
 | pgduet with one client writing on A | v2 / v1 | During partition | v1 |
+| Same synchronous setup, wait cancelled | v2 / v1 | Exit 0 with warning during partition | v1 |
 
 **For a debit that must reach the other node before success**, investigate
 a single writer and [synchronous streaming replication](https://www.postgresql.org/docs/16/warm-standby.html#SYNCHRONOUS-REPLICATION).
@@ -42,17 +43,62 @@ receiver called `duet_b`. The first run had no named synchronous standby.
 For the next two, we verified `synchronous_standby_names = 'FIRST 1 (duet_b)'`
 and `synchronous_commit = 'remote_apply'`. In the third run just the `v2`
 transaction changed its own setting. We checked that a new connection
-still saw the server default. The last pair used bidirectional logical
+still saw the server default. The fourth pair used bidirectional logical
 replication on the same table and wrote only on A.
 
 We identified the outstanding INSERT by its exact statement in
 [pg_stat_activity](https://www.postgresql.org/docs/16/monitoring-stats.html).
-Two samples at least one second apart had to show the `IPC` wait
+In the uninterrupted synchronous case two samples at least one second apart had to show the `IPC` wait
 `SyncRep` with the client still waiting. A timeout, a slow query or a
 client error fails the test. After reconnect we required the original
 command to succeed without retry. The first read on B then had to return
-`v2`. In the other three cases we required a successful acknowledgement
-and checked B **before** restoring the link. All four ended on `v2 / v2`.
+`v2`. For async, local override and pgduet we required a successful acknowledgement
+and checked B **before** restoring the link. All five pairs showed `v2 / v2` after reconnecting and before testing duplicate IDs.
+
+## Exit code 0 with a warning
+
+On a fifth pair we repeated the named synchronous configuration. This
+time we explicitly cancelled **the wait for replication** on A. We
+identified one test backend by application name, database, exact statement
+and `IPC/SyncRep`. Separate sessions read `v1` from A and B. We checked
+the same backend ID and wait again before calling
+[pg_cancel_backend](https://www.postgresql.org/docs/16/functions-admin.html#FUNCTIONS-ADMIN-SIGNAL)
+on that one test session. No host or production database can be supplied.
+
+The process returned status **0** with `INSERT 0 1`. The client also
+received a warning about the cancelled wait and a detail describing the
+local commit. We checked both messages against
+[PostgreSQL 16.16's cancellation path](https://github.com/postgres/postgres/blob/REL_16_16/src/backend/replication/syncrep.c).
+A could read `v2` while B still showed `v1`. B got the row after the link
+healed, without a retry. The server setting was still `remote_apply`.
+A silent disconnect or a timeout at another stage can behave differently.
+If you need a second copy, preserve driver notices and confirm the original
+operation on B before treating that condition as met.
+
+### Could the same request run twice?
+
+Only after verifying both original rows on both nodes did we try three
+more inserts on that last disposable pair. We used a primary key on
+`id` and [ON CONFLICT (id) DO NOTHING RETURNING id](https://www.postgresql.org/docs/16/sql-insert.html#SQL-ON-CONFLICT).
+For each conflict we read back the stored payload separately.
+
+| Submitted after recovery | Returned ID | Stored result |
+| --- | --- | --- |
+| ID 2, v2 again | None | Same ID and same value. Two rows remain. |
+| ID 2, different payload | None | Old v2 stays. The application must detect the mismatch. |
+| New ID 3, v2 again | 3 | Three rows. Both nodes now have two rows carrying v2. |
+
+A uniqueness constraint protects a specific key. It cannot identify a
+second business action with another ID. Preserve the original ID, include
+the intended payload in the check and investigate any external effects
+before retrying. This example has no concurrent writers, payment system
+or message publisher. The two checks are separate SQL statements.
+[Keep uncertain outcomes separate](attempts.md) when reviewing an incident.
+
+New recordings use schema 2. The `cancel_wait` entry stores the client
+response, both readings and the later ID experiment. The validator still
+reads the original four-policy schema 1. Only full schema 2 recordings are
+used to publish the five rows above.
 
 ## Check the real write path
 

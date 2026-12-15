@@ -37,7 +37,7 @@ def compare_replication(engine):
 
     pin = read_pins(ROOT / "engines.lock.json")[engine]
     result = dict(
-        schema=1,
+        schema=2 if engine == "postgres" else 1,
         docker=preflight(),
         image=pin["image"],
         source=pin["commit"],
@@ -51,11 +51,18 @@ def compare_replication(engine):
     check_recording(result, pin)
     if engine == "seaweedfs":
         return result
-    print("Policy         Client success     A and B during cut     B after success    After reconnect")
+    print(
+        "Policy         Client response       A and B during cut     B after response   After reconnect"
+    )
     for row in result["policies"]:
         print(
-            f"{row['mode']:<15}{row['ack']:<19}{' / '.join(row['during']):<23}{row['first_read_b']:<19}{' / '.join(row['after'])}"
+            f"{row['mode']:<15}{row['ack']:<22}{' / '.join(row['during']):<23}{row['first_read_b']:<19}{' / '.join(row['after'])}"
         )
+        if row["mode"] == "cancel_wait":
+            print("  Exit 0 with a warning. B did not confirm this commit before the client returned.")
+            print(
+                "  After recovery, reusing 2 added no rows. Using 3 left two copies of v2 on each node."
+            )
     return result
 
 

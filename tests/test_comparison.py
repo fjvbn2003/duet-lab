@@ -436,8 +436,11 @@ class ComparisonTests(unittest.TestCase):
         pg = rows["pgduet"]
         for lang in ("en", "ko"):
             control = pg["policies"][lang]
-            self.assertEqual(len(control), 5)
-            self.assertEqual([x[2] for x in control[1:]], ["v1", "v2", "v1", "v1"])
+            self.assertEqual(len(control), 6)
+            self.assertEqual([x[2] for x in control[1:]], ["v1", "v2", "v1", "v1", "v1"])
+            self.assertIn("경고" if lang == "ko" else "warning", control[-1][1])
+            self.assertNotIn("성공" if lang == "ko" else "success", control[-1][1])
+            self.assertIn("0", control[-1][1])
             markdown = comparison.markdown(rows, lang)
             self.assertIn("./duet-lab compare-postgres", markdown)
             for row in control:

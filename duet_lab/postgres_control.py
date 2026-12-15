@@ -1,23 +1,160 @@
-"""Compare the client acknowledgement boundary on three disposable PostgreSQL pairs."""
+"""Compare the client acknowledgement boundary on fresh disposable PostgreSQL pairs."""
 
+import re
 import secrets
 import time
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 
 from .arena import LabError, run
+from .recovery_view import exact
 from .trials import until
 
-MODES = ("async", "remote_apply", "local_override", "pgduet")
-SYNCHRONOUS_STANDBY = ("remote_apply", "local_override")
-# There is exactly one application INSERT on A during this cut. A slow client,
-# a blocked lock or a server waiting for the local WAL flush is not evidence.
-WAIT_SQL = """
-SELECT count(*) FROM pg_stat_activity
+LEGACY_MODES = ("async", "remote_apply", "local_override", "pgduet")
+MODES = (*LEGACY_MODES, "cancel_wait")
+SYNCHRONOUS_STANDBY = ("remote_apply", "local_override", "cancel_wait")
+# The signal is restricted to one fresh local container and one known request.
+# Check the same pid, statement and wait event again in the cancellation query.
+APP = "duet_lab_sync_cancel"
+INSERT = "INSERT INTO events VALUES (2, 'v2')"
+PENDING = f"""
+FROM pg_stat_activity
 WHERE datname = current_database() AND pid <> pg_backend_pid()
   AND backend_type = 'client backend' AND state = 'active'
   AND wait_event_type = 'IPC' AND wait_event = 'SyncRep'
-  AND query = $$INSERT INTO events VALUES (2, 'v2')$$
+  AND query = $${INSERT}$$
 """
+WAIT_SQL = "SELECT count(*) " + PENDING
+TARGET = PENDING + f" AND application_name = '{APP}'"
+WAIT_WARNING = "WARNING:  canceling wait for synchronous replication due to user request"
+LOCAL_DETAIL = (
+    "DETAIL:  The transaction has already committed locally, "
+    "but might not have been replicated to the standby."
+)
+
+
+def valid_pid(value):
+    return isinstance(value, str) and re.fullmatch("[1-9][0-9]{0,9}", value) and int(value) < 2**31
+
+
+def waiting_pid(trial):
+    result = trial.query("a", "SELECT pid " + TARGET)
+    if result != "" and not valid_pid(result):
+        raise LabError("Expected a single identified synchronous wait.")
+    return result
+
+
+def cancel_target(trial, pid):
+    if not valid_pid(pid) or waiting_pid(trial) != pid:
+        raise LabError("The original wait is no longer identifiable.")
+    sql = "SELECT pg_cancel_backend(pid) " + TARGET + f" AND pid = {int(pid)}"
+    if trial.query("a", sql) != "t":
+        raise LabError("Could not cancel the test wait exactly once.")
+
+
+def send_cancellable(trial):
+    a = trial.a
+    return run(
+        [
+            "docker",
+            "exec",
+            "-e",
+            "PGAPPNAME=" + APP,
+            a.ids[a.name("a")],
+            "psql",
+            "-X",
+            "-U",
+            "postgres",
+            "-d",
+            "app",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-c",
+            INSERT,
+        ],
+        env=a.env,
+        cwd=a.root,
+        timeout=45,
+        purpose="disposable synchronous commit",
+    )
+
+
+def cancel_reply(p):
+    if (
+        p.returncode != 0
+        or p.stdout != "INSERT 0 1"
+        or p.stderr.splitlines() != [WAIT_WARNING, LOCAL_DETAIL]
+    ):
+        raise LabError(
+            "Expected the synchronous wait warning and local commit detail with INSERT success."
+        )
+    return dict(exit=p.returncode, status=p.stdout, local_commit_warning=True)
+
+
+def cancel_and_observe(trial):
+    """Cancel a confirmed SyncRep wait on this disposable pair only. Never reissue an uncertain write."""
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        trial.cut()
+        try:
+            write = pool.submit(send_cancellable, trial)
+
+            def waiting():
+                pid = waiting_pid(trial)
+                if write.done():
+                    raise LabError("The disposable INSERT returned before cancellation.")
+                return pid
+
+            pid = until(waiting, "the test INSERT to reach IPC/SyncRep", timeout=15)
+            before = trial.read()
+            if before != ("v1", "v1"):
+                raise LabError("The transaction became visible before cancellation.")
+            cancel_target(trial, pid)
+            try:
+                reply = cancel_reply(write.result(timeout=12))
+            except FutureTimeout as exc:
+                raise LabError("No client response after cancelling the test wait.") from exc
+            during = trial.read()
+            if during != ("v2", "v1"):
+                raise LabError("Expected the locally committed event on A only.")
+        finally:
+            trial.heal()
+    until(lambda: trial.read() == ("v2", "v2"), "standby replay after cancellation")
+    after = trial.read()
+    if after != ("v2", "v2"):
+        raise LabError("The original event is missing after reconnecting.")
+    return dict(
+        ack="warning_during_cut",
+        during=list(during),
+        before_cancel=list(before),
+        first_read_b=during[1],
+        after=list(after),
+        sync_rep_waits=2,
+        client=reply,
+    )
+
+
+def retry_control(trial):
+    """After recovery, try fake duplicates with and without the original ID. No outside side effects."""
+    statement = "INSERT INTO events VALUES ({}, '{}') ON CONFLICT (id) DO NOTHING RETURNING id"
+    outcomes = {}
+    for label, body in (("same_id", "v2"), ("changed_body", "different")):
+        if trial.query("a", statement.format(2, body)) != "":
+            raise LabError("The original ID unexpectedly allowed another insert.")
+        original = trial.query("a", "SELECT value FROM events WHERE id = 2")
+        if original != "v2":
+            raise LabError("The stored payload changed after an ID conflict.")
+        outcomes[label] = "existing_match" if body == original else "existing_mismatch"
+    check_rows(trial)
+    if trial.query("a", statement.format(3, "v2")) != "3":
+        raise LabError("Expected one extra event under the new ID.")
+    outcomes["new_id"] = "inserted"
+    counts = []
+    for node in "ab":
+        values = trial.query(node, "SELECT id, value FROM events ORDER BY id")
+        if values != "1|v1\n2|v2\n3|v2":
+            raise LabError("Expected the second payload twice after using a new ID.")
+        counts.append(sum(row.endswith("|v2") for row in values.splitlines()))
+    return dict(copies_of_v2=counts, **outcomes)
 
 
 def write_once(trial, mode):
@@ -37,7 +174,7 @@ def write_once(trial, mode):
 
 def cut_and_observe(trial, mode):
     """Reconnect on failure too. Never cancel or retry an uncertain transaction."""
-    if mode not in MODES:
+    if mode not in LEGACY_MODES:
         raise LabError("Unknown PostgreSQL policy.")
     waits = 0
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -232,7 +369,7 @@ def measure(trial, mode):
         raise LabError("The two PostgreSQL versions differ.")
     trial.write("v1")
     until(lambda: trial.read() == ("v1", "v1"), "the initial event on A and B")
-    result = cut_and_observe(trial, mode)
+    result = cancel_and_observe(trial) if mode == "cancel_wait" else cut_and_observe(trial, mode)
     if mode == "pgduet":
         trial.verify()
     else:
@@ -240,6 +377,10 @@ def measure(trial, mode):
     check_roles(trial, mode)
     check_rows(trial)
 
+    if mode == "cancel_wait":
+        # Only after both copies have the original two rows and roles.
+        result["retry"] = retry_control(trial)
+        check_roles(trial, mode)
     if trial.query("a", "SHOW synchronous_commit") != commit:
         raise LabError("The original server commit policy changed.")
     return dict(
@@ -268,45 +409,54 @@ def compare(root, binary, image):
 
 def check_recording(data, pin):
     """Check the complete control before rendering a conclusion from it."""
-    import re
     from datetime import datetime
 
     try:
+        modes = MODES if data["schema"] == 2 else LEGACY_MODES
         if (
             set(data) != {"schema", "docker", "observed_at", "source", "image", "policies"}
             or type(data["schema"]) is not int
-            or data["schema"] != 1
+            or data["schema"] not in (1, 2)
             or data["image"] != pin["image"]
             or data["source"] != pin["commit"]
             or not re.fullmatch(r"\d+\.\d+(?:\.\d+)?[a-zA-Z0-9.+_-]*", data["docker"])
             or datetime.fromisoformat(data["observed_at"]).utcoffset() is None
             or not isinstance(data["policies"], list)
-            or len(data["policies"]) != len(MODES)
+            or len(data["policies"]) != len(modes)
         ):
             raise ValueError
         server = data["policies"][0]["server"]
         if not re.fullmatch(r"\d+\.\d+[ a-zA-Z0-9.+()~_-]{0,127}", server):
             raise ValueError
-        for mode, row in zip(MODES, data["policies"]):
+        for mode, row in zip(modes, data["policies"]):
             named = mode in SYNCHRONOUS_STANDBY
             waiting = mode == "remote_apply"
-            if (
-                row["b_in_recovery"] is not (mode != "pgduet")
-                or type(row["sync_rep_waits"]) is not int
-                or row
-                != dict(
-                    mode=mode,
-                    server=server,
-                    synchronous_commit="remote_apply" if named else "on",
-                    synchronous_standby_names="FIRST 1 (duet_b)" if named else "",
-                    b_in_recovery=mode != "pgduet",
-                    ack="after_heal" if waiting else "during_cut",
-                    during=["v1" if waiting else "v2", "v1"],
-                    first_read_b="v2" if waiting else "v1",
-                    after=["v2", "v2"],
-                    sync_rep_waits=2 if waiting else 0,
+            expected = dict(
+                mode=mode,
+                server=server,
+                synchronous_commit="remote_apply" if named else "on",
+                synchronous_standby_names="FIRST 1 (duet_b)" if named else "",
+                b_in_recovery=mode != "pgduet",
+                ack="after_heal" if waiting else "during_cut",
+                during=["v1" if waiting else "v2", "v1"],
+                first_read_b="v2" if waiting else "v1",
+                after=["v2", "v2"],
+                sync_rep_waits=2 if waiting else 0,
+            )
+            if mode == "cancel_wait":
+                expected.update(
+                    ack="warning_during_cut",
+                    sync_rep_waits=2,
+                    before_cancel=["v1", "v1"],
+                    client=dict(exit=0, status="INSERT 0 1", local_commit_warning=True),
+                    retry=dict(
+                        same_id="existing_match",
+                        changed_body="existing_mismatch",
+                        new_id="inserted",
+                        copies_of_v2=[2, 2],
+                    ),
                 )
-            ):
+            if not exact(row, expected):
                 raise ValueError
     except (ValueError, KeyError, TypeError, IndexError, OverflowError) as exc:
         raise LabError(
