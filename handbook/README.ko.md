@@ -34,6 +34,31 @@ git diff --check
 
 변경 내용을 검토하세요. 임시 폴더의 가상 환경은 작업 후 지워도 됩니다. 원본 검사는 목차, 셸 예시, 페이지 연결, Wiki 해시와 내장 파일을 확인합니다. CI에서는 파일을 처음부터 다시 만들고 [Chrome 오프라인 검사](../tests/browser/pages.test.cjs)도 진행합니다. 설명이 정확한지, 실제 복원이 되는지는 직접 확인해야 합니다.
 
+## 사례와 미리보기 수정하기
+
+[사례 모음](https://fjvbn2003.github.io/duet-lab/cases/ko/)은 스크립트를 꺼도 읽을 수 있습니다. 예를 들어 [Git 사례](https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html)는 브랜치 하나를 지운 뒤 두 보관 방식이 무엇을 남겼는지 보여 줍니다. 사례를 공유할 때는 해당 언어의 주소를 복사하세요. 안내서 전체를 저장할 때는 **오프라인 저장**을 사용합니다.
+
+- 제목과 관찰 결과, 중단 조건은 [도구별 Wiki 원본](projects/)에서 고치세요. 질문, 시작 링크, 관찰 결과, **중단할 때**, 선택 기준, 근거 링크, 참여 링크 순으로 빈 줄을 둡니다. 영어판의 중단 문구는 **When to stop**입니다. 근거의 첫 링크는 해당 실험을 기록한 전체 커밋 ID로 고정합니다.
+- [비교 그림의 두 값](observations.json)은 같은 실험에서 가져오고 단위와 읽은 시점을 적습니다. 언어별 숫자를 대조합니다. 두 값이 서로 다른 실험에서 나왔다면 한 그림에 넣지 마세요. SQLite의 주문 번호 42·43은 첫 복원 실습에서 확인합니다.
+- [기존 방식과 장단점](../duet_lab/alternatives.json)은 비교표와 함께 갱신합니다. 근거 링크의 측정 조건, 두 노드에서 실제로 본 결과와 실패 후 중단할 작업을 검토자가 재현할 수 있어야 합니다.
+
+위 빌드가 `docs/guide.html`, `docs/cases/`의 한국어·영어 HTML과 `docs/sitemap.xml`을 만듭니다. 빌드한 뒤 다음 명령으로 사례를 검사하세요. 본문만 고쳤다면 미리보기는 그대로 써도 됩니다.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_case_pages.py
+```
+
+제목, 두 값, 스타일 등 미리보기에 보이는 부분을 바꿨다면 Node.js 20 이상과 Chrome이 설치된 일회용 작업 폴더에서 아래 명령을 실행하세요. Chrome 실행 파일을 직접 지정할 때는 `CHROME_BIN`을 사용합니다. 한글이 깨지거나 잘리지 않았는지 1280×640 PNG를 열어 확인합니다.
+
+```sh
+npm --prefix tests/browser ci --ignore-scripts --no-fund --no-audit
+node tests/browser/previews.cjs
+python3 -B -m unittest discover -s tests -p test_case_pages.py
+npm --prefix tests/browser test
+```
+
+`handbook/previews.json`과 변경된 원본, HTML, PNG, 사이트맵을 함께 검토하세요. 화면 검사는 잘못된 숫자나 업무에 맞는 복구 기준을 판단할 수 없습니다.
+
 ## 좋은 문서의 기준
 
 | 독자의 질문 | 문서에 담을 내용 |

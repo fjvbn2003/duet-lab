@@ -34,6 +34,31 @@ git diff --check
 
 Review the diff. The temporary directory contains the environment and can be discarded. The source check verifies navigation, shell examples, linked chapters, the Wiki digest and embedded assets. CI also rebuilds the HTML from scratch and exercises it [offline in Chrome](../tests/browser/pages.test.cjs). These checks cannot detect a misleading explanation or prove a real restore.
 
+## Edit a case and its preview
+
+The [case library](https://fjvbn2003.github.io/duet-lab/cases/) works with scripts disabled. For example, the [Git case](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html) follows a single deleted branch through two different copies. Share the URL of the edition your reader needs. For all cases in a single file, use **Save offline** in the guide.
+
+- Edit the title, observation and stop condition in the [tool Wiki sources](projects/). Separate the question, quick links, observation, **When to stop**, choice, evidence links and contribution links with blank lines. Begin the Korean stop paragraph with **중단할 때**. Pin the first evidence link to the full commit ID of the experiment.
+- Take both [values for the figure](observations.json) from the same experiment. Identify the units and when the reads were made. Check both languages against the source. The SQLite figure uses orders 42 and 43 from the first restore exercise.
+- Update the [alternative and trade-offs](../duet_lab/alternatives.json) together with the comparison guide. A reviewer should be able to reproduce the conditions, inspect the result on each node and tell which operations must stay blocked.
+
+The build above produces `docs/guide.html`, both editions under `docs/cases/` and `docs/sitemap.xml`. Run the case check after rebuilding. Editing a paragraph below the figure keeps its existing preview.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_case_pages.py
+```
+
+If the visible preview changes, including the title, result values or style, use Node.js 20+ and Chrome in a disposable checkout. Set `CHROME_BIN` to select a specific executable. Inspect the refreshed 1280×640 PNGs for missing Korean glyphs or clipped text.
+
+```sh
+npm --prefix tests/browser ci --ignore-scripts --no-fund --no-audit
+node tests/browser/previews.cjs
+python3 -B -m unittest discover -s tests -p test_case_pages.py
+npm --prefix tests/browser test
+```
+
+Review `handbook/previews.json` and any changed sources, HTML, PNGs and sitemap together. Automated layout checks cannot establish that the numbers are correct or that the recovery policy fits an application.
+
 ## What makes a useful change?
 
 | Reader's question | What to include |

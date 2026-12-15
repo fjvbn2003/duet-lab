@@ -170,12 +170,24 @@ test("offline kit connects the demos and preserves standalone report links", asy
   for (const file of ["index", "recovery", "manual", "orders", "compare", "tools", "guide"]) {
     copyFileSync(resolve(root, "docs", file + ".html"), resolve(folder, file + ".html"));
   }
+  mkdirSync(resolve(folder, "cases/ko"), { recursive: true });
+  for (const route of ["cases/ko/valkeyduet.html", "cases/valkeyduet.html"]) {
+    copyFileSync(resolve(root, "docs", route), resolve(folder, route));
+  }
   const standalone = resolve(site, "report.html");
   copyFileSync(resolve(folder, "index.html"), standalone);
   const page = await open(t, standalone, "ko", 390);
   assert.equal(
     await page.getAttribute("#handbook", "href"),
     "https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko",
+  );
+  const saved = resolve(site, "Duet-Wiki.html");
+  copyFileSync(resolve(folder, "guide.html"), saved);
+  await page.goto(pathToFileURL(saved).href + "#valkeyduet-KO");
+  await page.locator("#valkeyduet-KO").waitFor();
+  assert.equal(
+    await page.getAttribute("#valkeyduet-KO .online a", "href"),
+    "https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html",
   );
   const home = pathToFileURL(resolve(folder, "index.html")).href;
   await page.goto(home + "?engine=valkey&lang=ko");
@@ -186,6 +198,7 @@ test("offline kit connects the demos and preserves standalone report links", asy
     ["#manual", "manual"],
     ["#compare", "compare"],
     ["#handbook", "guide"],
+    ["#case-link", "cases/ko/valkeyduet"],
   ]) {
     assert.equal((await target(selector)).pathname, new URL(file + ".html", home).pathname);
     assert.equal((await target(selector)).protocol, "file:");
@@ -212,9 +225,42 @@ test("offline kit connects the demos and preserves standalone report links", asy
   assert.equal(await page.getAttribute("html", "lang"), "ko");
   await page.locator("#handbook").press("Enter");
   await page.locator("#valkeyduet-KO").waitFor();
+  await page.locator('#valkeyduet-KO a[href*="cases/ko/valkeyduet.html"]').press("Enter");
+  await page.waitForURL("**/cases/ko/valkeyduet.html");
+  assert.deepEqual(await page.locator(".pair dd").allTextContents(), ["128개", "64개"]);
+  await page.locator(".language").press("Enter");
+  await page.waitForURL("**/cases/valkeyduet.html");
+  assert.equal(await page.getAttribute("html", "lang"), "en");
+  await page.locator(".primary").press("Enter");
+  await page.waitForURL("**/tools.html?*");
+  assert.equal(new URL(page.url()).searchParams.get("tool"), "valkeyduet");
+  assert.equal(await page.getAttribute("html", "lang"), "en");
 });
 
 for (const [lang, width] of layouts) {
+  test("standalone cases, " + lang, async (t) => {
+    const folder = lang === "ko" ? "cases/ko/" : "cases/";
+    const page = await open(t, folder + "index.html", lang, width);
+    const base = new URL("index.html", page.url()).href;
+    assert.equal(await page.locator(".group li").count(), 12);
+    for (const tool of Object.keys(example("fieldwork.json"))) {
+      await page.locator('.groups a[href="' + tool + '.html"]').press("Enter");
+      await page.waitForURL(new URL(tool + ".html", base).href);
+      await page.locator(".stop").waitFor();
+      assert.equal(await page.locator("main h1").count(), 1);
+      assert.equal(await page.locator(".pair dd").count(), 2);
+      for (const selector of [".primary", ".choice > a"]) {
+        const url = new URL(await page.getAttribute(selector, "href"), page.url());
+        assert.equal(url.protocol, "file:");
+        assert.equal(url.searchParams.get("tool"), tool);
+        assert.equal(url.searchParams.get("lang"), lang);
+      }
+      await checkWidth(page);
+      await page.locator(".library").press("Enter");
+      await page.waitForURL(base);
+    }
+  });
+
   test("project Wiki navigation and search, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const suffix = lang === "ko" ? "-KO" : "";
@@ -236,6 +282,12 @@ for (const [lang, width] of layouts) {
       await page.locator("#language").press("Enter");
       await page.locator("#" + current).waitFor();
       await checkWidth(page);
+      const entry = page.locator("#" + current + " .online a");
+      const route = "cases/" + (suffix ? "ko/" : "") + tool + ".html";
+      const builtIn = new URL(page.url()).pathname.endsWith("/duet-lab/docs/guide.html");
+      const expected = new URL(route, builtIn ? page.url() : "https://fjvbn2003.github.io/duet-lab/");
+      assert.equal(new URL(await entry.getAttribute("href"), page.url()).href, expected.href);
+      assert.equal(await entry.getAttribute("target"), builtIn ? null : "_blank");
       const pilot = page.locator("#" + current + ' a[href="#' + slug("Pilot") + '"]');
       await pilot.press("Enter");
       await page.locator("#" + slug("Pilot")).waitFor();
@@ -368,6 +420,10 @@ for (const [lang, width] of layouts) {
       if (width <= 800) await page.selectOption("#select", tool);
       else await page.locator('button[data-tool="' + tool + '"]').press("Enter");
       assert.ok((await page.textContent("#digest")).includes(record.source_sha256));
+      assert.equal(
+        await page.getAttribute("#case-link", "href"),
+        "cases/" + (lang === "ko" ? "ko/" : "") + tool + ".html",
+      );
       assert.equal(
         await page.getAttribute("#handbook", "href"),
         "guide.html?lang=" + lang + "#" + tool + (lang === "ko" ? "-KO" : ""),

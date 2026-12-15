@@ -8,7 +8,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import sources
+from . import cases, sources
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -125,7 +125,7 @@ def homepage(t, suffix, title):
  <section class="caution"><h2>{t("장애가 나면 쓰기 전환을 보류하세요", "Pause before changing writers")}</h2>
  <p>{t("서비스 노드는 A와 B 두 대입니다. 운영자가 기존 쓰기 경로를 차단하고 요청별로 데이터를 대조한 뒤 복구를 승인합니다.", "Use two service nodes, A and B. An operator isolates the old writer, checks both copies against accepted requests and approves recovery.")}</p>
  <a href="#Recovery-decisions{suffix}">{t("장애 시 확인 순서", "Review the recovery checklist")}</a></section>
- <p class="online">{anchor(wiki, t("GitHub Wiki 원문", "Original Wiki"))} · {anchor("https://fjvbn2003.github.io/duet-lab/" + t("?lang=ko", ""), t("브라우저 실습", "Web exercises"))}</p>"""
+ <p class="online">{anchor(cases.public(t("ko","en")), t("사례 모음", "Case library"))} · {anchor(wiki, t("GitHub Wiki 원문", "Original Wiki"))} · {anchor("https://fjvbn2003.github.io/duet-lab/" + t("?lang=ko", ""), t("브라우저 실습", "Web exercises"))}</p>"""
 
 
 def build(pages):
@@ -134,7 +134,7 @@ def build(pages):
     extra = sources.project_chapters(homes, pages)
     headings = re.findall(r"^## (.*)$", pages["Home"], re.M)
     rev = sources.identity(pages)
-    cases = sources.identity(homes)
+    cases_digest = sources.identity(homes)
     tools = sorted(homes)
     sections = []
     side = []
@@ -171,6 +171,9 @@ def build(pages):
                 top = pages[slug].split("\n\n", 2)
                 text = top[2].rsplit("\n\n---\n\n", 1)[0]
             doc = render(text, lang).replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+            if slug in extra:
+                label = t("실험 결과와 기존 방식 비교", "View the results and alternatives")
+                doc += f'<p class="online">{anchor(cases.public(lang, key), label)}</p>'
             prev = entries[j - 1] if j else (home_title, H)
             following = entries[j + 1] if j + 1 < len(entries) else (home_title, H)
             step = f'<div class="pager"><a href="#{prev[1]}">{icon("prev")}{e(prev[0])}</a><a href="#{following[1]}">{e(following[0])}{icon("move")}</a></div>'
@@ -185,8 +188,10 @@ def build(pages):
 <html lang="ko"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="{policy}">
 <meta name="wiki-sha256" content="{rev}">
-<meta name="projects-sha256" content="{cases}">
+<meta name="projects-sha256" content="{cases_digest}">
 <meta name="referrer" content="no-referrer">
+<meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
+<link rel="canonical" href="{sources.SITE}guide.html">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duet Lab 운영 가이드</title><style>{css}</style></head>
 <body>
@@ -214,7 +219,7 @@ def build(pages):
 <div class="stamp">
 <div>{alternate("문서 버전", "Guide version")}</div>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 {rev}">{alternate("문서 원본", "Source")} · {rev[:10]}</a>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 {cases}">{alternate("도구별 사례", "Tool cases")} · {cases[:10]}</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 {cases_digest}">{alternate("도구별 사례", "Tool cases")} · {cases_digest[:10]}</a>
 </div>
 </aside>
 <main id="read">
@@ -232,19 +237,26 @@ def build(pages):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="write docs/guide.html after validation")
+    parser.add_argument("--write", action="store_true", help="write the guide, case pages and sitemap after validation")
     args = parser.parse_args()
     dest = sources.ROOT / "docs/guide.html"
     try:
-        page = build(sources.read(sources.ROOT / "wiki")).encode("utf-8")
-        sources.require(not dest.is_symlink(), "Refusing a symlink at docs/guide.html.")
+        pages = sources.read(sources.ROOT / "wiki")
+        page = build(pages).encode("utf-8")
+        files = cases.render(pages, markdown.renderInline)
+        sources.require(
+            not dest.is_symlink() and dest.resolve() == dest
+            and (not dest.exists() or (dest.is_file() and dest.stat().st_nlink == 1)),
+            "Refusing a linked file at docs/guide.html.",
+        )
         if args.write:
             dest.write_bytes(page)
         elif not dest.is_file() or dest.read_bytes() != page:
             parser.error("Guide output differs. Rebuild with python -m handbook.build --write.")
+        cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {len(files) - 1} case pages and the sitemap.")
 
 
 if __name__ == "__main__":

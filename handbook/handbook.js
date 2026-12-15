@@ -25,12 +25,16 @@
   if (location.protocol === "file:" && location.pathname.endsWith("/duet-lab/docs/guide.html")) {
     const root = "https://fjvbn2003.github.io/duet-lab/";
     const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html"];
+    for (const prefix of ["cases/", "cases/ko/"]) {
+      demos.push(prefix);
+      for (const article of all("article[data-source][lang=en]")) demos.push(prefix + article.id + ".html");
+    }
     for (const a of all('article a[target="_blank"]')) {
       if (!a.href.startsWith(root)) continue;
       const url = new URL(a.href);
       const file = url.pathname.slice("/duet-lab/".length) || "index.html";
       if (!demos.includes(file)) continue;
-      a.href = file + url.search + url.hash;
+      a.href = (file.endsWith("/") ? file + "index.html" : file) + url.search + url.hash;
       a.removeAttribute("target");
     }
   }

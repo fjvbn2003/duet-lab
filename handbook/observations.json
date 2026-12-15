@@ -1,0 +1,50 @@
+{
+  "pgduet": {
+    "en": ["One row during the outage", ["A accepted", "v2"], ["B returned", "v1"]],
+    "ko": ["같은 행, 연결이 끊긴 동안", ["A에서 쓰기 성공", "v2"], ["B에서 조회", "v1"]]
+  },
+  "mariaduet": {
+    "en": ["B with the SQL thread paused", ["Received", "v2"], ["Readable", "v1"]],
+    "ko": ["B의 SQL 스레드를 멈춘 동안", ["수신 확인", "v2"], ["조회 결과", "v1"]]
+  },
+  "valkeyduet": {
+    "en": ["Keys after A stopped", ["A · isolated copy", "128"], ["B · replica", "64"]],
+    "ko": ["A가 멈춘 뒤 확인한 키", ["A · 격리한 사본", "128개"], ["B · 복제본", "64개"]]
+  },
+  "clickduet": {
+    "en": ["IDs visible after error 319", ["A returned", "1, 2"], ["B returned", "1"]],
+    "ko": ["오류 319 직후 조회한 ID", ["A에서 확인", "1, 2"], ["B에서 확인", "1"]]
+  },
+  "etcdduet": {
+    "en": ["Rocky Linux · after A stopped", ["Acknowledged by A", "487"], ["Absent on B", "228"]],
+    "ko": ["Rocky Linux · A가 멈춘 뒤", ["A에서 쓰기 성공", "487건"], ["B에 없는 요청", "228건"]]
+  },
+  "weedduet": {
+    "en": ["File bodies after sync resumed", ["A · interrupted read", "72"], ["B · source", "100"]],
+    "ko": ["동기화 재개 뒤 읽은 파일", ["A · 전송 중단", "72개"], ["B · 원본", "100개"]]
+  },
+  "sqliteduet": {
+    "en": ["Order IDs in each restore", ["First backup", "42"], ["New backup", "42, 43"]],
+    "ko": ["복원한 주문 번호", ["첫 백업", "42"], ["새 백업", "42, 43"]]
+  },
+  "couchduet": {
+    "en": ["Invoice on B after deletion on A", ["Native replicator", "Deleted"], ["couchduet", "Kept"]],
+    "ko": ["A에서 청구서를 지운 뒤 B의 상태", ["내장 복제", "삭제"], ["couchduet", "보존"]]
+  },
+  "natsduet": {
+    "en": ["Message 2 when both lags were zero", ["Existing mirror", "Present"], ["New mirror", "Absent"]],
+    "ko": ["두 미러의 지연이 0일 때 메시지 2번", ["기존 미러", "있음"], ["새 미러", "없음"]]
+  },
+  "s3duet": {
+    "en": ["New key alongside a conflict", ["rclone · immutable", "Added"], ["s3duet", "Held"]],
+    "ko": ["다른 키가 충돌할 때 새 키 처리", ["rclone · immutable", "추가"], ["s3duet", "보류"]]
+  },
+  "ociduet": {
+    "en": ["Tag on B after a Skopeo copy", ["Copy by tag", "Moved"], ["Copy by digest", "Kept"]],
+    "ko": ["Skopeo로 복사한 뒤 B의 태그", ["태그로 복사", "변경"], ["해시로 복사", "유지"]]
+  },
+  "gitduet": {
+    "en": ["Branch on B after deletion on A", ["git push --mirror", "Deleted"], ["gitduet", "Kept"]],
+    "ko": ["A에서 지운 브랜치의 B 쪽 상태", ["git push --mirror", "삭제"], ["gitduet", "보존"]]
+  }
+}

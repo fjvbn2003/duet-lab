@@ -523,7 +523,7 @@ footer {
 </section>
 </article></div>
 </main>
-<footer><p id="policy"></p><div class="foot-links"><a id="handbook" href="guide.html"></a><a id="manual" href="manual.html"></a><a id="monitor" href="https://github.com/fjvbn2003/duet-lab/tree/main/monitoring"></a><a id="license" href="https://github.com/fjvbn2003/duet-lab/blob/main/LICENSE">MIT-0</a></div></footer>
+<footer><p id="policy"></p><div class="foot-links"><a id="case-link" href="cases/index.html">Recovery cases</a><a id="handbook" href="guide.html"></a><a id="manual" href="manual.html"></a><a id="monitor" href="https://github.com/fjvbn2003/duet-lab/tree/main/monitoring"></a><a id="license" href="https://github.com/fjvbn2003/duet-lab/blob/main/LICENSE">MIT-0</a></div></footer>
 <script type="application/json" id="copy-data">@@COPY_DATA@@</script>
 <script type="application/json" id="trials">@@RECORDS@@</script>
 <script>
@@ -1026,7 +1026,9 @@ function draw() {
       "서비스 노드는 두 대로 유지합니다. 자동 승격은 없습니다. 이전 쓰기 노드를 격리하고 데이터를 확인한 뒤 운영자가 복구합니다.",
     ),
   );
-  text("handbook", t("Read the " + selected + " case", selected + " 사례 읽기"));
+  text("case-link", t("Read the " + selected + " case", selected + " 사례 읽기"));
+  el("case-link").href = "cases/" + t("", "ko/") + selected + ".html";
+  text("handbook", t("Search the Wiki", "위키 검색"));
   el("handbook").href = "guide.html?lang=" + language + "#" + selected + t("", "-KO");
   text("monitor", t("Monitor all 12 tools ↗", "도구 12개 모니터링 ↗"));
   if (location.protocol === "https:" || location.protocol === "http:") {

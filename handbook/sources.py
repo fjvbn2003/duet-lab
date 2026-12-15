@@ -221,7 +221,9 @@ class Reader(HTMLParser):
         if "id" in a:
             require(a["id"] not in self.ids, "Duplicate anchor.")
             self.ids.add(a["id"])
-        if "href" in a:
+        if tag == "link":
+            require(a == {"rel":"canonical", "href":SITE + "guide.html"}, "Check the canonical guide URL.")
+        elif "href" in a:
             url = a["href"]
             self.links.add(url)
             if self.article:
@@ -255,6 +257,14 @@ class Reader(HTMLParser):
     def handle_data(self, text):
         if self.in_code:
             self.commands[self.article][-1] += text
+
+
+def preview_digest(page):
+    """Only style, navigation and the lead through the result figure appear in the image."""
+    _, start, rest = page.partition("<style>")
+    cover, end, _ = rest.partition("</figure>")
+    require(start and end and "<h1>" in cover, "Missing case preview.")
+    return hashlib.sha256((start + cover + end).encode()).hexdigest()
 
 
 def inline_hash(text):

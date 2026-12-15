@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
+<meta name="referrer" content="no-referrer">
+<title>CouchDB · Should a deleted invoice disappear from B? | Duet Lab</title>
+<meta name="description" content="Invoice on B after deletion on A. Native replicator Deleted · couchduet Kept.">
+<meta name="source-sha256" content="d358193bdeef9126c05c9ac8060c092c521966ab4faf276d5792c0ad4093a13b">
+<link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/couchduet.html">
+<link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/couchduet.html">
+<link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/couchduet.html">
+<link rel="alternate" hreflang="x-default" href="https://fjvbn2003.github.io/duet-lab/cases/couchduet.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Duet Lab">
+<meta property="og:title" content="CouchDB · Should a deleted invoice disappear from B? | Duet Lab">
+<meta property="og:description" content="Invoice on B after deletion on A. Native replicator Deleted · couchduet Kept.">
+<meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/couchduet.html">
+<meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/couchduet-en.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="CouchDB · Should a deleted invoice disappear from B? | Duet Lab · Invoice on B after deletion on A. Native replicator Deleted · couchduet Kept.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="preview-sha256" content="0c1c809c19b50dda559526915c3e3f974888b0ca15c961b92af5b8229d2ab903">
+<style>:root {
+  color-scheme: light;
+  --ink: #102644;
+  --blue: #154fc5;
+  --paper: #f3f7fc;
+  --line: #d7e1ee;
+  --dim: #445d78;
+  --mint: #78f1cb;
+  --gold: #ffbc89;
+  font:
+    17px/1.63 "Avenir Next",
+    "Segoe UI",
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    Arial,
+    sans-serif;
+  background: #fff;
+  color: var(--ink);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+p,
+h1,
+h2,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+a {
+  color: var(--blue);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.21em;
+}
+a:focus-visible {
+  outline: 3px solid #d14b00;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+.wrap {
+  width: min(1100px, calc(100% - 96px));
+  margin: auto;
+}
+main {
+  overflow-wrap: anywhere;
+}
+:lang(ko) {
+  word-break: keep-all;
+}
+.skip {
+  position: fixed;
+  top: 10px;
+  left: 20px;
+  transform: translateY(-160%);
+  background: white;
+  padding: 12px;
+  z-index: 2;
+}
+.skip:focus {
+  transform: none;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 80px;
+}
+nav a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  text-decoration: none;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+nav a:hover,
+.refs a:hover {
+  text-decoration: underline;
+}
+nav .brand {
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  margin-right: auto;
+  gap: 11px;
+}
+.language {
+  color: var(--blue);
+}
+code {
+  font:
+    0.94em/1.5 ui-monospace,
+    "SF Mono",
+    Consolas,
+    monospace;
+  color: #173c73;
+  background: var(--paper);
+  padding: 1px 0.2em;
+  border-radius: 4px;
+}
+.lead,
+.story,
+.groups {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 6%;
+  padding: 64px 0;
+  align-items: center;
+}
+.kicker {
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 1.08rem;
+  display: flex;
+  gap: 0.62em;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.kicker code {
+  background: none;
+  font-size: 0.91rem;
+  padding: 0;
+  color: var(--dim);
+}
+.kicker span {
+  color: #6383b0;
+}
+h1 {
+  max-width: 19ch;
+  font-size: clamp(2.25rem, 4.2vw, 3.58rem);
+  line-height: 1.15;
+  letter-spacing: -0.032em;
+  font-weight: 700;
+  text-wrap: balance;
+  margin: 18px 0 28px;
+}
+h1:lang(ko) {
+  max-width: 18ch;
+  font-size: clamp(2.15rem, 4.1vw, 3.26rem);
+  line-height: 1.22;
+  letter-spacing: -0.036em;
+}
+h2 {
+  font-size: 1.57rem;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.036em;
+  margin-bottom: 15px;
+  text-wrap: balance;
+}
+.actions,
+.refs {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.primary {
+  background: var(--blue);
+  color: white;
+  gap: 18px;
+  padding: 12px 20px;
+  text-decoration: none;
+  border-radius: 8px;
+}
+.primary:hover {
+  background: #0d3998;
+}
+.primary span,
+.group a span:last-child {
+  font-size: 1.32rem;
+  line-height: 1.15;
+}
+figure {
+  background: var(--ink);
+  color: white;
+  border-radius: 18px;
+  padding: 30px 32px;
+}
+figcaption {
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+}
+.pair {
+  margin: 25px 0 23px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+}
+.pair div {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 21px;
+  border-top: 2px solid var(--mint);
+  color: var(--mint);
+}
+.pair div + div {
+  color: var(--gold);
+  border-color: currentColor;
+}
+.pair dt {
+  color: #e0ecfd;
+  font-size: 0.91rem;
+  line-height: 1.4;
+}
+.pair dd {
+  font-size: clamp(1.64rem, 3.5vw, 2.72rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin-top: auto;
+  font-variant-numeric: tabular-nums;
+}
+.proof {
+  display: inline-block;
+  font-weight: 550;
+  color: #fff;
+  text-decoration-thickness: 1px;
+  line-height: 1.45;
+  padding: 7px 0;
+}
+.proof:focus-visible {
+  outline-color: var(--gold);
+}
+.story,
+.groups {
+  border-top: 1px solid var(--line);
+  align-items: start;
+  padding: 44px 0;
+}
+.story p,
+.choice p,
+.lead > div > p:not(.kicker) {
+  max-width: 68ch;
+}
+.story p,
+.choice p,
+.lead p:not(.kicker) {
+  color: #263f5c;
+}
+.stop {
+  border-left: 4px solid #ec8244;
+  padding: 0 0 0 24px;
+}
+.stop h2 {
+  color: #94390a;
+}
+.stop a,
+.choice > a {
+  display: inline-block;
+  font-weight: 600;
+  margin-top: 12px;
+  padding: 4px 0;
+}
+.story .note {
+  font-size: 0.9rem;
+  color: var(--dim);
+  margin-top: 17px;
+}
+.choice {
+  border-top: 1px solid var(--line);
+  padding: 40px 0;
+}
+.trade {
+  margin: 25px 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.trade div {
+  padding: 23px 28px;
+}
+.trade div + div {
+  border-left: 1px solid var(--line);
+}
+.trade dt {
+  font-weight: 700;
+  color: #194da7;
+}
+.trade dd {
+  margin-top: 5px;
+}
+.refs {
+  border-top: 1px solid var(--line);
+  padding: 26px 0;
+  gap: 8px 26px;
+}
+.refs a {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 600;
+}
+footer {
+  background: var(--paper);
+  padding: 34px 0;
+}
+footer p {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 0.97rem;
+  max-width: 77ch;
+}
+footer .refs {
+  border-top: none;
+  padding: 16px 0 0;
+}
+.groups {
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+}
+.group ul {
+  padding: 0;
+  list-style: none;
+}
+.group li {
+  border-top: 1px solid var(--line);
+}
+.group a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 20px;
+  text-decoration: none;
+  padding: 18px 0;
+}
+.group a strong {
+  grid-column: 1;
+  line-height: 1.4;
+  font-size: 1.14rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.group a span:first-child {
+  font-size: 0.91rem;
+  font-weight: 600;
+}
+.group a span:last-child {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.group a:hover strong {
+  color: var(--blue);
+  text-decoration: underline;
+}
+@media (max-width: 980px) {
+  .wrap {
+    width: calc(100% - 60px);
+  }
+  .lead,
+  .story {
+    gap: 4%;
+    grid-template-columns: 1fr 1fr;
+  }
+  .lead {
+    padding: 46px 0;
+  }
+  figure {
+    padding: 26px 24px;
+  }
+  .actions {
+    gap: 8px 16px;
+  }
+}
+@media (max-width: 780px) {
+  .wrap {
+    width: min(620px, calc(100% - 48px));
+  }
+  .lead,
+  .story,
+  .groups {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 36px 0;
+  }
+  h1 {
+    font-size: clamp(2.21rem, 7vw, 2.94rem);
+  }
+  h1:lang(ko) {
+    font-size: clamp(2.04rem, 6.7vw, 2.85rem);
+  }
+  .pair dd {
+    font-size: clamp(1.9rem, 7.9vw, 2.8rem);
+  }
+  .lead {
+    gap: 26px;
+  }
+  .choice {
+    padding: 32px 0;
+  }
+  .trade div {
+    padding: 18px 20px;
+  }
+  nav {
+    min-height: 68px;
+    gap: 22px;
+  }
+}
+@media (max-width: 540px) {
+  :root {
+    font-size: 16px;
+  }
+  .wrap {
+    width: calc(100% - 36px);
+  }
+  nav {
+    min-height: 63px;
+    gap: 14px;
+  }
+  nav a {
+    font-size: 0.89rem;
+  }
+  nav .brand {
+    gap: 7px;
+    font-size: 1.16rem;
+  }
+  nav svg {
+    width: 29px;
+    height: 27px;
+  }
+  .lead {
+    padding: 29px 0;
+  }
+  .kicker code {
+    font-size: 0.85rem;
+  }
+  h1 {
+    margin: 14px 0 22px;
+  }
+  h2 {
+    font-size: 1.4rem;
+  }
+  .actions {
+    gap: 4px 15px;
+    font-size: 0.94rem;
+  }
+  .primary {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  figure {
+    padding: 21px 19px;
+    border-radius: 13px;
+  }
+  .pair {
+    margin: 18px 0 14px;
+  }
+  .pair div {
+    padding-top: 14px;
+    gap: 8px;
+  }
+  .pair dt {
+    font-size: 0.88rem;
+  }
+  .stop {
+    padding-left: 16px;
+  }
+  .trade {
+    grid-template-columns: 1fr;
+  }
+  .trade div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .refs {
+    gap: 8px 17px;
+  }
+}
+@media (max-width: 350px) {
+  .wrap {
+    width: calc(100% - 28px);
+  }
+  nav {
+    gap: 9px;
+  }
+  nav a {
+    font-size: 0.85rem;
+  }
+  .primary {
+    padding: 9px 11px;
+  }
+  .actions {
+    gap: 5px 11px;
+  }
+  .pair dd {
+    font-size: 1.6rem;
+  }
+}
+@media print {
+  nav .library,
+  nav .language,
+  .actions,
+  .skip {
+    display: none;
+  }
+  :root {
+    font-size: 12pt;
+  }
+  .wrap {
+    width: 100%;
+  }
+  .lead,
+  .story,
+  .choice,
+  .groups {
+    padding: 20px 0;
+  }
+  figure,
+  .proof,
+  .pair div,
+  .pair div + div,
+  .pair dt {
+    color: black;
+    background: white;
+    border-color: #555;
+  }
+  figure {
+    border: 1px solid #555;
+    padding: 15px;
+  }
+  .lead,
+  .story section,
+  .trade,
+  .group li {
+    break-inside: avoid;
+  }
+  footer {
+    padding: 0;
+  }
+}
+
+/* Capture the first comparison for link previews without cutting into the next section. */
+html[data-preview] .lead {
+  min-height: 559px;
+  padding: 35px 0;
+}
+html[data-preview] .actions,
+html[data-preview] .proof,
+html[data-preview] nav a.language {
+  display: none;
+}
+html[data-preview] h1 {
+  margin-bottom: 0;
+  max-width: none;
+}
+html[data-preview] .pair {
+  margin-bottom: 7px;
+}
+html[data-preview] .lead > div > h1 + p {
+  margin-top: 18px;
+}
+html[data-preview] body {
+  background: #f4f8fd;
+}
+html[data-preview] nav .brand {
+  font-size: 1.65rem;
+}
+html[data-preview] nav .brand svg {
+  width: 47px;
+  height: 40px;
+}
+html[data-preview] nav a.library {
+  font-size: 1.22rem;
+  color: var(--dim);
+}
+html[data-preview] .kicker,
+html[data-preview] figcaption {
+  font-size: 1.35rem;
+}
+html[data-preview] .kicker code {
+  font-size: 1.12rem;
+}
+html[data-preview] .pair dt {
+  font-size: 1.14rem;
+}
+html[data-preview] .pair dd {
+  font-size: 3.02rem;
+}
+html[data-preview] figure {
+  padding: 40px 32px;
+}
+html[data-preview] .lead > div > h1 + p {
+  font-size: 1.18rem;
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav class="wrap" aria-label="Site navigation">
+<a class="brand" href="../index.html?lang=en"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a>
+<a class="library" href="index.html">12 cases</a>
+<a class="language" hreflang="ko" lang="ko" href="ko/couchduet.html">한국어</a>
+</nav></header>
+<main id="main" class="wrap">
+<div class="lead">
+<div>
+<p class="kicker">CouchDB<span aria-hidden="true"> / </span><code>couchduet</code></p>
+<h1>Should a deleted invoice disappear from B?</h1>
+<div class="actions"><a class="primary" href="../tools.html?tool=couchduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
+<a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
+</div>
+<figure><figcaption>Invoice on B after deletion on A</figcaption>
+<dl class="pair"><div><dt>Native replicator</dt><dd>Deleted</dd></div><div><dt>couchduet</dt><dd>Kept</dd></div></dl>
+<a class="proof" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.md#couchduet">Read the experiment<span aria-hidden="true"> ↗</span></a>
+</figure>
+</div>
+<div class="story">
+<section><h2>What happened</h2>
+<p>Follow a deletion and a conflicting edit in the CouchDB 3.5.3 experiment. Native replication sent the deletion and retained two live branches of the conflict. couchduet kept the document on B. A conflict blocked both writes in the proposed batch.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<section class="stop"><h2>When to stop</h2>
+<p>A matching document count can hide a different revision or attachment. Inspect the open revisions and attachment bytes. Resolve the intended deletion policy before approving another transfer.</p>
+<a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
+</div>
+<section class="choice">
+<h2>Which approach fits?</h2>
+<p>Use native replication to propagate ongoing edits and deletions. Consider couchduet for reviewed copies where B must retain its existing documents. Check retention obligations first.</p>
+<dl class="trade">
+<div><dt>CouchDB Replicator</dt><dd>CouchDB’s native replicator can run continuously or once, carry deletion revisions and preserve conflicting revision branches. It fits active databases that already have an application conflict policy.</dd></div>
+<div><dt>couchduet</dt><dd>Preview the live documents and attachments for a small, quiet database. Retain B-only documents. One detected conflict blocks unrelated writes in the reviewed batch before apply.</dd></div>
+</dl>
+<p><strong>Trade-off</strong> Scanning all leaves costs memory and bandwidth. A retained document keeps equality checks degraded. Security settings, design documents and full history require a separate process.</p>
+<a href="../compare.html?tool=couchduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
+</section>
+<div class="refs">
+<a href="https://github.com/fjvbn2003/couchduet/blob/main/README.md">Start locally</a>
+<a href="../guide.html?lang=en#couchduet">Searchable guide</a>
+<a href="https://github.com/fjvbn2003/couchduet/wiki">couchduet Wiki</a>
+<a href="https://github.com/fjvbn2003/couchduet/blob/main/CONTRIBUTING.md">Contribute</a>
+</div></main>
+<footer><div class="wrap">
+<strong>Two nodes, manual recovery</strong>
+<p>No automatic promotion. An operator verifies that the old writer is isolated, compares stored data against accepted requests and decides how to recover.</p>
+<div class="refs"><a href="../guide.html?lang=en#Pilot">Team pilot</a><a href="../guide.html?lang=en#Contributing">Improve these docs</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
+</div></footer>
+</body></html>

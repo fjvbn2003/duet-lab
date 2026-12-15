@@ -13,7 +13,7 @@ and the elapsed time. No account or install is needed to [open the demo](https:/
 
 [![Two local Valkey nodes during a partition. A serves v2 and B serves v1. Open the replay to switch engines and step through the experiment.](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/)
 
-**Looking for one tool?** [Choose a case](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Choose-a-tool) or search by name, for example `gitduet`. See [what a mirror deletes](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#gitduet) and when to stop an update. **Save offline** keeps all 12 cases in one bilingual file.
+**Looking for one tool?** [Browse 12 cases](https://fjvbn2003.github.io/duet-lab/cases/) or jump to [what a Git mirror deletes](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html). Open the [searchable guide](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en) and choose **Save offline** to keep all 12 cases in one bilingual file.
 
 ## Restore your first two orders
 
