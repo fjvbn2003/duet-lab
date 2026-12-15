@@ -90,6 +90,11 @@ A가 응답하지 않습니다. 마지막 주문이 B에 도착했을까요? A�
 | [ociduet](https://github.com/fjvbn2003/ociduet/blob/main/README.ko.md) | [OCI · 다이제스트로 멀티 플랫폼 이미지 복사](https://fjvbn2003.github.io/duet-lab/tools.html?tool=ociduet&lang=ko) | 태그 이동 시 기존 승인 만료 |
 | [gitduet](https://github.com/fjvbn2003/gitduet/blob/main/README.ko.md) | [Git · 베어 저장소의 브랜치 업데이트](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&lang=ko) | 태그 이동이나 브랜치 분기 시 중단 |
 
+**A에 접속할 수 없을 때 B는 믿을 수 있을까요?** [Git 실험](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&view=standby&lang=ko)과
+[도구별 검증 절차](docs/standby.ko.md)를 확인하세요. 다섯 도구는 별도 보관한 해시를
+기준으로 B만 검사하고, SQLite는 일회용 요청값과 스냅샷을 대조합니다.
+`checkpoint` 명령으로 여러 검증값을 모아 서명된 기록을 오프라인에서 확인할 수 있습니다.
+
 모든 도구에서 운영자가 복구를 결정합니다. 두 번째 복사본과 별도로
 시점별 백업을 보관하고 실제 업무 데이터의 누락 여부를 확인하세요.
 [가이드 검증 방법](docs/validation.md#field-guide)도 공개했습니다.

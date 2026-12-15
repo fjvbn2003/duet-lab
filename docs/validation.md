@@ -103,6 +103,12 @@ guest reboots. Inspect the generator in [catalog.py](../duet_lab/catalog.py)
 and the exact linked observations before relying on any result. A digest
 links inputs to a recording. Reproducing the trial provides stronger evidence.
 
+The [B-only exercise](standby.md) for transfer tools requires a successful
+audit and a deliberate refusal. Four service drills stopped A before the audit.
+Git detached the source path and removed the bundles from B. SQLite used an
+authenticated snapshot tied to a request from B and tested replay refusal.
+The CLI hash and observation time refer to each independent trial.
+
 To update an entry after reviewing a revised trial, run
 
 ```sh

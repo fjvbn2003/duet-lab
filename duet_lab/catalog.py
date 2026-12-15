@@ -35,6 +35,21 @@ def metrics(name, report, code=0):
     return validate_check(name, code, report)["metrics"]
 
 
+def require_audit(name, result, **counts):
+    if name != "gitduet":
+        require(result.get("source_stopped") is True)
+    row = result.get("audit_without_source")
+    require(isinstance(row, dict) and set(row) == {"schema", "tool", "verified", "metrics"})
+    require(type(row["schema"]) is int and row["schema"] == 1)
+    require(row["verified"] is True and row["tool"] == name)
+    require(row["metrics"] == counts)
+    require(all(type(n) is int and n >= 0 for n in row["metrics"].values()))
+
+
+def require_flags(row, *fields):
+    require(all(row.get(key) is True for key in fields))
+
+
 def summarize(name, trial, reboot=None):
     if name in LIVE:
         require(trial["engine"] == LIVE[name] and trial["tool"] == name and trial["verified"] is True)
@@ -56,22 +71,38 @@ def summarize(name, trial, reboot=None):
         return cut["elapsed_ms"], restored["elapsed_ms"], len(restarts)
     if name == "gitduet":
         m = metrics(name, trial["forward"])
-        require(
-            trial["retag_blocked_without_partial_creation"] is True
-            and trial["truncated_bundle_blocked"] is True
+        require_flags(
+            trial,
+            "retag_blocked_without_partial_creation",
+            "truncated_bundle_blocked",
+            "source_path_detached",
+            "standby_bundles_removed",
+            "history_repacked",
+            "missing_branch_rejected",
+            "stale_checkpoint_rejected",
+            "https_pull_verified",
         )
+        require_audit(name, trial, refs=m["source_refs"])
         return m["source_refs"], 1, 1
     if name == "sqliteduet":
         m = metrics(name, trial["check"])
-        require(
-            trial["existing_target_refused"] is True
-            and trial["truncated_image_refused"] is True
-            and trial["sha256_and_hmac_verified"] is True
-            and trial["trigger_count_matches"] is True
+        require(type(trial["schema"]) is int and trial["schema"] == 2 and trial["single_writer"] == "a")
+        require_flags(
+            trial,
+            "existing_target_refused",
+            "truncated_image_refused",
+            "sha256_and_hmac_verified",
+            "trigger_count_matches",
+            "metadata_checked",
+            "replayed_challenge_refused",
+            "missing_challenge_refused",
+            "wrong_version_refused",
+            "sidecar_path_refused",
         )
         require(trial["live_rows_at_stop"] >= trial["restored_prefix"])
         return trial["live_rows_at_stop"], trial["restored_prefix"], m["snapshot_bytes"]
     result = trial["result"]
+    require(trial["transport"] == "WireGuard")
     m = metrics(name, result["verified"])
     if name == "ociduet":
         require(
@@ -79,11 +110,31 @@ def summarize(name, trial, reboot=None):
             and result["unchanged_target_tag"] is True
             and result["reviewed_tag_moved_and_apply_refused"] is True
         )
-        require(m["blobs"] + m["manifests"] == result["independent_gets"])
+        require_audit(
+            name, result, blobs=m["blobs"], manifests=m["manifests"], total_bytes=m["total_bytes"]
+        )
+        require_flags(result, "verified_old_digest_after_tag_moved", "missing_release_rejected")
+        require(
+            m["blobs"] + m["manifests"]
+            == result["independent_gets"]
+            == result["archive_members_verified"]
+        )
+        require(re.fullmatch("[a-f0-9]{64}", result["archive_sha256"]))
+        require(result["archive_bytes"] > m["total_bytes"])
         return m["blobs"], m["manifests"], result["independent_gets"]
     require(result["stale_plan_no_writes"] is True)
     if name == "natsduet":
-        require(result["expected_sequence_enforced"] is True and result["preserved_existing_prefix"] is True)
+        require(
+            result["expected_sequence_enforced"] is True and result["preserved_existing_prefix"] is True
+        )
+        require_flags(
+            result,
+            "extra_message_rejected",
+            "standby_gap_rejected",
+            "preserved_repeated_headers",
+            "verified_empty_and_binary_payloads",
+        )
+        require_audit(name, result, messages=m["target_messages"])
         drift = metrics(name, result["divergent"], 1)
         require(drift["source_messages"] == drift["target_messages"])
         require("divergent_messages" in result["divergent"]["reasons"])
@@ -96,13 +147,26 @@ def summarize(name, trial, reboot=None):
     blocked = metrics(name, result["conflicted"], 1)
     require(result["unrelated_create_blocked"] is True)
     if name == "couchduet":
-        require(result["exact_original_and_advanced_revision"] is True)
+        require_flags(
+            result,
+            "exact_original_and_advanced_revision",
+            "retained_after_delete",
+            "changed_revision_rejected",
+            "new_tombstone_rejected",
+        )
+        # Pair checks count attachments and tombstones on both matching databases.
+        require(m["attachments"] % 2 == 0 and m["tombstones"] == 0)
+        require_audit(
+            name, result, documents=m["target_docs"], attachments=m["attachments"] // 2, tombstones=0
+        )
         return m["target_docs"], result["attachment_bytes_verified"], blocked["conflicts"]
     require(
         name == "s3duet"
         and result["conditional_put_rejected"] == 412
         and result["retained_deleted_source_object"] is True
     )
+    require_flags(result, "changed_metadata_rejected", "lost_empty_object_rejected")
+    require_audit(name, result, objects=m["target_objects"], bytes=m["source_bytes"])
     return m["target_objects"], m["source_bytes"], result["conditional_put_rejected"]
 
 
@@ -120,7 +184,8 @@ def read_trial(tool, commit):
         source = trial["source_sha256"]
         if tool in LIVE:
             require(
-                set(source) == ({"bin/" + tool, "sql/pgduet.sql"} if tool == "pgduet" else {"bin/" + tool})
+                set(source)
+                == ({"bin/" + tool, "sql/pgduet.sql"} if tool == "pgduet" else {"bin/" + tool})
             )
         else:
             require(trial["guests"] == 2)
@@ -129,7 +194,9 @@ def read_trial(tool, commit):
             if hashlib.sha256(fetch(base + path)).hexdigest() != expected:
                 raise LabError("Trial digest does not match the source at this revision.")
         reboot = (
-            parse_json(fetch(base + folder + "rolling-reboot.json").decode("utf-8")) if tool in LIVE else None
+            parse_json(fetch(base + folder + "rolling-reboot.json").decode("utf-8"))
+            if tool in LIVE
+            else None
         )
         values = summarize(tool, trial, reboot)
         return dict(

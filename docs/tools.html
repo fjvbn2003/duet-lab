@@ -303,11 +303,18 @@ h2#title {
   --shade: #e1a38c;
   --side: #f7c6ad;
 }
-figure.clear {
+figure.clear,
+figure.alone {
   --wire: var(--aqua);
   --surface: #dbfdf3;
   --shade: #72b2a4;
   --side: #bce9d9;
+}
+figure.alone .wire {
+  stroke: #c9d8e9;
+}
+figure.alone #source-icon {
+  opacity: 0.52;
 }
 figure.clear #cut,
 figure:not(.clear) #joined {
@@ -745,7 +752,7 @@ footer {
 <path id="joined" d="M114 87H215m-10-7 8 7-8 7"/>
 <path id="cut" d="M114 87H144m39 0H215M157 80l14 14m0-14-14 14"/>
 </g>
-<g transform="translate(1 32)" style="--top:#f0f6ff;--edge:#b5d2fb;--bottom:#84aae4"><use href="#stack"/></g>
+<g id="source-icon" transform="translate(1 32)" style="--top:#f0f6ff;--edge:#b5d2fb;--bottom:#84aae4"><use href="#stack"/></g>
 <g transform="translate(207 32)" style="--top:var(--surface);--edge:var(--side);--bottom:var(--shade)"><use href="#stack"/></g>
 <g text-anchor="middle"><text x="61" y="20" class="label">A</text><text x="267" y="20" class="label">B</text>
 <text x="61" y="65" class="val" id="left"></text><text x="267" y="65" class="val" id="right"></text></g>
@@ -753,7 +760,7 @@ footer {
 <figcaption id="caption"></figcaption></figure>
 </div>
 <div class="view">
-<div class="mode"><button type="button" id="risk"></button><button type="button" id="checked"></button></div>
+<div class="mode"><button type="button" id="risk"></button><button type="button" id="checked"></button><button type="button" id="alone" hidden></button></div>
 <div aria-live="polite" aria-atomic="true"><h3 id="finding"></h3><p id="lesson"></p></div>
 <dl class="stats"><div><dt id="key0"></dt><dd id="value0"></dd></div><div><dt id="key1"></dt><dd id="value1"></dd></div><div><dt id="key2"></dt><dd id="value2"></dd></div></dl>
 <p class="note"><a href="#" id="stamp"></a><span id="scope"></span></p>
@@ -768,7 +775,7 @@ footer {
 </article></div>
 </main>
 <footer><p id="policy"></p><div class="foot-links"><a id="manual" href="manual.html"></a><a id="monitor" href="https://github.com/fjvbn2003/duet-lab/tree/main/monitoring"></a><a id="license" href="https://github.com/fjvbn2003/duet-lab/blob/main/LICENSE">MIT-0</a></div></footer>
-<script type="application/json" id="trials">{"clickduet": {"commit": "515fd73fd154be779436ea6cbf1814235912263c", "facts": {"reboots": 2, "rejoined_ms": 8770, "split_ms": 5538}, "guests": 2, "observed_at": "2026-12-14T22:41:28+00:00", "source_sha256": "000a820feb9917b1d0bac318f963b732c36abee0d458d760847e32f41d27b552"}, "couchduet": {"commit": "dbac8bed69abf83b59f2256f312ffe0ff36c81a8", "facts": {"attachment_bytes": 8756, "conflicts": 2, "documents": 3}, "guests": 2, "observed_at": "2026-12-14T18:13:26+00:00", "source_sha256": "b797c3aa2e579ac32ea4c94b7fd4dc994f19673a8cea35bf22f52d1032afd091"}, "etcdduet": {"commit": "ef2328af507c244946c2a7af6ac20c369984c813", "facts": {"reboots": 2, "rejoined_ms": 8717, "split_ms": 4911}, "guests": 2, "observed_at": "2026-12-14T22:41:01+00:00", "source_sha256": "aa6cd9aeb11a0aa275ea403407642a8d4e69882a23786431b9a6e2f840230c8c"}, "gitduet": {"commit": "e17efbe8653b48768a137a7f26e98767ba3e8fee", "facts": {"refs": 3, "retag_blocks": 1, "truncation_blocks": 1}, "guests": 2, "observed_at": "2026-12-14T17:44:03+00:00", "source_sha256": "6bf830c8c523ce4708127bc1e363a1a8fe0233b64d3292967a8f71807e5a8a68"}, "mariaduet": {"commit": "f76f549b18dcba74a977cce5d5aad6b0f40f4c13", "facts": {"reboots": 2, "rejoined_ms": 9465, "split_ms": 5909}, "guests": 2, "observed_at": "2026-12-14T22:46:40+00:00", "source_sha256": "ee7deaa28468f94575229934aabe2aa456f83ca1eb0aa9ca9413d3aa7e74c152"}, "natsduet": {"commit": "9731ee204b030d5379339abb94bd563ae8902ac9", "facts": {"divergent_size": 4, "messages": 3, "pending": 0, "resume_at": 2}, "guests": 2, "observed_at": "2026-12-14T18:30:58+00:00", "source_sha256": "d5dc7582cdb91fce0e327497faa2ab20f7e1db801f43b882eef1dd4d70d2915b"}, "ociduet": {"commit": "d0d5b6b88bcc7cd693fb271017a3ecb796d87376", "facts": {"blobs": 3, "manifests": 3, "verified_gets": 6}, "guests": 2, "observed_at": "2026-12-14T18:04:39+00:00", "source_sha256": "ef0adda9b7a63d682e5448ae89469e17ae90e299e1cefc0f5d9141b5446e92eb"}, "pgduet": {"commit": "5969bf2e6c59a9977423f68dfb12b23d8b0b0e15", "facts": {"reboots": 2, "rejoined_ms": 5830, "split_ms": 5042}, "guests": 2, "observed_at": "2026-12-14T23:21:32+00:00", "source_sha256": "438bd781524e1e56d4de579c80004789c636ea86a7b430c99fc4c9f6b8d11101"}, "s3duet": {"commit": "f7e5a236bf7e0b11d40cf8fe2817a44311fa5e87", "facts": {"conditional_status": 412, "objects": 5, "payload_bytes": 1280016}, "guests": 2, "observed_at": "2026-12-14T18:21:21+00:00", "source_sha256": "a2a564674c723f025fe1ddaaf2a1baccc62d657b703a6f7f3e04ebb6b8533e61"}, "sqliteduet": {"commit": "ce2143c5b1a14b0b9ffb94924572d2343b4b7ddc", "facts": {"live_rows": 1774, "restored_rows": 1525, "snapshot_bytes": 6926336}, "guests": 2, "observed_at": "2026-12-14T17:31:48+00:00", "source_sha256": "57935984ea8e802607b0f3322f31802668fcb0c33097e452108fe658371622e1"}, "valkeyduet": {"commit": "f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156", "facts": {"reboots": 2, "rejoined_ms": 8839, "split_ms": 4605}, "guests": 2, "observed_at": "2026-12-14T22:40:43+00:00", "source_sha256": "051c1fc4aef3fa1bcc5bc1084b5cd9f201ba20814bda3c9e0d03367c27529b3c"}, "weedduet": {"commit": "b9876f633fddcd1a7b0cc14e8f398e790d3e7151", "facts": {"reboots": 2, "rejoined_ms": 7978, "split_ms": 5751}, "guests": 2, "observed_at": "2026-12-14T23:17:40+00:00", "source_sha256": "d84fd5fcb31e35adc749806ea5cba60e73f44f163b062d4e93ea60b7c9716c72"}}</script>
+<script type="application/json" id="trials">{"clickduet": {"commit": "515fd73fd154be779436ea6cbf1814235912263c", "facts": {"reboots": 2, "rejoined_ms": 8770, "split_ms": 5538}, "guests": 2, "observed_at": "2026-12-14T22:41:28+00:00", "source_sha256": "000a820feb9917b1d0bac318f963b732c36abee0d458d760847e32f41d27b552"}, "couchduet": {"commit": "b33fd5f2bc9b2b829efc7276f5a289188b028f0c", "facts": {"attachment_bytes": 8756, "conflicts": 2, "documents": 3}, "guests": 2, "observed_at": "2026-12-15T00:02:56+00:00", "source_sha256": "35ba09e7ec39fa3cb502dccf8d389219282568ea0db4f1a360ae1b4a029f7419"}, "etcdduet": {"commit": "ef2328af507c244946c2a7af6ac20c369984c813", "facts": {"reboots": 2, "rejoined_ms": 8717, "split_ms": 4911}, "guests": 2, "observed_at": "2026-12-14T22:41:01+00:00", "source_sha256": "aa6cd9aeb11a0aa275ea403407642a8d4e69882a23786431b9a6e2f840230c8c"}, "gitduet": {"commit": "5247cff7246a26669cee6971cb833bf88b209e91", "facts": {"refs": 3, "retag_blocks": 1, "truncation_blocks": 1}, "guests": 2, "observed_at": "2026-12-15T00:19:52+00:00", "source_sha256": "4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c"}, "mariaduet": {"commit": "f76f549b18dcba74a977cce5d5aad6b0f40f4c13", "facts": {"reboots": 2, "rejoined_ms": 9465, "split_ms": 5909}, "guests": 2, "observed_at": "2026-12-14T22:46:40+00:00", "source_sha256": "ee7deaa28468f94575229934aabe2aa456f83ca1eb0aa9ca9413d3aa7e74c152"}, "natsduet": {"commit": "53d3f9f8a3737f28a615affc967904334f2cee8f", "facts": {"divergent_size": 4, "messages": 3, "pending": 0, "resume_at": 2}, "guests": 2, "observed_at": "2026-12-15T00:05:00+00:00", "source_sha256": "1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f"}, "ociduet": {"commit": "cb787104d6e82e2e78c075c125495a297b40e58e", "facts": {"blobs": 3, "manifests": 3, "verified_gets": 6}, "guests": 2, "observed_at": "2026-12-15T00:14:56+00:00", "source_sha256": "38e390d30995b916f6566eadef6f325b0114f397f876c3f9a026e966cf6297df"}, "pgduet": {"commit": "5969bf2e6c59a9977423f68dfb12b23d8b0b0e15", "facts": {"reboots": 2, "rejoined_ms": 5830, "split_ms": 5042}, "guests": 2, "observed_at": "2026-12-14T23:21:32+00:00", "source_sha256": "438bd781524e1e56d4de579c80004789c636ea86a7b430c99fc4c9f6b8d11101"}, "s3duet": {"commit": "567a13789d389aba8803468b3c92c095ed2769a0", "facts": {"conditional_status": 412, "objects": 5, "payload_bytes": 1280016}, "guests": 2, "observed_at": "2026-12-14T23:59:17+00:00", "source_sha256": "02205519ee6598e3d0b6c2b7a6c4fab4b4003eef6fd1f4c6bb8e8a022f7c21d2"}, "sqliteduet": {"commit": "bd1063e3334ea434763bd210501bb4c87934dc4a", "facts": {"live_rows": 2007, "restored_rows": 1524, "snapshot_bytes": 6926336}, "guests": 2, "observed_at": "2026-12-14T23:52:24+00:00", "source_sha256": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361"}, "valkeyduet": {"commit": "f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156", "facts": {"reboots": 2, "rejoined_ms": 8839, "split_ms": 4605}, "guests": 2, "observed_at": "2026-12-14T22:40:43+00:00", "source_sha256": "051c1fc4aef3fa1bcc5bc1084b5cd9f201ba20814bda3c9e0d03367c27529b3c"}, "weedduet": {"commit": "b9876f633fddcd1a7b0cc14e8f398e790d3e7151", "facts": {"reboots": 2, "rejoined_ms": 7978, "split_ms": 5751}, "guests": 2, "observed_at": "2026-12-14T23:17:40+00:00", "source_sha256": "d84fd5fcb31e35adc749806ea5cba60e73f44f163b062d4e93ea60b7c9716c72"}}</script>
 <script>
 "use strict";
 const el = (id) => document.getElementById(id);
@@ -781,7 +788,7 @@ let language = params.get("lang") === "ko" ? "ko" : "en";
 let selected = Object.prototype.hasOwnProperty.call(records, params.get("tool"))
   ? params.get("tool")
   : "pgduet";
-let safe = params.get("view") === "verified";
+let mode = params.get("view");
 const t = (en, ko) => (language === "ko" ? ko : en);
 const say = (labels) => t(...labels);
 const svgNS = "http://www.w3.org/2000/svg";
@@ -997,6 +1004,56 @@ const projects = {
     ],
   ],
 };
+const standby = {
+  sqliteduet: [
+    "HMAC",
+    ["A fresh request matters", "매번 새 요청값을 확인하세요"],
+    [
+      "B verified the authenticated snapshot and metadata for its request. The drill refused an earlier request ID, a missing ID and a wrong schema version. Reconcile the {restored_rows} restored rows with the client log.",
+      "B가 이번 요청값으로 스냅샷의 인증값과 메타데이터를 확인했습니다. 이전 요청값, 요청값 누락, 잘못된 스키마 버전을 거부했습니다. 복원된 {restored_rows}행을 클라이언트 로그와 대조하세요.",
+    ],
+  ],
+  gitduet: [
+    "refs",
+    ["No source or bundle needed", "원본과 번들 없이 검사했습니다"],
+    [
+      "After removing the bundles and repacking B, all {refs} refs and their objects passed. The audit then rejected an older checkpoint and a copy with one branch missing. Verify LFS separately.",
+      "B에서 번들을 지우고 저장소를 재압축해도 참조 {refs}개와 객체가 일치했습니다. 이전 검증값과 브랜치 하나를 지운 사본은 거부했습니다. LFS는 따로 확인하세요.",
+    ],
+  ],
+  couchduet: [
+    "docs",
+    ["A deletion on B was visible", "B에서 삭제된 문서를 찾아냈습니다"],
+    [
+      "With A stopped, B matched all {documents} expected documents and their attachments. Changing a revision or adding a deletion marker failed the audit. Review each change before recovery.",
+      "A를 중지한 뒤 B에서 문서 {documents}건과 첨부 파일을 검증했습니다. 리비전이 달라지거나 삭제 표시가 생기면 검증에 실패했습니다. 복구 전 변경 내역을 검토하세요.",
+    ],
+  ],
+  natsduet: [
+    "seq",
+    ["An extra message also breaks the match", "메시지 한 건이 추가돼도 감지합니다"],
+    [
+      "B matched the reviewed {messages} messages while A was stopped. An extra message or a missing sequence failed the audit. Keep consumers paused and check delivery history before replay.",
+      "A를 중지한 뒤 B에서 검토한 메시지 {messages}건을 확인했습니다. 메시지 추가와 순번 누락을 모두 감지했습니다. 재생하기 전에 소비자를 멈추고 전달 이력을 확인하세요.",
+    ],
+  ],
+  s3duet: [
+    "keys",
+    ["An empty object still counts", "빈 객체도 복구 대상입니다"],
+    [
+      "B matched {objects} objects without A. A metadata edit and removal of a zero-byte key each broke the checkpoint. Keep the reviewed prefix and provider settings with the digest.",
+      "A 없이 B의 객체 {objects}개를 확인했습니다. 메타데이터 변경과 0바이트 키 삭제를 각각 감지했습니다. 검토한 접두사와 스토리지 설정을 해시와 함께 보관하세요.",
+    ],
+  ],
+  ociduet: [
+    "tar",
+    ["Recovery by digest", "다이제스트로 복원합니다"],
+    [
+      "With A stopped, B yielded an untagged OCI archive. All {verified_gets} objects matched the checked image. A missing release failed the audit. Verify the release signature before use.",
+      "A를 중지한 뒤 B에서 태그 없는 OCI 아카이브를 만들었습니다. 객체 {verified_gets}개가 모두 일치했고, 없는 릴리스는 검증을 통과하지 못했습니다. 사용 전 배포 서명을 확인하세요.",
+    ],
+  ],
+};
 const labels = {
   split_ms: ["Split sample · ms", "단절 관측 · ms"],
   rejoined_ms: ["Rejoined · ms", "재연결 관측 · ms"],
@@ -1056,12 +1113,15 @@ function options() {
 }
 function choose(key) {
   selected = key;
-  safe = false;
+  mode = "risk";
   el("evidence").open = false;
   draw();
 }
 function draw() {
   const [title, , engine, mission, riskHead, riskBody, okHead, okBody] = projects[selected];
+  if (mode !== "verified" && (mode !== "standby" || engine)) mode = "risk";
+  const safe = mode === "verified";
+  const alone = mode === "standby";
   const record = records[selected];
   const f = record.facts;
   const illustrated = {
@@ -1090,7 +1150,7 @@ function draw() {
       ["SHA-256", "SHA-256", "Digests matched", "다이제스트 일치"],
     ],
   };
-  const [a, b, en, ko] = (
+  const pair = (
     engine
       ? [
           ["v2", "v1", "Link interrupted", "네트워크 단절"],
@@ -1098,6 +1158,11 @@ function draw() {
         ]
       : illustrated[selected]
   )[Number(safe)];
+  const [a, b, en, ko] = alone
+    ? [selected === "sqliteduet" ? "file" : "—", standby[selected][0], "Checked on B", "B에서 검증"]
+    : pair;
+  const instructions =
+    "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("standby.md", "standby.ko.md") + "#" + selected;
   const repo = "https://github.com/fjvbn2003/" + selected;
   const guide = repo + "/blob/main/" + t("README.md", "README.ko.md");
   const replay =
@@ -1130,17 +1195,28 @@ function draw() {
   text("category", selected + "  /  " + (engine ? el("g0") : el("g1")).textContent);
   text("title", title);
   text("mission", say(mission));
-  text("primary", engine ? t("Replay drill →", "실험 재생 →") : t("Open guide →", "사용법 보기 →"));
-  el("primary").href = engine ? replay : guide;
+  text(
+    "primary",
+    engine
+      ? t("Replay drill →", "실험 재생 →")
+      : alone
+        ? t("Check B →", "B 검증 절차 →")
+        : t("Open guide →", "사용법 보기 →"),
+  );
+  el("primary").href = engine ? replay : alone ? instructions : guide;
   el("repo").href = repo;
+  el("diagram").classList.toggle("alone", alone);
   el("diagram").classList.toggle("clear", safe);
   text("left", a);
   text("right", b);
   text("caption", t(en, ko));
   el("map").setAttribute("aria-label", t("A shows " + a + ", B shows " + b, "A는 " + a + ", B는 " + b));
-  text("risk", engine ? t("During the split", "연결 단절") : t("Failure case", "문제 상황"));
-  text("checked", engine ? t("After reconnect", "재연결 후") : t("Verified case", "검증 성공"));
-  el("risk").setAttribute("aria-pressed", !safe);
+  text("risk", engine ? t("During the split", "연결 단절") : t("Failure", "문제 상황"));
+  text("checked", engine ? t("After reconnect", "재연결 후") : t("Verified", "검증 성공"));
+  text("alone", t("B only", "B만 검사"));
+  el("alone").hidden = Boolean(engine);
+  el("risk").setAttribute("aria-pressed", mode === "risk");
+  el("alone").setAttribute("aria-pressed", alone);
   el("checked").setAttribute("aria-pressed", safe);
   text(
     "finding",
@@ -1148,7 +1224,7 @@ function draw() {
       ? engine
         ? t("Both nodes returned v2", "두 노드 모두 v2를 반환했습니다")
         : say(okHead)
-      : say(riskHead),
+      : alone ? say(standby[selected][1]) : say(riskHead),
   );
   text(
     "lesson",
@@ -1159,7 +1235,7 @@ function draw() {
             "읽기 전용 검사가 정상으로 돌아오고 양쪽 값이 일치했습니다. 별도 실험에서는 B와 A를 차례로 재부팅했습니다. 각 재부팅 직후 기존 데이터를 읽고 지정한 쓰기 노드를 통해 새 값이 반영되는지 확인했습니다.",
           )
         : fill(okBody)
-      : fill(riskBody),
+      : alone ? fill(standby[selected][2]) : fill(riskBody),
   );
   const keys = Object.keys(labels).filter((k) => Object.prototype.hasOwnProperty.call(f, k));
   keys.forEach((k, i) => {
@@ -1176,7 +1252,7 @@ function draw() {
           "Offsets from trial start include polling. Reboots ran separately.",
           "관측 시점은 폴링을 포함한 실험 경과 시간입니다. 재부팅은 따로 시험했습니다.",
         )
-      : t("Recorded checks across both scenarios.", "두 시나리오에서 확인한 결과입니다."),
+      : t("Measurements across the trial.", "실험 과정에서 측정한 수치입니다."),
   );
   text("details", t("Evidence and tested revision", "실험 기록과 검증한 버전"));
   el("revision").href = repo + "/commit/" + record.commit;
@@ -1237,7 +1313,7 @@ function draw() {
   text("monitor", t("Monitor all 12 tools ↗", "도구 12개 모니터링 ↗"));
   if (location.protocol === "https:" || location.protocol === "http:") {
     const url = new URL(location.href);
-    url.search = new URLSearchParams({ tool: selected, lang: language, view: safe ? "verified" : "risk" });
+    url.search = new URLSearchParams({ tool: selected, lang: language, view: mode });
     history.replaceState(null, "", url);
   }
 }
@@ -1246,14 +1322,12 @@ el("language").onclick = () => {
   language = t("ko", "en");
   draw();
 };
-el("risk").onclick = () => {
-  safe = false;
-  draw();
-};
-el("checked").onclick = () => {
-  safe = true;
-  draw();
-};
+for (const [id, value] of [["risk", "risk"], ["checked", "verified"], ["alone", "standby"]]) {
+  el(id).onclick = () => {
+    mode = value;
+    draw();
+  };
+}
 el("copy").onclick = async () => {
   const command = el("code").textContent;
   try {

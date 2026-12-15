@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import collect, ledger, restore
+from . import checkpoint, collect, ledger, restore
 from .arena import Arena, LabError, preflight, run
 from .protocol import TOOLS
 from .report import ROOT, publish, read_recording, render, validate
@@ -78,9 +78,12 @@ def main():
     recovery.add_argument("--json", type=Path, metavar="FILE", help="new file for the evidence")
     recovery.add_argument("--report", type=Path, metavar="FILE", help="write a standalone restore replay")
     recovery.set_defaults(source_dir=None, replace=False)
+    checkpoint.options(sub)
     collect.options(sub)
     ledger.options(sub)
     args = parser.parse_args()
+    if args.action == "checkpoint":
+        return checkpoint.command(args, parser)
     if args.action in ("seal", "reconcile"):
         return ledger.command(args)
     if args.action == "collect":

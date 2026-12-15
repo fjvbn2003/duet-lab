@@ -92,6 +92,11 @@ to its source commit. Each of these six tools runs independently.
 | [ociduet](https://github.com/fjvbn2003/ociduet) | [OCI · Copy a multi-platform image by digest](https://fjvbn2003.github.io/duet-lab/tools.html?tool=ociduet) | A moved tag invalidates approval |
 | [gitduet](https://github.com/fjvbn2003/gitduet) | [Git · Advance a local bare standby](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet) | A moved tag or divergent branch blocks the update |
 
+**Can you check B when A is gone?** [Try the Git drill](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&view=standby)
+or [verify a reviewed recovery point](docs/standby.md). Five tools audit B
+against an independently stored hash. SQLite validates a challenged snapshot.
+Use the optional `checkpoint` command to collect and verify signed records offline.
+
 Recovery stays with the operator. Keep a separate historical backup
 and reconcile acknowledged writes. [Verify the guide against the recorded trials](docs/validation.md#field-guide).
 

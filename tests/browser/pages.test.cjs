@@ -149,6 +149,22 @@ for (const [lang, width] of layouts) {
       await page.click("#risk");
       const risk = await page.textContent("#lesson");
       await page.click("#checked");
+      const verified = await page.textContent("#lesson");
+      const hasStandby = Object.hasOwn(record.facts, "reboots") === false;
+      assert.equal(await page.locator("#alone").isVisible(), hasStandby);
+      if (hasStandby) {
+        await page.locator("#alone").press("Enter");
+        assert.equal(await page.getAttribute("#alone", "aria-pressed"), "true");
+        assert.equal(await page.getAttribute("#risk", "aria-pressed"), "false");
+        assert.equal(await page.getAttribute("#checked", "aria-pressed"), "false");
+        const lesson = await page.textContent("#lesson");
+        assert.notEqual(lesson, verified);
+        assert.ok(!lesson.includes("{") && !lesson.includes("NaN"));
+        assert.ok((await page.getAttribute("#primary", "href")).endsWith(
+          (lang === "ko" ? "/standby.ko.md#" : "/standby.md#") + tool,
+        ));
+        await audit(page);
+      }
       assert.notEqual(await page.textContent("#lesson"), risk);
       await checkWidth(page);
     }
