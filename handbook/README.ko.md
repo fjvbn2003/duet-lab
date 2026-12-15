@@ -4,12 +4,18 @@
 
 오프라인에서 읽으려면 제목 위의 **오프라인 저장** 또는 하단의 **안내서 저장**을 선택하세요. 저장한 HTML 파일을 열면 서버 없이도 두 백업을 바꿔 보고 언어 전환, 검색, 인쇄를 할 수 있습니다. ↗ 표시가 있는 링크는 인터넷 연결이 필요합니다. 이 파일에는 설명과 예시가 들어 있습니다. 도구를 실행하려면 [사전 릴리스](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1)를 따로 받아 검증하세요.
 
+`gitduet`으로 검색하고 첫 결과를 열어 보세요. [브랜치 삭제 사례](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#gitduet-KO)에서 각 방식이 무엇을 보존했는지, 언제 중단하고 어떤 대안을 고려할지 확인할 수 있습니다. 12개 사례와 공통 문서, 예시를 모두 한국어와 영어로 제공합니다.
+
+**어느 파일을 받을까요?** 서명한 `v0.1.0-rc.1` ZIP에는 브라우저 실습 여섯 개가 들어 있습니다. 검색 안내서는 그 뒤에 추가되어 이 버전에서는 따로 저장해야 합니다. 최신 `main`에서 빌드한 ZIP은 안내서와 실습을 서로 연결합니다. 전체 압축을 풀고 `duet-lab/docs/` 폴더를 그대로 둔 채 `START.html`을 여세요. 실습은 기록과 예시를 사용하며 실제 서비스에 접속하지 않습니다.
+
 ## PR로 수정 제안하기
 
 1. [포크](../BRANCHING.md)의 최신 `main`에서 작업용 브랜치를 만드세요. Wiki 저장소에 쓸 권한은 필요 없습니다.
 2. [Markdown 원본](../wiki/)에서 영어 페이지와 `-KO` 한국어 페이지를 같이 고칩니다. 새 페이지는 두 언어 모두 `Home.md`와 `_Sidebar.md`에 연결하고 이전·다음 링크를 확인하세요. 첫 줄의 이동 링크와 빈 줄 다음에 `##` 제목을 두고 `###` 소제목, 구분선 아래의 이동 링크 순으로 구성합니다.
 3. 코드 블록에는 `sh` 또는 `text`를 지정합니다. 두 언어의 셸 명령은 언어 옵션을 제외하고 동일해야 합니다. 링크에는 전체 HTTPS 주소를 사용합니다. 인증 정보, 실제 호스트 이름과 운영 기록은 넣지 마세요.
 4. `docs/guide.html`을 다시 만들어 원본과 함께 PR에 넣습니다. 브라우저 예시와 바꾼 명령을 격리된 환경의 합성 데이터로 시험하고 **실패했을 때** 보이는 결과까지 적어 주세요.
+
+도구별 Wiki는 [`handbook/projects/<도구명>.md`](projects/)에서 고치세요. [Git 사례](projects/gitduet.md)를 예로 삼아 `##` 질문, 재현 가능한 관찰 한 가지, 중단 조건, 대안과 근거 링크를 적습니다. 영어판과 한국어판 순서로 쓰고 사이에 구분선을 넣습니다. 두 언어판에서 해당 도구, 언어, 도입 실습으로 연결되는지 확인하세요. 실행 명령은 검증한 사용법 문서로 연결합니다.
 
 기본 검사는 Python 3.9 이상에서 패키지 설치 없이 동작합니다. 안내서를 다시 만들 때는 Python 3.12와 인터넷 연결이 필요합니다. 저장소 루트에서 POSIX 셸로 아래 명령을 실행하세요.
 
@@ -22,6 +28,7 @@ py="$envdir/guide/bin/python"
 "$py" -B -m handbook.build
 python3 -B -m handbook.sources
 python3 -B -m unittest discover -s tests -p test_wiki.py
+python3 -B -m unittest discover -s tests -p test_project_guides.py
 git diff --check
 ```
 
@@ -48,6 +55,12 @@ git diff --check
 
 ```sh
 python3 -B -m handbook.sources --compare ../duet-lab.wiki
+```
+
+도구별 Wiki도 비교하려면 `https://github.com/fjvbn2003/<도구명>.wiki.git`을 각자 `../project-wikis/<도구명>/`에 새로 복제하세요. 아래 명령은 도구별 `Home.md`와 검토된 파일을 읽어서 대조합니다. 웹 편집기가 빠뜨린 마지막 줄바꿈 한 개는 허용합니다. 차이가 있으면 공개 전에 양쪽 기록을 검토하세요. 다른 Wiki 페이지는 그대로 둡니다.
+
+```sh
+python3 -B -m handbook.sources --compare-projects ../project-wikis
 ```
 
 대조에 성공한 뒤 일반적인 빨리 감기 방식으로만 푸시합니다. 로그인하지 않은 상태로 공개 페이지와 언어 전환, 링크와 오프라인 다운로드를 다시 확인하세요. 외부 PR에는 게시 권한을 주지 마세요.

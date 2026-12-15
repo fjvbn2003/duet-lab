@@ -240,7 +240,10 @@ const engines={
  etcd:["etcd","etcdduet","etcd snapshot","etcd 스냅샷"]
 };
 const base="https://github.com/fjvbn2003/";
-const pages="https://fjvbn2003.github.io/duet-lab/";
+// The kit has sibling demos. A standalone restore report links to the public exercises.
+const inKit=location.protocol==="file:" && location.pathname.endsWith("/duet-lab/docs/recovery.html");
+const pages=inKit?new URL(".",location.href).href:"https://fjvbn2003.github.io/duet-lab/";
+const replay=pages+(inKit?"index.html":"");
 const params=new URLSearchParams(location.search);
 let index=Math.max(0,drills.findIndex(item=>item.engine===params.get("engine")));
 let checkpoint=params.get("after")==="4"?1:0;
@@ -300,7 +303,7 @@ function draw() {
  document.title=name+" · "+title+" · Duet Lab";
  set("subtitle",t("Four acknowledged writes. Two backups. Switch between the recorded restores.",
  "성공 응답을 받은 요청 네 건을 두 시점의 백업에서 확인해 보세요."));
- link("partition",t("Link failure","연결 단절"),pages+q+"&step=1");
+ link("partition",t("Link failure","연결 단절"),replay+q+"&step=1");
  link("catalog",t("12 tools","도구 12개"),pages+"tools.html?tool="+repo+"&lang="+lang);
  el("engines").setAttribute("aria-label",t("Engine","엔진"));
  [...el("engines").children].forEach((button,i)=>button.setAttribute("aria-pressed",i===index));
@@ -342,7 +345,7 @@ function draw() {
  link("ledger",t("Compare your own receipts ↗","직접 대조하기 ↗"),path+"reconciliation"+doc);
  link("manual",t("Practice the handover ↗","쓰기 전환 연습 ↗"),pages+"manual.html"+q);
  link("compare",t("Compare alternatives ↗","기존 방식과 비교 ↗"),pages+"compare.html?tool="+repo+"&lang="+lang);
- link("network",t("Replay the broken link ↗","연결 단절 실험 ↗"),pages+q+"&step=1");
+ link("network",t("Replay the broken link ↗","연결 단절 실험 ↗"),replay+q+"&step=1");
  link("tool",repo+" ↗",base+repo+(ko?"/blob/main/README.ko.md":""));
  set("limits",t("Recorded with synthetic data in Docker. Restore times include starting and removing the isolated containers. This test cannot guarantee a recovery time or authorize a promotion.",
  "Docker에서 합성 데이터를 사용한 실험입니다. 시간에는 격리 컨테이너 시작과 정리가 포함됩니다. 실제 복구 시간을 보장하거나 승격을 승인하는 검사가 아닙니다."));

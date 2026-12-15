@@ -4,12 +4,18 @@
 
 To read offline, open the guide and choose **Save offline** near the title or **Save this guide** at the bottom. Open the saved HTML file. Try both backups, change the language, search and print without a server. Links marked ↗ require a connection. The single file contains the instructions and example. Download and verify the [prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1) separately to run the tools.
 
+Search for `gitduet` and open the first result. The [branch deletion case](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#gitduet) explains what each copy kept, when to stop and which alternative fits. The 12 cases, central chapters and example are available in both languages.
+
+**Which download?** The signed `v0.1.0-rc.1` ZIP contains six browser exercises. The searchable Wiki came later. Save the guide separately for that version. The ZIP built from current `main` also links the guide to the exercises. Extract the full folder, keep `duet-lab/docs/` together and open `START.en.html`. The browser exercises use recordings and examples. They do not connect to your services.
+
 ## Correct a page in a pull request
 
 1. Create a short branch from the current `main` in your [fork](../BRANCHING.md). No access to the Wiki repository is required.
 2. Edit the [Markdown](../wiki/) in both languages. Keep the corresponding `-KO` page and English page together. For new pages, link both editions from `Home.md` and `_Sidebar.md` and check the previous and next links. Top-level pages use the first two lines for navigation and spacing, a `##` title, `###` sections and a footer below a horizontal rule.
 3. Write fenced examples using `sh` or `text`. Keep shell commands aligned across languages apart from the language flag. Use full HTTPS links. Never paste a credential, a real host name or production output.
 4. Regenerate `docs/guide.html` and include it with the Markdown in one PR. Test the browser example and any changed commands with synthetic inputs on a disposable system. Explain what someone should see when the exercise **fails**.
+
+For a tool's Wiki, edit [`handbook/projects/<tool>.md`](projects/) instead of adding a central chapter. Start from the [Git case](projects/gitduet.md). Keep a `##` question, one reproducible observation, a reason to stop, an alternative and links to the evidence. Put English before Korean, separated by a horizontal rule. Check that each edition opens the matching tool, language and pilot exercise. Put commands in the linked, tested instructions.
 
 The standard checks need Python 3.9 or later and no installation. To rebuild, use a fresh disposable environment with Python 3.12 and internet access. Run from the repository root in a POSIX shell.
 
@@ -22,6 +28,7 @@ py="$envdir/guide/bin/python"
 "$py" -B -m handbook.build
 python3 -B -m handbook.sources
 python3 -B -m unittest discover -s tests -p test_wiki.py
+python3 -B -m unittest discover -s tests -p test_project_guides.py
 git diff --check
 ```
 
@@ -48,6 +55,12 @@ A maintainer publishes reviewed pages to the separate [GitHub Wiki repository](h
 
 ```sh
 python3 -B -m handbook.sources --compare ../duet-lab.wiki
+```
+
+To check all tool Wikis, use fresh clones of `https://github.com/fjvbn2003/<tool>.wiki.git` under `../project-wikis/<tool>/`. The following read-only check compares each `Home.md` to its reviewed file. It accepts a missing final newline from the web editor. If a page differs, review the two histories before publishing. Leave any other Wiki pages intact.
+
+```sh
+python3 -B -m handbook.sources --compare-projects ../project-wikis
 ```
 
 Push a normal fast-forward update only after the comparison passes. Recheck the public pages, language switches, links and offline download as a signed-out visitor. Never give an untrusted PR credentials for publishing.

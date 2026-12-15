@@ -313,6 +313,9 @@ mark {
   background: #13805f;
 }
 .stamp a {
+  display: block;
+  line-height: 2rem;
+  width: fit-content;
   text-decoration: none;
 }
 #download {

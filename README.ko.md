@@ -13,6 +13,8 @@ Duet Lab은 두 노드에 장애가 났을 때 **성공 응답을 받은 요청 
 
 [![분리된 Valkey 노드에서 A는 v2, B는 v1을 반환하는 장면](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/?lang=ko)
 
+**특정 도구가 궁금하세요?** [도구별 사례](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Choose-a-tool-KO)에서 `gitduet`처럼 이름으로 검색해 보세요. [미러에서 사라지는 브랜치](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#gitduet-KO)와 업데이트를 멈춰야 할 조건을 볼 수 있습니다. **오프라인 저장**을 누르면 12개 사례의 한국어판과 영어판이 한 파일에 담깁니다.
+
 ## 한 번의 복원으로 시작하기
 
 **평가용으로 먼저 사용하세요.** 준비를 마친 뒤 10분 정도를 잡으세요. [Wiki](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)는 `main` 기준입니다. 배포본을 검증할 때는 [해당 버전의 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/release.ko.md)를 따르세요.

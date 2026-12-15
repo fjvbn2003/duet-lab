@@ -18,7 +18,7 @@ python3 -B examples/acknowledgements.py
 1. 작업별로 짧은 브랜치를 사용합니다. 먼저 실패를 재현하고 고친 뒤 같은 검사를 반복합니다. 기존 측정값은 손으로 바꾸지 마세요.
 2. 한 가지 변경만 담아 포크에서 `main`으로 PR을 엽니다. 초안도 좋습니다. 재현 명령, 이전과 이후 결과, 기존 데이터에 미칠 영향, 되돌리는 방법을 적습니다.
 3. 역할 변경이나 복구 로직에는 거부되는 경우와 재시도 사례를 포함합니다. 인증·저장 형식과 역할 변경은 다른 사람의 검토를 받으세요.
-4. Wiki 수정은 [문서 원본](https://github.com/fjvbn2003/duet-lab/tree/main/wiki)에서 해당 페이지와 다른 언어판을 함께 고칩니다. [안내서 생성 방법](https://github.com/fjvbn2003/duet-lab/blob/main/handbook/README.md)에 따라 `docs/guide.html`을 다시 만들어 같은 PR에 넣으세요. 작은 오타는 페이지와 수정 문구만 이슈에 남겨도 좋습니다.
+4. Wiki를 수정하려면 [공통 문서](https://github.com/fjvbn2003/duet-lab/tree/main/wiki)나 [도구별 사례](https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects)에서 두 언어판을 함께 고치세요. [안내서 생성 방법](https://github.com/fjvbn2003/duet-lab/blob/main/handbook/README.ko.md)에 따라 `docs/guide.html`을 다시 만들어 같은 PR에 넣으세요. 작은 오타는 페이지와 수정 문구만 이슈에 남겨도 좋습니다.
 
 처음 이용한 과정은 [도입 시험](https://github.com/fjvbn2003/duet-lab/wiki/Pilot-KO)의 마지막 단계를 참고해 **Try a restore** 양식(`tryout.yml`)으로 알려주세요. 사내 평가표는 공유하지 마세요.
 

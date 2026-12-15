@@ -20,6 +20,20 @@
     $("#download").hidden = false;
     $("#save").hidden = false;
   }
+  // A saved single guide keeps the public drill links. Inside the ZIP the
+  // recorded demos are siblings. Map only known demo pages, never arbitrary paths.
+  if (location.protocol === "file:" && location.pathname.endsWith("/duet-lab/docs/guide.html")) {
+    const root = "https://fjvbn2003.github.io/duet-lab/";
+    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html"];
+    for (const a of all('article a[target="_blank"]')) {
+      if (!a.href.startsWith(root)) continue;
+      const url = new URL(a.href);
+      const file = url.pathname.slice("/duet-lab/".length) || "index.html";
+      if (!demos.includes(file)) continue;
+      a.href = file + url.search + url.hash;
+      a.removeAttribute("target");
+    }
+  }
   // A deep link to an article always takes priority over the initial locale.
   const requested = new URLSearchParams(location.search).get("lang");
   const korean = requested === "ko" || (requested !== "en" && /^ko(?:-|$)/i.test(navigator.language));
@@ -66,7 +80,12 @@
       return;
     }
     let count = 0;
-    for (const { el, body } of sections) {
+    // Surface an exact tool name ahead of chapters which only mention it.
+    const exact = sections.find(
+      ({ el }) => el.lang === html.lang && el.dataset.source && el.id.replace(/-KO$/, "") === value,
+    );
+    const ordered = exact ? [exact, ...sections.filter((item) => item !== exact)] : sections;
+    for (const { el, body } of ordered) {
       if (el.lang !== html.lang) continue;
       const aliases = /^sha[ -]?256$/.test(value) ? ["sha256", "sha-256", "sha 256"] : [value];
       const hit = body.find((s) => aliases.some((term) => s.toLowerCase().includes(term)));
@@ -129,6 +148,7 @@
     $("#topic").textContent = active.dataset.group;
     $("#brand").href = "#" + home();
     $("#source").href =
+      article.dataset.source ||
       "https://github.com/fjvbn2003/duet-lab/wiki" + (article.id === home() ? "" : "/" + article.id);
     links.forEach((a) => {
       if (a.hash === "#" + article.id) a.setAttribute("aria-current", "page");

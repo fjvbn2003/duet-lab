@@ -3,6 +3,7 @@
 import argparse
 import base64
 import hashlib
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -43,6 +44,82 @@ def compare(pages, other):
     theirs = read(other)
     different = sorted(k for k in pages.keys() | theirs.keys() if pages.get(k) != theirs.get(k))
     require(not different, "Wiki differences in " + ", ".join(different))
+
+
+def projects():
+    """The source for each tool lives in its own GitHub Wiki as Home.md."""
+    return read(ROOT / "handbook/projects")
+
+
+def compare_projects(homes, folder):
+    require(folder.is_dir() and not folder.is_symlink(), "Expected a directory of Wiki clones.")
+    for name, text in homes.items():
+        # The GitHub editor sometimes omits the final newline. Ignore only that difference.
+        other = read(folder / name).get("Home")
+        require(other in (text, text.removesuffix("\n")), f"Wiki differences in {name}/Home.md.")
+
+
+OWNER = WIKI.removesuffix("/duet-lab/wiki")
+SITE = "https://fjvbn2003.github.io/duet-lab/"
+GUIDE_SECTION = re.compile(re.escape(SITE + "guide.html") + r"\?lang=(?:en|ko)#(" + SLUG + r")")
+TOOL_WIKI = re.compile(re.escape(OWNER) + r"/([a-z][a-z0-9]*duet)/wiki")
+
+
+def project_chapters(homes, pages):
+    """Split each bilingual home into two searchable articles. Keep links local by language."""
+    tools = set(json.loads((ROOT / "examples/fieldwork.json").read_bytes()))
+    require(tools == homes.keys(), "Match the recorded tools to the project Wikis.")
+    chapters = {}
+    for name, text in sorted(homes.items()):
+        error = f"Review handbook/projects/{name}.md."
+        require(
+            re.fullmatch("[a-z][a-z0-9]*duet", name)
+            and text.endswith("\n")
+            and not re.search(r"[\x00\r\u202a-\u202e\u2066-\u2069]|<[/!?A-Za-z]|\!\[|```", text),
+            error,
+        )
+        sections = text.split("\n\n---\n\n")
+        require(len(sections) == 2, error)
+        for section, lang, suffix in [(sections[0], "en", ""), (sections[1], "ko", "-KO")]:
+            title, _, body = section.partition("\n\n")
+            repo = OWNER + "/" + name
+            require(
+                re.fullmatch(r"## [^\n]+", title)
+                and body
+                and "\n## " not in body
+                and "](" + repo + "/wiki)" in pages["Choose-a-tool" + suffix],
+                error,
+            )
+            links = set(re.findall(r"\]\(([^)]+)\)", body))
+            required = {
+                repo + "/blob/main/README" + (".ko" if suffix else "") + ".md",
+                SITE + "tools.html?tool=" + name + "&lang=" + lang,
+                SITE + "compare.html?tool=" + name + "&lang=" + lang,
+                SITE + "guide.html?lang=" + lang + "#Pilot" + suffix,
+            }
+            require(required <= links, error)
+            for url in links:
+                link(url)
+                if url.startswith(WIKI + "/"):
+                    slug = url[len(WIKI) + 1 :]
+                    require(
+                        slug in pages.keys() - SPECIAL and slug.endswith("-KO") == bool(suffix),
+                        error,
+                    )
+            chapters[name + suffix] = title[3:], body
+    return chapters
+
+
+def local_target(url, suffix):
+    if url == WIKI:
+        return "#Home" + suffix
+    if url.startswith(WIKI + "/"):
+        return "#" + url[len(WIKI) + 1 :]
+    section = GUIDE_SECTION.fullmatch(url)
+    if section:
+        return "#" + section[1]
+    project = TOOL_WIKI.fullmatch(url)
+    return "#" + project[1] + suffix if project else url
 
 
 def identity(pages):
@@ -112,7 +189,8 @@ def validate(pages):
         other = slug[:-3] if slug.endswith("-KO") else slug + "-KO"
         require(WIKI + "/" + other + ")" in intro, f"Missing language switch on {slug}.")
         require(
-            commands(text) == commands(pages[other]), f"Reconcile the commands in {slug} and {other}."
+            commands(text) == commands(pages[other]),
+            f"Reconcile the commands in {slug} and {other}.",
         )
     return editions
 
@@ -122,7 +200,9 @@ class Reader(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = set()
+        self.article_links = {}
         self.commands = {}
+        self.project_sources = {}
         self.article = None
         self.in_code = False
         self.titles = []
@@ -144,6 +224,8 @@ class Reader(HTMLParser):
         if "href" in a:
             url = a["href"]
             self.links.add(url)
+            if self.article:
+                self.article_links[self.article].add(url)
             if not url.startswith("#") and not (
                 url == "guide.html" and a.get("download") == "Duet-Wiki.html"
             ):
@@ -155,6 +237,9 @@ class Reader(HTMLParser):
         if tag == "article":
             self.article = a["id"]
             self.commands[self.article] = []
+            self.article_links[self.article] = set()
+            if "data-source" in a:
+                self.project_sources[self.article] = a["data-source"]
         elif tag == "pre":
             self.in_code = True
             self.commands[self.article].append("")
@@ -183,9 +268,17 @@ def policy(js, css):
     )
 
 
-def check_render(pages, html):
+def check_render(pages, html, *, homes=None):
     validate(pages)
-    require(f'<meta name="wiki-sha256" content="{identity(pages)}">' in html, "Rebuild docs/guide.html.")
+    homes = projects() if homes is None else homes
+    extra = project_chapters(homes, pages)
+    require(
+        f'<meta name="projects-sha256" content="{identity(homes)}">' in html,
+        "Rebuild the tool guides.",
+    )
+    require(
+        f'<meta name="wiki-sha256" content="{identity(pages)}">' in html, "Rebuild docs/guide.html."
+    )
     reader = Reader()
     reader.feed(html)
     reader.close()
@@ -193,27 +286,39 @@ def check_render(pages, html):
     for tag, filename in [("script", "handbook.js"), ("style", "handbook.css")]:
         part = (ROOT / "handbook" / filename).read_text(encoding="utf-8")
         require(
-            re.findall(f"<{tag}>(.*?)</{tag}>", html, re.S) == [part], f"Rebuild the embedded {filename}."
+            re.findall(f"<{tag}>(.*?)</{tag}>", html, re.S) == [part],
+            f"Rebuild the embedded {filename}.",
         )
         code.append(part)
     require(reader.csp == [policy(*code)], "Check the guide's content security policy.")
-    chapters = pages.keys() - SPECIAL
+    chapters = {k: pages[k] for k in pages.keys() - SPECIAL}
+    chapters.update({name: body for name, (_, body) in extra.items()})
     require(
-        set(reader.commands) == chapters | {"Home", "Home-KO"}
+        reader.project_sources
+        == {slug: OWNER + "/" + slug.removesuffix("-KO") + "/wiki" for slug in extra},
+        "Check the original Wiki for each project.",
+    )
+    require(
+        set(reader.commands) == chapters.keys() | {"Home", "Home-KO"}
         and sorted(reader.titles) == sorted(reader.commands),
         "Expected one title per article.",
     )
     require(
-        all(url[1:] in reader.ids for url in reader.links if url.startswith("#")), "Broken local anchor."
+        all(url[1:] in reader.ids for url in reader.links if url.startswith("#")),
+        "Broken local anchor.",
     )
     for name in chapters:
         require(
-            reader.commands[name] == [body for _, body in BLOCK.findall(pages[name])],
+            reader.commands[name] == [body for _, body in BLOCK.findall(chapters[name])],
             f"Rebuild the examples in {name}.",
         )
-        for url in re.findall(r"\]\((https://[^)]+)\)", BLOCK.sub("", pages[name])):
-            target = "#" + url[len(WIKI) + 1 :] if url.startswith(WIKI + "/") else url
-            require(url == WIKI or target in reader.links, f"Missing destination from {name}.")
+        # The central Wiki includes GitHub navigation outside the chapter body.
+        body = chapters[name]
+        if name not in extra:
+            body = body.split("\n\n", 2)[2].rsplit("\n\n---\n\n", 1)[0]
+        for url in re.findall(r"\]\((https://[^)]+)\)", BLOCK.sub("", body)):
+            target = local_target(url, "-KO" if name.endswith("-KO") else "")
+            require(target in reader.article_links[name], f"Missing destination from {name}.")
 
 
 def main():
@@ -221,15 +326,26 @@ def main():
     parser.add_argument(
         "--compare", type=Path, metavar="WIKI_CHECKOUT", help="also compare a local Wiki clone"
     )
+    parser.add_argument(
+        "--compare-projects",
+        type=Path,
+        metavar="DIR",
+        help="read project Wiki clones in DIR/<tool>",
+    )
     args = parser.parse_args()
     try:
         source = read(ROOT / "wiki")
-        check_render(source, (ROOT / "docs/guide.html").read_text(encoding="utf-8"))
+        homes = projects()
+        check_render(source, (ROOT / "docs/guide.html").read_text(encoding="utf-8"), homes=homes)
+        if args.compare_projects:
+            compare_projects(homes, args.compare_projects)
         if args.compare:
             compare(source, args.compare)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(source) - 2} pages and the embedded commands. Wiki SHA-256 {identity(source)}")
+    print(f"Checked {len(source) - 2} pages, {len(homes)} project Wikis and the embedded commands.")
+    print("Wiki SHA-256", identity(source))
+    print("Cases SHA-256", identity(homes))
 
 
 if __name__ == "__main__":

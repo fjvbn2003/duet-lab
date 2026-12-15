@@ -49,10 +49,9 @@ def anchor(url, title):
 
 def link(match, suffix):
     href = unescape(match[1])
-    if href == wiki:
-        return f'<a href="#Home{suffix}">'
-    if href.startswith(wiki + "/"):
-        return '<a href="#' + e(href[len(wiki) + 1 :]) + '">'
+    target = sources.local_target(href, suffix)
+    if target.startswith("#"):
+        return f'<a href="{e(target)}">'
     sources.link(href)
     return '<a target="_blank" rel="noopener noreferrer" href="' + e(href) + '">'
 
@@ -131,8 +130,12 @@ def homepage(t, suffix, title):
 
 def build(pages):
     editions = sources.validate(pages)
+    homes = sources.projects()
+    extra = sources.project_chapters(homes, pages)
     headings = re.findall(r"^## (.*)$", pages["Home"], re.M)
     rev = sources.identity(pages)
+    cases = sources.identity(homes)
+    tools = sorted(homes)
     sections = []
     side = []
     for lang, entries in editions.items():
@@ -151,21 +154,28 @@ def build(pages):
             f'<article tabindex="-1" id="{H}" lang="{lang}" data-lang="{lang}" data-group="{group}">{homepage(t, suffix, t(*headings))}</article>'
         )
         menu = f'<a href="#{H}" class="overview">{icon("home")}{home_title}</a>'
+        entries = entries + [(name, name + suffix) for name in tools]
+        labels[tools[0]] = t("도구별 사례", "Tool cases")
         for j, (title, slug) in enumerate(entries):
             key = slug.removesuffix("-KO")
             if key in labels:
                 group = labels[key]
                 menu += f"<h2>{group}</h2>"
             menu += f'<a href="#{slug}">{e(title)}</a>'
-            page = pages[slug]
-            top = page.split("\n\n", 2)
-            text = top[2].rsplit("\n\n---\n\n", 1)[0]
+            original = ""
+            if slug in extra:
+                question, text = extra[slug]
+                title = key + " · " + question
+                original = f' data-source="{sources.OWNER}/{key}/wiki"'
+            else:
+                top = pages[slug].split("\n\n", 2)
+                text = top[2].rsplit("\n\n---\n\n", 1)[0]
             doc = render(text, lang).replace("<h3>", "<h2>").replace("</h3>", "</h2>")
             prev = entries[j - 1] if j else (home_title, H)
             following = entries[j + 1] if j + 1 < len(entries) else (home_title, H)
             step = f'<div class="pager"><a href="#{prev[1]}">{icon("prev")}{e(prev[0])}</a><a href="#{following[1]}">{e(following[0])}{icon("move")}</a></div>'
             sections.append(
-                f'<article tabindex="-1" id="{slug}" lang="{lang}" data-lang="{lang}" data-group="{group}"><h1 tabindex="-1">{e(title)}</h1>{doc}{step}</article>'
+                f'<article tabindex="-1" id="{slug}" lang="{lang}" data-lang="{lang}" data-group="{group}"{original}><h1 tabindex="-1">{e(title)}</h1>{doc}{step}</article>'
             )
         side.append(f'<div class="chapters" lang="{lang}" data-lang="{lang}">{menu}</div>')
     css = (here / "handbook.css").read_text(encoding="utf-8")
@@ -175,6 +185,7 @@ def build(pages):
 <html lang="ko"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="{policy}">
 <meta name="wiki-sha256" content="{rev}">
+<meta name="projects-sha256" content="{cases}">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duet Lab 운영 가이드</title><style>{css}</style></head>
@@ -203,6 +214,7 @@ def build(pages):
 <div class="stamp">
 <div>{alternate("문서 버전", "Guide version")}</div>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 {rev}">{alternate("문서 원본", "Source")} · {rev[:10]}</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 {cases}">{alternate("도구별 사례", "Tool cases")} · {cases[:10]}</a>
 </div>
 </aside>
 <main id="read">
@@ -214,7 +226,7 @@ def build(pages):
 <script>{js}</script></body></html>
 '''
 
-    sources.check_render(pages, page)
+    sources.check_render(pages, page, homes=homes)
     return page
 
 

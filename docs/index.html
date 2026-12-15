@@ -251,6 +251,9 @@ const engines = {
     "A confirmed a PUT. A serializable read from the learner still returned v1. The learner cannot confirm a linearizable read.",
     "A는 PUT을 처리했습니다. 학습자에서 직렬화 가능 읽기를 실행하면 여전히 v1이 나옵니다. 학습자는 선형화 가능한 읽기를 보장할 수 없습니다."]
 };
+// A standalone report can be saved anywhere. Use adjacent demos only in the extracted kit.
+const inKit = location.protocol === "file:" && location.pathname.endsWith("/duet-lab/docs/index.html");
+const pages = inKit ? new URL(".", location.href).href : "https://fjvbn2003.github.io/duet-lab/";
 const selected = new URLSearchParams(location.search);
 let ko = location.hash === "#ko" || selected.get("lang") === "ko";
 let index = Math.max(0, data.runs.findIndex(run => run.engine === selected.get("engine")));
@@ -304,7 +307,7 @@ function draw() {
   p.lang = ko ? "ko" : "en";
   set("language", t("한국어", "English"));
   set("catalog", t("12 tools", "도구 12개"));
-  byId("catalog").href = "https://fjvbn2003.github.io/duet-lab/tools.html?tool=" + sample.tool + "&lang=" + p.lang;
+  byId("catalog").href = pages + "tools.html?tool=" + sample.tool + "&lang=" + p.lang;
   byId("language").lang = ko ? "en" : "ko";
   set("headline", t("One write, two reads", "한 번 쓰고, 양쪽에서 읽기"));
   set("subtitle", t("A recorded network partition on two local Docker nodes.", "로컬 Docker 노드 두 대의 네트워크 단절 실험 기록입니다."));
@@ -356,15 +359,15 @@ function draw() {
   set("try", t("Run this drill", "직접 실험하기") + " ↗");
   byId("try").href = base + "duet-lab" + localized + (ko ? "#직접-장애-실험하기" : "#run-your-own-drill");
   set("restore-link", t("Compare two restores", "백업 두 개 비교") + " ↗");
-  byId("restore-link").href = "https://fjvbn2003.github.io/duet-lab/recovery.html?engine=" + run.engine + "&lang=" + p.lang;
+  byId("restore-link").href = pages + "recovery.html?engine=" + run.engine + "&lang=" + p.lang;
   set("manual", t("Practice the handover", "쓰기 전환 연습") + " ↗");
-  byId("manual").href = "https://fjvbn2003.github.io/duet-lab/manual.html?engine=" + run.engine + "&lang=" + p.lang;
+  byId("manual").href = pages + "manual.html?engine=" + run.engine + "&lang=" + p.lang;
   set("compare", t("Compare alternatives", "기존 방식과 비교") + " ↗");
-  byId("compare").href = "https://fjvbn2003.github.io/duet-lab/compare.html?tool=" + sample.tool + "&lang=" + p.lang;
+  byId("compare").href = pages + "compare.html?tool=" + sample.tool + "&lang=" + p.lang;
   set("engine-link", sample.tool + " ↗");
   byId("engine-link").href = base + sample.tool + localized;
   set("handbook", t("Search the Wiki", "위키 검색") + " ↗");
-  byId("handbook").href = "https://fjvbn2003.github.io/duet-lab/guide.html?lang=" + p.lang;
+  byId("handbook").href = pages + "guide.html?lang=" + p.lang;
   set("guide", t("Contribute", "기여 안내") + " ↗");
   byId("guide").href = base + "duet-lab/blob/main/CONTRIBUTING" + (ko ? ".ko" : "") + ".md";
   if (location.protocol === "https:" || location.protocol === "http:") {

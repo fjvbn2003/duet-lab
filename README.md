@@ -13,6 +13,8 @@ and the elapsed time. No account or install is needed to [open the demo](https:/
 
 [![Two local Valkey nodes during a partition. A serves v2 and B serves v1. Open the replay to switch engines and step through the experiment.](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/)
 
+**Looking for one tool?** [Choose a case](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Choose-a-tool) or search by name, for example `gitduet`. See [what a mirror deletes](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#gitduet) and when to stop an update. **Save offline** keeps all 12 cases in one bilingual file.
+
 ## Restore your first two orders
 
 **For evaluation.** Allow ten minutes after setup. The [Wiki](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) follows `main`. For the exact files shipped in the prerelease use [its verification guide](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/release.md).
