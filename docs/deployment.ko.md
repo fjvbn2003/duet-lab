@@ -1,0 +1,77 @@
+# Duet 도구 설치와 롤백
+
+[English](deployment.md) · [오프라인 묶음 만들기](bundle.ko.md) · [도구 선택](compare.ko.md) · [쓰기 전환 훈련](manual.ko.md)
+
+`deploy`는 이 계정이 사용할 **클라이언트 파일**을 선택합니다. 서비스, 데이터, 테이블, 복제 설정, 라우팅과 실행 중인 작업은 그대로 둡니다. 서비스 노드는 A와 B 두 대로 유지합니다. 상태가 불확실하면 배포를 멈추세요. 복구는 이전 쓰기 서버를 격리하고 누락·중복·결과 미확인 요청을 대조한 뒤 운영자가 결정합니다.
+
+## 처음 내려받았다면
+
+1. [릴리스](https://github.com/fjvbn2003/duet-lab/releases)에서 `Duet-offline.zip`을 선택합니다. GitHub가 생성한 소스 압축 파일에는 다른 저장소 12개와 `duet-tools.tar`가 없습니다. [검증 절차](release.ko.md)를 따라 출처와 해시를 확인한 뒤 새 디렉터리에 푸세요.
+2. `Duet/START.html`을 열면 브라우저만으로 여섯 화면을 볼 수 있습니다. 서버에 연결하지 않습니다.
+3. Linux 또는 macOS에서 `Duet` 폴더를 열고 아래 명령을 실행하세요. 첫 실습은 Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상만 사용합니다. 관리자 권한, pip, 컨테이너와 인터넷이 필요 없습니다.
+
+```sh
+cd duet-lab
+python3 -B duet-lab doctor --lang ko
+python3 -B duet-lab demo --lang ko
+```
+
+임시 DB에 주문 42를 넣고 실제 `sqliteduet`으로 백업합니다. 주문 43을 추가한 뒤 첫 백업을 복원하면 42만 나옵니다. 새 요청에 이전 백업을 제출하면 거부됩니다. 다시 백업하고 복원하면 42와 43이 모두 나옵니다. 정상 종료 시 임시 키와 DB를 삭제합니다. 이 실습은 한 호스트에서 작동하며 VM 간 전송을 시험하지 않습니다.
+
+Git으로 Duet Lab만 받은 경우 `python3 -B duet-lab demo --fetch --lang ko`로 시험한 커밋의 SQLite 클라이언트 한 개를 받아 해시를 검증한 뒤 실행할 수 있습니다. `demo`와 `doctor`는 기본적으로 Duet Lab 폴더 바로 바깥의 `duet-tools.tar`를 읽습니다. 위치가 다르면 `--archive 경로`를 추가하세요.
+
+## 실제 도구를 사용하기 전
+
+`python3 -B duet-lab doctor --tool pgduet --lang ko`처럼 도구별로 검사하세요. 전체 묶음의 내용과 기본 로컬 준비 사항을 확인합니다. 서버에 접속하거나 외부 프로그램을 실행하지 않습니다. 별도 클라이언트의 버전, 인증, 포트, 디스크 여유와 백업 복원 가능성은 직접 확인하세요.
+
+| 대상 | 별도로 준비할 항목 |
+|---|---|
+| pgduet | Bash, psql, PostgreSQL 16 이상 두 대와 논리 복제 설정. `--copy-schema`에는 pg_dump도 필요 |
+| mariaduet, valkeyduet, clickduet, weedduet, etcdduet | 로컬 기동 시 Docker 또는 Podman, 검토한 서비스 이미지와 비공개 연결. etcdduet 인증서 발급 시 openssl |
+| gitduet | Git 2.39 이상과 두 저장소의 접근 권한 |
+| sqliteduet | SQLite가 포함된 Python, 기록할 수 있는 별도 경로와 사본 용량 |
+| couchduet, natsduet, s3duet, ociduet | 해당 서비스 두 곳, 인증 정보, TLS 신뢰 설정과 도구별 권한 |
+
+## 선택을 변경하기 전 확인
+
+아래 명령은 `Duet/duet-lab`에서 실행합니다. 이 릴리스와 별도로 검토한 `duet-tools.tar`의 SHA-256을 `APPROVED_SHA256`에 넣으세요. `examples/duet-tools.sha256`은 비교용입니다. 받은 파일만으로 신뢰 여부를 결정하지 마세요.
+
+```sh
+root="$HOME/duet-clients"
+pin="${APPROVED_SHA256:?approved tar digest required}"
+python3 -B duet-lab deploy stage --root "$root" ../duet-tools.tar --expect-sha256 "$pin"
+python3 -B duet-lab deploy status --root "$root" --json
+python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin"
+```
+
+기존에 없던 경로를 지정하세요. `stage`는 이 버전의 파일 목록·해시·권한과 정규 tar 형식을 검증합니다. 처음 상태는 `none`이며 같은 파일을 다시 준비해도 기존 버전을 덮어쓰지 않습니다. [일부 도구만 만든 묶음](bundle.ko.md)이라면 준비할 때도 동일한 `--tool` 목록과 해당 해시를 사용합니다. `switch`는 기본적으로 계획만 출력합니다.
+
+## 한 번에 한 호스트씩 적용
+
+```sh
+python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin" --apply
+tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin") || exit 1
+"$tools/bin/pgduet" --version
+```
+
+`path`는 승인한 해시가 현재 선택과 같고 파일이 다시 검증된 경우에만 절대 경로를 출력합니다. 작업마다 한 번만 구해 두세요. 다른 작업자가 버전을 바꿔도 이미 받은 경로는 같은 실행 파일과 SQL을 가리킵니다. `PATH`와 시스템 파일은 수정하지 않습니다. Windows 기본 셸, 공유 파일시스템과 다중 사용자 설치는 시험 범위 밖입니다.
+
+업데이트할 때 새 릴리스의 Lab으로 새 묶음을 먼저 준비하세요. `--from`에 기록해 둔 이전 해시를 넣고 `--to`에 새 해시를 넣어 계획과 변경 사항을 확인한 뒤에만 `--apply`를 붙입니다. 두 곳 모두에서 도구를 쓴다면 B에서 먼저 검사합니다. 역할과 데이터, 복제 상태가 예상과 같을 때 A로 진행하세요. 두 호스트의 선택 변경은 독립적입니다.
+
+## 되돌리기와 중단 후 점검
+
+```sh
+old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old"
+python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old" --apply
+python3 -B duet-lab deploy status --root "$root" --json
+```
+
+- 도구가 선택에서 빠지면 적용이 거부됩니다. 목록과 영향을 검토한 뒤 `--allow-remove`를 명시하세요. `--to none`도 같은 규칙을 따릅니다. 버전 파일을 삭제하지 않습니다.
+- 통신이나 명령이 끊기면 `status`로 확인하고, 예상한 해시와 `path`를 다시 대조하세요. 오류를 받았어도 선택이 이미 바뀌었을 수 있습니다. 이전 `--from`으로 재시도하지 마세요.
+- 소유자 전용 로컬 디렉터리에서만 사용하세요. 상위 경로와 같은 계정의 다른 프로세스를 신뢰할 수 있어야 합니다. `flock`으로 Duet 작업을 조율하고 `ACTIVE` 파일 하나를 교체합니다. `status`는 자체 일치 여부만 확인하므로 승인 기록은 별도 보관합니다.
+- 변조·링크·권한 변경 또는 중단된 첫 설치가 확인되면 파일을 덮어쓰지 마세요. 증거를 보존하고 신뢰하는 원본에서 새 루트로 다시 준비하세요. 이전 묶음과 해당 Lab 소스를 함께 보관합니다. 실행 파일을 되돌려도 이전에 수행한 DB 변경은 남습니다.
+
+## 두 VM에서 확인한 범위
+
+Rocky Linux 9.8과 rootless Podman 5.8.2에서 Valkey 한 쌍을 사용했습니다. 네트워크를 차단한 설치 프로세스로 Valkey 전용 묶음에서 전체 묶음으로 바꾸고, 다시 전용 묶음으로 돌린 뒤 전체를 재선택했습니다. 전환 전후 프로세스 시작 시각과 역할이 같았고 B의 쓰기는 거부됐습니다. 복제 연결 단절을 감지한 동안 배포를 멈췄습니다. 연결 복구 뒤 네 번의 확인된 쓰기를 A와 B에서 읽었습니다. 두 묶음의 Valkey 실행 파일은 같습니다. 서버 버전 업그레이드와 가용성 보장은 이 시험 범위 밖입니다.

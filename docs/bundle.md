@@ -59,3 +59,5 @@ Choose the same explicit tools at build, verify and unpack time. These sets have
 ```
 
 For an upgrade, unpack into another directory. Rehearse each command on disposable data, review compatibility with peers and keep the earlier verified directory and its trusted checkout. To roll back the client, stop using the new path and reverify the old one with its original digest. Switching executables does not undo database migrations, restore missing data or change node ownership.
+
+Use [deploy](deployment.md) to stage, preview and switch between retained versions.

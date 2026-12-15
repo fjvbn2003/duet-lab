@@ -11,6 +11,22 @@
 
 [![분리된 Valkey 노드에서 A는 v2, B는 v1을 반환하는 장면](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/?lang=ko)
 
+## 한 번의 복원으로 시작하기
+
+[릴리스 목록](https://github.com/fjvbn2003/duet-lab/releases)에서 `Duet-offline.zip`을
+[검증하고](docs/release.ko.md) 풀어 `Duet/START.html`을 열어 보세요.
+Linux·macOS에서 Python 3.9 이상과 SQLite 3.31 이상이 있다면
+`Duet/duet-lab`에서 서버 없이 주문 두 건을 직접 복원할 수 있습니다.
+
+```sh
+python3 -B duet-lab doctor --lang ko
+python3 -B duet-lab demo --lang ko
+```
+
+첫 백업은 검사에 통과해도 주문 43을 담고 있지 않습니다. 다시 백업하면 두 건 모두 복원됩니다.
+Git으로 이 저장소만 받았다면 `python3 -B duet-lab demo --fetch --lang ko`로 시작하세요.
+[도구별 준비 사항과 설치·롤백](docs/deployment.ko.md)을 확인하세요.
+
 ## 내장 기능만으로 충분할까요?
 
 [조건별 비교 화면](https://fjvbn2003.github.io/duet-lab/compare.html?lang=ko)과

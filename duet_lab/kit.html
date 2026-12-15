@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="@lang@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Duet Lab · @edition@</title>
+<style>
+:root {color-scheme:light;--ink:#132947;--muted:#425875;--blue:#144dd0;--rule:#ccdaee}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fd;font:16px/1.62 system-ui,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+:lang(en){word-break:normal}
+header{background:white;border-bottom:1px solid var(--rule)}
+nav,main,footer{width:min(1160px,91%);margin:auto}
+nav,.logo,.proofhead,.labelfield,.row,footer,.toc,.end{display:flex;align-items:center}
+nav,.proofhead,footer,.labelfield,.toc{justify-content:space-between}
+nav{min-height:70px;gap:15px;padding:11px 0}
+.logo{font-weight:800;letter-spacing:-.6px;gap:11px;font-size:21px;line-height:1.2}
+.logo svg{width:33px;flex:none}
+.logo small{font-size:13px;letter-spacing:.015em;border-left:1px solid var(--rule);padding-left:14px;font-weight:600;color:var(--muted)}
+a{color:var(--blue);font-weight:650;text-decoration:none;text-underline-offset:.18em}
+a:focus-visible{outline:3px solid #d77917;outline-offset:4px;border-radius:3px}
+a:hover{text-decoration:underline}
+nav a{font-size:15px;display:inline-flex;align-items:center;min-height:44px}
+.hero{display:grid;grid-template-columns:1.06fr 1fr;gap:4%;align-items:center;padding:57px 0 53px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(36px,4vw,58px);font-weight:800;line-height:1.14;letter-spacing:-.053em;text-wrap:balance;margin:14px 0 19px}
+p{color:var(--muted)}
+.hero p{font-size:18px;max-width:47ch;text-wrap:pretty}
+small,.kicker,figcaption,code,.num{font-weight:650;font-size:14px}
+.kicker{color:#1a4bbc;letter-spacing:.04em}
+.button{display:inline-flex;gap:21px;align-items:center;padding:13px 21px;color:white;background:var(--blue);border-radius:8px;margin-top:24px;min-height:50px;box-shadow:0 4px 10px #133f8915}
+.button:hover{background:#0f42b6}
+figure{border-radius:20px;padding:28px 32px;background:#112949;color:#fff;box-shadow:0 8px 20px #1a385b13}
+.proofhead{border-bottom:1px solid #496788;gap:15px;padding:0 0 15px}
+figcaption{font-size:16px}
+.proofhead span,figure small{font-size:13px;font-weight:550;color:#bcd8fb}
+.labelfield{gap:15px;font-size:16px;font-weight:600;margin:13px 0 6px}
+.labelfield b{font:680 22px/1.4 ui-monospace,monospace;letter-spacing:-.035em;color:#e3f0ff;white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.cells span{background:#80b4ff;height:33px;border-radius:4px;display:block}
+.cells span.gap{border:1px solid #ffc185;background:repeating-linear-gradient(135deg,#4b4144 0 5px,#c28e66 5px 7px)}
+.cells.final span{background:#41dac3}
+figure small{display:block;line-height:1.4;margin-top:16px}
+h2{font-size:25px;line-height:1.32;letter-spacing:-.035em}
+section{padding-bottom:44px}
+.exercises{display:grid;grid-template-columns:1fr 1fr;gap:0 4%}
+.exercise{display:grid;align-items:center;grid-template-columns:32px 1fr 24px;gap:12px;min-height:103px;border-bottom:1px solid var(--rule);padding:14px 5px 14px 0;color:var(--ink)}
+.exercise:hover{color:var(--blue);text-decoration:none}
+.exercise:hover b{text-decoration:underline}
+.exercise b{font-size:17px;line-height:1.5}
+.exercise p{font-size:14px;font-weight:480;line-height:1.5;margin-top:5px}
+.num,.arr{color:var(--blue);font-family:ui-monospace,monospace;font-size:16px}
+.arr{font-size:21px;text-align:right}
+.toc{margin:0 0 14px;gap:18px;flex-wrap:wrap}
+.toc p{font-size:15px}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--rule);background:white;text-align:left;border-radius:14px;overflow:hidden}
+th,td{font-size:15px;line-height:1.5;text-align:left;padding:14px 19px}
+thead th{background:#e6efff;color:#194179;font-size:14px}
+tbody :is(th,td){border-top:1px solid #dde6f3}
+tbody :is(th,td) small{display:none}
+tbody th{width:18%}
+tbody td:nth-child(2){width:27%;color:var(--muted)}
+tbody td:nth-child(3){width:25%}
+.option{display:block;margin-bottom:4px;color:#213c67;font-size:14px}
+tbody td:last-child{color:#65401f}
+tbody tr:hover{background:#f9fbff}
+tbody th span{display:block;font:500 13px/1.5 ui-monospace,monospace;color:var(--muted)}
+.end{padding:23px 25px;gap:25px;align-items:start;background:#e8f0fc;border-radius:14px;justify-content:space-between}
+.shell{margin:14px 0;padding:16px 18px;background:#112949;color:#f0f6ff;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font:14px/1.7 ui-monospace,monospace;border-radius:10px}
+.quick p{max-width:80ch;margin-top:8px}.end p{font-size:15px;color:#263e5e;max-width:67ch}
+h3{font-size:17px;margin-bottom:6px}
+aside{font-size:14px;flex:none;display:grid;gap:6px}
+.footnote{font-size:14px;margin-top:13px;max-width:85ch}
+footer{border-top:1px solid var(--rule);margin-top:40px;gap:12px;padding:20px 0 38px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+@media(max-width:960px){
+ .hero{gap:25px;grid-template-columns:1fr 1fr;padding:37px 0}
+ .hero p{font-size:16px}
+ figure{padding:23px 20px}
+ .labelfield{font-size:14px}
+ .cells{gap:4px}
+ .cells span{height:27px}
+ th,td{padding:11px 12px}
+ .exercise{grid-template-columns:24px 1fr 18px;gap:8px}
+}
+@media(max-width:760px){
+ .hero{grid-template-columns:1fr;padding:32px 0}
+ .hero p{max-width:60ch}
+ h1{font-size:clamp(30px,7.5vw,42px);margin:10px 0 14px}
+ .button{margin-top:20px}
+ .exercises{grid-template-columns:1fr}
+ .exercise{min-height:88px}
+ .end{display:block;padding:18px}
+ .end aside{margin-top:13px}
+ section{padding-bottom:31px}
+ .toc{gap:7px}
+ .logo small{font-size:12px}
+ th,td{font-size:14px}
+}
+@media(max-width:610px){
+ .logo small{display:none}
+ nav{min-height:57px;padding:6px 0}
+ .logo{font-size:20px}
+ .logo svg{width:29px}
+ .cells{gap:3px}
+ figure{padding:18px 17px}
+ figure small,.proofhead span{font-size:12px}
+ .labelfield{gap:6px}
+ .labelfield b{font-size:19px}
+ .proofhead{padding-bottom:11px}
+ h2{font-size:22px}
+ .exercise b{font-size:16px}
+ table,tbody,tr,td,th{display:block}
+ thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ tbody th,tbody td:nth-child(2),tbody td:nth-child(3){width:auto}
+ tbody :is(th,td){border:0;padding:4px 0}
+ tbody th a{font-size:16px}
+ tbody th span{display:inline-block;margin-left:12px}
+ tbody td{display:grid;grid-template-columns:29% 1fr;gap:8px}
+ tbody td small{display:block!important;font-size:12px;color:var(--muted);line-height:1.65}
+ tbody tr{padding:9px 14px 12px}
+ tbody tr+tr{border-top:1px solid var(--rule)}
+}
+@media print{body{background:white}figure{-webkit-print-color-adjust:exact;print-color-adjust:exact}section,figure,tr,.end{break-inside:avoid}.exercise{min-height:0}}
+</style>
+</head>
+<body>
+<header><nav aria-label="@nav@"><div class="logo">@logo@Duet Lab<small>@edition@</small></div>
+<a href="@altlink@" lang="@alt@">@switch@</a></nav></header>
+<main>
+<div class="hero">
+<div><span class="kicker">@kicker@</span>
+<h1>@headline@</h1>
+<p>@lead@</p><a class="button" href="@hero@">@primary@ <span aria-hidden="true">→</span></a></div>
+<figure><div class="proofhead"><figcaption>@figcaption@</figcaption><span>@figmeta@</span></div>
+@bars@
+<small>@legend@</small></figure>
+</div>
+<section><h2>@investigate@</h2>
+<div class="exercises">@exercises@</div></section>
+<section><div class="toc"><h2>@matrix@</h2><p>@hint@</p></div>
+<table><thead><tr><th scope="col">@tool@</th><th scope="col">@native@</th><th scope="col">@duet@</th><th scope="col">@caution@</th></tr></thead><tbody>@rows@</tbody></table>
+<p class="footnote">@note@</p></section>
+<section class="quick" aria-labelledby="quick">
+<h2 id="quick">@quick@</h2><p>@prompt@</p>
+<pre class="shell"><code>python3 -B duet-lab/duet-lab doctor@flag@
+python3 -B duet-lab/duet-lab demo@flag@</code></pre>
+<p>@outcome@</p>
+</section>
+<div class="end"><div><h3>@heading@</h3><p>@directions@</p></div><aside>@checks@</aside></div>
+</main>
+<footer><div>Duet Lab <code>@version@</code></div><div>@foot@</div></footer>
+</body>
+</html>

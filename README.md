@@ -11,6 +11,22 @@ and the elapsed time. No account or install is needed to [open the demo](https:/
 
 [![Two local Valkey nodes during a partition. A serves v2 and B serves v1. Open the replay to switch engines and step through the experiment.](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/)
 
+## Restore your first two orders
+
+[Verify](docs/release.md) and unpack `Duet-offline.zip` from the
+[releases page](https://github.com/fjvbn2003/duet-lab/releases). Open `Duet/START.en.html`
+in a browser. On Linux or macOS with Python 3.9+ and SQLite 3.31+, try a real
+restore in `Duet/duet-lab` without starting a server.
+
+```sh
+python3 -B duet-lab doctor
+python3 -B duet-lab demo
+```
+
+The first snapshot passes its checks but misses order 43. A new one restores both orders.
+From a Git checkout alone, start with `python3 -B duet-lab demo --fetch`.
+See [prerequisites, installation and rollback](docs/deployment.md).
+
 ## When is the built-in tool enough?
 
 [Compare 12 workflows](https://fjvbn2003.github.io/duet-lab/compare.html)

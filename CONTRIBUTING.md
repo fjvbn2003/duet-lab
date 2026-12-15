@@ -168,6 +168,12 @@ and with the service CA withheld. Regenerate the field guide with
 `python3 -m duet_lab.catalog --build` after reviewing the observations. Only trusted
 main builds publish a short-lived artifact after the other CI jobs pass.
 
+For [installation and rollback](docs/deployment.md), run `tests/test_deploy.py`,
+`tests/test_first_run.py` and `tests/verify_bundle.py`. Staging and preview
+must leave the selection unchanged. Test a bad digest and a stale expected
+selection. Keep first use of SQLite offline without extra programs.
+See [release reproduction](docs/release.md).
+
 ### Test missing client responses
 
 Use `python3 -m duet_lab.attempts` for the [offline replay](docs/attempts.md).

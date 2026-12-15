@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      attest:
+        description: Produce GitHub build provenance for a reviewed release candidate
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -112,16 +117,65 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'fjvbn2003/duet-lab'
     needs: [offline, browser, partition]
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
+    outputs:
+      clients: ${{ steps.digests.outputs.clients }}
+      kit: ${{ steps.digests.outputs.kit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Verify the archive, unpack it and exercise all twelve commands
         run: python3 tests/verify_bundle.py --fetch --out "$RUNNER_TEMP/duet-tools.tar"
+      - name: Rebuild the bilingual kit from the same twelve Git revisions
+        run: |
+          python3 -m duet_lab.kit --fetch --archive "$RUNNER_TEMP/duet-tools.tar" --out "$RUNNER_TEMP/Duet-offline.zip"
+          cd "$RUNNER_TEMP"
+          unzip -q Duet-offline.zip -d unpacked
+          cd unpacked/Duet
+          sha256sum -c --quiet SHA256SUMS
+          cmp duet-tools.tar "$RUNNER_TEMP/duet-tools.tar"
+          python3 -B duet-lab/duet-lab doctor
+          python3 -B duet-lab/duet-lab demo
+          sha256sum -c --quiet SHA256SUMS
+      - id: digests
+        name: Record the exact outputs for the separate provenance job
+        run: |
+          cd "$RUNNER_TEMP"
+          echo "clients=$(sha256sum duet-tools.tar | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "kit=$(sha256sum Duet-offline.zip | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ${{ runner.temp }}/duet-tools.tar
           archive: false
           if-no-files-found: error
           retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/Duet-offline.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+  provenance:
+    name: Attest the two reviewed artifacts
+    if: github.event_name == 'workflow_dispatch' && inputs.attest && github.ref == 'refs/heads/main' && github.repository == 'fjvbn2003/duet-lab'
+    needs: [bundle]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      # No checkout, downloads or project scripts in the job with signing permissions.
+      - name: Validate the two digests from this run
+        env:
+          CLIENTS: ${{ needs.bundle.outputs.clients }}
+          KIT: ${{ needs.bundle.outputs.kit }}
+        run: |
+          [[ "$CLIENTS" =~ ^[a-f0-9]{64}$ && "$KIT" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  duet-tools.tar\n%s  Duet-offline.zip\n' "$CLIENTS" "$KIT" > SHA256SUMS
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: SHA256SUMS
+          create-storage-record: false

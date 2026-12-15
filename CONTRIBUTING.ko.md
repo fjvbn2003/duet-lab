@@ -143,6 +143,12 @@ pgduet과 같은 커밋의 SQL을 함께 배포합니다. 변경 내용을 검�
 main에서 다른 CI가 모두 통과한 경우에만
 보관 기한이 있는 파일을 게시합니다.
 
+[설치와 롤백](docs/deployment.ko.md)을 바꿀 때는 `tests/test_deploy.py`,
+`tests/test_first_run.py`, `tests/verify_bundle.py`를 함께 실행하세요. 준비와 미리보기로
+선택이 바뀌지 않는지, 해시가 틀리거나 이전 상태가 바뀌면 중단하는지 확인하세요.
+신규 사용자의 SQLite 실습에는 네트워크나 추가 프로그램이 필요하지 않아야 합니다.
+[배포 묶음 재현 방법](docs/release.ko.md)도 확인하세요.
+
 ### 결과를 확인하지 못한 요청 시험하기
 
 `python3 -m duet_lab.attempts`로 [오프라인 대조](docs/attempts.ko.md)를 실행하세요.
