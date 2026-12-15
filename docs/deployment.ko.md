@@ -44,7 +44,7 @@ python3 -B duet-lab deploy status --root "$root" --json
 python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin"
 ```
 
-기존에 없던 경로를 지정하세요. `stage`는 이 버전의 파일 목록·해시·권한과 정규 tar 형식을 검증합니다. 처음 상태는 `none`이며 같은 파일을 다시 준비해도 기존 버전을 덮어쓰지 않습니다. [일부 도구만 만든 묶음](bundle.ko.md)이라면 준비할 때도 동일한 `--tool` 목록과 해당 해시를 사용합니다. `switch`는 기본적으로 계획만 출력합니다.
+기존에 없던 경로를 지정하세요. `stage`는 이 버전의 파일 목록·해시·권한과 정규 tar 형식을 검증합니다. 처음 상태는 `none`이며 같은 파일을 다시 준비해도 기존 버전을 덮어쓰지 않습니다. [일부 도구만 만든 묶음](bundle.ko.md)이라면 준비할 때도 동일한 `--tool` 목록과 해당 해시를 사용합니다. `switch`는 기본적으로 계획만 출력합니다. 계획의 `Changed files`는 두 버전에 공통으로 있는 실행 파일과 SQL 중 내용이 바뀐 파일을 표시합니다. `--json`의 `file_sha256`은 현재 선택된 파일의 해시입니다.
 
 ## 한 번에 한 호스트씩 적용
 
@@ -75,3 +75,11 @@ python3 -B duet-lab deploy status --root "$root" --json
 ## 두 VM에서 확인한 범위
 
 Rocky Linux 9.8과 rootless Podman 5.8.2에서 Valkey 한 쌍을 사용했습니다. 네트워크를 차단한 설치 프로세스로 Valkey 전용 묶음에서 전체 묶음으로 바꾸고, 다시 전용 묶음으로 돌린 뒤 전체를 재선택했습니다. 전환 전후 프로세스 시작 시각과 역할이 같았고 B의 쓰기는 거부됐습니다. 복제 연결 단절을 감지한 동안 배포를 멈췄습니다. 연결 복구 뒤 네 번의 확인된 쓰기를 A와 B에서 읽었습니다. 두 묶음의 Valkey 실행 파일은 같습니다. 서버 버전 업그레이드와 가용성 보장은 이 시험 범위 밖입니다.
+
+두 번째 [전환 기록](../examples/client-rollout.json)에서는 실제로 실행 파일을 교체했습니다.
+[과거 시험 기록](https://github.com/fjvbn2003/duet-lab/blob/f545b85935e4eaf19bf85cb33cf60a80e7198e6a/examples/fieldwork.json)으로
+[이전 클라이언트](https://github.com/fjvbn2003/valkeyduet/commit/f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156)를 시험용으로 다시 묶었습니다.
+이 묶음을 먼저 설치하고 [현재 클라이언트](https://github.com/fjvbn2003/valkeyduet/commit/49603164562df1a22ace9bb188bbe26217671e5a)가 든 전체 묶음으로 B, A 순서로 전환했습니다.
+연결 단절과 복구 뒤 같은 순서로 롤백하고 두 곳을 다시 업데이트했습니다.
+연결된 단계마다 각 노드에서 `verify`를 실행하고 실행 파일 해시와 역할, 프로세스를 확인했습니다.
+모든 단계에서 B의 쓰기는 거부됐습니다.

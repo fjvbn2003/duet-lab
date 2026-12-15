@@ -44,7 +44,7 @@ python3 -B duet-lab deploy status --root "$root" --json
 python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin"
 ```
 
-Choose an unused directory name. `stage` verifies this checkout's exact file list, hashes, modes and canonical tar format. The first selection is `none`. Staging again verifies the existing files without overwriting them. For a [smaller archive](bundle.md), specify the same `--tool` list and its own digest when staging. `switch` only prints a plan by default.
+Choose an unused directory name. `stage` verifies this checkout's exact file list, hashes, modes and canonical tar format. The first selection is `none`. Staging again verifies the existing files without overwriting them. For a [smaller archive](bundle.md), specify the same `--tool` list and its own digest when staging. `switch` only prints a plan by default. `Changed files` lists modified programs and SQL shared by both versions. In `--json` output, `file_sha256` reports the currently selected file hashes.
 
 ## Apply to one host at a time
 
@@ -75,3 +75,11 @@ python3 -B duet-lab deploy status --root "$root" --json
 ## What the two-VM trial covered
 
 We used a Valkey pair on Rocky Linux 9.8 with rootless Podman 5.8.2. With networking disabled for the install processes, we changed from a Valkey-only client set to the full set, rolled back and reselected the full set. Process start times and roles stayed the same. B rejected writes. We paused changes during a detected replication break. After recovery both hosts returned all four confirmed writes. The two selections shared the same Valkey executable. Server upgrades and availability guarantees are outside this test.
+
+In a [second trial](../examples/client-rollout.json) the executable changed too.
+We reconstructed a single-tool archive of the [previous Valkey client](https://github.com/fjvbn2003/valkeyduet/commit/f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156)
+using [earlier test pins](https://github.com/fjvbn2003/duet-lab/blob/f545b85935e4eaf19bf85cb33cf60a80e7198e6a/examples/fieldwork.json).
+This was a test fixture. We installed it first, switched B then A to the full kit with the [new client](https://github.com/fjvbn2003/valkeyduet/commit/49603164562df1a22ace9bb188bbe26217671e5a),
+broke and restored replication, then rolled back and reselected in the same order.
+At every connected step we ran `verify` on each node and checked the selected executable hashes,
+roles and server processes. B rejected writes throughout.

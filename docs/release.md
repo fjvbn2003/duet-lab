@@ -30,10 +30,10 @@ do
     --source-ref refs/heads/main --source-digest "$rev" \
     --deny-self-hosted-runners
 done
-shasum -a 256 -c SHA256SUMS
+shasum -a 256 duet-tools.tar Duet-offline.zip | cmp - SHA256SUMS
 ```
 
-Use a connected verification host with [GitHub CLI support for these flags](https://cli.github.com/manual/gh_attestation_verify). On Linux without `shasum` use `sha256sum -c SHA256SUMS`. Transfer the two reviewed hashes separately and recheck them inside the restricted network. Provenance binds a build to its outputs. Production approval and recovery guarantees require separate evidence.
+Use a connected verification host with [GitHub CLI support for these flags](https://cli.github.com/manual/gh_attestation_verify). On Linux without `shasum`, replace each `shasum -a 256` with `sha256sum`. Transfer the two reviewed hashes separately and recheck them inside the restricted network. Provenance binds a build to its outputs. Production approval and recovery guarantees require separate evidence.
 
 ```sh
 test ! -e Duet && test ! -L Duet || exit 1

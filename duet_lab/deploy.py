@@ -84,7 +84,7 @@ def active(root):
 
 def verify(root, pin):
     if pin == NONE:
-        return []
+        return {}
     # A rollback must still work when this checkout's inventory has moved on.
     # Derive the v1 allowlist from known names, never from an installed manifest.
     directory = root / "versions" / digest(pin)
@@ -93,8 +93,14 @@ def verify(root, pin):
     if "pgduet" in names:
         paths.add("sql/pgduet.sql")
     with bundle.directory_bytes(directory, paths) as files:
-        require(bundle.sha(bundle.encode(files)) == pin, "Installed bytes differ from the pinned archive.")
-    return sorted(names)
+        require(
+            bundle.sha(bundle.encode(files)) == pin, "Installed bytes differ from the pinned archive."
+        )
+        return {key: bundle.sha(files[key]) for key in sorted(files) if key.startswith(("bin/", "sql/"))}
+
+
+def names(hashes):
+    return sorted(key[4:] for key in hashes if key.startswith("bin/"))
 
 
 def prepare(args):
@@ -107,12 +113,14 @@ def prepare(args):
     return pin, files, hashes
 
 
-def select(root, current, tools, args):
+def select(root, current, installed, args):
     require(digest(args.before, inactive=True) == current, "Active version changed. Review status again.")
     target = digest(args.to, inactive=True)
     proposed = verify(root, target)
-    removed = sorted(set(tools) - set(proposed))
-    added = sorted(set(proposed) - set(tools))
+    previous, following = set(names(installed)), set(names(proposed))
+    removed = sorted(previous - following)
+    added = sorted(following - previous)
+    changed = sorted(key for key in installed.keys() & proposed.keys() if installed[key] != proposed[key])
     if args.apply:
         require(
             not removed or args.allow_remove, "Review removed tools and explicitly pass --allow-remove."
@@ -125,6 +133,7 @@ def select(root, current, tools, args):
             require(verify(root, target) == proposed)
         except (OSError, LabError, ValueError) as exc:
             raise LabError(f"Switch unconfirmed. Check deploy status before any retry. {exc}") from exc
+    selected = proposed if args.apply else installed
     return dict(
         previous=current,
         target=target,
@@ -132,7 +141,9 @@ def select(root, current, tools, args):
         removed=removed,
         applied=args.apply,
         active=target if args.apply else current,
-        tools=proposed if args.apply else tools,
+        changed_files=changed,
+        tools=names(selected),
+        file_sha256=selected,
     )
 
 
@@ -186,15 +197,15 @@ def command(args):
         current = active(root)
         if op == "path":
             require(current == digest(args.expect_sha256), "The approved version is not active.")
-        tools = verify(root, current)
-        result = dict(schema=1, active=current, tools=tools)
+        installed = verify(root, current)
+        result = dict(schema=1, active=current, tools=names(installed), file_sha256=installed)
         if op == "stage":
             folder = root / "versions" / pin
             if not os.path.lexists(folder):
                 bundle.stage(folder, files, hashes, pin)
-            result.update(staged=pin, staged_tools=verify(root, pin))
+            result.update(staged=pin, staged_tools=names(verify(root, pin)))
         elif op == "switch":
-            result.update(select(root, current, tools, args))
+            result.update(select(root, current, installed, args))
         require(active(root) == result["active"], "Active version changed. Review status again.")
     if op == "path":
         print(root / "versions" / current)
@@ -206,6 +217,7 @@ def command(args):
         if op == "switch":
             print("Applied" if args.apply else "Preview", current, "->", result["target"])
             print("Added", ", ".join(result["added"]) or "-")
+            print("Changed files", ", ".join(result["changed_files"]) or "-")
             print("Removed", ", ".join(result["removed"]) or "-")
         print("Active", result["active"])
         print("Tools", ", ".join(result["tools"]) or "-")

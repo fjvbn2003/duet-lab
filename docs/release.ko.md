@@ -30,10 +30,10 @@ do
     --source-ref refs/heads/main --source-digest "$rev" \
     --deny-self-hosted-runners
 done
-shasum -a 256 -c SHA256SUMS
+shasum -a 256 duet-tools.tar Duet-offline.zip | cmp - SHA256SUMS
 ```
 
-`gh`는 네트워크가 연결된 검증 환경에서 사용합니다. [GitHub CLI 검증 옵션](https://cli.github.com/manual/gh_attestation_verify)을 지원하는 버전이 필요합니다. Linux에서 `shasum`이 없으면 `sha256sum -c SHA256SUMS`를 사용하세요. 파일을 반입할 때는 검증한 두 해시를 따로 전달하고 목적지에서 다시 대조합니다. 출처 증명은 빌드와 파일의 연결을 확인합니다. 운영 승인이나 복구 보장을 대신할 수 없습니다.
+`gh`는 네트워크가 연결된 검증 환경에서 사용합니다. [GitHub CLI 검증 옵션](https://cli.github.com/manual/gh_attestation_verify)을 지원하는 버전이 필요합니다. Linux에서 `shasum`이 없으면 각 명령의 `shasum -a 256` 부분을 `sha256sum`으로 바꾸세요. 파일을 반입할 때는 검증한 두 해시를 따로 전달하고 목적지에서 다시 대조합니다. 출처 증명은 빌드와 파일의 연결을 확인합니다. 운영 승인이나 복구 보장을 대신할 수 없습니다.
 
 ```sh
 test ! -e Duet && test ! -L Duet || exit 1

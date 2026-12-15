@@ -104,6 +104,23 @@ class Deployment(unittest.TestCase):
         self.assertEqual(self.call("status")["active"], old)
         self.assertTrue((self.releases / new).is_dir())
 
+    def test_plan_identifies_different_code_and_sql_for_retained_tools(self):
+        old = self.install()
+        new = self.stage("b", True)
+        before = self.call("status")
+        plan = self.switch(old, new)
+        self.assertEqual(plan["added"], ["s3duet"])
+        self.assertEqual(plan["changed_files"], ["bin/pgduet", "sql/pgduet.sql"])
+        self.assertEqual(plan["file_sha256"], before["file_sha256"])
+        self.assertEqual(plan["file_sha256"]["sql/pgduet.sql"], bundle.sha(b"-- a\n"))
+        after = self.switch(old, new, "--apply")
+        self.assertEqual(after["file_sha256"]["sql/pgduet.sql"], bundle.sha(b"-- b\n"))
+        self.assertEqual(after["changed_files"], plan["changed_files"])
+        self.assertIn("bin/s3duet", after["file_sha256"])
+        self.assertEqual(self.switch(new, new)["changed_files"], [])
+        human = self.call("switch", "--from", new, "--to", old, output=False)
+        self.assertIn("Changed files bin/pgduet, sql/pgduet.sql", human)
+
     def test_untrusted_deck_creates_no_root_even_with_matching_download_hash(self):
         deck, _, actual = self.make("a")
         for pin in ("0" * 64, actual, "../", actual.upper()):
