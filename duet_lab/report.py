@@ -5,7 +5,7 @@ import os
 import re
 import stat
 import tempfile
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import datetime
 from pathlib import Path
 
@@ -131,7 +131,9 @@ def atomic_output(path, replace=False, mode=0o600, *, binary=False):
                 raise LabError("Output already exists at %s. Choose a new path." % path) from exc
     finally:
         if name is not None:
-            os.unlink(name)
+            # A rename may have landed even if the caller lost its result.
+            with suppress(FileNotFoundError):
+                os.unlink(name)
     directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
     try:
         os.fsync(directory)

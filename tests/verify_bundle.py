@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,78 @@ RECORD = ROOT / "examples/duet-tools.sha256"
 def check(*args):
     output = subprocess.check_output([*LAB, "bundle", *map(str, args), "--json"], timeout=450)
     return json.loads(output)
+
+
+def first_use(archive, digest):
+    def cli(action):
+        output = subprocess.check_output(
+            [*LAB, action, "--archive", archive, "--json"],
+            timeout=120,
+            env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+        return json.loads(output)
+
+    prerequisites = cli("doctor")
+    if not prerequisites["ready"] or prerequisites["sha256"] != digest:
+        raise SystemExit("SQLite exercise prerequisites did not verify.")
+    sample = cli("demo")
+    if (
+        sample["first_check"] is not True
+        or sample["confirmed"] != [42, 43]
+        or sample["first_restore"] != [42]
+        or sample["missing"] != [43]
+        or sample["stale_request_refused"] is not True
+        or sample["second_restore"] != [42, 43]
+    ):
+        raise SystemExit("The SQLite exercise deviated from the published steps.")
+    print("First use verified with an empty PATH and disposable SQLite orders.")
+
+
+def exercise_deploy(folder, archive, digest, tools):
+    # Repack the same reviewed Valkey bytes to exercise a change of tool selection offline.
+    root = folder.parent / "release root"
+    sources = folder.parent / "sources"
+    client = sources / "valkeyduet" / "bin" / "valkeyduet"
+    client.parent.mkdir(parents=True)
+    shutil.copyfile(folder / "bin" / "valkeyduet", client)
+    single = folder.parent / "single.tar"
+    one = ["--tool", "valkeyduet"]
+    check("build", *one, "--checkouts", sources, "--out", single)
+    initial = hashlib.sha256(single.read_bytes()).hexdigest()
+
+    def deploy(operation, *options):
+        cmd = [*LAB, "deploy", operation, "--root", str(root), *map(str, options)]
+        if operation == "path":
+            data = subprocess.check_output(cmd, text=True, timeout=30)
+            return Path(data.rstrip("\n"))
+        return json.loads(subprocess.check_output([*cmd, "--json"], timeout=30))
+
+    def switch(before, after, *flags):
+        pair = ["--from", before, "--to", after]
+        plan = deploy("switch", *pair)
+        if plan["applied"] or plan["active"] != before or deploy("status")["active"] != before:
+            raise SystemExit("Preview changed the active selection.")
+        change = deploy("switch", *pair, "--apply", *flags)
+        if not change["applied"] or change["active"] != after or deploy("status")["active"] != after:
+            raise SystemExit("Switch did not activate the reviewed version.")
+        if after != "none":
+            directory = deploy("path", "--expect-sha256", after)
+            if not directory.is_absolute() or not directory.samefile(root / "versions" / after):
+                raise SystemExit("Active path does not select one release.")
+            return directory
+
+    deploy("stage", single, *one, "--expect-sha256", initial)
+    previous = switch("none", initial)
+    deploy("stage", archive, "--expect-sha256", digest)
+    complete = switch(initial, digest)
+    if deploy("status")["tools"] != tools:
+        raise SystemExit("Active tool list differs from the release.")
+    if switch(digest, initial, "--allow-remove") != previous:
+        raise SystemExit("Rollback changed the previous directory.")
+    if switch(initial, digest) != complete:
+        raise SystemExit("Reselection changed the reviewed directory.")
+    print("Offline preview, activation, rollback and reselection verified.")
+    return complete
 
 
 def verify(output, origin):
@@ -43,6 +116,10 @@ def verify(output, origin):
             raise SystemExit("The staged files differ from the reviewed package.")
         if report != check("verify", folder, *pin):
             raise SystemExit("The staged files did not verify.")
+        first_use(output, digest)
+        folder = exercise_deploy(folder, output, digest, report["tools"])
+        if report != check("verify", folder, *pin):
+            raise SystemExit("The active selection did not verify.")
         env = {"HOME": temp, "PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C"}
         for name in report["tools"]:
             program = folder / "bin" / name

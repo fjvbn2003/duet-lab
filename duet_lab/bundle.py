@@ -7,7 +7,7 @@ import os
 import stat
 import tarfile
 import tempfile
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from . import catalog
@@ -135,10 +135,11 @@ def decode(raw, hashes):
     return files
 
 
-def audit_directory(path, hashes):
-    """Check the private directory, including extra entries and subsequent permission changes."""
+@contextmanager
+def directory_bytes(path, names):
+    """Read only the exact private layout. Callers authenticate the bytes before use."""
     files = {}
-    folders = {name.split("/")[0] for name in hashes if "/" in name}
+    folders = {name.split("/")[0] for name in names if "/" in name}
     observed = {}
     with ExitStack() as opened:
         for prefix in ("", *sorted(folders)):
@@ -151,7 +152,7 @@ def audit_directory(path, hashes):
                 and before.st_uid == os.geteuid()
             )
             observed[folder] = signature(before)
-            expected = {s[len(prefix) :].split("/")[0] for s in hashes if s.startswith(prefix)}
+            expected = {s[len(prefix) :].split("/")[0] for s in names if s.startswith(prefix)}
             with os.scandir(folder) as entries:
                 for child in entries:
                     require(child.name in expected)
@@ -169,11 +170,18 @@ def audit_directory(path, hashes):
                         and info.st_uid == os.geteuid()
                     )
                     data = file.read(MAX_FILE + 1)
-                    check_file(name, data, hashes[name])
+                    require(0 < len(data) <= MAX_FILE)
                     files[name] = data
             require(not expected)
+        yield files
     require(all(signature(folder.lstat()) == before for folder, before in observed.items()))
-    return encode(files)
+
+
+def audit_directory(path, hashes):
+    with directory_bytes(path, hashes) as files:
+        for name, data in files.items():
+            check_file(name, data, hashes[name])
+        return encode(files)
 
 
 def stage(destination, files, hashes, expected):
@@ -199,8 +207,8 @@ def stage(destination, files, hashes, expected):
             os.close(fd)
 
 
-def drill_files(directory, expected, required):
-    """Bind an offline drill to this exact directory and retain the bytes we verified."""
+def directory_tools(directory):
+    """Bound the set of candidate names before checking the complete layout."""
     require(stat.S_ISDIR(directory.lstat().st_mode))
     programs = directory / "bin"
     require(stat.S_ISDIR(programs.lstat().st_mode))
@@ -209,6 +217,13 @@ def drill_files(directory, expected, required):
         for entry in entries:
             require(entry.name in catalog.FIELDS)
             names.add(entry.name)
+    require(names)
+    return names
+
+
+def drill_files(directory, expected, required):
+    """Bind an offline drill to this exact directory and retain the bytes we verified."""
+    names = directory_tools(directory)
     require(set(required) <= names, "The bundle lacks a required tool.")
     hashes, _ = layout(inventory(names))
     raw = audit_directory(directory, hashes)

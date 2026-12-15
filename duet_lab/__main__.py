@@ -7,7 +7,17 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import bundle, checkpoint, collect, ledger, restore, standby, window
+from . import (
+    bundle,
+    checkpoint,
+    collect,
+    deploy,
+    first_run,
+    ledger,
+    restore,
+    standby,
+    window,
+)
 from .arena import Arena, LabError, preflight, run
 from .protocol import TOOLS
 from .report import ROOT, publish, read_recording, render, validate
@@ -161,12 +171,20 @@ def main():
     sqlite.add_argument("--json", type=Path, metavar="FILE", help="new file for verified restore results")
     sqlite.set_defaults(replace=False, report=None)
     bundle.options(sub)
+    deploy.options(sub)
+    first_run.options(sub)
     checkpoint.options(sub)
     collect.options(sub)
     ledger.options(sub)
     window.options(sub)
     standby.options(sub)
     args = parser.parse_args()
+    if args.action == "doctor":
+        return first_run.doctor(args)
+    if args.action == "demo":
+        return first_run.demo(args)
+    if args.action == "deploy":
+        return deploy.command(args)
     if args.action == "bundle":
         return bundle.command(args)
     if args.action == "checkpoint":
