@@ -30,6 +30,10 @@ together. Neither path switches clients or promotes a node.
 
 ## Signed record
 
+A record can also cover the JSON output of `seal --source client --json`
+and an independent weedduet directory reference. See [sign a closed
+window](signed-window.md) for the correct selection names and checks.
+
 This optional workflow uses Python 3.9+ and [OpenSSH file signatures](https://man.openbsd.org/ssh-keygen#ALLOWED_SIGNERS).
 Try `python3 -m unittest discover -s tests -p test_checkpoint.py -v` for an offline
 exercise with a disposable key. The examples below assume a private directory,

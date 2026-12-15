@@ -172,6 +172,21 @@ Upstream sources  [Quorum & failure tolerance](https://etcd.io/docs/v3.6/faq/) �
 - For one SeaweedFS cluster, check volume placement first. For independent filers, check what filer.sync does to concurrent edits.
 - Pause clients and synchronization. Preview weedduet restore-missing against a trusted directory hash. Inspect both versions of any conflicts before repair.
 
+**Does a fresh heartbeat mean that B has every file?**
+
+We stopped B’s sync process and wrote ten more files after the first two. The table counts test names visible in A’s log at the chosen interruption point and bodies read on B after sync resumed. In each case the heartbeat advanced twice. Both Docker hosts gave these results.
+
+| Filer A | Log IDs | B reads | Missing |
+| --- | --- | --- | --- |
+| Kept running | 2 | 12 | 0 |
+| Killed early | 2 | 2 | 10 |
+| Killed midway | 7 | 7 | 5 |
+| Killed late | 12 | 12 | 0 |
+
+`./duet-lab compare-seaweedfs` · [Reproduction and limits](seaweed.md)
+
+**How does volume replication handle a disconnected peer?**
+
 **Matched test**  With volume server B stopped, a single SeaweedFS 3.85 cluster with placement 001 could read the original file but refused a new upload. With independent sites A accepted it and B received the same bytes after returning. The table shows a separate conflict trial. After filer.sync each tree held four files but five paths differed. Repair restored deleted files. In a third trial only the approved directory and a sufficient copy limit allowed 27 missing files to be restored. We checked all 100 files on each site.
 
 | Stage | Action | Differences |

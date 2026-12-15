@@ -118,6 +118,17 @@ and evidence of each restored file. On trusted Linux x86-64 CI,
 `tests/sqlite-history.sh` checks the archive digest before extracting a
 temporary Litestream binary. The offline tests use only recorded results.
 
+For the [filer interruption study](docs/seaweed.md), run
+`./duet-lab compare-seaweedfs --json fresh.json` on a dedicated local Docker
+host. Keep separate macOS and Linux observations, record differing results
+and check both direct reads and the aggregate report. Never change a
+recording to match an expected loss count. The live command also runs on
+main and in full private CI. Pull requests test the saved evidence offline.
+
+For [operator signatures](docs/signed-window.md), test a revoked key, a
+changed input and a policy change during collection. Use disposable keys
+and synthetic receipts. Never submit a key or a real recovery record.
+
 ### Browser checks
 
 For changes to any of the interactive pages, use Node.js 20 or later and Chrome.

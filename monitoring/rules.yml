@@ -48,7 +48,7 @@ groups:
       - alert: DuetTreeCheckMissing
         expr: |
           (
-            (duet_expected{tool="weedduet",check="tree"} == 1)
+            (duet_expected{tool="weedduet",check=~"tree|signed_tree"} == 1)
               and on (instance, job, tool, pair) (duet_collector_success == 1)
               and on (instance, job, tool, pair) (time() - duet_sample_timestamp_seconds <= 180)
               and on (instance, job, tool, pair) (duet_sample_timestamp_seconds - time() <= 60)
@@ -58,3 +58,17 @@ groups:
           severity: warning
         annotations:
           summary: "The {{ $labels.pair }} collector did not verify the required SeaweedFS tree"
+      - alert: DuetTreeSignatureMissing
+        expr: |
+          (
+            (duet_expected{tool="weedduet",check="signed_tree"} == 1)
+              and on (instance, job, tool, pair) (duet_collector_success == 1)
+              and on (instance, job, tool, pair) (time() - duet_sample_timestamp_seconds <= 180)
+              and on (instance, job, tool, pair) (duet_sample_timestamp_seconds - time() <= 60)
+              and on (instance, job, tool, pair) duet_weedduet_tree_verified
+          ) unless on (instance, job, tool, pair) (duet_weedduet_tree_reference_signed == 1)
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The {{ $labels.pair }} collector did not verify the required tree signature"

@@ -29,6 +29,10 @@
 삭제 전 트랜잭션 ID로 복원했을 때만 확인할 수 있었습니다. 수동 백업 두 개와
 Litestream의 두 복구 지점에서 각각 실제 주문 번호를 확인했습니다.
 
+[SeaweedFS 중단 시험](docs/seaweed.ko.md)에서는 새 하트비트를 받았는데도
+B에서 12개 중 2개만 읽힌 경우가 있었습니다. `./duet-lab compare-seaweedfs`로
+네 가지 조건을 직접 비교할 수 있습니다.
+
 ## 인터넷 연결 없이 재생하기
 
 저장소를 내려받은 뒤 브라우저에서 [docs/index.html](docs/index.html)을 열면
@@ -131,11 +135,15 @@ B에 2건만 남았습니다. `python3 -m duet_lab.incident`로 세 엔진의 �
 따로 보관한 클라이언트 기록의 해시가 필요합니다. 어느 노드가 미확인인지
 표시하며 승격을 승인하지 않습니다.
 
+`python3 examples/acknowledgements.py --signed`로 서명 개인키를 보관하지 않고
+[승인한 요청 기록](docs/signed-window.ko.md)을 확인해 보세요. 변경을 막은
+SeaweedFS 디렉터리의 기준값도 함께 서명할 수 있습니다.
+
 ## 운영 중인 두 노드 감시하기
 
 `collect`는 읽기 전용 상태 검사를 실행하고 Prometheus 수집용 파일을
 원자적으로 교체합니다. 복제 이상과 수집 실패를 구분합니다.
-[수집기 설정과 여섯 가지 경보](monitoring/README.md)를 참고하세요.
+[수집기 설정과 일곱 가지 경보](monitoring/README.md)를 참고하세요.
 SeaweedFS에서 쓰기가 끝난 경로는 [별도로 보관한 원본과 양쪽 파일을 대조](monitoring/tree.ko.md)할 수 있습니다.
 
 ## 실험 범위

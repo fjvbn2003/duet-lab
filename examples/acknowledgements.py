@@ -12,7 +12,57 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[1] / "duet-lab"
 
 
-def example(root, million):
+def signed_pin(root, window, metadata):
+    """Sign synthetic receipts only. Real reviewers use their own separate trust store."""
+    work = root / window
+    work.mkdir(mode=0o700)
+    (work / "receipt.json").write_text(metadata)
+    namespace = "duet-checkpoint@fjvbn2003.github.io"
+
+    def execute(*command):
+        return subprocess.run(
+            command,
+            cwd=work,
+            check=True,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        ).stdout.strip()
+
+    checkpoint = (sys.executable, LAB, "checkpoint")
+    scope = ("--pair", "orders", "--window", window)
+    execute(*checkpoint, "build", *scope, "--item", "paid", "receipt.json", "--out", "record.json")
+    record = json.loads((work / "record.json").read_bytes())
+    if record["items"][0]["expect_sha256"] != json.loads(metadata)["sha256"]:
+        raise SystemExit("The example record does not match the synthetic receipt.")
+    execute("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", "fixture")
+    public = (work / "fixture.pub").read_text()
+    (work / "allowed").write_text(f'reviewer namespaces="{namespace}" {public}')
+    execute("ssh-keygen", "-Y", "sign", "-n", namespace, "-f", "fixture", "record.json")
+    (work / "fixture").unlink()
+    digest = execute(
+        *checkpoint,
+        "verify",
+        "record.json",
+        *scope,
+        "--allowed-signers",
+        "allowed",
+        "--identity",
+        "reviewer",
+        "--max-age-seconds",
+        "600",
+        "--select",
+        "paid",
+        "duet-lab",
+        "--input",
+        "receipt.json",
+    )
+    print("Checked a signed client hash without a private signing key.")
+    return digest
+
+
+def example(root, million, signed=False):
     key = root / "key"
     with key.open("xb") as f:
         os.fchmod(f.fileno(), 0o600)
@@ -66,15 +116,26 @@ def example(root, million):
                 "--json",
             )
             fingerprints[role] = json.loads(metadata)["sha256"]
+            if signed and role == "client":
+                fingerprints[role] = signed_pin(root, window, metadata)
             sealed_paths[role] = sealed
             ledgers.extend(["--" + role, sealed])
         details = root / f"{window}-exceptions.tsv"
         report = json.loads(
-            run("reconcile", window, *ledgers, "--json", "--details", details, expect=int(expected > 0))
+            run(
+                "reconcile",
+                window,
+                *ledgers,
+                "--client-sha256",
+                fingerprints["client"],
+                "--json",
+                "--details",
+                details,
+                expect=int(expected > 0),
+            )
         )
         if report["exceptions"] != expected or len(details.read_text().splitlines()) != expected + 1:
             raise SystemExit("Unexpected number of exceptions.")
-        # Keep the client pin independently in memory for this example.
         # The A file is no longer available to the single-node command.
         sealed_paths["a"].unlink()
         counts = report["b"]
@@ -145,10 +206,15 @@ def example(root, million):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--signed",
+        action="store_true",
+        help="use an ephemeral OpenSSH key for the synthetic client record",
+    )
+    parser.add_argument(
         "--million",
         action="store_true",
         help="plant 120 differences in a million events, reserve 400 MiB of temporary space",
     )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        example(Path(folder), args.million)
+        example(Path(folder), args.million, args.signed)

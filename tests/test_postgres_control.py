@@ -199,10 +199,11 @@ class NativeSetup(unittest.TestCase):
             dest = Path(d) / "result.json"
             result = {"schema": 1, "policies": []}
             with (
-                patch.object(cli, "compare_postgres", return_value=result),
+                patch.object(cli, "compare_replication", return_value=result) as compare,
                 patch("sys.argv", ["duet-lab", "compare-postgres", "--json", str(dest)]),
             ):
                 self.assertFalse(cli.main())
+                compare.assert_called_once_with("postgres")
             self.assertEqual(read_recording(dest), result)
             self.assertTrue(dest.read_bytes().endswith(b"\n"))
             self.assertFalse(dest.read_bytes().endswith(b"\n\n"))

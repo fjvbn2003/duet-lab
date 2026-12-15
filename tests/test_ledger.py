@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -472,6 +473,25 @@ class Ledger(unittest.TestCase):
         self.assertIn("already exists", result.stderr)
         self.assertNotIn("--replace", result.stderr)
         self.assertNotIn("invalid choice", result.stderr)
+
+    @unittest.skipUnless(shutil.which("ssh-keygen"), "OpenSSH is needed for operator signatures")
+    def test_signed_example_discards_the_signing_key_before_replaying(self):
+        result = subprocess.run(
+            [os.sys.executable, str(ROOT / "examples/acknowledgements.py"), "--signed"],
+            text=True,
+            capture_output=True,
+            timeout=40,
+            cwd=self.base,
+            env={**os.environ, "TMPDIR": str(self.base)},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            result.stdout.count("Checked a signed client hash without a private signing key."), 2
+        )
+        self.assertIn("4 acknowledgements match", result.stdout)
+        self.assertIn("B alone had 1 missing, 1 changed, 0 extra", result.stdout)
+        self.assertNotIn("ssh-ed25519", result.stdout + result.stderr)
+        self.assertEqual(list(self.base.iterdir()), [self.key])
 
     def test_end_to_end_example_keeps_its_data_private(self):
         result = subprocess.run(

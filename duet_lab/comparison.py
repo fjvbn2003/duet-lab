@@ -155,6 +155,47 @@ def history_tables(revision):
     return tables
 
 
+def filer_tables(revision):
+    from .seaweed_control import check_recording
+
+    pin = read_pins(ROOT / "engines.lock.json")["seaweedfs"]
+    require(pin["commit"] == revision)
+    pair = [read_recording(ROOT / "examples" / p) for p in ("seaweed.json", "seaweed.linux.json")]
+    for recording in pair:
+        check_recording(recording, pin)
+    # The table represents both readings in both recordings. If they differ,
+    # publish the individual observations instead of silently choosing one.
+    for a, b in zip(pair[0]["runs"], pair[1]["runs"]):
+        require(all(s["b"] == a["samples"][0]["b"] for s in a["samples"] + b["samples"]))
+    tables = {}
+    for lang in ("en", "ko"):
+        ko = lang == "ko"
+        labels = {
+            "live": "계속 실행" if ko else "Kept running",
+            "early": "초기 강제 종료" if ko else "Killed early",
+            "partial": "중간 강제 종료" if ko else "Killed midway",
+            "late": "후기 강제 종료" if ko else "Killed late",
+        }
+        table = [
+            ["A의 상태", "로그의 ID", "B 본문", "누락"]
+            if ko
+            else ["Filer A", "Log IDs", "B reads", "Missing"]
+        ]
+        for run in pair[0]["runs"]:
+            sample = run["samples"][-1]
+            table.append(
+                [
+                    labels[run["mode"]],
+                    str(len(run["logged"])),
+                    str(len(sample["b"])),
+                    str(sample["only_a"]),
+                ]
+            )
+        check_table(table)
+        tables[lang] = table
+    return tables
+
+
 def compile_rows(data, trials):
     """Treat citations as links only. Network activity is never part of rendering."""
     catalog.validate(trials)
@@ -221,6 +262,7 @@ def compile_rows(data, trials):
         raise LabError("Malformed comparison record.") from exc
     entries["pgduet"]["policies"] = commit_tables(trials["pgduet"]["commit"])
     entries["sqliteduet"]["history"] = history_tables(trials["sqliteduet"]["commit"])
+    entries["weedduet"]["log_reads"] = filer_tables(trials["weedduet"]["commit"])
     return entries
 
 
@@ -439,6 +481,32 @@ def markdown(rows, lang):
                 t(
                     "**Can the receiver reject an older snapshot?**",
                     "**이전 요청에 대한 백업을 거부할 수 있나요?**",
+                ),
+                "",
+            ]
+        if name == "weedduet":
+            extra = [
+                t(
+                    "**Does a fresh heartbeat mean that B has every file?**",
+                    "**새 하트비트를 받았다면 파일도 전부 도착했을까요?**",
+                ),
+                "",
+                t(
+                    "We stopped B’s sync process and wrote ten more files after the first two. The table counts test names visible in A’s log at the chosen interruption point and bodies read on B after sync resumed. In each case the heartbeat advanced twice. Both Docker hosts gave these results.",
+                    "처음 두 파일을 복제하고 B의 동기화만 멈춘 뒤 열 개를 더 썼습니다. 중단 시점에 A의 로그에서 찾은 파일 이름 수와 동기화 재개 후 B에서 읽은 본문 수를 비교했습니다. 모든 조건에서 두 번씩 새 하트비트를 확인했습니다. 두 Docker 환경의 결과가 같았습니다.",
+                ),
+                "",
+                *markdown_table(row["log_reads"][lang]),
+                "",
+                "`./duet-lab compare-seaweedfs` · "
+                + link(
+                    t("Reproduction and limits", "재현 절차와 해석 범위"),
+                    t("seaweed.md", "seaweed.ko.md"),
+                ),
+                "",
+                t(
+                    "**How does volume replication handle a disconnected peer?**",
+                    "**볼륨 복제에서 상대 노드와 연결이 끊기면 어떻게 되나요?**",
                 ),
                 "",
             ]

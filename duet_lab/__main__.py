@@ -21,12 +21,19 @@ def ensure_image(pin):
         run(["docker", "pull", pin["image"]], purpose="docker pull " + pin["tag"], timeout=600)
 
 
-def compare_postgres():
+def compare_replication(engine):
     from datetime import datetime, timezone
 
-    from .postgres_control import check_recording, compare
+    if engine == "postgres":
+        from .postgres_control import check_recording, compare
 
-    pin = read_pins(ROOT / "engines.lock.json")["postgres"]
+        field = "policies"
+    else:
+        from .seaweed_control import check_recording, compare
+
+        field = "runs"
+
+    pin = read_pins(ROOT / "engines.lock.json")[engine]
     result = dict(
         schema=1,
         docker=preflight(),
@@ -38,8 +45,10 @@ def compare_postgres():
         root = Path(folder)
         binary = load_source(pin, root)
         ensure_image(pin)
-        result["policies"] = compare(root, binary, pin["image"])
+        result[field] = compare(root, binary, pin["image"])
     check_recording(result, pin)
+    if engine == "seaweedfs":
+        return result
     print("Policy         Client success     A and B during cut     B after success    After reconnect")
     for row in result["policies"]:
         print(
@@ -114,6 +123,12 @@ def main():
     )
     control.add_argument("--json", type=Path, metavar="FILE", help="new file for the observations")
     control.set_defaults(replace=False, report=None)
+    files = sub.add_parser(
+        "compare-seaweedfs",
+        help="interrupt new local Docker filers and compare heartbeats with stored bodies",
+    )
+    files.add_argument("--json", type=Path, metavar="FILE", help="new observations file")
+    files.set_defaults(replace=False, report=None)
     sqlite = sub.add_parser(
         "compare-sqlite", help="compare two backup requests with a local Litestream history"
     )
@@ -145,9 +160,9 @@ def main():
             parser.error("choose a file in an existing output directory")
         if (path.is_symlink() or path.exists()) and not args.replace:
             parser.error("output %s exists. Choose a new path" % path)
-    if args.action in ("compare-postgres", "compare-sqlite"):
-        if args.action == "compare-postgres":
-            data = compare_postgres()
+    if args.action in ("compare-postgres", "compare-seaweedfs", "compare-sqlite"):
+        if args.action != "compare-sqlite":
+            data = compare_replication(args.action.split("-")[1])
         else:
             from .sqlite_control import compare
 

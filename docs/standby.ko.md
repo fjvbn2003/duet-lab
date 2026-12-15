@@ -29,6 +29,10 @@ B에서 정상적으로 읽더라도 최신 쓰기까지 도착했는지는 알 
 
 ## 서명된 기록
 
+`seal --source client --json`의 출력과 독립된 weedduet 디렉터리 기준도 함께
+기록할 수 있습니다. 항목 선택과 검증은 [마감 구간 서명하기](signed-window.ko.md)를
+참고하세요.
+
 Python 3.9 이상과 [OpenSSH 파일 서명](https://man.openbsd.org/ssh-keygen#ALLOWED_SIGNERS)을 사용합니다.
 `python3 -m unittest discover -s tests -p test_checkpoint.py -v`로 일회용 키를 쓰는
 오프라인 시험을 실행할 수 있습니다. 아래 예시는 신뢰하는 실행 파일이 `PATH`에 있고

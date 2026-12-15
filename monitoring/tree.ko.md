@@ -48,3 +48,22 @@ duet_expected{tool="weedduet",pair="closed",check="tree"} 1
 
 이 검사는 경로, 디렉터리, 길이와 파일 내용을 비교합니다. ACL, S3 메타데이터, 과거 버전과 업무상 일관성은 별도로 검증해야 합니다.
 검사 중에도 변경이 일어나면 일관된 결과를 보장할 수 없습니다. 새 기록 구간이 닫힐 때마다 원본을 다시 승인하세요. 경보를 없애려고 기준을 자동 갱신하거나 쓰기를 재개하면 안 됩니다.
+
+## 서명을 필수로 설정하기
+
+[마감 구간 서명 절차](../docs/signed-window.ko.md)에 따라 원본 JSON, 노드 쌍,
+구간, 서명자, 폐기 정책과 기록의 나이를 검증하세요. 수집기는 두 사이트를 읽기
+전과 결과를 발행하기 전에 서명 정책을 확인합니다. 고정 목록에서 해당 쌍의
+`check="tree"` 항목을 다음처럼 바꾸세요.
+
+```text
+duet_expected{tool="weedduet",pair="shop",check="signed_tree"} 1
+```
+
+트리 검사 자체가 빠지면 `DuetTreeCheckMissing`이 감지합니다. 최근 수집이
+성공하고 트리 결과가 있어도 유효한 서명 지표가 3분간 없으면
+`DuetTreeSignatureMissing`이 발생합니다. 폐기된 키나 변조된 입력은 종료 코드
+2와 함께 수집 실패로 처리하고 이전 성공 표본을 교체합니다.
+`duet_weedduet_tree_reference_signed 1`과 `duet_weedduet_tree_verified 1`을
+따로 확인하세요. 승인한 원본과 실제 내용이 다를 수 있습니다. 신뢰하는 서명자
+파일은 수신한 자료와 분리해 보관하세요.

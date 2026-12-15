@@ -447,6 +447,24 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaises(LabError):
             comparison.compile_rows(self.alts, bad)
 
+    def test_filer_control_compares_visible_names_and_body_reads_on_two_hosts(self):
+        rows = comparison.compile_rows(self.alts, self.trials)
+        for lang in ("ko", "en"):
+            guide = comparison.markdown(rows, lang)
+            table = rows["weedduet"]["log_reads"][lang]
+            self.assertEqual(
+                [r[1:] for r in table[1:]],
+                [["2", "12", "0"], ["2", "2", "10"], ["7", "7", "5"], ["12", "12", "0"]],
+            )
+            for row in table:
+                self.assertIn("| " + " | ".join(row) + " |", guide)
+            self.assertIn("./duet-lab compare-seaweedfs", guide)
+            self.assertIn("seaweed.ko.md" if lang == "ko" else "seaweed.md", guide)
+        old = copy.deepcopy(self.trials)
+        old["weedduet"]["commit"] = "d" * 40
+        with self.assertRaises(LabError):
+            comparison.compile_rows(self.alts, old)
+
     def test_recovery_window_uses_sqlite_rows_from_both_hosts(self):
         rows = comparison.compile_rows(self.alts, self.trials)
         for lang in ("ko", "en"):

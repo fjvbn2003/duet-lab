@@ -212,7 +212,7 @@ for (const [lang, width] of layouts) {
         : "tools.html?tool=" + tool + "&view=standby&lang=" + lang);
 
       const scope = page.locator("#commit-control");
-      assert.equal(await scope.isVisible(), tool === "pgduet" || tool === "sqliteduet");
+      assert.equal(await scope.isVisible(), ["pgduet", "sqliteduet", "weedduet"].includes(tool));
       if (tool === "pgduet") {
         assert.deepEqual(
           await scope.locator("tbody tr td:last-child").allTextContents(),
@@ -229,6 +229,14 @@ for (const [lang, width] of layouts) {
         );
         assert.match(await page.getAttribute("#commit-source", "href"),
           lang === "ko" ? /sqlite\.ko\.md$/ : /sqlite\.md$/);
+      }
+      if (tool === "weedduet") {
+        assert.deepEqual(
+          await scope.locator("tbody tr td:last-child").allTextContents(),
+          example("seaweed.json").runs.map(row => String(row.samples[1].only_a)),
+        );
+        assert.match(await page.getAttribute("#commit-source", "href"),
+          lang === "ko" ? /seaweed\.ko\.md$/ : /seaweed\.md$/);
       }
       const table = page.locator("#results");
       assert.deepEqual(await table.locator("tr").evaluateAll((rows) =>

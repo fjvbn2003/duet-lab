@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "docker": "29.7.2",
+  "image": "chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a",
+  "source": "3ef5ce00812f95dcff68b0c29eeac3e5ca22d081",
+  "observed_at": "2026-12-15T07:28:51+00:00",
+  "runs": [
+    {
+      "mode": "live",
+      "baseline": [
+        1,
+        2
+      ],
+      "status_before": 1,
+      "restarted": false,
+      "logged": [
+        1,
+        2
+      ],
+      "resumed": [
+        1,
+        2
+      ],
+      "samples": [
+        {
+          "after_ms": 4522,
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "b": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "only_a": 0,
+          "advanced": true,
+          "age_seconds": 1,
+          "verification_exit": 0
+        },
+        {
+          "after_ms": 20876,
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "b": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "only_a": 0,
+          "advanced": true,
+          "age_seconds": 1,
+          "verification_exit": 0
+        }
+      ]
+    },
+    {
+      "mode": "early",
+      "baseline": [
+        1,
+        2
+      ],
+      "status_before": 1,
+      "restarted": true,
+      "logged": [
+        1,
+        2
+      ],
+      "resumed": [
+        1,
+        2
+      ],
+      "samples": [
+        {
+          "after_ms": 5450,
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "b": [
+            1,
+            2
+          ],
+          "only_a": 10,
+          "advanced": true,
+          "age_seconds": 1,
+          "verification_exit": 1
+        },
+        {
+          "after_ms": 21973,
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "b": [
+            1,
+            2
+          ],
+          "only_a": 10,
+          "advanced": true,
+          "age_seconds": 1,
+          "verification_exit": 1
+        }
+      ]
+    },
+    {
+      "mode": "partial",
+      "baseline": [
+        1,
+        2
+      ],
+      "status_before": 1,
+      "restarted": true,
+      "logged": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "resumed": [
+        1,
+        2
+      ],
+      "samples": [
+        {
+          "after_ms": 4827,
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "b": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "only_a": 5,
+          "advanced": true,
+          "age_seconds": 0,
+          "verification_exit": 1
+        },
+        {
+          "after_ms": 21470,
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "b": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "only_a": 5,
+          "advanced": true,
+          "age_seconds": 1,
+          "verification_exit": 1
+        }
+      ]
+    },
+    {
+      "mode": "late",
+      "baseline": [
+        1,
+        2
+      ],
+      "status_before": 1,
+      "restarted": true,
+      "logged": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "resumed": [
+        1,
+        2
+      ],
+      "samples": [
+        {
+          "after_ms": 4824,
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "b": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "only_a": 0,
+          "advanced": true,
+          "age_seconds": 0,
+          "verification_exit": 0
+        },
+        {
+          "after_ms": 21227,
+          "a": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "b": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "only_a": 0,
+          "advanced": true,
+          "age_seconds": 0,
+          "verification_exit": 0
+        }
+      ]
+    }
+  ]
+}

@@ -6,17 +6,21 @@ import os
 import re
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
-from . import tree_check
+from . import checkpoint, tree_check
 from .arena import LabError, run
+from .ledger import snapshot
 from .protocol import COMPONENTS, METRICS, observe
 from .report import publish
 
 
 def options(sub):
     p = sub.add_parser(
-        "collect", help="publish one read-only check to a node_exporter textfile directory"
+        "collect",
+        allow_abbrev=False,
+        help="publish one read-only check to a node_exporter textfile directory",
     )
     p.add_argument("--directory", type=Path, required=True, help="existing textfile directory")
     p.add_argument("--pair", required=True, help="stable, non-secret pair label, e.g. west")
@@ -30,6 +34,11 @@ def options(sub):
         metavar="FILE",
         help="also verify a closed directory from weedduet review_tree.py JSON under the same deadline",
     )
+    policy = p.add_argument_group("signed weedduet tree reference")
+    policy.add_argument("--tree-checkpoint", dest="record", type=Path, help="signed checkpoint record")
+    policy.add_argument("--item-name", help="tree name in the signed checkpoint")
+    policy.add_argument("--window", help="expected closed window from an independent record")
+    checkpoint.trust_options(policy, required=False, age_flag="--max-record-age-seconds")
     p.add_argument("tool", help="path to a Duet executable or its name on PATH")
     p.add_argument("args", nargs=argparse.REMAINDER, help="options for the tool's check command")
 
@@ -121,6 +130,49 @@ def values(name, pair, result):
         yield "duet_%s_%s{%s} %d" % (name, key, selector, value)
 
 
+@contextmanager
+def tree_audit(args, end):
+    """Keep the reference open across both probes and recheck signer policy at publication."""
+    required = (
+        args.record,
+        args.item_name,
+        args.window,
+        args.allowed_signers,
+        args.identity,
+        args.max_age_seconds,
+    )
+    signed = any(x is not None for x in (*required, args.signature, args.revoked_keys))
+    if signed:
+        checkpoint.require(
+            args.tree_reference
+            and all(required)
+            and args.max_age_seconds > 0
+            and checkpoint.label(args.window)
+            and checkpoint.label(args.item_name),
+            "Incomplete signed tree policy. Check the reference, record, signer, window, item and age limit.",
+        )
+    if not args.tree_reference:
+        yield None
+        return
+    try:
+        with snapshot(args.tree_reference) as stream:
+            raw = stream.read(tree_check.MAX_BYTES + 1)
+            record = tree_check.reference(raw)
+            if signed:
+                row = checkpoint.verified_record(args, tree_check.remaining(end))
+                checkpoint.check_input(checkpoint.selected(row, args.item_name, "weedduet"), raw, args)
+            values, fault = tree_check.scan(args, end, record)
+            if signed:
+                values["tree_reference_signed"] = 1
+            yield values, fault
+            if signed:
+                current = checkpoint.verified_record(args, tree_check.remaining(end))
+                checkpoint.require(current == row, "Signed tree policy changed during the check.")
+            tree_check.remaining(end)
+    except (OSError, UnicodeError) as exc:
+        raise LabError("Cannot read a stable reference and signing policy.") from exc
+
+
 def collect(args, parser):
     name = Path(args.tool).name
     if name not in METRICS:
@@ -144,20 +196,20 @@ def collect(args, parser):
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             try:
                 end = time.monotonic() + args.deadline
-                audit = tree_check.scan(args, end) if args.tree_reference else None
-                proc = run(
-                    [args.tool, *config, "check", "--json", *args.args],
-                    purpose=name + " check",
-                    timeout=tree_check.remaining(end) if audit else args.deadline,
-                    accept=(0, 1),
-                )
-                result = observe(name, proc.returncode, proc.stdout)
-                if audit:
-                    metrics, fault = audit
-                    result["metrics"].update(metrics)
-                    if fault:
-                        result["healthy"] = False
-                        result["reasons"].append(fault)
+                with tree_audit(args, end) as audit:
+                    proc = run(
+                        [args.tool, *config, "check", "--json", *args.args],
+                        purpose=name + " check",
+                        timeout=tree_check.remaining(end) if audit else args.deadline,
+                        accept=(0, 1),
+                    )
+                    result = observe(name, proc.returncode, proc.stdout)
+                    if audit:
+                        metrics, fault = audit
+                        result["metrics"].update(metrics)
+                        if fault:
+                            result["healthy"] = False
+                            result["reasons"].append(fault)
             except LabError as error:
                 print("duet-lab: %s" % error, file=sys.stderr)
                 result = None

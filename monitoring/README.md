@@ -49,7 +49,7 @@ Choose a deadline shorter than your schedule interval.
 Add `rules.yml` to Prometheus rule files and validate with `promtool test rules
 rules.test.yml` from this directory. The tests exercise degraded replication,
 failed collectors, old timestamps, missing files, clocks running ahead and
-omitted tree checks.
+omitted tree checks and missing signatures.
 Add your own routing and escalation policy. Never connect these alerts to
 a promotion or write-routing command.
 
@@ -127,6 +127,26 @@ Review names, directory entries, lengths and file contents only. ACLs, S3
 metadata, deleted versions and application consistency need separate tests.
 A read can race mutations. Keep the original independent and approve a new
 record for each new window. Never refresh automatically to silence an alert.
+
+### Require a reviewer signature
+
+Follow the [signed-window procedure](../docs/signed-window.md) to check
+the original JSON, pair, window, signer, revocation policy and record age
+before reading the two sites. The collector checks the signing policy again
+before publication. Replace the `check="tree"` entry for this pair in the
+independent static inventory with this entry.
+
+```text
+duet_expected{tool="weedduet",pair="shop",check="signed_tree"} 1
+```
+
+`DuetTreeCheckMissing` covers a missing tree check. `DuetTreeSignatureMissing`
+covers a successful, fresh collection with a tree result but no valid
+signature metric for three minutes. A rejected key or changed file instead
+returns exit 2 and replaces a previous success with a failed collector sample.
+Check `duet_weedduet_tree_reference_signed 1` and
+`duet_weedduet_tree_verified 1` separately. A signed reference can identify
+a mismatch. Keep the trusted signer files outside the incoming data path.
 
 ## Snapshot checks
 

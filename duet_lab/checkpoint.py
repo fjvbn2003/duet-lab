@@ -8,8 +8,9 @@ import tempfile
 import time
 from pathlib import Path
 
+from . import tree_check
 from .arena import LabError
-from .ledger import LABEL, snapshot
+from .ledger import LABEL, MAX_ROWS, snapshot
 from .protocol import METRICS, parse_json
 from .report import publish
 
@@ -41,7 +42,8 @@ SQLITE = {
     "challenge",
     "hmac_sha256",
 }
-TOOLS = {*PLANS, "sqliteduet"}
+CLIENT = {"schema", "source", "count", "pair", "window", "sha256"}
+TOOLS = {*PLANS, "sqliteduet", "duet-lab", "weedduet"}
 
 
 def options(sub):
@@ -66,34 +68,39 @@ def options(sub):
         metavar=("NAME", "FILE"),
         action="append",
         required=True,
-        help="reviewed v0.2 plan or challenged SQLite receipt (repeatable)",
+        help="reviewed plan, SQLite receipt, client seal JSON or weedduet tree reference (repeatable)",
     )
     build.add_argument(
         "--out", required=True, type=Path, help="new record file to review and sign separately"
     )
     verify.add_argument("record", type=Path)
-    verify.add_argument("--signature", type=Path, help="detached signature (default RECORD.sig)")
-    verify.add_argument(
-        "--allowed-signers",
-        type=Path,
-        required=True,
-        help="independently provisioned OpenSSH allowed signers",
-    )
-    verify.add_argument("--identity", required=True, help="expected signing principal")
-    verify.add_argument("--revoked-keys", type=Path, help="trusted OpenSSH revoked keys file or KRL")
-    verify.add_argument(
-        "--max-age-seconds",
-        required=True,
-        type=int,
-        help="age limit on the operator record, not the data",
-    )
+    trust_options(verify, required=True)
     output = verify.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true")
     output.add_argument(
         "--select", nargs=2, metavar=("NAME", "TOOL"), help="print just this item's expected SHA-256"
     )
     verify.add_argument(
-        "--input", type=Path, help="also require an exact match to the selected plan or receipt"
+        "--input", type=Path, help="also require an exact match to the selected input file"
+    )
+
+
+def trust_options(parser, *, required, age_flag="--max-age-seconds"):
+    parser.add_argument("--signature", type=Path, help="detached signature (default RECORD.sig)")
+    parser.add_argument(
+        "--allowed-signers",
+        type=Path,
+        required=required,
+        help="independently provisioned OpenSSH allowed signers",
+    )
+    parser.add_argument("--identity", required=required, help="expected signing principal")
+    parser.add_argument("--revoked-keys", type=Path, help="trusted OpenSSH revoked keys file or KRL")
+    parser.add_argument(
+        age_flag,
+        dest="max_age_seconds",
+        required=required,
+        type=int,
+        help="age limit on the operator record, not the data",
     )
 
 
@@ -120,10 +127,18 @@ def label(value):
     return isinstance(value, str) and LABEL.fullmatch(value)
 
 
-def from_input(raw, pair):
+def from_input(raw, pair, window=None):
     """Check the supported format. Authentication and approval happen in the source tool."""
     row = parse_json(raw.decode("utf-8"))
     require(isinstance(row, dict) and type(row.get("schema")) is int)
+    if set(row) == CLIENT and row["schema"] == 1:
+        require(row["source"] == "client" and label(window), "Expected client seal output.")
+        require(row["pair"] == pair and row["window"] == window, "Client pair or window mismatch.")
+        require(type(row["count"]) is int and 1 <= row["count"] <= MAX_ROWS)
+        require(hex_digest(row["sha256"]))
+        return "duet-lab", row["sha256"]
+    if set(row) == tree_check.FIELDS:
+        return "weedduet", tree_check.reference(raw)["tree_sha256"]
     if set(row) == SQLITE and row["schema"] == 2:
         require(row["pair"] == pair, "SQLite pair mismatch.")
         require(all(hex_digest(row[key]) for key in ("sha256", "challenge", "hmac_sha256")))
@@ -138,7 +153,7 @@ def from_input(raw, pair):
     tool = row.get("tool")
     require(
         row["schema"] == 1 and isinstance(tool, str) and tool in PLANS and set(row) == PLANS[tool],
-        "Expected a reviewed v0.2 plan or a challenged SQLite receipt.",
+        "Expected a reviewed plan, challenged SQLite receipt, client seal JSON or weedduet tree reference.",
     )
     require(hex_digest(row["approval"]) and hex_digest(row["standby_sha256"]))
     if tool != "gitduet":
@@ -168,7 +183,7 @@ def build(args):
     for name, path in args.item:
         require(label(name) and name not in items, "Each item needs a unique label.")
         raw = read_file(Path(path), MAX_INPUT)
-        tool, digest = from_input(raw, args.pair)
+        tool, digest = from_input(raw, args.pair, args.window)
         items[name] = dict(
             name=name, tool=tool, expect_sha256=digest, input_sha256=hashlib.sha256(raw).hexdigest()
         )
@@ -188,7 +203,7 @@ def build(args):
     )
 
 
-def authenticate(raw, args):
+def authenticate(raw, args, timeout=15):
     require(IDENTITY.fullmatch(args.identity), "Choose a single signing identity.")
     # Verify exactly the bytes parsed below. Pass bounded file snapshots to
     # OpenSSH and never give it a private key or a path supplied by the record.
@@ -222,7 +237,7 @@ def authenticate(raw, args):
                 check=True,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
-                timeout=15,
+                timeout=min(15, timeout),
             )
         except FileNotFoundError as exc:
             raise LabError("OpenSSH ssh-keygen with -Y verify is required.") from exc
@@ -254,6 +269,29 @@ def validate(row, args):
         names.add(item["name"])
 
 
+def verified_record(args, timeout=15):
+    raw = read_file(args.record, MAX_RECORD)
+    authenticate(raw, args, timeout)
+    row = parse_json(raw.decode("utf-8"))
+    validate(row, args)
+    return row
+
+
+def selected(row, name, tool):
+    for item in row["items"]:
+        if (item["name"], item["tool"]) == (name, tool):
+            return item
+    raise LabError("No matching item and tool.")
+
+
+def check_input(item, raw, args):
+    require(
+        hashlib.sha256(raw).hexdigest() == item["input_sha256"]
+        and from_input(raw, args.pair, args.window) == (item["tool"], item["expect_sha256"]),
+        "The original input differs from the signed record.",
+    )
+
+
 def command(args, parser):
     require(
         label(args.pair) and label(args.window), "Choose short, non-sensitive pair and window labels."
@@ -264,22 +302,11 @@ def command(args, parser):
         parser.error("--max-age-seconds must be positive")
     if args.input and not args.select:
         parser.error("--input requires --select NAME TOOL")
-    raw = read_file(args.record, MAX_RECORD)
-    authenticate(raw, args)
-    row = parse_json(raw.decode("utf-8"))
-    validate(row, args)
+    row = verified_record(args)
     if args.select:
-        chosen = next(
-            (item for item in row["items"] if [item["name"], item["tool"]] == args.select), None
-        )
-        require(chosen is not None, "No matching item and tool.")
+        chosen = selected(row, *args.select)
         if args.input:
-            original = read_file(args.input, MAX_INPUT)
-            require(
-                hashlib.sha256(original).hexdigest() == chosen["input_sha256"]
-                and from_input(original, args.pair) == (chosen["tool"], chosen["expect_sha256"]),
-                "The original input differs from the signed record.",
-            )
+            check_input(chosen, read_file(args.input, MAX_INPUT), args)
         print(chosen["expect_sha256"])
     elif args.json:
         print(json.dumps(dict(row, signature_verified=True, identity=args.identity), sort_keys=True))

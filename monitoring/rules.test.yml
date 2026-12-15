@@ -145,3 +145,54 @@ tests:
               severity: warning
             exp_annotations:
               summary: "weedduet on closed reports degraded replication"
+
+  - name: A plain tree check cannot replace a signed reference
+    interval: 1m
+    input_series:
+      - series: 'duet_expected{tool="weedduet",pair="closed",check="signed_tree",instance="east",job="orders"}'
+        values: "1x11"
+      - series: 'duet_collector_success{tool="weedduet",pair="closed",instance="east",job="orders"}'
+        values: "1x6 0x4"
+      - series: 'duet_healthy{tool="weedduet",pair="closed",instance="east",job="orders"}'
+        values: "1x6 0x4"
+      - series: 'duet_sample_timestamp_seconds{tool="weedduet",pair="closed",instance="east",job="orders"}'
+        values: "0+60x11"
+      - series: 'duet_weedduet_tree_verified{tool="weedduet",pair="closed",instance="east",job="orders"}'
+        values: "1x6 stale"
+      - series: 'duet_weedduet_tree_reference_signed{tool="weedduet",pair="closed",instance="east",job="other"}'
+        values: "1x11"
+      - series: 'duet_weedduet_tree_reference_signed{tool="weedduet",pair="closed",instance="east",job="orders"}'
+        values: "_ _ 0 0 1 1 1 stale"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: DuetTreeCheckMissing
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetTreeSignatureMissing
+        exp_alerts:
+          - exp_labels:
+              tool: weedduet
+              pair: closed
+              instance: east
+              job: orders
+              check: signed_tree
+              severity: warning
+            exp_annotations:
+              summary: "The closed collector did not verify the required tree signature"
+      - eval_time: 4m
+        alertname: DuetTreeSignatureMissing
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: DuetTreeSignatureMissing
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: DuetCollectorFailed
+        exp_alerts:
+          - exp_labels:
+              tool: weedduet
+              pair: closed
+              instance: east
+              job: orders
+              severity: warning
+            exp_annotations:
+              summary: "No valid weedduet check for closed"

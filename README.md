@@ -31,6 +31,10 @@ Litestream restore to the intermediate transaction ID. Neither requested
 file contained the order. We restored all four files and checked the
 order IDs individually.
 
+In the [SeaweedFS interruption test](docs/seaweed.md), B received new
+heartbeats but could read just 2 of 12 expected files in one case.
+Run `./duet-lab compare-seaweedfs` to try four interruption points.
+
 ## Try it offline
 
 Download this repository, open [docs/index.html](docs/index.html) locally,
@@ -133,11 +137,15 @@ without Docker, a network or real data. If one node is unavailable,
 [check the survivor against a separately retained client digest](docs/reconciliation.md#check-one-surviving-node).
 The result identifies the unchecked node and never grants permission to promote.
 
+Try `python3 examples/acknowledgements.py --signed` to check a
+[signed client record](docs/signed-window.md) without keeping the reviewer’s
+private key. The same record can bind a frozen SeaweedFS directory.
+
 ## Use the checks on an existing pair
 
 `collect` runs a read-only Duet check and atomically publishes a Prometheus
 textfile. It reports a failed collector separately from a degraded pair.
-See the [collector and six tested alerts](monitoring/README.md) for examples.
+See the [collector and seven tested alerts](monitoring/README.md) for examples.
 For a closed SeaweedFS prefix, [check every file against an approved reference](monitoring/README.md#verify-a-closed-seaweedfs-directory).
 
 ## What the experiment establishes

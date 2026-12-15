@@ -81,6 +81,9 @@ jobs:
       - name: Check when the PostgreSQL write is acknowledged
         if: matrix.engine == 'postgres'
         run: ./duet-lab compare-postgres --json "$RUNNER_TEMP/commits.json"
+      - name: Compare reads after an interrupted SeaweedFS sync
+        if: matrix.engine == 'seaweedfs' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: ./duet-lab compare-seaweedfs --json "$RUNNER_TEMP/seaweed.json"
       - name: Restore both checkpoints in isolation and verify client receipts
         env:
           ENGINE: ${{ matrix.engine }}

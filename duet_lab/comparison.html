@@ -307,7 +307,7 @@ function draw() {
   text("alternative",row.alternative);
   text("trade", t("Duet limits", "Duet의 한계"));
   el("evidence").dataset.kind = row.kind;
-  const policy = Boolean(row.policies || row.history);
+  const policy = Boolean(row.policies || row.history || row.log_reads);
   el("commit-control").hidden = el("bench-title").hidden = !policy;
   el("results").setAttribute("aria-labelledby", policy ? "bench-title" : "kind");
   if (row.policies) {
@@ -330,6 +330,16 @@ function draw() {
     text("commit-source", t("Reproduce the restores ↗", "복원 절차와 원자료 ↗"));
     el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("sqlite.md", "sqlite.ko.md");
     text("bench-title", t("Detecting an older snapshot", "이전 백업 구별하기"));
+  } else if (row.log_reads) {
+    text("commit-title", t("Did B get all twelve files?", "파일 12개가 모두 도착했을까요?"));
+    text("commit-description", t(
+      "We paused sync on B after two files. A received ten more. We counted test names in A’s log before the interruption and read the files on B after sync resumed. Heartbeats advanced twice in every case.",
+      "두 파일을 보낸 뒤 B의 동기화를 멈추고 A에 열 개를 더 썼습니다. 중단 직전 A의 로그에서 찾은 파일 이름 수와 동기화 재개 후 B에서 읽은 본문 수입니다. 네 경우 모두 하트비트는 두 번씩 갱신됐습니다.",
+    ));
+    renderResults(el("policy-table"), row.log_reads[language]);
+    text("commit-source", t("Reproduce the interruptions ↗", "중단 실험과 원자료 ↗"));
+    el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("seaweed.md", "seaweed.ko.md");
+    text("bench-title", t("Writing with a disconnected volume", "볼륨 연결을 끊은 뒤 쓰기"));
   }
   renderResults(el("results"), local.results);
   text("kind", t("What the matched test showed", "대조 시험에서 확인한 점"));

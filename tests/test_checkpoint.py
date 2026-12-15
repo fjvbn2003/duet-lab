@@ -44,6 +44,16 @@ def receipt():
     )
 
 
+def client_receipt():
+    return dict(schema=1, source="client", count=12, pair="shop", window="batch-9", sha256=DIGEST)
+
+
+def tree():
+    return dict(
+        schema=1, path="/buckets/private-orders", files=12, directories=0, bytes=27, tree_sha256="c" * 64
+    )
+
+
 class Fixture:
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -165,6 +175,42 @@ class Checkpoint(Fixture, unittest.TestCase):
                     with self.assertRaises(LabError):
                         from_input(json.dumps({**row, **bad}).encode(), "shop")
 
+    def test_only_a_closed_client_receipt_in_this_window_and_a_complete_tree(self):
+        for fields, changes in (
+            (
+                client_receipt(),
+                [
+                    {"schema": True},
+                    {"source": "a"},
+                    {"source": "b"},
+                    {"pair": "other"},
+                    {"window": "yesterday"},
+                    {"count": True},
+                    {"count": 0},
+                    {"count": 2**63},
+                    {"sha256": None},
+                    {"extra": 1},
+                ],
+            ),
+            (
+                tree(),
+                [
+                    {"schema": True},
+                    {"path": "/../orders"},
+                    {"files": 0},
+                    {"bytes": None},
+                    {"directories": True},
+                    {"tree_sha256": "b" * 63},
+                    {"approval": "c" * 64},
+                ],
+            ),
+        ):
+            for diff in changes:
+                with self.subTest(diff=diff):
+                    self.source.write_text(json.dumps(dict(fields, **diff)))
+                    self.invoke(*self.build, status=1)
+                    self.assertFalse(self.out.exists())
+
     def test_safe_paths(self):
         self.source.unlink()
         self.source.symlink_to(self.db)
@@ -215,6 +261,33 @@ class Signature(Fixture, unittest.TestCase):
             timeout=15,
         )
         (self.root / "record.json.sig").write_bytes(signature.stdout)
+
+    def test_signed_client_pin_and_tree_do_not_include_application_ids_or_paths(self):
+        self.source.write_text(json.dumps(client_receipt()))
+        self.db.write_text(json.dumps(tree()))
+        self.prepare()
+        published = self.out.read_text()
+        self.assertNotIn("private-orders", published)
+        self.assertNotIn('"count"', published)
+        for name, tool, inp, expected in [
+            ("orders", "weedduet", self.db, "c" * 64),
+            ("repo", "duet-lab", self.source, DIGEST),
+        ]:
+            args = [*self.verify, "--select", name, tool, "--input", inp]
+            self.assertEqual(self.invoke(*args), expected + "\n")
+            inp.write_bytes(inp.read_bytes() + b" ")
+            self.invoke(*args, status=1)
+        self.invoke(*self.verify, "--select", "repo", "weedduet", status=1)
+
+    def test_valid_signature_cannot_relabel_a_receipt_for_another_window(self):
+        self.source.write_text(json.dumps(client_receipt()))
+        self.prepare()
+        row = json.loads(self.out.read_text())
+        row["window"] = "newer"
+        self.out.write_text(json.dumps(row))
+        self.sign()
+        args = ["newer" if x == "batch-9" else x for x in self.verify]
+        self.invoke(*args, "--select", "repo", "duet-lab", "--input", self.source, status=1)
 
     def test_keyless_recovery_and_exact_selection(self):
         self.prepare()

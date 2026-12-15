@@ -101,6 +101,11 @@ exit code before consuming any file. A previous run's output may still exist.
 
 ## Check one surviving node
 
+To bind the client hash to a reviewer and a specific recovery window,
+follow [the signing example](signed-window.md). `checkpoint verify --select
+paid duet-lab --input receipt.json` returns the hash of the complete sealed
+ledger. The JSON file itself has a different digest.
+
 Suppose A is offline and the only available data export is B. Keep
 application traffic closed. Do not create an empty file for A. An empty
 authenticated file means a real query returned zero records.

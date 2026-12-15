@@ -5,7 +5,6 @@ import re
 import time
 
 from .arena import LabError, run
-from .ledger import snapshot
 from .protocol import parse_json
 
 DIFFERENCES = {"only_a", "only_b", "kind_mismatch", "content_differs", "unreadable_a", "unreadable_b"}
@@ -19,6 +18,7 @@ NODE_METRICS = {
     for node in ("a", "b")
 }
 HELP = {
+    "duet_weedduet_tree_reference_signed": "Whether the configured operator signature and reference were verified.",
     "duet_weedduet_tree_verified": "Whether both file trees matched the reviewed directory.",
     "duet_weedduet_tree_files": "Files listed on this filer in the reviewed directory.",
     "duet_weedduet_tree_exclusive_paths": "Paths present only on this filer.",
@@ -31,6 +31,7 @@ ERRORS = {
     1: ("tree_mismatch", "read_budget", "listing_changed"),
     2: ("below_min_files", "node_identity", "cannot_compare"),
 }
+FIELDS = {"schema", "path", "files", "directories", "bytes", "tree_sha256"}
 MAX_BYTES = 16384
 
 
@@ -43,14 +44,10 @@ def number(value):
     return type(value) is int and 0 <= value < 10**18
 
 
-def reference(stream):
-    raw = stream.read(MAX_BYTES + 1)
+def reference(raw):
     require(len(raw) <= MAX_BYTES)
     value = parse_json(raw.decode("utf-8"))
-    require(
-        isinstance(value, dict)
-        and set(value) == {"schema", "path", "files", "directories", "bytes", "tree_sha256"}
-    )
+    require(isinstance(value, dict) and set(value) == FIELDS)
     require(number(value["schema"]) and value["schema"] == 1)
     require(number(value["files"]) and value["files"] > 0)
     require(number(value["directories"]) and number(value["bytes"]) and number(2 * value["bytes"]))
@@ -111,27 +108,22 @@ def remaining(end):
     return duration
 
 
-def scan(args, end):
-    try:
-        with snapshot(args.tree_reference) as stream:
-            record = reference(stream)
-            command = [
-                args.tool,
-                "verify",
-                "--summary",
-                "--read-data",
-                "--json",
-                "--path",
-                record["path"],
-                "--min-files",
-                str(record["files"]),
-                "--max-bytes",
-                str(2 * record["bytes"]),
-                "--expect-sha256",
-                record["tree_sha256"],
-                *endpoints(args.args),
-            ]
-            proc = run(command, purpose="weedduet verify", timeout=remaining(end), accept=(0, 1, 2))
-            return outcome(proc.returncode, parse_json(proc.stdout), record)
-    except (OSError, UnicodeError) as exc:
-        raise LabError("Cannot read a stable tree reference.") from exc
+def scan(args, end, record):
+    command = [
+        args.tool,
+        "verify",
+        "--summary",
+        "--read-data",
+        "--json",
+        "--path",
+        record["path"],
+        "--min-files",
+        str(record["files"]),
+        "--max-bytes",
+        str(2 * record["bytes"]),
+        "--expect-sha256",
+        record["tree_sha256"],
+        *endpoints(args.args),
+    ]
+    proc = run(command, purpose="weedduet verify", timeout=remaining(end), accept=(0, 1, 2))
+    return outcome(proc.returncode, parse_json(proc.stdout), record)
