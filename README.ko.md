@@ -45,6 +45,18 @@ cd duet-lab
 ./duet-lab replay --report report.html
 ```
 
+## 외부 접속이 제한된 환경에서 사용하기
+
+[검증한 도구 12개를 묶어 받거나 직접 만드는 방법](docs/bundle.ko.md)을 확인하세요.
+일부만 선택할 수도 있습니다. 반입한 파일을 별도 승인 기록과 대조하고 압축을 푼 뒤에도
+다시 검사합니다. 패키지 관리자나 루트 권한은 필요하지 않습니다. Duet Lab과 서비스
+이미지는 별도로 준비하세요.
+
+```sh
+./duet-lab bundle build --fetch --out duet-tools.tar
+./duet-lab bundle verify duet-tools.tar --expect-sha256 "$(awk 'NR == 1 {print $1}' examples/duet-tools.sha256)"
+```
+
 ## 직접 장애 실험하기
 
 별도 Linux 또는 macOS 테스트 환경에 Python 3.9 이상, Bash, OpenSSL,

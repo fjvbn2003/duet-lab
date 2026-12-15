@@ -129,6 +129,18 @@ For [operator signatures](docs/signed-window.md), test a revoked key, a
 changed input and a policy change during collection. Use disposable keys
 and synthetic receipts. Never submit a key or a real recovery record.
 
+### Rebuild a client bundle
+
+After an approved source change, review the [archive format](docs/bundle.md),
+the lockfile, the field trial and each file digest. Build once from local
+checkouts and once with `--fetch`. Compare the two files byte for byte.
+Verify the full set and the affected subset. Reject altered archives and keep
+the exact SQL file with pgduet. Update `examples/duet-tools.sha256` only
+after reviewing the difference. Keep the archive out of Git. Run
+`python3 tests/verify_bundle.py --checkouts /reviewed` to check the digest
+and run each reviewed command with `--version` and `--help`. Only trusted
+main builds publish a short-lived artifact after the other CI jobs pass.
+
 ### Browser checks
 
 For changes to any of the interactive pages, use Node.js 20 or later and Chrome.

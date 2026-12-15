@@ -111,12 +111,12 @@ def publish(path, text, replace=False, mode=0o600):
 
 
 @contextmanager
-def atomic_output(path, replace=False, mode=0o600):
+def atomic_output(path, replace=False, mode=0o600, *, binary=False):
     """Publish even a large stream only after its producer exits successfully."""
     path = Path(path)
     fd, name = tempfile.mkstemp(dir=path.parent)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
+        with os.fdopen(fd, "wb" if binary else "w", encoding=None if binary else "utf-8") as f:
             yield f
             f.flush()
             os.fchmod(f.fileno(), mode)

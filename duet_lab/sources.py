@@ -34,7 +34,13 @@ def read_pins(path):
             raise ValueError
         for engine, record in pins.items():
             check_files(record)
-            if record["tool"] != TOOLS[engine] or set(record) != {"tool", "commit", "files", "tag", "image"}:
+            if record["tool"] != TOOLS[engine] or set(record) != {
+                "tool",
+                "commit",
+                "files",
+                "tag",
+                "image",
+            }:
                 raise ValueError
             image = re.fullmatch("([a-z0-9][a-z0-9./_-]{0,255})@sha256:[a-f0-9]{64}", record["image"])
             if not image or not re.fullmatch(re.escape(image[1]) + ":[a-zA-Z0-9._-]+", record["tag"]):
@@ -55,7 +61,9 @@ def fetch(url):
     return data
 
 
-def load_source(record, dest, source=None):
+def load_source(record, dest, source=None, *, bundled=None):
+    if bundled is not None and source is not None:
+        raise LabError("Choose only one source of client files.")
     check_files(record, local=source is not None)
     tool = record["tool"]
     executable = "bin/" + tool
@@ -64,10 +72,14 @@ def load_source(record, dest, source=None):
         if source is not None:
             data = (Path(source) / tool / path).read_bytes()
         else:
-            data = fetch(
-                "https://raw.githubusercontent.com/fjvbn2003/%s/%s/%s" % (tool, record["commit"], path)
-            )
-            if hashlib.sha256(data).hexdigest() != expected:
+            if bundled is not None:
+                data = bundled.get(path)
+            else:
+                data = fetch(
+                    "https://raw.githubusercontent.com/fjvbn2003/%s/%s/%s"
+                    % (tool, record["commit"], path)
+                )
+            if not isinstance(data, bytes) or hashlib.sha256(data).hexdigest() != expected:
                 raise LabError("%s digest mismatch. Check your checkout and network." % path)
         files[path] = data
     for path, data in files.items():

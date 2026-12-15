@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import checkpoint, collect, ledger, restore
+from . import bundle, checkpoint, collect, ledger, restore
 from .arena import Arena, LabError, preflight, run
 from .protocol import TOOLS
 from .report import ROOT, publish, read_recording, render, validate
@@ -15,8 +15,10 @@ from .sources import load_source, read_pins
 from .trials import Trial
 
 
-def ensure_image(pin):
+def ensure_image(pin, *, local_only=False):
     if run(["docker", "image", "inspect", pin["image"]], accept=(0, 1)).returncode:
+        if local_only:
+            raise LabError("Stage the pinned Docker image before this drill. Missing " + pin["image"])
         print("  Pulling the pinned image", flush=True)
         run(["docker", "pull", pin["image"]], purpose="docker pull " + pin["tag"], timeout=600)
 
@@ -57,17 +59,21 @@ def compare_replication(engine):
     return result
 
 
-def exercise(engines, source, *, recovery=False):
+def exercise(engines, source, *, recovery=False, bundled=None):
     pins = read_pins(ROOT / "engines.lock.json")
     group = "drills" if recovery else "runs"
     results = {"schema": 1, "docker": preflight(), group: []}
+    if bundled is not None:
+        for engine in engines:
+            ensure_image(pins[engine], local_only=True)
     for engine in engines:
         pin = pins[engine]
         print("Starting %s with %s" % (engine, pin["tag"]), flush=True)
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="duet-lab-") as folder:
             root = Path(folder)
-            binary = load_source(pin, root, source=source)
-            ensure_image(pin)
+            binary = load_source(pin, root, source=source, bundled=bundled)
+            if bundled is None:
+                ensure_image(pin)
             if recovery:
                 result = restore.drill(root, engine, binary, pin["image"])
             else:
@@ -118,6 +124,11 @@ def main():
     recovery.add_argument("--json", type=Path, metavar="FILE", help="new file for the evidence")
     recovery.add_argument("--report", type=Path, metavar="FILE", help="write a standalone restore replay")
     recovery.set_defaults(source_dir=None, replace=False)
+    for child in (live, recovery):
+        child.add_argument(
+            "--bundle-dir", type=Path, help="use verified, unpacked tools and preloaded engine images"
+        )
+        child.add_argument("--expect-sha256", help="expected archive SHA-256 for --bundle-dir")
     control = sub.add_parser(
         "compare-postgres", help="compare streaming replication and pgduet in local Docker"
     )
@@ -138,10 +149,13 @@ def main():
     origin.add_argument("--checkouts", type=Path, help="use DIR/sqliteduet/bin/sqliteduet offline")
     sqlite.add_argument("--json", type=Path, metavar="FILE", help="new file for verified restore results")
     sqlite.set_defaults(replace=False, report=None)
+    bundle.options(sub)
     checkpoint.options(sub)
     collect.options(sub)
     ledger.options(sub)
     args = parser.parse_args()
+    if args.action == "bundle":
+        return bundle.command(args)
     if args.action == "checkpoint":
         return checkpoint.command(args, parser)
     if args.action in ("seal", "reconcile", "inspect-survivor"):
@@ -174,10 +188,19 @@ def main():
             publish(args.json, json.dumps(data, indent=2) + "\n", False)
         return 0
     if args.action in ("run", "restore"):
+        engines = TOOLS if args.engine == "all" else [args.engine]
+        bundled = None
+        if (args.bundle_dir is None) != (args.expect_sha256 is None):
+            parser.error("use --bundle-dir and --expect-sha256 together")
+        if args.bundle_dir is not None:
+            if args.source_dir is not None:
+                parser.error("--source-dir cannot override a verified bundle")
+            bundled = bundle.drill_files(args.bundle_dir, args.expect_sha256, [TOOLS[e] for e in engines])
         data = exercise(
-            TOOLS if args.engine == "all" else [args.engine],
+            engines,
             args.source_dir,
             recovery=args.action == "restore",
+            bundled=bundled,
         )
         if args.json:
             publish(args.json, json.dumps(data, indent=2) + "\n", args.replace)

@@ -47,6 +47,18 @@ cd duet-lab
 ./duet-lab replay --report report.html
 ```
 
+## Take the tools offline
+
+[Build or download a verified archive](docs/bundle.md) of the twelve tested
+tools. You can select a subset, carry it into a restricted network and verify
+the unpacked commands against a separate approved record. No package manager
+or root installation is required. Bring Duet Lab and engine images separately.
+
+```sh
+./duet-lab bundle build --fetch --out duet-tools.tar
+./duet-lab bundle verify duet-tools.tar --expect-sha256 "$(awk 'NR == 1 {print $1}' examples/duet-tools.sha256)"
+```
+
 ## Run your own drill
 
 Use a disposable Linux or macOS development host with Python 3.9+, Bash,
