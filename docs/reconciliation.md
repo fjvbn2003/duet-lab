@@ -60,7 +60,9 @@ hex digits of SHA-256 and an LF. Sort by ID in ascending byte order
 (`LC_ALL=C`). Duplicates, CRLF, blank lines and missing final LFs fail.
 IDs match `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}`. Pair and window labels use
 the same alphabet with a 64-byte limit. Use non-sensitive labels and IDs.
-A client export needs at least one row. Either node can have zero rows.
+A `client` export needs at least one acknowledgement. Either node can have
+zero rows. Use `no-acks` with a separate attempts ledger only for a
+[verified count of zero successes](attempts.md).
 
 ## Seal and compare on a trusted host
 

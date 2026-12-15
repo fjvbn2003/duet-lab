@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import tree_check
 from .arena import LabError
-from .ledger import LABEL, MAX_ROWS, snapshot
+from .ledger import CLIENT_SOURCES, LABEL, snapshot, valid_count
 from .protocol import METRICS, parse_json
 from .report import publish
 
@@ -68,7 +68,7 @@ def options(sub):
         metavar=("NAME", "FILE"),
         action="append",
         required=True,
-        help="reviewed plan, SQLite receipt, client or uncertain seal JSON or weedduet tree reference (repeatable)",
+        help="reviewed plan, SQLite receipt, client, no-acks or uncertain seal JSON or weedduet tree reference (repeatable)",
     )
     build.add_argument(
         "--out", required=True, type=Path, help="new record file to review and sign separately"
@@ -133,11 +133,11 @@ def from_input(raw, pair, window=None):
     require(isinstance(row, dict) and type(row.get("schema")) is int)
     if set(row) == CLIENT and row["schema"] == 1:
         require(
-            row["source"] in ("client", "uncertain") and label(window),
-            "Expected client or uncertain seal output.",
+            row["source"] in CLIENT_SOURCES and label(window),
+            "Expected client, no-acks or uncertain seal output.",
         )
         require(row["pair"] == pair and row["window"] == window, "Client pair or window mismatch.")
-        require(type(row["count"]) is int and 1 <= row["count"] <= MAX_ROWS)
+        require(valid_count(row["source"], row["count"]))
         require(hex_digest(row["sha256"]))
         return "duet-lab", row["sha256"]
     if set(row) == tree_check.FIELDS:
@@ -156,7 +156,7 @@ def from_input(raw, pair, window=None):
     tool = row.get("tool")
     require(
         row["schema"] == 1 and isinstance(tool, str) and tool in PLANS and set(row) == PLANS[tool],
-        "Expected a reviewed plan, challenged SQLite receipt, client or uncertain seal JSON or weedduet tree reference.",
+        "Expected a reviewed plan, challenged SQLite receipt, client, no-acks or uncertain seal JSON or weedduet tree reference.",
     )
     require(hex_digest(row["approval"]) and hex_digest(row["standby_sha256"]))
     if tool != "gitduet":

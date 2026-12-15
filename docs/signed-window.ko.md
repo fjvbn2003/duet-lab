@@ -10,6 +10,8 @@
 python3 examples/acknowledgements.py --signed
 ```
 
+모든 응답을 잃었다면 [성공 0건과 미확인 요청을 함께 검증하는 예제](attempts.ko.md)를 확인하세요. `--uncertain`을 추가해 실행할 수 있습니다.
+
 ## 1. 두 기준 준비하기
 
 이후 예시는 신뢰하는 호스트의 새 비공개 디렉터리에서 실행합니다. `LAB`에는 검토한 duet-lab 실행 파일, `WEED_REPO`에는 검토한 weedduet 저장소의 절대 경로를 지정합니다. 접근을 제한한 32바이트 HMAC 키 `window.key`, 성공 응답 12개를 정렬한 `client.tsv`, 서비스와 독립적으로 보관하고 변경을 막은 `/archive/orders` 원본이 필요합니다. 예시는 요청당 한 파일입니다. 실제 서비스의 대응 관계와 수량은 별도로 확인하세요. 먼저 [내보내기 형식](reconciliation.ko.md)을 읽고 명령이 예상과 다르게 끝나면 중지하세요.

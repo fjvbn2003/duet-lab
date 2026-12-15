@@ -12,11 +12,15 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[1] / "duet-lab"
 
 
-def signed_pin(root, window, metadata):
+def signed_pins(root, window, metadata):
     """Sign synthetic receipts only. Real reviewers use their own separate trust store."""
     work = root / window
     work.mkdir(mode=0o700)
-    (work / "receipt.json").write_text(metadata)
+    items = []
+    for name, raw in metadata.items():
+        receipt = work / (name + ".json")
+        receipt.write_text(raw)
+        items.extend(["--item", name, receipt.name])
     namespace = "duet-checkpoint@fjvbn2003.github.io"
 
     def execute(*command):
@@ -32,37 +36,43 @@ def signed_pin(root, window, metadata):
 
     checkpoint = (sys.executable, LAB, "checkpoint")
     scope = ("--pair", "orders", "--window", window)
-    execute(*checkpoint, "build", *scope, "--item", "paid", "receipt.json", "--out", "record.json")
+    execute(*checkpoint, "build", *scope, *items, "--out", "record.json")
     record = json.loads((work / "record.json").read_bytes())
-    if record["items"][0]["expect_sha256"] != json.loads(metadata)["sha256"]:
+    expected = {k: json.loads(raw)["sha256"] for k, raw in metadata.items()}
+    if {row["name"]: row["expect_sha256"] for row in record["items"]} != expected:
         raise SystemExit("The example record does not match the synthetic receipt.")
     execute("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "fixture", "-f", "fixture")
     public = (work / "fixture.pub").read_text()
     (work / "allowed").write_text(f'reviewer namespaces="{namespace}" {public}')
     execute("ssh-keygen", "-Y", "sign", "-n", namespace, "-f", "fixture", "record.json")
     (work / "fixture").unlink()
-    digest = execute(
-        *checkpoint,
-        "verify",
-        "record.json",
-        *scope,
-        "--allowed-signers",
-        "allowed",
-        "--identity",
-        "reviewer",
-        "--max-age-seconds",
-        "600",
-        "--select",
-        "paid",
-        "duet-lab",
-        "--input",
-        "receipt.json",
-    )
-    print("Checked a signed client hash without a private signing key.")
-    return digest
+    pins = {}
+    for name in metadata:
+        pins[name] = execute(
+            *checkpoint,
+            "verify",
+            "record.json",
+            *scope,
+            "--allowed-signers",
+            "allowed",
+            "--identity",
+            "reviewer",
+            "--max-age-seconds",
+            "600",
+            "--select",
+            name,
+            "duet-lab",
+            "--input",
+            name + ".json",
+        )
+    if pins != expected:
+        raise SystemExit("Signature check returned an unexpected hash.")
+    target = "a signed client hash" if len(pins) == 1 else "two signed client hashes"
+    print(f"Checked {target} without a private signing key.")
+    return pins
 
 
-def example(root, million, signed=False):
+def example(root, million, signed=False, uncertain=False):
     key = root / "key"
     with key.open("xb") as f:
         os.fchmod(f.fileno(), 0o600)
@@ -91,7 +101,7 @@ def example(root, million, signed=False):
         return proc.stdout
 
     def compare(window, exports, expected):
-        ledgers, sealed_paths, fingerprints = [], {}, {}
+        sealed_paths, metadata = {}, {}
         for role, (count, records) in exports.items():
             source, sealed = root / "input.tsv", root / f"{window}-{role}.ledger"
             with source.open("wb") as f:
@@ -102,7 +112,7 @@ def example(root, million, signed=False):
                         + hashlib.sha256(payload).hexdigest().encode()
                         + b"\n"
                     )
-            metadata = run(
+            raw = run(
                 "seal",
                 window,
                 "--source",
@@ -115,39 +125,48 @@ def example(root, million, signed=False):
                 sealed,
                 "--json",
             )
-            fingerprints[role] = json.loads(metadata)["sha256"]
-            if signed and role == "client":
-                fingerprints[role] = signed_pin(root, window, metadata)
+            if role == "no-acks":
+                role = "client"
             sealed_paths[role] = sealed
-            ledgers.extend(["--" + role, sealed])
+            if role in ("client", "uncertain"):
+                metadata[role] = raw
+        if signed:
+            pins = signed_pins(root, window, metadata)
+        else:
+            pins = {k: json.loads(raw)["sha256"] for k, raw in metadata.items()}
+        client = []
+        for role, pin in pins.items():
+            client.extend(["--" + role, sealed_paths[role], "--" + role + "-sha256", pin])
         details = root / f"{window}-exceptions.tsv"
         report = json.loads(
             run(
                 "reconcile",
                 window,
-                *ledgers,
-                "--client-sha256",
-                fingerprints["client"],
+                *client,
+                "--a",
+                sealed_paths["a"],
+                "--b",
+                sealed_paths["b"],
                 "--json",
                 "--details",
                 details,
                 expect=int(expected > 0),
             )
         )
-        if report["exceptions"] != expected or len(details.read_text().splitlines()) != expected + 1:
+        with details.open("rb") as rows:
+            line_count = sum(1 for _ in rows)
+        if report["exceptions"] != expected or line_count != expected + 1:
             raise SystemExit("Unexpected number of exceptions.")
         # The A file is no longer available to the single-node command.
         sealed_paths["a"].unlink()
         counts = report["b"]
-        errors = sum(counts[k] for k in ("missing", "changed", "extra"))
+        pending = report.get("uncertain", {}).get("records", 0)
+        errors = sum(counts[k] for k in ("missing", "changed", "extra")) + pending
         survivor = json.loads(
             run(
                 "inspect-survivor",
                 window,
-                "--client",
-                sealed_paths["client"],
-                "--client-sha256",
-                fingerprints["client"],
+                *client,
                 "--b",
                 sealed_paths["b"],
                 "--json",
@@ -156,16 +175,60 @@ def example(root, million, signed=False):
         )
         if survivor["b"] != counts or survivor["exceptions"] != errors or survivor["unobserved"] != "a":
             raise SystemExit("The single-node check disagreed with the full comparison.")
+        if pending:
+            print(f"{report['acknowledged']} acknowledgements, {pending} unresolved attempts.")
+            print("B alone", json.dumps(survivor["uncertain"], sort_keys=True))
         if expected:
             print(json.dumps(report, sort_keys=True, indent=2))
-            print(
-                f"B alone had {counts['missing']} missing, {counts['changed']} changed, {counts['extra']} extra."
-            )
+            if not pending:
+                print(
+                    f"B alone had {counts['missing']} missing, {counts['changed']} changed, {counts['extra']} extra."
+                )
             if not million:
                 print(details.read_text(), end="")
         else:
             print(f"{report['acknowledged']} acknowledgements match both exports in the second example.")
-        return report
+        return report, survivor
+
+    if uncertain:
+        # A four-attempt cycle. Both have the payload, just A has it,
+        # neither has it, and A has a different payload from B.
+        copies = 10_000 if million else 1
+        confirmed = 1_000_000 if million else 0
+
+        def attempts(role):
+            if role != "uncertain":
+                for i in range(confirmed):
+                    name = f"ok-{i:09d}"
+                    yield name, name.encode()
+            if role in ("client", "no-acks"):
+                return
+            for i in range(copies * 4):
+                if (role == "b" and i % 4 in (1, 2)) or (role == "a" and i % 4 == 2):
+                    continue
+                name = f"try-{i:09d}"
+                yield name, b"other" if role == "a" and i % 4 == 3 else name.encode()
+
+        success = "client" if confirmed else "no-acks"
+        report, survivor = compare(
+            "attempts",
+            {
+                success: (confirmed, attempts(success)),
+                "uncertain": (copies * 4, attempts("uncertain")),
+                "a": (confirmed + copies * 3, attempts("a")),
+                "b": (confirmed + copies * 2, attempts("b")),
+            },
+            copies * 4,
+        )
+        if (
+            report["acknowledged"] != confirmed
+            or report["uncertain"]
+            != dict(records=4 * copies, present=copies, partial=copies, absent=copies, different=copies)
+            or survivor["uncertain"]
+            != dict(records=4 * copies, present=2 * copies, partial=0, absent=2 * copies, different=0)
+        ):
+            raise SystemExit("The planted attempts were misclassified.")
+        return
 
     if million:
 
@@ -177,7 +240,7 @@ def example(root, million, signed=False):
                 content = b"wrong" if role == "a" and i % 50000 == 1 else event.encode() + b"-ok"
                 yield event, content
 
-        report = compare(
+        report, _ = compare(
             "scale",
             {
                 "client": (1_000_000, events("client")),
@@ -213,8 +276,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--million",
         action="store_true",
-        help="plant 120 differences in a million events, reserve 400 MiB of temporary space",
+        help="use a million confirmed events, reserve 400 MiB of temporary space",
+    )
+    parser.add_argument(
+        "--uncertain",
+        action="store_true",
+        help="exercise all four outcomes with zero successes or, with --million, 40,000 attempts",
     )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        example(Path(folder), args.million, args.signed)
+        example(Path(folder), args.million, args.signed, args.uncertain)

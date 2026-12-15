@@ -4,7 +4,7 @@
 
 Use this when an independent reviewer needs to bind the application’s record of success to an expected directory on two sites. It adds review and key management. If you already protect these hashes independently, you can still use `--client-sha256` and `--tree-reference` alone.
 
-Try this locally first. It uses invented transactions and a disposable OpenSSH key, removes the signing key and then checks both nodes and B alone. Add `--million` to plant 20 changed values and 100 missing ones among one million acknowledgements.
+Try this locally first. It uses invented transactions and a disposable OpenSSH key, removes the signing key and then checks both nodes and B alone. Add `--million` to plant 20 changed values and 100 missing ones among one million acknowledgements. Use `--uncertain` separately to [check a signed window with no confirmed successes](attempts.md).
 
 ```sh
 python3 examples/acknowledgements.py --signed

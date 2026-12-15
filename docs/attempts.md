@@ -31,7 +31,7 @@ On a dedicated local Docker host, `python3 -m duet_lab.attempts --record new.jso
 
 Read [the export rules](reconciliation.md) first. Keep independent records of confirmed success and unresolved attempts. Use the original unique operation ID and the same payload hash in each source. An ID must not appear in both client files. If attempts share a business ID, reconcile the authoritative operation history and individual attempt IDs first.
 
-This example has **one confirmed** operation in `client.tsv` and **one unresolved** operation in `uncertain.tsv`. Use a fresh, private directory. Provide the absolute path to the reviewed command in `LAB` and a protected 32-byte key in `window.key`. Work with the actual counts for your window. Both client files must be nonempty in this mode. If all outcomes are uncertain, investigate the original application journal directly. Do not invent a successful receipt.
+This example has **one confirmed** operation in `client.tsv` and **one unresolved** operation in `uncertain.tsv`. Use a fresh, private directory. Provide the absolute path to the reviewed command in `LAB` and a protected 32-byte key in `window.key`. Work with the actual counts for your window. Keep the original journal and export only confirmed successes to `client.tsv`.
 
 ```sh
 (
@@ -43,6 +43,8 @@ This example has **one confirmed** operation in `client.tsv` and **one unresolve
     --source uncertain --input uncertain.tsv --count 1 --out uncertain.ledger --json > waiting.json
 )
 ```
+
+**What if every reply was lost?** First verify from the complete journal that there were zero confirmed successes and at least one attempt of unknown outcome. Only then change the first command to `--source no-acks --input client.tsv --count 0` with the actual zero-byte export. Keep the output names, the separate nonempty `uncertain` ledger and both independent hashes. That declaration is never accepted without the pinned attempts. If the journal is missing or incomplete, stop. Never substitute an empty file.
 
 Store the two `sha256` values independently when the window closes. Optionally [sign one record](signed-window.md) using `--item paid paid.json --item waiting waiting.json`. Verify each with its own `--select paid duet-lab --input paid.json` or `--select waiting duet-lab --input waiting.json`. Never take either expected hash from unverified incident files.
 
@@ -67,3 +69,9 @@ If only B is available, change `reconcile` to `inspect-survivor` and omit `--a a
 Both hashes are required with `--uncertain`. The extended JSON report uses schema 2. Every unresolved attempt counts once as an exception, even when present everywhere. It does not add to `acknowledged`, `missing`, `changed` or `extra`. Node record counts include all rows. `nodes_disagree` compares the two exports independently of the client’s outcome. The optional private TSV includes IDs. The summary does not.
 
 An unresolved attempt keeps the comparison at exit **1**. Invalid or changed inputs give exit **2** without publishing a new exception file. Without the optional ledger the original schema 1 and exit codes are unchanged. Preserve both histories, keep traffic on hold and obtain an operator decision. No command retries the request or promotes a node.
+
+## Try a complete window with no confirmed successes
+
+Run `python3 examples/acknowledgements.py --uncertain --signed` with OpenSSH. A temporary reviewer signs both the zero declaration and the four attempts in one record. After discarding the signing key, the example checks both hashes, compares two nodes, removes the A ledger and checks B alone.
+
+Add `--million` for a different window with 1,000,000 confirmed successes and 40,000 unresolved attempts. Reserve 400 MiB of scratch space. The example must find 10,000 in each category on A and B together. With only B, 20,000 are present and 20,000 are absent. The other categories are zero. The altered values were all on A. A single copy cannot tell that story.

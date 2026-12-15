@@ -197,6 +197,99 @@ class Uncertain(unittest.TestCase):
         new = self.seal("uncertain", {7: "ok"})
         self.cli("inspect-survivor", *self.base, "--a", "a", *self.expected[:-1], new, code=2)
 
+    def test_zero_successes_need_an_explicit_sealed_zero_and_pinned_attempts(self):
+        self.seal("client", {}, code=2)
+        self.seal("no-acks", {2: "ok"}, code=2)
+        zero = self.seal("no-acks", {})
+        attempt = self.seal("uncertain", {2: "ok"})
+        self.seal("a", {})
+        self.seal("b", {})
+        left = [*self.scope, "--key-file", "key", "--client", "no-acks", "--client-sha256", zero]
+        pending = ["--uncertain", "uncertain", "--uncertain-sha256", attempt]
+        for cmd in (["reconcile", "--a", "a", "--b", "b"], ["inspect-survivor", "--b", "b"]):
+            for opts in ([], pending[:2], pending[2:], pending[:3] + ["e" * 64]):
+                self.cli(*cmd, *left, *opts, "--details", self.out, code=2)
+            for invalid in ("a", "b", "uncertain"):
+                replaced = left[:-3] + [
+                    invalid,
+                    "--client-sha256",
+                    sha((self.home / invalid).read_bytes()),
+                ]
+                self.cli(*cmd, *replaced, *pending, "--details", self.out, code=2)
+            result = json.loads(self.cli(*cmd, *left, *pending, "--json", code=1))
+            self.assertEqual(result["acknowledged"], 0)
+            self.assertEqual(
+                result["uncertain"], dict(records=1, present=0, partial=0, absent=1, different=0)
+            )
+            self.assertEqual(result["exceptions"], 1)
+            self.assertFalse(result["matched" if cmd[0] == "reconcile" else "matches_client"])
+        record = self.home / "no-acks"
+        record.write_bytes(record.read_bytes()[:-1])
+        self.cli(
+            "reconcile",
+            "--a",
+            "a",
+            "--b",
+            "b",
+            *left[:-1],
+            sha(record.read_bytes()),
+            *pending,
+            "--details",
+            self.out,
+            code=2,
+        )
+
+    def test_zero_success_receipt_can_be_reviewed_and_has_exactly_zero_rows(self):
+        digest = self.seal("no-acks", {})
+        self.seal("uncertain", {1: "ok"})
+        args = [
+            "checkpoint",
+            "build",
+            *self.scope,
+            "--item",
+            "acknowledged",
+            "no-acks.json",
+            "--item",
+            "waiting",
+            "uncertain.json",
+            "--out",
+            "window",
+        ]
+        self.cli(*args)
+        area = self.home / "window"
+        self.assertIn(digest, area.read_text())
+        area.unlink()
+        source = self.home / "no-acks.json"
+        row = json.loads(source.read_bytes())
+        for bad in (
+            dict(source="client"),
+            dict(source="uncertain"),
+            dict(count=True),
+            dict(count=1),
+            dict(count=-1),
+        ):
+            source.write_text(json.dumps(dict(row, **bad)))
+            self.assertEqual(self.cli(*args, code=1), "")
+            self.assertFalse(area.exists())
+
+    @unittest.skipUnless(shutil.which("ssh-keygen"), "requires OpenSSH")
+    def test_signed_example_for_known_and_unknown_replies(self):
+        proc = subprocess.run(
+            [sys.executable, ROOT / "examples/acknowledgements.py", "--signed", "--uncertain"],
+            env={**os.environ, "TMPDIR": str(self.home)},
+            cwd=self.home,
+            capture_output=True,
+            text=True,
+            timeout=40,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("4 unresolved attempts", proc.stdout)
+        self.assertIn("0 acknowledgements", proc.stdout)
+        self.assertIn("B alone", proc.stdout)
+        self.assertIn("two signed client hashes", proc.stdout)
+        self.assertNotIn("ssh-ed25519", proc.stdout + proc.stderr)
+        self.assertEqual(list(self.home.iterdir()), [self.home / "key"])
+
     def test_check_snapshot_after_consuming_the_last_row(self):
         self.fixture()
         files = {name: self.home / name for name in ledger.ROLES}

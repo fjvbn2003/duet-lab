@@ -14,6 +14,7 @@ from .arena import LabError
 from .report import atomic_output
 
 ROLES = ("client", "a", "b")
+CLIENT_SOURCES = ("client", "uncertain", "no-acks")
 LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
 ROW = re.compile(rb"([A-Za-z0-9][A-Za-z0-9._:-]{0,127})\t([0-9a-f]{64})\n")
 MAX_ROWS = 2**63 - 1
@@ -31,7 +32,12 @@ def options(sub):
         parser.add_argument(
             "--key-file", type=Path, required=True, help="private file with 32 random bytes"
         )
-    seal.add_argument("--source", choices=(*ROLES, "uncertain"), required=True)
+    seal.add_argument(
+        "--source",
+        choices=(*CLIENT_SOURCES, "a", "b"),
+        required=True,
+        help="use no-acks only for a known zero acknowledgements with a separate uncertain ledger",
+    )
     seal.add_argument("--count", type=int, required=True, help="row count from the source of the export")
     seal.add_argument(
         "--input", type=Path, required=True, help="sorted ID<TAB>sha256 lines, LF terminated"
@@ -85,12 +91,21 @@ def snapshot(path, private=False):
         os.close(fd)
 
 
+def valid_count(role, count):
+    if type(count) is not int or not (0 <= count <= MAX_ROWS):
+        return False
+    if role == "no-acks":
+        return count == 0
+    if role in ("client", "uncertain"):
+        return count > 0
+    return role in ("a", "b")
+
+
 def header(pair, window, role, count):
-    if role not in (*ROLES, "uncertain"):
-        raise LabError("Unexpected ledger source.")
-    if not (0 <= count <= MAX_ROWS) or (role in ("client", "uncertain") and count == 0):
+    if not valid_count(role, count):
         raise LabError(
-            "Invalid record count. Client and uncertain ledgers must each contain at least one record."
+            "Invalid source or record count. Client and uncertain require rows. "
+            "Only seal no-acks with zero confirmed successes and a separate uncertain ledger."
         )
     return f"DUET1\t{pair}\t{window}\t{role}\t{count}\n".encode("ascii")
 
@@ -137,8 +152,13 @@ def check_pin(pin, role="client"):
         raise LabError(f"Expected 64 lowercase hex digits for --{role}-sha256.")
 
 
-def verified_rows(stream, key, pair, window, role, expected=None):
+def verified_rows(stream, key, pair, window, role, expected=None, *, allow_no_acks=False):
     prefix = stream.readline(192)
+    # A missing client log or a zero-row ordinary client export must never pass.
+    # Only the two-pin path with a separately authenticated nonempty attempts file
+    # can consume the distinct, authenticated zero-acknowledgement declaration.
+    if allow_no_acks and role == "client" and prefix == header(pair, window, "no-acks", 0):
+        role = "no-acks"
     field = prefix.rsplit(b"\t", 1)[-1].rstrip(b"\n")
     if not field.isdigit() or prefix != header(pair, window, role, int(field)):
         raise LabError(f"Unexpected {role} header. Check the pair, window and source.")
@@ -254,7 +274,9 @@ def _compare(files, key, pair, window, details, nodes, client_sha256, uncertain,
         streams = {}
         for role, path in files.items():
             stream = inputs.enter_context(snapshot(path))
-            streams[role] = verified_rows(stream, key, pair, window, role, pins.get(role))
+            streams[role] = verified_rows(
+                stream, key, pair, window, role, pins.get(role), allow_no_acks=uncertain is not None
+            )
         if uncertain is None:
             counts = merge(streams, out, nodes)
         else:
