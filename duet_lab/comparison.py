@@ -505,7 +505,9 @@ def markdown(rows, lang):
                 "",
                 *markdown_table(row["policies"][lang]),
                 "",
-                link(t("Commit replies and duplicate IDs", "커밋 응답과 중복 요청 ID 실험"), detail),
+                link(t("Commit replies and duplicate IDs", "커밋 응답과 중복 요청 ID 실험"), detail)
+                + " · "
+                + link(t("Retry a reservation", "주문 다시 넣어 보기"), SITE + "orders.html?lang=" + lang),
                 "",
             ]
         if name == "sqliteduet":

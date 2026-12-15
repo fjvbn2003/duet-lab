@@ -2,6 +2,10 @@
 
 [English](postgres.md) · [도구 비교](compare.ko.md#pgduet) · [시험 코드](../duet_lab/postgres_control.py) · [macOS 기록](../examples/postgres.json) · [Ubuntu 기록](../examples/postgres.linux.json) · [서로 다른 호스트 기록](../examples/postgres.guests.json)
 
+[시간 초과 뒤 다섯 가지 요청](https://fjvbn2003.github.io/duet-lab/orders.html?lang=ko)을
+직접 선택해 보세요. 별도 실험에서 [한쪽에서만 쓰는 예약 함수](reservations.ko.md)로
+요청 ID와 주문 ID를 함께 확인합니다.
+
 같은 PostgreSQL 16.16 이미지로 여섯 조건마다 서버 두 대를 새로 띄웠습니다.
 양쪽에서 `v1`을 읽은 뒤 복제망을 끊고 A에 `v2`를 한 번만 삽입했습니다.
 다른 세션으로 두 노드를 각각 읽고, 같은 두 노드의 연결을 복구한 뒤

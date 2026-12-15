@@ -135,6 +135,12 @@ For the [receipt audit](monitoring/window.md), run
 missing the same confirmation, a signed attempt left out, and an expired
 review. Keep operation IDs out of labels, command output and alert text.
 
+For the [reservation example](docs/reservations.md), keep both IDs and the
+quantity in every observation. Check each stock count inside the transaction
+and again after it closes. Run `python3 -m duet_lab.order_page` to recheck
+the offline demo. Rebuild with `--build` only after reviewing all three
+recordings. The live command requires a fresh Docker pair.
+
 ### Rebuild a client bundle
 
 After an approved source change, review the [archive format](docs/bundle.md),

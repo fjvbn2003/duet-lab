@@ -2,6 +2,10 @@
 
 [한국어](postgres.ko.md) · [Compare the tools](compare.md#pgduet) · [Test code](../duet_lab/postgres_control.py) · [macOS recording](../examples/postgres.json) · [Ubuntu recording](../examples/postgres.linux.json) · [Two separate hosts](../examples/postgres.guests.json)
 
+[Try five retries after a timeout](https://fjvbn2003.github.io/duet-lab/orders.html?lang=en)
+or inspect the [single-writer reservation function](reservations.md). The
+function checks both request ID and order ID in a separate experiment.
+
 We used the same PostgreSQL 16.16 image for six fresh pairs on each
 Docker host. Both sides could read `v1`. We disconnected the replication
 link, inserted `v2` on A exactly once and asked both nodes for the latest

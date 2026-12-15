@@ -207,7 +207,7 @@ footer { gap:22px; margin:32px auto 0; border-top:1px solid var(--line); padding
   <h4 id="commit-title"></h4>
   <p id="commit-description"></p>
   <table id="policy-table" class="measurements" aria-labelledby="commit-title"></table>
-  <div class="links"><a id="commit-source" href="#"></a></div>
+  <div class="links"><a id="commit-source" href="#"></a><a id="order-link" href="orders.html" hidden></a></div>
 </div>
 <h4 id="bench-title" hidden></h4>
 <p id="outcome"></p>
@@ -310,7 +310,10 @@ function draw() {
   const policy = Boolean(row.policies || row.history || row.log_reads || row.attempts);
   el("commit-control").hidden = el("bench-title").hidden = !policy;
   el("results").setAttribute("aria-labelledby", policy ? "bench-title" : "kind");
+  el("order-link").hidden = !row.policies;
   if (row.policies) {
+    text("order-link", t("Retry a reservation", "주문 다시 넣어 보기"));
+    el("order-link").href = "orders.html?lang=" + language;
     text("commit-title", t("Does exit code 0 mean B can read the new row?", "종료 코드가 0이면 B에서도 새 행이 읽힐까요?"));
     text("commit-description", t(
       "We cut the link and wrote v2 on A. With remote_apply the client waited for B. When we explicitly cancelled the replication wait, psql returned INSERT 0 1 and a warning. B still showed v1. A 5 s statement timeout by itself left the client waiting.",

@@ -47,7 +47,7 @@ We disconnected B and wrote v2 to A once. With remote_apply and a named standby,
 | Sync wait cancelled | Exit 0 with warning during cut | v1 |
 | Sync + 5 s statement limit | After reconnect | v2 |
 
-[Commit replies and duplicate IDs](postgres.md)
+[Commit replies and duplicate IDs](postgres.md) · [Retry a reservation](https://fjvbn2003.github.io/duet-lab/orders.html?lang=en)
 
 **Matched test**  PostgreSQL 16.16, one writer, pgbench simple updates. We ran all six mode orders. TPS is the median of the six medians. Change is the median of within-order differences against plain two-way logical replication. Caches and shared load vary. We measured commit behavior separately. The TPS comparison excludes streaming replication and Patroni.
 

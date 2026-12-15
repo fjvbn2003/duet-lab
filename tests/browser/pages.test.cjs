@@ -213,7 +213,9 @@ for (const [lang, width] of layouts) {
 
       const scope = page.locator("#commit-control");
       assert.equal(await scope.isVisible(), ["pgduet", "sqliteduet", "weedduet", "valkeyduet", "clickduet"].includes(tool));
+      assert.equal(await page.locator("#order-link").isVisible(), tool === "pgduet");
       if (tool === "pgduet") {
+        assert.equal(await page.getAttribute("#order-link", "href"), "orders.html?lang=" + lang);
         assert.deepEqual(
           await scope.locator("tbody tr td:last-child").allTextContents(),
           example("postgres.json").policies.map((row) => row.first_read_b),
@@ -305,5 +307,48 @@ for (const [lang, width] of layouts) {
     assert.equal(await page.textContent("#question"), entries.pgduet.en.question);
     assert.equal(await page.getAttribute("#need", "aria-pressed"), "false");
     assert.equal(await page.getAttribute("#prefer", "aria-pressed"), "false");
+  });
+}
+
+for (const [lang, width] of layouts) {
+  test("reservation outcomes, " + lang, async t => {
+    const page = await open(t, "orders.html", lang, width);
+    const report = example("reservations.json");
+    const selection = () => new URLSearchParams(new URL(page.url()).hash.slice(1));
+    const cases = Object.keys(report.transactions);
+    assert.equal(await page.locator('input[name="case"]').count(), cases.length);
+    const other = lang === "en" ? "ko" : "en";
+    for (const key of cases) {
+      await page.locator('label[for="case-' + key + '"]').click();
+      assert.equal(await page.getAttribute("#stage", "data-outcome"), report.requests[key]);
+      assert.equal(await page.textContent("#available"), String(report.transactions[key].remaining));
+      assert.equal(await page.locator("#shelf .available").count(), report.transactions[key].remaining);
+      assert.equal(await page.locator("#shelf .extra").count(), key === "new_id_new_order" ? 3 : 0);
+      assert.equal(await page.textContent("#end-stock"), "4");
+      assert.equal(await page.textContent("#queued"), String(report.transactions[key].pending));
+      assert.equal(selection().get("case"), key);
+      assert.ok(await page.locator("#case-" + key).isChecked());
+      await checkWidth(page);
+    }
+    await page.reload();
+    await page.evaluate(axeScript);
+    assert.ok(await page.locator("#case-new_id_new_order").isChecked());
+    await page.locator("#language").click();
+    assert.equal(await page.getAttribute("html", "lang"), other);
+    assert.equal(await page.textContent("#available"), "1");
+    assert.equal(selection().get("lang"), other);
+    await page.locator("#case-new_id_new_order").press("ArrowUp");
+    assert.ok(await page.locator("#case-changed_id").isChecked());
+    assert.equal(await page.textContent("#available"), "4");
+    await page.locator("#evidence summary").click();
+    await audit(page);
+    const malformed = new URL(page.url());
+    malformed.hash = "case=__proto__&lang=" + lang;
+    await page.goto(malformed.href);
+    await page.waitForFunction(() => document.querySelector("#case-same_id")?.checked);
+    await page.evaluate(axeScript);
+    assert.ok(await page.locator("#case-same_id").isChecked());
+    assert.equal(await page.textContent("#available"), "4");
+    await audit(page);
   });
 }

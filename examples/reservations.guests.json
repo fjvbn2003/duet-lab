@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "guests": {
+    "runtime": "Podman 5.8.2",
+    "os": "Rocky Linux 9.8",
+    "architecture": "amd64",
+    "nodes": 2,
+    "workers": 2,
+    "rootless": true,
+    "selinux": "Enforcing",
+    "link": "WireGuard",
+    "transport": "TCP",
+    "manifest": "sha256:e8a7960781a4aeb21928aa4565124f0e469bd27e0bcc4321d8b9102145312f84",
+    "image_id": "sha256:a026aff735540e5492c2ac4a782edd7dffa9b3b816dbda710d63b7a84f2c9b82"
+  },
+  "packet_drop_ms": 2102,
+  "packets_dropped": 5,
+  "observed_at": "2026-12-15T09:24:40.693307+00:00",
+  "server": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "sql_sha256": "42c1ea203edca6f596432577a1b5730263ae105171fc4a3c67737c076fa237af",
+  "probe": {
+    "blocked": true,
+    "rows": 0
+  },
+  "committed": {
+    "blocked": true,
+    "first": "applied",
+    "second": "replayed",
+    "same_ticket": true
+  },
+  "rolled_back": {
+    "blocked": true,
+    "first": "applied",
+    "second": "applied",
+    "same_ticket": false
+  },
+  "interrupted": {
+    "wait_event": "SyncRep",
+    "budget_ms": 250,
+    "budget_elapsed": true,
+    "before": {
+      "a": {
+        "reservations": 2,
+        "pending": 2,
+        "remaining": 7
+      },
+      "b": {
+        "reservations": 2,
+        "pending": 2,
+        "remaining": 7
+      }
+    },
+    "late_reply": "applied",
+    "after": {
+      "a": {
+        "reservations": 3,
+        "pending": 3,
+        "remaining": 4
+      },
+      "b": {
+        "reservations": 3,
+        "pending": 3,
+        "remaining": 4
+      }
+    }
+  },
+  "requests": {
+    "same_id": "replayed",
+    "same_ticket": true,
+    "changed_quantity": "request_mismatch",
+    "changed_order": "request_mismatch",
+    "changed_id": "order_taken",
+    "new_id_new_order": "applied"
+  },
+  "transactions": {
+    "same_id": {
+      "request": "r3",
+      "order": "o3",
+      "quantity": 3,
+      "reservations": 3,
+      "pending": 3,
+      "remaining": 4,
+      "end": "commit"
+    },
+    "changed_quantity": {
+      "request": "r3",
+      "order": "o3",
+      "quantity": 4,
+      "reservations": 3,
+      "pending": 3,
+      "remaining": 4,
+      "end": "commit"
+    },
+    "changed_order": {
+      "request": "r3",
+      "order": "o4",
+      "quantity": 3,
+      "reservations": 3,
+      "pending": 3,
+      "remaining": 4,
+      "end": "commit"
+    },
+    "changed_id": {
+      "request": "r4",
+      "order": "o3",
+      "quantity": 3,
+      "reservations": 3,
+      "pending": 3,
+      "remaining": 4,
+      "end": "commit"
+    },
+    "new_id_new_order": {
+      "request": "r4",
+      "order": "o4",
+      "quantity": 3,
+      "reservations": 4,
+      "pending": 4,
+      "remaining": 1,
+      "end": "rollback"
+    }
+  },
+  "failed_orders": {
+    "insufficient": "P0002",
+    "outbox": "23514"
+  },
+  "final": {
+    "a": {
+      "reservations": 3,
+      "pending": 3,
+      "remaining": 4
+    },
+    "b": {
+      "reservations": 3,
+      "pending": 3,
+      "remaining": 4
+    }
+  }
+}

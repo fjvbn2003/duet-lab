@@ -83,6 +83,9 @@ jobs:
       - name: Check when the PostgreSQL write is acknowledged
         if: matrix.engine == 'postgres'
         run: ./duet-lab compare-postgres --json "$RUNNER_TEMP/commits.json"
+      - name: Race two reservations and verify the outbox after a lost replication link
+        if: matrix.engine == 'postgres'
+        run: python3 -m duet_lab.reservations --record "$RUNNER_TEMP/reservations.json" --local-only
       - name: Compare uncertain Valkey and ClickHouse writes with both replicas
         if: matrix.engine == 'valkey' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: python3 -m duet_lab.attempts --record "$RUNNER_TEMP/attempts.json"

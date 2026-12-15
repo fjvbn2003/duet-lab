@@ -27,6 +27,11 @@
 끝나지 않았습니다. `./duet-lab compare-postgres`로
 직접 재현하고 복구 뒤 같은 ID와 새 ID로 각각 요청한 결과를 확인해 보세요.
 
+[시간이 초과된 주문을 다시 넣어 보세요.](https://fjvbn2003.github.io/duet-lab/orders.html?lang=ko)
+요청 ID만 바꾸면 같은 주문을 거부했지만 둘 다 바꾸면 재고 세 개를 더 예약했습니다.
+[예약 SQL과 두 호스트 실험](docs/reservations.ko.md)에서 기존 예약 번호를 돌려주는
+조건과 발송 대기 기록의 한계를 확인하세요.
+
 [두 백업 사이에 생겼다가 지워진 주문](docs/sqlite.ko.md)은 Litestream에서
 삭제 전 트랜잭션 ID로 복원했을 때만 확인할 수 있었습니다. 수동 백업 두 개와
 Litestream의 두 복구 지점에서 각각 실제 주문 번호를 확인했습니다.

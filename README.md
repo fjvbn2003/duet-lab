@@ -29,6 +29,12 @@ replication wait returned exit code 0 and a warning while B still showed
 Run `./duet-lab compare-postgres` to check all six cases and see
 what happens when a retry uses a new ID.
 
+[Try a second click](https://fjvbn2003.github.io/duet-lab/orders.html?lang=en)
+after the app stops waiting. The same order with a new request ID was refused.
+With two new IDs the test reserved three more units. See the
+[SQL and two-host observations](docs/reservations.md) before adapting this
+single-writer pattern.
+
 [An order deleted between snapshots](docs/sqlite.md) appeared in a
 Litestream restore to the intermediate transaction ID. Neither requested
 file contained the order. We restored all four files and checked the

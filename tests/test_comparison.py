@@ -446,6 +446,7 @@ class ComparisonTests(unittest.TestCase):
             self.assertIn("재연결 후" if lang == "ko" else "After reconnect", control[-1][1])
             markdown = comparison.markdown(rows, lang)
             self.assertIn("./duet-lab compare-postgres", markdown)
+            self.assertIn("orders.html?lang=" + lang, markdown)
             for row in control:
                 self.assertIn("| " + " | ".join(row) + " |", markdown)
         bad = copy.deepcopy(self.trials)
