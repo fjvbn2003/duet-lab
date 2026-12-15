@@ -60,6 +60,34 @@ contract requires both, check both returned counts. With RDB only on B, we
 could read the value there but B did not confirm AOF sync. We did not check
 whether an RDB snapshot contained that value.
 
+## Would requiring a replica stop every isolated write?
+
+We used two Rocky Linux 9.8 VMs on separate hosts with rootless Podman 5.8.2 and a private WireGuard link. Both clients came from the [reviewed tar](../examples/duet-tools.sha256). See the [observations for all nine runs](../examples/valkey-recovery.json).
+
+We set `--require-replica` on both nodes, wrote a baseline value, blocked replication and sent one new `SET … NX` at a time until five replies said `NOREPLICAS`. Each run started with a fresh pair. Times below start after the network rule was applied and include client and administration overhead.
+
+| `--max-lag` | Successful writes before refusal, three runs | First refusal observed, ms |
+| ---: | --- | --- |
+| 1 s | 5, 2, 3 | 1171, 606, 772 |
+| 2 s | 11, 16, 15 | 2269, 3244, 3175 |
+| 10 s | 52, 52, 54 | 10608, 10431, 11219 |
+
+While disconnected, only A held these successful writes. B refused writes. After reconnecting we compared every key and payload, including a final write. Both copies matched without retries. [Valkey checks recent replica contact](https://valkey.io/topics/replication/). The client rate and time since the last acknowledgement matter. These observations give no bound on losses or detection time.
+
+### When the original writer also stops
+
+In a separate run with the default write policy and AOF enabled on both nodes, we issued two batches of 64 unique requests. Each batch used one connection for all `SET … NX` commands followed by `WAIT 1 2300` and `WAITAOF 1 1 4700`. All 128 SETs returned OK. The first batch reported `1` and `[1,1]`. The second, with replication blocked, reported `0` and `[1,0]`.
+
+We stopped the A container with SIGKILL, blocked application traffic and preserved both volumes and configurations. A refused a normal start while unable to confirm B. An operator examined a **copy** of A's data on the same VM with `up --for-rejoin --network none`. It exposed no port. We never issued `rejoin --yes` or promoted B.
+
+| What we could inspect | If SET OK counted as success | If both copies needed an AOF confirmation |
+| --- | --- | --- |
+| B only | 64 of 128 missing | 64 confirmed, 64 uncertain and absent on B |
+| Isolated A copy and B | 64 missing on B | 64 uncertain, present on A alone |
+| After checking the data and restarting the original A with the link restored | All 128 matched | All 64 uncertain requests present on both |
+
+The last comparison still returned **1** when we supplied the [uncertain journal](attempts.md). Reading a value later does not establish what the customer was told. Reconcile the original business outcome before allowing retries. This was process termination with preserved storage. It cannot establish behavior after power loss or destruction of the only current disk.
+
 ## Where observations varied
 
 | Recording | First and second MariaDB writes after interruption | Valkey lag on the first healthy sample after reconnection | Read of v2 on B immediately afterwards |
