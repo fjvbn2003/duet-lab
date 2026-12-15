@@ -27,6 +27,9 @@ The first snapshot passes its checks but misses order 43. A new one restores bot
 From a Git checkout alone, start with `python3 -B duet-lab demo --fetch`.
 See [prerequisites, installation and rollback](docs/deployment.md).
 
+For a deployment review, [verify the build provenance and both SBOMs](docs/release.md).
+The kit and client inventories list source commits, declared licenses and file hashes.
+
 ## When is the built-in tool enough?
 
 [Compare 12 workflows](https://fjvbn2003.github.io/duet-lab/compare.html)

@@ -27,6 +27,9 @@ python3 -B duet-lab demo --lang ko
 Git으로 이 저장소만 받았다면 `python3 -B duet-lab demo --fetch --lang ko`로 시작하세요.
 [도구별 준비 사항과 설치·롤백](docs/deployment.ko.md)을 확인하세요.
 
+조직에서 반입을 검토한다면 [서명된 빌드 출처와 두 SBOM](docs/release.ko.md)을 확인하세요.
+ZIP용과 도구용 목록에 소스 커밋, 선언한 라이선스, 파일별 해시가 들어 있습니다.
+
 ## 내장 기능만으로 충분할까요?
 
 [조건별 비교 화면](https://fjvbn2003.github.io/duet-lab/compare.html?lang=ko)과

@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import bundle, catalog
+from . import bundle, catalog, sbom
 from .arena import LabError
 from .report import ROOT, atomic_output
 
@@ -167,7 +167,7 @@ def add_pages(payload, rev):
             )
 
 
-def kit(archive, checkouts):
+def build(archive, checkouts, *, release):
     require(Path(git(ROOT, "rev-parse", "--show-toplevel").decode().strip()).resolve() == ROOT)
     rev = git(ROOT, "rev-parse", "HEAD").decode().strip()
     payload = repo_at(ROOT, rev, LAB)
@@ -182,7 +182,6 @@ def kit(archive, checkouts):
     require(
         body(payload, "examples/duet-tools.sha256") == (bundle.sha(raw) + "  duet-tools.tar\n").encode()
     )
-    versions = {LAB: rev}
     for name, lock in sorted(tools.items()):
         commit = lock["commit"]
         print("Reading", name, commit, flush=True)
@@ -193,15 +192,34 @@ def kit(archive, checkouts):
         for path in lock["files"]:
             require(files[name + "/" + path][1] == clients[path], name)
         payload.update(files)
-        versions[name] = commit
     payload["duet-tools.tar"] = (0o644, raw)
-    sources = "".join(
-        name + "  https://github.com/fjvbn2003/" + name + "/commit/" + commit + "\n"
-        for name, commit in versions.items()
-    )
-    payload["SOURCES.txt"] = (0o644, sources.encode())
+    payload["SOURCES.txt"] = (0o644, sbom.sources(rev, tools))
     add_pages(payload, rev)
-    return encode(payload)
+    blob = encode(payload)
+    return sbom.assets(blob, tools, rev) if release else {sbom.KIT: blob}
+
+
+def kit(archive, checkouts):
+    return build(archive, checkouts, release=False)[sbom.KIT]
+
+
+def publish(destination, outputs):
+    """Reserve a new name in a trusted local parent. Never merge into an earlier build."""
+    require(set(outputs) == {sbom.KIT, sbom.TAR, *sbom.REPORTS, "SHA256SUMS"})
+    require(not os.path.lexists(destination), "Choose a new release directory.")
+    with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".duet-release-") as tmp:
+        staged = Path(tmp)
+        for name, data in outputs.items():
+            with atomic_output(staged / name, binary=True) as stream:
+                stream.write(data)
+            require(bundle.read(staged / name, len(data)) == data, name)
+        destination.mkdir(mode=0o700)
+        os.rename(staged, destination)
+        fd = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
 
 
 def render(payload, lang, rev):
@@ -449,17 +467,28 @@ def main():
     )
     origin.add_argument("--checkouts", type=Path, help="local parent of twelve Git repositories")
     parser.add_argument("--archive", required=True, type=Path, help="full approved duet-tools.tar")
-    parser.add_argument("--out", required=True, type=Path, help="fresh ZIP file")
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument("--out", type=Path, help="fresh ZIP file")
+    target.add_argument(
+        "--release-dir",
+        type=Path,
+        help="new directory for both archives, CycloneDX reports and checksums",
+    )
     args = parser.parse_args()
     try:
-        require(not os.path.lexists(args.out), "Choose a new output path.")
-        blob = kit(args.archive, args.checkouts)
-        with atomic_output(args.out, binary=True) as output:
-            output.write(blob)
+        require(not os.path.lexists(args.out or args.release_dir), "Choose a new output path.")
+        if args.release_dir:
+            outputs = build(args.archive, args.checkouts, release=True)
+            publish(args.release_dir, outputs)
+            print(outputs["SHA256SUMS"].decode("ascii"), end="")
+        else:
+            blob = kit(args.archive, args.checkouts)
+            with atomic_output(args.out, binary=True) as output:
+                output.write(blob)
+            print(bundle.sha(blob) + "  " + args.out.name)
     except (LabError, OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         print("Cannot build offline kit.", exc, file=sys.stderr)
         return 1
-    print(bundle.sha(blob) + "  " + args.out.name)
     return 0
 
 
