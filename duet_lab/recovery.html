@@ -220,7 +220,7 @@ footer {margin:6px 0 26px}
    </div>
    <pre id="json" tabindex="0"></pre>
  </details>
- <div class="links"><a id="ledger"></a><a id="manual"></a><a id="network"></a><a id="tool"></a></div>
+ <div class="links"><a id="ledger"></a><a id="manual"></a><a id="compare"></a><a id="network"></a><a id="tool"></a></div>
  <footer id="limits"></footer>
  <noscript>Enable JavaScript to explore this local recording. 이 기록을 보려면 자바스크립트를 켜세요.</noscript>
 </main>
@@ -341,6 +341,7 @@ function draw() {
  set("json",JSON.stringify(current,null,2));
  link("ledger",t("Compare your own receipts ↗","직접 대조하기 ↗"),path+"reconciliation"+doc);
  link("manual",t("Practice the handover ↗","쓰기 전환 연습 ↗"),pages+"manual.html"+q);
+ link("compare",t("Compare alternatives ↗","기존 방식과 비교 ↗"),pages+"compare.html?tool="+repo+"&lang="+lang);
  link("network",t("Replay the broken link ↗","연결 단절 실험 ↗"),pages+q+"&step=1");
  link("tool",repo+" ↗",base+repo+(ko?"/blob/main/README.ko.md":""));
  set("limits",t("Recorded with synthetic data in Docker. Restore times include starting and removing the isolated containers. This test cannot guarantee a recovery time or authorize a promotion.",

@@ -8,22 +8,34 @@ import sys
 import time
 from pathlib import Path
 
+from . import tree_check
 from .arena import LabError, run
 from .protocol import COMPONENTS, METRICS, observe
 from .report import publish
 
 
 def options(sub):
-    p = sub.add_parser("collect", help="publish one read-only check to a node_exporter textfile directory")
+    p = sub.add_parser(
+        "collect", help="publish one read-only check to a node_exporter textfile directory"
+    )
     p.add_argument("--directory", type=Path, required=True, help="existing textfile directory")
     p.add_argument("--pair", required=True, help="stable, non-secret pair label, e.g. west")
-    p.add_argument("--deadline", type=int, default=30, help="whole-command timeout in seconds (default 30)")
+    p.add_argument(
+        "--deadline", type=int, default=30, help="whole-command timeout in seconds (default 30)"
+    )
     p.add_argument("--pg-config", type=Path, help="pgduet connection file (passed before check)")
+    p.add_argument(
+        "--tree-reference",
+        type=Path,
+        metavar="FILE",
+        help="also verify a closed directory from weedduet review_tree.py JSON under the same deadline",
+    )
     p.add_argument("tool", help="path to a Duet executable or its name on PATH")
     p.add_argument("args", nargs=argparse.REMAINDER, help="options for the tool's check command")
 
 
 HELP = {
+    **tree_check.HELP,
     "duet_collector_success": "Whether the last check returned a valid health report.",
     "duet_sample_timestamp_seconds": "Completion time of the last collector attempt in Unix seconds.",
     "duet_healthy": "Whether all configured checks for this pair passed.",
@@ -102,7 +114,11 @@ def values(name, pair, result):
     for fault in sorted(set(result["reasons"])):
         yield 'duet_fault{%s,reason="%s"} 1' % (labels, fault)
     for key, value in sorted(result["metrics"].items()):
-        yield "duet_%s_%s{%s} %d" % (name, key, labels, value)
+        selector = labels
+        if name == "weedduet" and key in tree_check.NODE_METRICS:
+            key, node = tree_check.NODE_METRICS[key]
+            selector += ',node="%s"' % node
+        yield "duet_%s_%s{%s} %d" % (name, key, selector, value)
 
 
 def collect(args, parser):
@@ -117,6 +133,8 @@ def collect(args, parser):
         parser.error("deadline must be 1 to 3600 seconds")
     if args.pg_config is not None and name != "pgduet":
         parser.error("--pg-config applies to pgduet only")
+    if args.tree_reference is not None and name != "weedduet":
+        parser.error("--tree-reference applies to weedduet only")
     config = ["--config", str(args.pg_config)] if args.pg_config else []
     target = args.directory / ("duet_%s_%s.prom" % (name, args.pair))
     try:
@@ -125,13 +143,21 @@ def collect(args, parser):
         with os.fdopen(os.open(lockfile, flags, 0o600), "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             try:
+                end = time.monotonic() + args.deadline
+                audit = tree_check.scan(args, end) if args.tree_reference else None
                 proc = run(
                     [args.tool, *config, "check", "--json", *args.args],
                     purpose=name + " check",
-                    timeout=args.deadline,
+                    timeout=tree_check.remaining(end) if audit else args.deadline,
                     accept=(0, 1),
                 )
                 result = observe(name, proc.returncode, proc.stdout)
+                if audit:
+                    metrics, fault = audit
+                    result["metrics"].update(metrics)
+                    if fault:
+                        result["healthy"] = False
+                        result["reasons"].append(fault)
             except LabError as error:
                 print("duet-lab: %s" % error, file=sys.stderr)
                 result = None

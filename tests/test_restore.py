@@ -214,6 +214,41 @@ class Restore(unittest.TestCase):
         self.assertTrue(report["verified"])
         self.assertNotIn(str(self.root), json.dumps(report))
 
+    def test_each_stage_checks_both_single_node_views_against_the_full_comparison(self):
+        seen = []
+        inspect = restore.ledger.inspect_survivor
+
+        def audit(*args, **kwargs):
+            result = inspect(*args, **kwargs)
+            seen.append((result["window"], result["node"], result["exceptions"]))
+            return result
+
+        with patch.object(restore.ledger, "inspect_survivor", side_effect=audit):
+            self.simulated()
+        self.assertEqual(
+            seen,
+            [
+                ("partitioned", "a", 0),
+                ("partitioned", "b", 2),
+                ("reconnected", "a", 0),
+                ("reconnected", "b", 0),
+                ("restored", "a", 2),
+                ("restored", "b", 0),
+            ],
+        )
+
+    def test_single_node_disagreement_stops_the_drill(self):
+        inspect = restore.ledger.inspect_survivor
+
+        def mismatch(*args, **kwargs):
+            report = inspect(*args, **kwargs)
+            report[report["node"]]["records"] += 1
+            return report
+
+        with patch.object(restore.ledger, "inspect_survivor", side_effect=mismatch):
+            with self.assertRaisesRegex(LabError, "single-node"):
+                self.simulated()
+
     def test_live_ledger_cannot_be_satisfied_by_a_different_pair_of_rows(self):
         with self.assertRaises(LabError):
             self.simulated(alter={1: b"v1", 3: b"v3"})

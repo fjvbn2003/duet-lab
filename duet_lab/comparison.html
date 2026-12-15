@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Duet Lab · Compare the alternatives</title>
+<meta name="description" content="Compare twelve two-node recovery tools with native replication, mirroring and backup workflows. Inspect the trade-offs and the test evidence.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@@GUIDE_CSS@@
+:root { --deep: #122947; --mint: #016558; }
+body { overflow-wrap: anywhere; }
+:lang(ko) { line-height: 1.58; word-break: keep-all; }
+:lang(ko) .intro h1 { line-height: 1.2; }
+.intro p { max-width: 56em; }
+.mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(154px, 24%);
+  gap: 3%;
+  align-items: center;
+  padding: 24px 4% 28px;
+  color: white;
+  background: linear-gradient(110deg,var(--deep) 35%,transparent),
+    radial-gradient(#37516f .9px,transparent 1px) 50%/15px 15px,var(--deep);
+}
+#tag { color: #a9ccff; display:flex; align-items:center; gap: 9px; }
+#tag::before {
+  content: "";
+  border: 2px solid currentColor;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+#question { font-size: clamp(25px, 2.5vw, 34px); letter-spacing: -.032em; line-height: 1.21; margin-top: 9px; text-wrap: balance; }
+:lang(ko) #question { line-height: 1.33; }
+#tracks { width: 100%; max-height: 124px; }
+#tracks g { stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#tracks .signal { stroke: none; }
+[data-priority="prefer"] #tracks .base, [data-priority="need"] #tracks .duet { opacity: .42; }
+.controls { padding: 22px 4% 19px; }
+.controls h3 { font-size: 16px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:24px; }
+.choices { margin: 10px 0 12px; gap: 14px; }
+.choices button {
+  text-align: left;
+  border-radius: 11px;
+  border: 1px solid #8fa9c7;
+  display: flex; gap: 12px;
+  align-items: center;
+  padding: 13px 15px;
+  line-height: 1.35;
+}
+.choices button::before {
+  content: ""; border-radius: 50%;
+  width: 13px; height:13px; flex: 0 0 13px; border:2px solid #5b7693;
+}
+.choices button:hover { background: var(--paper); }
+.choices button[aria-pressed="true"] {
+  color: #103e9f;
+  border-color: currentColor;
+  background: #ecf3ff;
+  box-shadow: inset 0 0 0 1px;
+}
+.choices #prefer[aria-pressed="true"] { color: var(--mint); background: #e2faf2; }
+.choices button[aria-pressed="true"]::before {
+  background: currentColor;
+  box-shadow: inset 0 0 0 3px white;
+  border-color: currentColor;
+}
+#advice { color: var(--muted); font-size:15px; }
+[data-priority="need"] #advice { color: #103e9f; font-weight: 600;}
+[data-priority="prefer"] #advice { color: var(--mint); font-weight: 600;}
+.comparison { border-top:1px solid var(--line); padding: 24px 4%; gap: 0; }
+.comparison section { min-width: 0; }
+.comparison section + section { border-left:1px solid var(--line); padding-left: 7%; }
+.comparison section:first-child { padding-right: 7%; }
+.comparison h3 { margin: 4px 0 10px; line-height: 1.3; font-size: 21px; letter-spacing: -.024em; }
+.comparison .eyebrow { color:var(--blue); }
+.comparison section:last-child .eyebrow { color: var(--mint); }
+.comparison p { color: #344d6d; }
+.risk { margin:0 4% 24px; padding: 13px 16px; border-left: 3px solid #c56528; background: #fff5ed; color: #583415; font-size:15px; }
+.risk b { color: #863800; margin-right: 5px; }
+#evidence { padding: 22px 4% 26px; background: #f1f6fe; border-top: 1px solid var(--line); }
+#evidence h3, .references h3 { font-size:17px; display:flex; align-items:center; gap:8px; margin-bottom: 8px; }
+#evidence h3 svg { width: 20px; height: 20px; color:var(--blue); }
+#commit-control { padding:4px 0 18px; }
+#commit-control p { font-size:15px; }
+#commit-control h4, #bench-title { font-size:16px; margin:0 0 6px; }
+#commit-control, #bench-title { break-inside:avoid; }
+.measurements {
+  margin-top:16px; width:100%; table-layout:fixed; border-spacing:0;
+  border:1px solid #cad8ec; border-radius:10px; overflow:hidden;
+  font-size:14px; font-variant-numeric: tabular-nums; text-align:left;
+  background:white; color:#183552;
+}
+.measurements th, .measurements td { padding:9px 12px; text-align:left; }
+.measurements thead th { background: #e3edfd; color:#1d467b; line-height:1.35; }
+.measurements tbody :is(th,td) { border-top:1px solid #dce5f2; }
+.measurements tbody tr:hover { background:#f9fbff; }
+.measurements th[scope="row"] { font-weight:650; }
+.measurements :is(th,td) { text-wrap: pretty; }
+@media (max-width:960px) {
+  .measurements :is(th,td) { padding:8px; }
+}
+@media (max-width:480px) {
+  .measurements { font-size:13px; table-layout:auto; overflow-wrap:anywhere; }
+  .measurements :is(th,td) { hyphens: auto; }
+  .measurements :is(th,td) { padding:7px 5px; }
+}
+.links { display:flex; flex-wrap:wrap; align-items: center; gap: 8px 20px; margin: 12px 0 0; font-size:15px; font-weight: 650; }
+.references { padding: 22px 3% 0; }
+.references p, footer { color: var(--muted); font-size:14px; }
+.references .links { margin: 8px 0 10px; }
+#raw { margin-top:14px; padding-top:12px; border-top:1px solid #ccd9ed; font-size:14px; }
+#raw summary { cursor:pointer; color:var(--blue); font-weight:650; width:fit-content; }
+#raw summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+#raw .links { margin:8px 0 0; font-size:14px; }
+#raw a { overflow-wrap:anywhere; }
+footer { gap:22px; margin:32px auto 0; border-top:1px solid var(--line); padding:24px 0 30px; }
+.foot-links { flex-shrink:0; flex-wrap:wrap; gap:10px 20px; }
+@media (max-width: 1010px) {
+  .work { gap: 2%; }
+  .two { gap: 12px; }
+  nav button { font-size:15px; gap:9px; }
+  .comparison h3 { font-size:19px; }
+}
+@@NARROW_CSS@@
+@media (max-width: 620px) {
+  .mast { display: block; padding: 21px 5%; }
+  #tracks, #github { display:none; }
+  .two { display:block; }
+  .choices button { width:100%; margin:9px 0; font-size:15px; padding:11px 12px; }
+  .controls, .comparison, #evidence { padding:18px 5%; }
+  .comparison section:first-child { padding-right:0; }
+  .comparison section + section { border-left:0; border-top:1px solid var(--line); margin-top:18px; padding:17px 0 0; }
+  .comparison p, #outcome { font-size:15px; }
+  .risk { margin:0 5% 18px; padding:12px; }
+  .references { padding:20px 2% 0; }
+  .links { font-size:14px; gap:10px 15px; }
+  .foot-links { font-size:14px; }
+  footer { margin-top:21px; }
+}
+@media (max-width: 380px) {
+  .actions { font-size:13px; gap:10px; }
+  .brand { font-size:18px; }
+  .brand svg { width:25px; }
+  h1, :lang(ko) h1 { font-size:29px; }
+  #question { font-size:22px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #tracks g, .choices button { transition:opacity 175ms, background-color 150ms; }
+}
+@media print {
+  nav, .actions, .compact, #tracks { display:none; }
+  .work, .mast { display:block; }
+  .mast, #tag { background:white; color:var(--ink); }
+  .card { border:0; box-shadow:none; }
+  .intro { padding:10px 0; }
+  .risk, .comparison, #evidence { break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+<a class="brand" href="index.html" id="home"><svg aria-hidden="true" viewBox="0 0 44 36">
+ <path d="M4 5h9c16 0 14 26 27 26M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+</svg>Duet Lab</a>
+<div class="actions"><a id="drills" href="tools.html">Field guide</a><a id="github" href="https://github.com/fjvbn2003/duet-lab">GitHub</a><button id="language" type="button" lang="ko">한국어</button></div>
+</div></header>
+<main>
+<div class="intro"><h1 id="heading">Do you need Duet?</h1><p id="intro"></p></div>
+<noscript><a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/compare.md">Read the comparison on GitHub</a> · <a lang="ko" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/compare.ko.md">한국어 비교표</a></noscript>
+<div class="work">
+<nav id="picker" aria-label="Projects"></nav>
+<div class="compact"><select id="select" aria-label="Choose a project"></select></div>
+<article aria-labelledby="question">
+<div class="card" id="card">
+<div class="mast"><div><div class="eyebrow" id="tag"></div><h2 id="question" aria-live="polite"></h2></div>
+<svg id="tracks" aria-hidden="true" viewBox="0 0 184 112">
+  <g class="base" stroke="#a7cbff">
+    <path d="M19 56h18c31 0 32-33 62-33h56m-7-7 7 7-7 7"/>
+    <circle cx="116" cy="23" r="7" fill="#122947"/><circle cx="116" cy="23" r="2.5" fill="#a7cbff" class="signal"/>
+    <path d="m165 15 8 8-8 8-8-8z" fill="#a7cbff"/>
+  </g>
+  <g class="duet" stroke="#77efcb">
+    <path d="M19 56h18c31 0 32 33 62 33h56m-7-7 7 7-7 7"/>
+    <circle cx="116" cy="89" r="7" fill="#122947"/><circle cx="116" cy="89" r="2.5" fill="#77efcb" class="signal"/>
+    <rect x="159" y="82" width="13" height="14" rx="2" fill="#77efcb"/>
+  </g>
+  <circle cx="17" cy="56" r="11" stroke="white" stroke-width="2.5" fill="#122947"/><circle cx="17" cy="56" r="4.5" fill="white"/>
+</svg></div>
+<section class="controls" aria-labelledby="prompt">
+<h3 id="prompt"></h3>
+<div class="two choices"><button id="need" type="button"></button><button id="prefer" type="button"></button></div>
+<p id="advice" role="status"></p>
+</section>
+<div class="two comparison">
+<section><div class="eyebrow" id="upstream"></div><h3 id="alternative"></h3><p id="native"></p></section>
+<section><div class="eyebrow" id="toolLabel"></div><h3 id="tool"></h3><p id="fit"></p></section>
+</div>
+<p class="risk"><b id="trade"></b> <span id="cost"></span></p>
+<section id="evidence">
+<h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v7L3 20q0 1 2 1h14q2 0 2-1l-7-10V3M7 15h10"/></svg><span id="kind"></span></h3>
+<div id="commit-control" hidden>
+  <h4 id="commit-title"></h4>
+  <p id="commit-description"></p>
+  <table id="policy-table" class="measurements" aria-labelledby="commit-title"></table>
+  <div class="links"><a id="commit-source" href="#"></a></div>
+</div>
+<h4 id="bench-title" hidden></h4>
+<p id="outcome"></p>
+<table id="results" class="measurements" aria-labelledby="kind"></table>
+<div class="links"><a id="proof" href="#"></a><a id="trial" href="#"></a><a id="guide" href="#"></a><a id="field" href="tools.html"></a></div>
+<details id="raw" hidden><summary id="raw-title"></summary><div class="links" id="records"></div></details>
+</section>
+</div>
+<section class="references"><h3 id="refs"></h3><div class="links" id="sources"></div><p id="scope"></p></section>
+</article>
+</div>
+</main>
+<footer><p id="policy"></p><div class="foot-links"><a id="all" href="#"></a><a id="manual" href="manual.html"></a></div></footer>
+<script type="application/json" id="rows">@@ROWS@@</script>
+<script>
+"use strict";
+@@PICKER_JS@@
+const el = (id) => document.getElementById(id);
+const text = (id, value) => { el(id).textContent = value; };
+const rows = JSON.parse(el("rows").textContent);
+const params = new URLSearchParams(
+  location.protocol === "file:" && location.hash.startsWith("#tool=")
+    ? location.hash.slice(1)
+    : location.search
+);
+let language = params.get("lang") === "ko" ? "ko" : "en";
+let selected = Object.prototype.hasOwnProperty.call(rows, params.get("tool")) ? params.get("tool") : "pgduet";
+let priority = ["need","prefer"].includes(params.get("priority")) ? params.get("priority") : "";
+const t = (en, ko) => language === "ko" ? ko : en;
+const projects = {
+  pgduet: "sql", mariaduet: "sql", valkeyduet: "cache", weedduet: "files", clickduet: "columns", etcdduet: "key",
+  sqliteduet: "file", couchduet: "sql", natsduet: "msg", s3duet: "cloud", ociduet: "cube", gitduet: "git",
+};
+function choose(key) {
+  selected = key;
+  priority = "";
+  draw();
+}
+function setChoice() {
+  const row = rows[selected];
+  for (const key of ["need", "prefer"]) el(key).setAttribute("aria-pressed", key === priority);
+  el("card").dataset.priority = priority;
+  text("advice", priority === "need"
+    ? row[language].existing_step
+    : priority === "prefer"
+      ? row[language].duet_step
+      : t("Choose the closer requirement to see where to start.", "더 가까운 요구 조건을 고르면 먼저 검토할 방식을 안내합니다."));
+  const state = new URLSearchParams({tool: selected, lang: language});
+  if (priority) state.set("priority", priority);
+  if (location.protocol === "file:") {
+    history.replaceState(null, "", "#" + state);
+  } else if (["https:", "http:"].includes(location.protocol)) {
+    history.replaceState(null, "", "?" + state);
+  }
+}
+function renderResults(table, data) {
+  table.lang = language;
+  table.replaceChildren();
+  const head = table.createTHead();
+  const body = table.createTBody();
+  for (const [i, values] of data.entries()) {
+    const row = (i ? body : head).insertRow();
+    for (const [j, value] of values.entries()) {
+      const cell = document.createElement(i && j ? "td" : "th");
+      if (!i || !j) cell.scope = i ? "row" : "col";
+      cell.textContent = value;
+      row.append(cell);
+    }
+  }
+}
+function draw() {
+  const row = rows[selected];
+  const local = row[language];
+  document.documentElement.lang = language;
+  document.title = row.engine + " · " + t("Compare alternatives", "기존 방식과 비교") + " · Duet Lab";
+  text("heading", t("Do you need Duet?", "Duet이 필요할까요?"));
+  text("intro", t(
+    "Choose an engine and a recovery requirement. Compare built-in tools, other projects and the two-node approach.",
+    "엔진과 복구 조건을 선택하세요. 내장 기능과 기존 솔루션, 두 노드에서 쓰는 Duet의 장단점을 비교합니다.",
+  ));
+  el("home").href = "index.html?lang=" + language;
+  text("drills", t("Field guide", "실험 가이드"));
+  text("language", t("한국어", "English"));
+  el("language").lang = t("ko", "en");
+  text("g0", t("Replication", "복제 실험"));
+  text("g1", t("Backup & transfer", "백업과 전송"));
+  for (const [i,node] of Array.from(el("select").children).entries()) node.label = el("g"+i).textContent;
+  for (const node of [el("select"),el("picker")]) node.setAttribute("aria-label", t("Select a project", "프로젝트 선택"));
+  for (const b of el("picker").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.tool === selected);
+  el("select").value = selected;
+  text("tag", row.engine + "  /  " + selected);
+  text("prompt", t("What matters more?", "어느 조건이 더 중요한가요?"));
+  for (const key of ["question", "need", "prefer", "native", "fit", "cost", "outcome"]) text(key,local[key]);
+  text("upstream",t("Existing options","기존 방식"));
+  text("toolLabel",t("With Duet","Duet으로 운영할 때"));
+  text("tool",selected);
+  text("alternative",row.alternative);
+  text("trade", t("Duet limits", "Duet의 한계"));
+  el("evidence").dataset.kind = row.kind;
+  const policy = Boolean(row.policies || row.history);
+  el("commit-control").hidden = el("bench-title").hidden = !policy;
+  el("results").setAttribute("aria-labelledby", policy ? "bench-title" : "kind");
+  if (row.policies) {
+    text("commit-title", t("What does B show just after success?", "성공 응답 직후 B에는 어떤 값이 있을까요?"));
+    text("commit-description", t(
+      "We cut the link and wrote v2 on A once. With remote_apply the client waited for B to replay the change. With a transaction set to local, the same pair returned success with B still on v1.",
+      "복제망을 끊고 A에 v2를 한 번 썼습니다. 동기 복제는 B의 반영을 기다렸습니다. 같은 구성에서 해당 거래만 local로 바꾸면 B에 v1이 남아 있는데도 성공 응답이 왔습니다.",
+    ));
+    renderResults(el("policy-table"), row.policies[language]);
+    text("commit-source", t("Inspect the four policies ↗", "네 가지 설정과 원자료 ↗"));
+    el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("postgres.md", "postgres.ko.md");
+    text("bench-title", t("Throughput with two-way logical replication", "양방향 논리 복제의 처리량"));
+  } else if (row.history) {
+    text("commit-title", t("What if an order is deleted between two backups?", "백업 사이에 주문을 삭제했다면요?"));
+    text("commit-description", t(
+      "We took a snapshot with order 1, added 2 and waited for replication. We then deleted 2, added 3 and took another snapshot. These are the order IDs we read after restoring four files.",
+      "주문 1을 백업하고 2를 넣은 뒤 복제를 확인했습니다. 2를 삭제하고 3을 추가한 다음 다시 백업했습니다. 복원한 파일 네 개에서 실제로 읽은 주문 번호입니다.",
+    ));
+    renderResults(el("policy-table"), row.history[language]);
+    text("commit-source", t("Reproduce the restores ↗", "복원 절차와 원자료 ↗"));
+    el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("sqlite.md", "sqlite.ko.md");
+    text("bench-title", t("Detecting an older snapshot", "이전 백업 구별하기"));
+  }
+  renderResults(el("results"), local.results);
+  text("kind", t("What the matched test showed", "대조 시험에서 확인한 점"));
+  text("proof", t("Test details ↗", "시험 자료 ↗"));
+  el("proof").href = row.proof;
+  el("proof").hidden = row.trial === row.proof;
+  text("trial", t("Two-host record ↗", "두 호스트 기록 ↗"));
+  const records = Object.entries(row.logs);
+  el("raw").hidden = records.length === 0;
+  el("raw").open = false;
+  text("raw-title", t("View the underlying data", "원자료 보기") + " (" + records.length + ")");
+  el("records").replaceChildren();
+  for (const [name, url] of records) {
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = name + " ↗";
+    el("records").append(link);
+  }
+  el("trial").href = row.trial;
+  text("guide", t("Tested version ↗", "시험한 버전 ↗"));
+  el("guide").href = t(row.guide, row.guide_ko);
+  text("field", t("Open drill →", "실험 보기 →"));
+  el("drills").href = el("field").href = "tools.html?tool=" + selected + "&lang=" + language;
+  text("refs", t("Upstream documentation", "기존 방식의 공식 자료"));
+  el("sources").replaceChildren();
+  for (const [name, url] of row.sources) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.textContent = name + " ↗";
+    el("sources").append(a);
+  }
+  text("scope", t("The experiment covers the behavior described above. See the upstream documentation for other capabilities.",
+                  "대조 시험은 위에 명시한 동작만 비교했습니다. 다른 기능은 공식 자료에서 확인하세요."));
+  text("policy", t("Two service nodes. No automatic promotion. Isolate the old writer and reconcile missing writes before reopening B.",
+                   "서비스 노드는 두 대입니다. 자동 승격은 없습니다. 이전 쓰기 서버를 격리하고 누락된 쓰기를 대조한 뒤에 B를 여세요."));
+  text("all", t("All 12 comparisons ↗", "전체 비교표 ↗"));
+  el("all").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("compare.md", "compare.ko.md");
+  if (row.handover) {
+    text("manual", t("Practice a handover →","복구 훈련 →"));
+    el("manual").href = "manual.html?engine=" + row.handover + "&lang=" + language;
+  } else {
+    text("manual", t("Check B on its own →","B만 남았다면 →"));
+    el("manual").href = "tools.html?tool=" + selected + "&view=standby&lang=" + language;
+  }
+  setChoice();
+}
+el("select").onchange = e => choose(e.target.value);
+el("language").onclick = () => { language = t("ko", "en"); draw(); };
+for (const key of ["need","prefer"]) {
+  el(key).onclick = () => {
+    priority = priority === key ? "" : key;
+    setChoice();
+  };
+}
+options(Object.fromEntries(Object.entries(projects).map(([key,icon]) =>
+  [key,[rows[key].engine, icon, rows[key].live]])),choose);
+draw();
+</script>
+</body>
+</html>

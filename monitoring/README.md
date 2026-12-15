@@ -1,6 +1,6 @@
 # Monitor an existing pair
 
-[Duet Lab](../README.md) · [Alert rules](rules.yml) · [Test cases](rules.test.yml)
+[Duet Lab](../README.md) · [SeaweedFS 검사 설정](tree.ko.md) · [Alert rules](rules.yml) · [Test cases](rules.test.yml)
 
 The collector invokes one installed Duet tool's `check --json` command.
 It never runs the lab or changes the node roles. Use the same dedicated
@@ -48,7 +48,8 @@ Choose a deadline shorter than your schedule interval.
 
 Add `rules.yml` to Prometheus rule files and validate with `promtool test rules
 rules.test.yml` from this directory. The tests exercise degraded replication,
-failed collectors, old timestamps, missing files and clocks running ahead.
+failed collectors, old timestamps, missing files, clocks running ahead and
+omitted tree checks.
 Add your own routing and escalation policy. Never connect these alerts to
 a promotion or write-routing command.
 
@@ -71,6 +72,61 @@ registered targets to your service inventory outside that exporter.
 2. For replication faults, read `duet_fault` and confirm via the CLI on both sides.
 3. Keep writes on hold if ownership is uncertain. Save both histories, verify
    fencing, compare data and get operator approval before recovery.
+
+## Verify a closed SeaweedFS directory
+
+A recent heartbeat proves that a marker crossed the link. In an
+[interrupted writer drill](../docs/isolated-writer.md) the marker arrived
+while B still lacked ten acknowledged objects. Check both payload trees
+against **independent, immutable originals**. Choose a closed bucket or
+prefix with at least one file. Finish all writes before preparing the
+reference. Do not take the baseline from either live filer.
+
+```sh
+# On the review host, from a vetted weedduet checkout
+python3 examples/review_tree.py /archive/orders \
+  --path /buckets/orders --min-files 12 > orders.json
+```
+
+Check the exit status, file count, byte total, application path and digest.
+Have the operator approve the record and deploy it read-only over a trusted
+channel to the probe host. Keep the reference and all parent directories
+outside the control of the filer and the collector. A hash in the file
+does not authenticate who supplied it.
+
+```sh
+# From the lab checkout, using private endpoints over a protected network
+./duet-lab collect --directory "$out" --pair closed --deadline 30 \
+  --tree-reference /etc/duet/orders.json /usr/local/bin/weedduet \
+  --a http://filer-a:8888 --b http://filer-b:8888 --max-age-seconds 10
+```
+
+Use a dedicated `pair` label for each review, separate from any lightweight
+heartbeat job. In the static inventory add this line for that job.
+
+```text
+duet_expected{tool="weedduet",pair="closed",check="tree"} 1
+```
+
+The collector runs `verify --read-data --summary` and then `check` under
+one deadline, using the same endpoints. For this mode the only tool flags
+are `--a`, `--b`, `--max-age-seconds` and the heartbeat's `--timeout`.
+The scan caps listed bytes across both nodes at twice the reviewed total.
+Size the interval and stale rules for the full read cost. A moving listing,
+changed digest or exceeded budget fails the probe. A timeout or invalid
+report fails the collector. Neither path enables writes.
+
+| Signal | Meaning and first action |
+| --- | --- |
+| `duet_weedduet_tree_verified 0` | Check `duet_fault` and preserve both histories. Matching trees may still differ from the approved reference. |
+| `duet_weedduet_tree_exclusive_paths{node="a"} 10` | Ten paths exist on A only. Investigate before copying. They could include intentional deletions on B. |
+| `DuetTreeCheckMissing` | A fresh, successful collector for the required job omitted the tree result. Check its command and static inventory. |
+| `DuetReplicationDegraded` | A valid report failed the heartbeat or the required tree check. Inspect both results independently. |
+
+Review names, directory entries, lengths and file contents only. ACLs, S3
+metadata, deleted versions and application consistency need separate tests.
+A read can race mutations. Keep the original independent and approve a new
+record for each new window. Never refresh automatically to silence an alert.
 
 ## Snapshot checks
 

@@ -232,9 +232,23 @@ def validate(rows):
         raise LabError("Invalid field guide data.") from exc
 
 
+def guide_template(name):
+    """Embed shared styles and the project picker for portable, offline pages."""
+    directory = ROOT / "duet_lab"
+    template = (directory / name).read_text(encoding="utf-8")
+    for marker, filename in (
+        ("@@GUIDE_CSS@@", "guide.css"),
+        ("@@NARROW_CSS@@", "guide-narrow.css"),
+        ("@@PICKER_JS@@", "picker.js"),
+    ):
+        require(template.count(marker) == 1)
+        template = template.replace(marker + "\n", (directory / filename).read_text(encoding="utf-8"))
+    return template
+
+
 def render(rows):
     validate(rows)
-    page = (ROOT / "duet_lab/catalog.html").read_text(encoding="utf-8")
+    page = guide_template("catalog.html")
     return page.replace("@@RECORDS@@", json.dumps(rows, sort_keys=True).replace("<", "\\u003c"))
 
 

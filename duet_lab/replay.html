@@ -208,6 +208,7 @@ footer {margin:0 3% 40px}
   <a id="try" href="https://github.com/fjvbn2003/duet-lab"></a>
   <a id="restore-link"></a>
   <a id="manual"></a>
+  <a id="compare"></a>
   <a id="engine-link"></a>
   <a id="guide" href="https://github.com/fjvbn2003/duet-lab/blob/main/CONTRIBUTING.md"></a>
  </div>
@@ -357,6 +358,8 @@ function draw() {
   byId("restore-link").href = "https://fjvbn2003.github.io/duet-lab/recovery.html?engine=" + run.engine + "&lang=" + p.lang;
   set("manual", t("Practice the handover", "쓰기 전환 연습") + " ↗");
   byId("manual").href = "https://fjvbn2003.github.io/duet-lab/manual.html?engine=" + run.engine + "&lang=" + p.lang;
+  set("compare", t("Compare alternatives", "기존 방식과 비교") + " ↗");
+  byId("compare").href = "https://fjvbn2003.github.io/duet-lab/compare.html?tool=" + sample.tool + "&lang=" + p.lang;
   set("engine-link", sample.tool + " ↗");
   byId("engine-link").href = base + sample.tool + localized;
   set("guide", t("Contribute", "기여 안내") + " ↗");

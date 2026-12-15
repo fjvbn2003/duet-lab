@@ -104,3 +104,44 @@ tests:
       - eval_time: 8m
         alertname: DuetClockSkew
         exp_alerts: []
+
+  - name: Tree coverage required even when the heartbeat is healthy
+    interval: 1m
+    input_series:
+      - series: 'duet_expected{tool="weedduet",pair="closed",check="tree",instance="east"}'
+        values: "1x6"
+      - series: 'duet_collector_success{tool="weedduet",pair="closed",instance="east"}'
+        values: "1x6"
+      - series: 'duet_healthy{tool="weedduet",pair="closed",instance="east"}'
+        values: "1 1 1 1 0 0 0"
+      - series: 'duet_sample_timestamp_seconds{tool="weedduet",pair="closed",instance="east"}'
+        values: "0+60x6"
+      - series: 'duet_weedduet_tree_verified{tool="weedduet",pair="closed",instance="west"}'
+        values: "1x6"
+      - series: 'duet_weedduet_tree_verified{tool="weedduet",pair="closed",instance="east"}'
+        values: "_ _ _ _ 0 0 0"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: DuetTreeCheckMissing
+        exp_alerts:
+          - exp_labels:
+              tool: weedduet
+              pair: closed
+              instance: east
+              check: tree
+              severity: warning
+            exp_annotations:
+              summary: "The closed collector did not verify the required SeaweedFS tree"
+      - eval_time: 6m
+        alertname: DuetTreeCheckMissing
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: DuetReplicationDegraded
+        exp_alerts:
+          - exp_labels:
+              tool: weedduet
+              pair: closed
+              instance: east
+              severity: warning
+            exp_annotations:
+              summary: "weedduet on closed reports degraded replication"

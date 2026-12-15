@@ -41,7 +41,9 @@ scales with the export size and the number of exceptions.
    A batch boundary or application checkpoint is preferable to a wall clock.
    Read a consistent snapshot of each source, including the independent row
    count for that snapshot. A line count of an already truncated file would
-   hide a short export. If a source is unavailable, stop here.
+   hide a short export. If a node is unavailable, stop the three-way
+   comparison. See [the single-node procedure](#check-one-surviving-node).
+   Without a trusted client export neither command can reconcile receipts.
 3. Use an immutable operation ID and hash the **same canonical payload bytes**
    everywhere. For example, use a transactional outbox with one row per
    event, and recompute the digest from the stored payload during export.
@@ -96,6 +98,79 @@ and payloads. Files use mode `0600` and existing outputs are never replaced.
 `exceptions` counts distinct IDs. `nodes_disagree` counts IDs with different
 presence or values between A and B. The two counters can differ. Check the
 exit code before consuming any file. A previous run's output may still exist.
+
+## Check one surviving node
+
+Suppose A is offline and the only available data export is B. Keep
+application traffic closed. Do not create an empty file for A. An empty
+authenticated file means a real query returned zero records.
+
+1. At the close of a unique batch, authenticate the independent client export
+   with `seal --json`. The returned `sha256` covers the **entire sealed
+   file**, including the authentication tag. Save that digest and the
+   pair, window and count in a separate, trusted record. Keep the key private.
+2. During recovery, confirm the record belongs to the current closed batch.
+   Use the retained digest. Computing a fresh digest from a candidate file
+   would let an older valid client ledger pass as current.
+3. Export the surviving node for the same window and authenticate it with
+   the same protected key. Check only that node. Investigate any unknown
+   request before deciding whether to replay it.
+
+Start in the repository root each time. Replace `/path/to/private-export`
+with the directory for this window. The first command runs before an
+incident, at the close of the batch.
+
+```sh
+lab="$PWD/duet-lab"
+(
+  set -eu
+  umask 077
+  cd /path/to/private-export
+  python3 -c 'import os; open("window-043.key", "xb").write(os.urandom(32))'
+  "$lab" seal --pair orders --window close-043 --key-file window-043.key \
+    --source client --count 4 --input client.tsv --out receipts-043.ledger --json
+)
+```
+
+At recovery, set `CLIENT_SHA256` to the independent record's `sha256` and
+check the output labels. For a surviving A, substitute `--source a`,
+`--a`, the paths for A and A's independent row count.
+
+```sh
+lab="$PWD/duet-lab"
+(
+  set -eu
+  umask 077
+  if [ -z "${CLIENT_SHA256:-}" ]; then
+    echo 'CLIENT_SHA256 required' >&2
+    exit 2
+  fi
+  cd /path/to/private-export
+  "$lab" seal --pair orders --window close-043 --key-file window-043.key \
+    --source b --count 3 --input b.tsv --out b-043.ledger >/dev/null
+  "$lab" inspect-survivor --pair orders --window close-043 --key-file window-043.key \
+    --client receipts-043.ledger --client-sha256 "$CLIENT_SHA256" \
+    --b b-043.ledger --json --details exceptions-043.tsv
+)
+```
+
+The JSON has `scope=single_node`, `node=b`, `unobserved=a` and
+`matches_client`. It omits the three-way `matched` and `nodes_disagree`
+fields. Exit 0 means only that the available export matches the pinned
+receipts. Exit 1 means a missing, changed or extra event. Exit 2 means
+the comparison was invalid. It publishes no exception file on an invalid
+comparison. Check the exit status before reading any results.
+
+**A match cannot authorize promotion.** It says nothing about A, requests
+outside the window, unknown responses, the freshness of B's export or
+whether A can still write. Confirm fencing independently. When both exports
+are available, use `reconcile` with the same `--client-sha256`. It still
+requires A and B. Existing three-way commands also work without a pin.
+
+Run `python3 examples/acknowledgements.py --million` to check the same
+workflow offline. The example removes only its temporary A ledger before
+the B-only check. It finds the 100 missing receipts on B. The 20 changed
+events on A are visible only in the full comparison.
 
 ## What the authentication covers
 

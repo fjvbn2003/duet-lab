@@ -1,0 +1,61 @@
+@media (max-width: 800px) {
+  .top {
+    height: 60px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 7px;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  .actions {
+    font-size: 14px;
+    gap: 18px;
+  }
+  .intro {
+    padding: 23px 0 14px;
+  }
+  .intro p {
+    font-size: 15px;
+  }
+  .work {
+    display: block;
+  }
+  nav {
+    display: none;
+  }
+  .compact {
+    display: block;
+    margin: 0 0 15px;
+    position: relative;
+  }
+  select {
+    font-weight: 650;
+    color: var(--blue);
+    border: 1px solid #9db3d8;
+    appearance: none;
+    background: white;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 16px;
+  }
+  .compact:after {
+    pointer-events: none;
+    content: "";
+    position: absolute;
+    right: 20px;
+    top: 17px;
+    width: 9px;
+    height: 9px;
+    border: solid var(--blue);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  footer {
+    align-items: start;
+    flex-direction: column;
+  }
+}

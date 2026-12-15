@@ -1,6 +1,6 @@
 # Duet Lab
 
-[한국어](README.ko.md) · [Interactive replay](https://fjvbn2003.github.io/duet-lab/) · [Restore two backups](https://fjvbn2003.github.io/duet-lab/recovery.html) · [Practice a handover](https://fjvbn2003.github.io/duet-lab/manual.html) · [Compare 12 tools](https://fjvbn2003.github.io/duet-lab/tools.html) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
+[한국어](README.ko.md) · [Interactive replay](https://fjvbn2003.github.io/duet-lab/) · [Restore two backups](https://fjvbn2003.github.io/duet-lab/recovery.html) · [Practice a handover](https://fjvbn2003.github.io/duet-lab/manual.html) · [12 field drills](https://fjvbn2003.github.io/duet-lab/tools.html) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
 
 **If a client gets an OK from A and immediately reads B, can it see the old value?**
 
@@ -10,6 +10,26 @@ Each step includes the actual health probe, the values read on each side
 and the elapsed time. No account or install is needed to [open the demo](https://fjvbn2003.github.io/duet-lab/).
 
 [![Two local Valkey nodes during a partition. A serves v2 and B serves v1. Open the replay to switch engines and step through the experiment.](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/)
+
+## When is the built-in tool enough?
+
+[Compare 12 workflows](https://fjvbn2003.github.io/duet-lab/compare.html)
+or read the [decision table](docs/compare.md). Try a deleted branch, an
+old SQLite snapshot or an uncertain ClickHouse insert. Each comparison
+identifies what we ran, what comes from upstream docs and what can still
+go wrong. The [Git and SQLite controls](examples/controls.json) run on a
+laptop without containers.
+
+In our [PostgreSQL test](docs/postgres.md), the asynchronous writer
+returned success while B still showed `v1`. With a named standby and
+`remote_apply` the client waited until B had applied `v2`. Setting only
+the application's transaction to `local` changed the result. Repeat
+the four policies with `./duet-lab compare-postgres` on a local test host.
+
+[An order deleted between snapshots](docs/sqlite.md) appeared in a
+Litestream restore to the intermediate transaction ID. Neither requested
+file contained the order. We restored all four files and checked the
+order IDs individually.
 
 ## Try it offline
 
@@ -64,6 +84,10 @@ on PostgreSQL, MariaDB or SeaweedFS S3. Each answer explains its effect.
 [Operator guide and decision log](docs/manual.md) ·
 [Offline exercise](docs/manual.html) · [Two-host evidence](examples/handovers.json)
 
+In a [separate hard-stop drill](docs/isolated-writer.md), B had only two of
+twelve acknowledged requests. Recheck all three pairs on your laptop with
+`python3 -m duet_lab.incident`. No Docker daemon or credentials required.
+
 ## Which writes survived?
 
 [Compare two real restores](https://fjvbn2003.github.io/duet-lab/recovery.html).
@@ -105,13 +129,16 @@ and reconcile acknowledged writes. [Verify the guide against the recorded trials
 Compare the client's receipt log and two ordered exports, even when the
 nodes agree with each other. [Reconcile a closed batch offline](docs/reconciliation.md).
 Use `python3 examples/acknowledgements.py` to reproduce three discrepancies
-without Docker, a network or real data.
+without Docker, a network or real data. If one node is unavailable,
+[check the survivor against a separately retained client digest](docs/reconciliation.md#check-one-surviving-node).
+The result identifies the unchecked node and never grants permission to promote.
 
 ## Use the checks on an existing pair
 
 `collect` runs a read-only Duet check and atomically publishes a Prometheus
 textfile. It reports a failed collector separately from a degraded pair.
-See the [collector and five tested alerts](monitoring/README.md) for examples.
+See the [collector and six tested alerts](monitoring/README.md) for examples.
+For a closed SeaweedFS prefix, [check every file against an approved reference](monitoring/README.md#verify-a-closed-seaweedfs-directory).
 
 ## What the experiment establishes
 

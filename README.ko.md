@@ -1,6 +1,6 @@
 # Duet Lab
 
-[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [백업 두 개 비교](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko) · [쓰기 전환 연습](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko) · [12개 도구 비교](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
+[English](README.md) · [한국어 데모 열기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [백업 두 개 비교](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko) · [쓰기 전환 연습](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko) · [12개 실험](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
 
 **A에서 쓰기 성공을 확인한 직후 B를 읽었는데, 이전 값이 나온다면 어떻게 될까요?**
 
@@ -10,6 +10,24 @@
 단계별로 볼 수 있습니다. [12개 도구 가이드](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko)에서는 백업과 전송도 다룹니다.
 
 [![분리된 Valkey 노드에서 A는 v2, B는 v1을 반환하는 장면](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/?lang=ko)
+
+## 내장 기능만으로 충분할까요?
+
+[조건별 비교 화면](https://fjvbn2003.github.io/duet-lab/compare.html?lang=ko)과
+[12개 도구 비교표](docs/compare.ko.md)에서 삭제한 Git 브랜치, 이전 SQLite
+백업, 결과가 불확실한 ClickHouse 삽입을 확인하세요. 직접 시험한 동작과
+기존 솔루션의 공식 자료, 도입 시 한계를 구분했습니다.
+[Git과 SQLite 대조 시험](examples/controls.json)은 컨테이너 없이 실행할 수 있습니다.
+
+[PostgreSQL 네 가지 설정](docs/postgres.ko.md) 중 비동기 복제에서는 성공 응답
+직후 B에서 `v1`을 읽었습니다. 대기 서버를 지정한 `remote_apply`에서는 B에
+`v2`가 반영될 때까지 클라이언트가 기다렸습니다. 앱에서 한 거래만 `local`로
+바꿔도 결과가 달라졌습니다. 로컬 시험 환경에서 `./duet-lab compare-postgres`로
+재현해 보세요.
+
+[두 백업 사이에 생겼다가 지워진 주문](docs/sqlite.ko.md)은 Litestream에서
+삭제 전 트랜잭션 ID로 복원했을 때만 확인할 수 있었습니다. 수동 백업 두 개와
+Litestream의 두 복구 지점에서 각각 실제 주문 번호를 확인했습니다.
 
 ## 인터넷 연결 없이 재생하기
 
@@ -63,6 +81,10 @@ A가 응답하지 않습니다. 마지막 주문이 B에 도착했을까요? A�
 [운영 절차와 기록 양식](docs/manual.ko.md) ·
 [오프라인 실습](docs/manual.html) · [두 호스트 실험 원본](examples/handovers.json)
 
+[A를 실제로 정지한 별도 시험](docs/isolated-writer.ko.md)에서는 성공한 12건 중
+B에 2건만 남았습니다. `python3 -m duet_lab.incident`로 세 엔진의 결과를
+직접 대조할 수 있습니다. Docker와 인증 정보는 필요 없습니다.
+
 ## 백업에 어떤 요청이 남았을까?
 
 [두 시점의 복원 기록](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko)을
@@ -105,12 +127,16 @@ A가 응답하지 않습니다. 마지막 주문이 B에 도착했을까요? A�
 [처리가 끝난 구간을 세 자료로 대조](docs/reconciliation.ko.md)하세요.
 `python3 examples/acknowledgements.py`를 실행하면 Docker나 네트워크,
 실제 데이터 없이 세 가지 불일치 사례를 재현합니다.
+한 노드가 사라지면 [남은 노드의 기록만 대조](docs/reconciliation.ko.md#남은-노드만-확인)할 수 있습니다.
+따로 보관한 클라이언트 기록의 해시가 필요합니다. 어느 노드가 미확인인지
+표시하며 승격을 승인하지 않습니다.
 
 ## 운영 중인 두 노드 감시하기
 
 `collect`는 읽기 전용 상태 검사를 실행하고 Prometheus 수집용 파일을
 원자적으로 교체합니다. 복제 이상과 수집 실패를 구분합니다.
-[수집기 설정과 다섯 가지 경보](monitoring/README.md)를 참고하세요.
+[수집기 설정과 여섯 가지 경보](monitoring/README.md)를 참고하세요.
+SeaweedFS에서 쓰기가 끝난 경로는 [별도로 보관한 원본과 양쪽 파일을 대조](monitoring/tree.ko.md)할 수 있습니다.
 
 ## 실험 범위
 

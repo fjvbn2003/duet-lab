@@ -1,0 +1,37 @@
+{
+  "gitduet": {
+    "both_advanced_main": true,
+    "duet_blocked_tag": true,
+    "duet_kept_branch": true,
+    "duet_moved_tag": false,
+    "mirror_kept_branch": false,
+    "mirror_moved_tag": true
+  },
+  "runtime": {
+    "git": "2.50.1",
+    "machine": "arm64",
+    "python": "3.9.6",
+    "sqlite": "3.51.0",
+    "system": "Darwin"
+  },
+  "schema": 1,
+  "source": {
+    "gitduet": {
+      "commit": "5247cff7246a26669cee6971cb833bf88b209e91",
+      "source_sha256": "4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c"
+    },
+    "sqliteduet": {
+      "commit": "bd1063e3334ea434763bd210501bb4c87934dc4a",
+      "source_sha256": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361"
+    }
+  },
+  "sqliteduet": {
+    "fresh_request_accepted_new": true,
+    "fresh_request_accepted_old": false,
+    "new_integrity": "ok",
+    "new_rows": 2,
+    "old_integrity": "ok",
+    "old_rows": 1
+  },
+  "time": "2026-12-15T01:52:09+00:00"
+}

@@ -41,7 +41,7 @@ def example(root, million):
         return proc.stdout
 
     def compare(window, exports, expected):
-        ledgers = []
+        ledgers, sealed_paths, fingerprints = [], {}, {}
         for role, (count, records) in exports.items():
             source, sealed = root / "input.tsv", root / f"{window}-{role}.ledger"
             with source.open("wb") as f:
@@ -52,7 +52,7 @@ def example(root, million):
                         + hashlib.sha256(payload).hexdigest().encode()
                         + b"\n"
                     )
-            run(
+            metadata = run(
                 "seal",
                 window,
                 "--source",
@@ -63,7 +63,10 @@ def example(root, million):
                 str(count),
                 "--out",
                 sealed,
+                "--json",
             )
+            fingerprints[role] = json.loads(metadata)["sha256"]
+            sealed_paths[role] = sealed
             ledgers.extend(["--" + role, sealed])
         details = root / f"{window}-exceptions.tsv"
         report = json.loads(
@@ -71,8 +74,32 @@ def example(root, million):
         )
         if report["exceptions"] != expected or len(details.read_text().splitlines()) != expected + 1:
             raise SystemExit("Unexpected number of exceptions.")
+        # Keep the client pin independently in memory for this example.
+        # The A file is no longer available to the single-node command.
+        sealed_paths["a"].unlink()
+        counts = report["b"]
+        errors = sum(counts[k] for k in ("missing", "changed", "extra"))
+        survivor = json.loads(
+            run(
+                "inspect-survivor",
+                window,
+                "--client",
+                sealed_paths["client"],
+                "--client-sha256",
+                fingerprints["client"],
+                "--b",
+                sealed_paths["b"],
+                "--json",
+                expect=int(errors > 0),
+            )
+        )
+        if survivor["b"] != counts or survivor["exceptions"] != errors or survivor["unobserved"] != "a":
+            raise SystemExit("The single-node check disagreed with the full comparison.")
         if expected:
             print(json.dumps(report, sort_keys=True, indent=2))
+            print(
+                f"B alone had {counts['missing']} missing, {counts['changed']} changed, {counts['extra']} extra."
+            )
             if not million:
                 print(details.read_text(), end="")
         else:

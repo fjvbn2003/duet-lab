@@ -1,0 +1,217 @@
+:root {
+  --ink: #112643;
+  --muted: #50637c;
+  --paper: #f5f8fd;
+  --line: #cfdceb;
+  --blue: #154fc5;
+  --aqua: #77efcb;
+  --orange: #ffae82;
+  color-scheme: light;
+  font:
+    16px/1.52 "Avenir Next",
+    "Segoe UI",
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+p,
+h1,
+h2,
+h3,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+}
+button,
+select,
+a {
+  font: inherit;
+  color: inherit;
+}
+:lang(ko) {
+  word-break: keep-all;
+}
+a,
+button,
+select,
+summary {
+  cursor: pointer;
+}
+a {
+  text-decoration: none;
+}
+a:hover,
+summary:hover {
+  text-decoration: underline;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  font-weight: 600;
+}
+button:hover {
+  color: var(--blue);
+}
+:focus-visible {
+  outline: 3px solid #cf5903;
+  outline-offset: 4px;
+}
+svg {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.top,
+main,
+footer {
+  width: min(1150px, 92%);
+  margin: auto;
+}
+.row,
+.top,
+.brand,
+.actions,
+.launch,
+.note,
+.foot-links,
+footer {
+  display: flex;
+  align-items: center;
+}
+.top,
+footer,
+.row {
+  justify-content: space-between;
+}
+.top {
+  height: 70px;
+}
+.brand {
+  gap: 11px;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.05em;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brand svg {
+  width: 39px;
+}
+.actions,
+.foot-links {
+  gap: 24px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.actions a:hover,
+.actions button:hover,
+.foot-links a,
+.links a {
+  color: var(--blue);
+}
+.intro {
+  padding: 35px 0 28px;
+}
+h1 {
+  font-size: clamp(34px, 4.3vw, 53px);
+  line-height: 1.14;
+  letter-spacing: -0.05em;
+}
+:lang(ko) h1 {
+  font-size: clamp(31px, 4vw, 45px);
+}
+.intro p {
+  color: var(--muted);
+  font-size: 17px;
+  margin-top: 8px;
+}
+.work {
+  display: grid;
+  grid-template-columns: minmax(200px, 22%) minmax(0, 1fr);
+  gap: 4%;
+}
+nav h2,
+.eyebrow,
+.figure-label {
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+nav h2 {
+  color: var(--muted);
+  padding: 0 14px 7px;
+}
+nav section + section {
+  margin-top: 19px;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 0 14px;
+  gap: 13px;
+  width: 100%;
+  border-radius: 10px;
+  font-size: 16px;
+}
+nav button svg {
+  width: 21px;
+  height: 21px;
+  stroke: var(--muted);
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+nav button[aria-pressed="true"] {
+  background: #dfeaff;
+  color: #103e9f;
+}
+nav button[aria-pressed="true"]::after {
+  content: "";
+  margin-left: auto;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+}
+nav button:hover {
+  background: #eaf0fa;
+}
+nav button:hover svg,
+nav button[aria-pressed="true"] svg {
+  stroke: currentColor;
+}
+.compact {
+  display: none;
+}
+article {
+  min-width: 0;
+}
+.card {
+  border-radius: 19px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 6px 22px #10294c06;
+}

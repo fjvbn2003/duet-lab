@@ -62,7 +62,10 @@ recordings, pins and generated pages agree.
 
 ```sh
 python3 -m duet_lab.catalog --build
+python3 -m duet_lab.incident
 python3 -m duet_lab.tabletop --build
+python3 -m duet_lab.controls
+python3 -m duet_lab.comparison --build
 ./duet-lab replay --report docs/index.html --replace
 ./duet-lab replay examples/restores.json --report docs/recovery.html --replace
 python3 -m unittest discover -s tests
@@ -96,9 +99,28 @@ both macOS and Linux and review `examples/results.json` and
 `examples/results.linux.json`. When a source pin changes, follow the
 [operator evidence checks](docs/validation.md#operator-exercise).
 
+### Add a comparison
+
+Change both languages in [alternatives.json](duet_lab/alternatives.json).
+Link upstream documentation. If you ran a matched experiment, identify the
+exact competing behavior, use the same inputs and record the versions.
+For a Duet-only trial, keep the other tool's claims separate from observed
+results. Include the cost and an example of when to prefer the alternative.
+[Reproduce the controls](docs/compare.md#repeat-the-git-and-sqlite-controls)
+before changing a matched claim. For each of the two requirements, add one
+specific first step that an operator can test. Regenerate the guide and
+run the browser checks. Run `python3 -m duet_lab.comparison --verify`
+to check the reviewed files against their pinned commits. This downloads
+the evidence files from GitHub without executing them.
+
+For the [SQLite history test](docs/sqlite.md), keep the order of commits
+and evidence of each restored file. On trusted Linux x86-64 CI,
+`tests/sqlite-history.sh` checks the archive digest before extracting a
+temporary Litestream binary. The offline tests use only recorded results.
+
 ### Browser checks
 
-For changes to any of the four pages, use Node.js 20 or later and Chrome.
+For changes to any of the interactive pages, use Node.js 20 or later and Chrome.
 Set `CHROME_BIN` to the executable path for a nonstandard installation.
 The npm packages are test dependencies only. Keep the generated pages
 self-contained. The browser tests disable network access and check the

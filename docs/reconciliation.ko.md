@@ -38,8 +38,9 @@ A에만 있고 성공 응답 기록이 없습니다. 처리 직후 응답이 끊
 2. `orders`와 `close-042`처럼 노드 쌍과 처리 구간에 고유한 이름을 붙입니다.
    시각보다 업무 배치 번호나 체크포인트를 기준으로 삼으세요. 각 원본에서 같은
    구간을 일관된 스냅샷으로 읽고 그 스냅샷의 건수도 독립적으로 구합니다. 이미
-   잘린 파일의 행 수를 사용하면 누락을 놓칩니다. 한 쪽에 접근할 수 없으면
-   대조를 중단하세요.
+   잘린 파일의 행 수를 사용하면 누락을 놓칩니다. 한쪽에 접근할 수 없으면
+   세 자료 대조를 중단하고 [남은 노드만 확인](#남은-노드만-확인)하세요.
+   신뢰할 수 있는 클라이언트 기록이 없으면 어느 쪽도 대조할 수 없습니다.
 3. 불변 요청 ID를 사용하고, 세 곳에서 **동일한 규칙으로 직렬화한 본문**의
    SHA-256을 구합니다. 예를 들어 업무 처리와 같은 트랜잭션에 이벤트 한 행을
    기록하고, 내보낼 때 저장된 본문에서 해시를 다시 계산하세요. 스키마 버전,
@@ -92,6 +93,71 @@ ID가 포함된 예외 TSV를 기록합니다. 본문과 해시는 담지 않습
 `exceptions`는 차이가 있는 ID를 한 번씩 셉니다. `nodes_disagree`는 A와 B의
 존재 여부나 값이 다른 ID 수입니다. 두 값은 다를 수 있습니다. 이전 실행에서
 생성된 파일이 남아 있을 수 있으므로 종료 코드부터 확인하세요.
+
+## 남은 노드만 확인
+
+A에 접속할 수 없고 B만 남았다면 앱 쓰기를 계속 닫아 두세요. A 대신 빈 파일을
+만들지 마세요. 인증된 빈 파일은 실제로 조회해 결과가 0건이었다는 뜻입니다.
+
+1. 클라이언트 기록의 구간이 닫힐 때 `seal --json`으로 인증하세요. `sha256`은
+   인증 태그까지 포함한 **인증 파일 전체**의 해시입니다. 해시와 노드 쌍, 구간,
+   건수를 따로 보관하고 키는 비공개로 관리하세요.
+2. 복구 시 보관한 기록의 구간과 대상이 맞는지 확인하세요. 검토할 파일을
+   그 자리에서 해시한 값으로 대체하면 이전 정상 파일을 구별할 수 없습니다.
+3. 같은 구간의 B 기록을 내보내 같은 키로 인증하고, B만 선택해 대조하세요.
+   결과를 모르는 요청은 재시도 전에 실제로 처리됐는지 확인하세요.
+
+각 명령을 저장소 루트에서 실행하세요. `/path/to/private-export`를 이번 구간의
+전용 비공개 디렉터리로 바꾸세요. 첫 명령은 장애 전 기록 구간을 닫을 때 실행합니다.
+
+```sh
+lab="$PWD/duet-lab"
+(
+  set -eu
+  umask 077
+  cd /path/to/private-export
+  python3 -c 'import os; open("window-043.key", "xb").write(os.urandom(32))'
+  "$lab" seal --pair orders --window close-043 --key-file window-043.key \
+    --source client --count 4 --input client.tsv --out receipts-043.ledger --json
+)
+```
+
+복구 시 별도로 보관한 `sha256`을 `CLIENT_SHA256`에 넣고 쌍과 구간을 확인하세요.
+A가 남았다면 `--source a`와 `--a`, A의 파일 경로와 A에서 조회한 건수를 사용하세요.
+
+```sh
+lab="$PWD/duet-lab"
+(
+  set -eu
+  umask 077
+  if [ -z "${CLIENT_SHA256:-}" ]; then
+    echo 'CLIENT_SHA256 required' >&2
+    exit 2
+  fi
+  cd /path/to/private-export
+  "$lab" seal --pair orders --window close-043 --key-file window-043.key \
+    --source b --count 3 --input b.tsv --out b-043.ledger >/dev/null
+  "$lab" inspect-survivor --pair orders --window close-043 --key-file window-043.key \
+    --client receipts-043.ledger --client-sha256 "$CLIENT_SHA256" \
+    --b b-043.ledger --json --details exceptions-043.tsv
+)
+```
+
+결과에는 `scope=single_node`, `node=b`, `unobserved=a`, `matches_client`가
+포함됩니다. 세 자료 대조용 `matched`와 `nodes_disagree`는 출력하지 않습니다.
+종료 코드 0은 확인한 사본이 해당 구간의 클라이언트 기록과 일치한다는 뜻입니다.
+1은 누락·변경·추가가 있는 경우입니다. 2는 검증 자체가 실패한 경우로, 새 예외
+파일을 남기지 않습니다. 결과를 읽기 전에 종료 코드를 확인하세요.
+
+**일치해도 승격이 승인되지는 않습니다.** A의 상태, 구간 밖의 요청, 응답을 받지
+못한 요청, B에서 내보낸 파일의 최신성이나 A의 쓰기 차단 여부는 확인하지 못합니다.
+기존 서버의 격리를 따로 확인하세요. 두 사본을 확보하면 `reconcile`에 같은
+`--client-sha256`을 주어 대조하세요. 이 명령은 여전히 A와 B를 모두 요구하며
+기존처럼 해시 옵션 없이도 동작합니다.
+
+`python3 examples/acknowledgements.py --million`은 임시 디렉터리에서
+100만 건을 대조한 뒤 시험용 A 파일만 지우고 B를 다시 확인합니다.
+단독 검사에서는 B의 누락 100건을, 전체 검사에서는 A의 변경 20건도 찾습니다.
 
 ## 인증 범위
 

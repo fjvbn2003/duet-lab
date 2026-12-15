@@ -65,7 +65,7 @@ class Artifact:
 
 def compare(root, key, engine, window, client, a, b):
     """Use the same on-disk format and verifier as the operator commands."""
-    paths = {}
+    paths, digests = {}, {}
     for role, records in zip(ledger.ROLES, (client, a, b)):
         path = root / (window + "-" + role)
         with path.open("xb") as output:
@@ -73,9 +73,22 @@ def compare(root, key, engine, window, client, a, b):
                 line = f"tx-{i:08d}\t{hashlib.sha256(payload).hexdigest()}\n"
                 output.write(line.encode("ascii"))
         sealed = path.with_suffix(".ledger")
-        ledger.seal(path, sealed, key, engine, window, role, len(records))
+        digests[role] = ledger.seal(path, sealed, key, engine, window, role, len(records))
         paths[role] = sealed
-    return ledger.reconcile(paths, key, engine, window)
+    pin = digests["client"]
+    report = ledger.reconcile(paths, key, engine, window, client_sha256=pin)
+    # Exercise the same command path an operator has when one export is unavailable.
+    for role in ("a", "b"):
+        view = ledger.inspect_survivor(paths["client"], role, paths[role], key, engine, window, pin)
+        faults = sum(report[role][k] for k in ("missing", "changed", "extra"))
+        if (
+            view[role] != report[role]
+            or view["acknowledged"] != report["acknowledged"]
+            or view["exceptions"] != faults
+            or view["matches_client"] != (faults == 0)
+        ):
+            raise LabError("The single-node check disagrees with the full comparison.")
+    return report
 
 
 def drill(root, engine, binary, image):

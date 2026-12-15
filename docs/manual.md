@@ -13,6 +13,10 @@ nor generates a promotion command. Open [manual.html](manual.html) from a
 checkout to rehearse offline. Press Tab to move and Enter to choose an
 answer. Switching languages preserves the current decision.
 
+See [the interrupted writer drill](isolated-writer.md) for the case where
+the former writer actually stops before an application handover. All three
+survivors lacked ten requests despite responding to reads.
+
 ## Before the incident
 
 1. Name the service owner, the operator with independent access to each

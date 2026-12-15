@@ -48,7 +48,10 @@ python3 examples/acknowledgements.py
 
 ```sh
 python3 -m duet_lab.catalog --build
+python3 -m duet_lab.incident
 python3 -m duet_lab.tabletop --build
+python3 -m duet_lab.controls
+python3 -m duet_lab.comparison --build
 ./duet-lab replay --report docs/index.html --replace
 ./duet-lab replay examples/restores.json --report docs/recovery.html --replace
 python3 -m unittest discover -s tests
@@ -78,9 +81,26 @@ python3 -m unittest discover -s tests
 생성해 `examples/results.json`과 `examples/results.linux.json`을 검토합니다.
 소스 고정값을 바꾸면 [실험 기록 검증 절차](docs/validation.md#operator-exercise)를 따르세요.
 
+### 비교 자료 기여하기
+
+[alternatives.json](duet_lab/alternatives.json)의 두 언어를 함께 수정하세요.
+공식 자료를 링크하고 같은 조건에서 실제 대조한 기능과 버전을 명시합니다.
+Duet만 시험했다면 다른 도구의 문서상 동작과 관찰 결과를 구분하세요.
+기존 방식이 유리한 상황과 도입 비용도 제시하세요. 대조 결과를 바꿀 때는
+[재현 절차](docs/compare.ko.md#git과-sqlite-대조-시험-재현)를 실행한 뒤
+두 조건 각각에 대해 운영자가 먼저 시험할 일을 한 가지씩 적어 주세요.
+페이지를 다시 만들고 브라우저에서 확인하세요. `python3 -m duet_lab.comparison --verify`로
+검토한 자료가 지정한 커밋의 파일과 일치하는지도 확인하세요. 이 명령은
+GitHub에서 자료를 내려받아 대조합니다. 내려받은 파일은 실행하지 않습니다.
+
+[SQLite 복원 시험](docs/sqlite.ko.md)을 바꿀 때는 거래 순서와 각 복원 파일에서
+확인한 주문을 기록하세요. 신뢰하는 Linux x86-64 CI에서 `tests/sqlite-history.sh`는
+압축 파일 해시를 확인하고 임시 디렉터리에서 Litestream을 실행합니다.
+오프라인 테스트는 기존 기록만 사용합니다.
+
 ### 브라우저 검사
 
-네 페이지를 바꿨다면 Node.js 20 이상과 Chrome이 있는 환경에서 아래 명령을
+대화형 페이지를 바꿨다면 Node.js 20 이상과 Chrome이 있는 환경에서 아래 명령을
 실행하세요. 설치된 Chrome의 위치가 다르면 `CHROME_BIN`에 실행 파일 경로를
 지정합니다. 테스트 도구 설치에만 npm을 사용합니다. 공개 페이지에 외부
 스크립트를 포함하지 마세요. 브라우저는 네트워크를 끈 상태로 페이지를 엽니다.

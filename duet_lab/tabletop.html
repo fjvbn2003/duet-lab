@@ -141,6 +141,25 @@ g[data-light=idle] {color:#ffbf70!important}
 .note a:after {content:"↗";font-size:16px}
 footer {font-size:14px;border-top:1px solid var(--line);color:var(--muted);gap:15px;padding:14px 4px 26px}
 footer a {color:var(--blue);font-weight:600}
+#incident {border-top:1px solid var(--line);padding:24px 4px 26px}
+#incident h2 {font-size:20px;letter-spacing:-.02em;text-wrap:balance}
+#incident p {max-width:890px;font-size:15px;text-wrap:pretty}
+#incident ol {display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:18px 0;padding:0;gap:18px}
+#incident li {padding-left:15px;border-left:3px solid #b5c8e8}
+#incident li:nth-child(2) {border-color:#b45c0b}
+#incident li:last-child {border-color:#268069}
+#incident strong {display:block;font:600 26px/1.35 var(--mono);letter-spacing:-.03em}
+#incident li:nth-child(2) strong {color:#91410b}
+#incident li span {font-size:14px;color:var(--muted)}
+#incident a {display:inline-flex;align-items:center;color:var(--blue);min-height:44px;font-weight:600;font-size:15px}
+@media(max-width:800px){#incident ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){
+  #incident {padding:18px 0}
+  #incident ol {gap:15px 8px}
+  #incident li {padding-left:8px}
+  #incident strong {font-size:21px}
+  #incident li span {display:block}
+}
 @media (max-width:990px){
   header,main,footer {width:min(94%,900px)}
   .choices {padding:24px 6%}
@@ -305,7 +324,18 @@ footer a {color:var(--blue);font-weight:600}
 </div>
 <section class="note" aria-labelledby="evidence">
 <div><h2 id="evidence"></h2><p id="limits"></p></div>
-<div class="more"><a id="source"></a><a id="raw"></a></div>
+<div class="more"><a id="compare"></a><a id="source"></a><a id="raw"></a></div>
+</section>
+<section id="incident" aria-labelledby="incidentTitle" hidden>
+<h2 id="incidentTitle"></h2>
+<ol>
+<li><strong id="wasAcked"></strong><span id="ackLabel"></span></li>
+<li><strong id="onB"></strong><span id="survivorLabel"></span></li>
+<li><strong id="closedCount"></strong><span id="closedLabel"></span></li>
+<li><strong id="openCount"></strong><span id="openLabel"></span></li>
+</ol>
+<p id="incidentBody"></p>
+<a id="incidentGuide"></a>
 </section>
 </main>
 <footer><span id="privacy"></span><a id="handbook"></a></footer>
@@ -570,6 +600,34 @@ function outcome(data) {
           "시험한 앱 계정은 A에서 거부됐습니다. 트래픽을 열기 전에 다른 계정과 상속된 역할, 높은 권한으로 실행되는 함수까지 확인하세요.")
   };
 }
+function otherTrial(values, file) {
+  id("incident").hidden = !values;
+  if (!values) return;
+  const {acknowledged, survivor, missing, rejoined, final} = values;
+  text("incidentTitle", t("A separate drill with "+ names[engine] +" after A shut down",
+                          "A를 실제로 정지한 별도 실험 · "+names[engine]));
+  text("wasAcked", acknowledged);
+  text("ackLabel", t("Successes received by the client","클라이언트가 받은 성공 응답"));
+  text("onB", survivor);
+  text("survivorLabel", t("Records on B with A off","A 정지 후 B에서 읽은 건수"));
+  text("closedCount", rejoined+" + "+rejoined);
+  text("closedLabel", t("On A and B with writes blocked","양쪽 쓰기 차단 후 A와 B"));
+  text("openCount", final+" + "+final);
+  text("openLabel", t("On A and B after one write to B","B에 한 건 쓴 뒤 A와 B"));
+  const finding = {
+    postgres: t("A still had the application INSERT grant on restart. We revoked it in isolation.",
+                "A를 재시작해도 앱의 INSERT 권한이 남아 있어 격리한 상태에서 회수했습니다."),
+    mariadb: t("A restarted with read_only enabled. We tested that the application could not write on either host.",
+               "A는 read_only를 켠 상태로 재시작했습니다. 앱 계정으로 양쪽 모두 쓰기가 거부되는지 확인했습니다."),
+    seaweedfs: t("The heartbeat returned while the gap persisted. With both sync processes stopped, we restored 23 bytes from A after reviewing the originals.",
+                 "복제 확인용 파일이 도착한 뒤에도 누락이 남았습니다. 양쪽 동기화를 멈추고 원본을 대조한 뒤 A에서 23바이트를 복구했습니다.")
+  };
+  text("incidentBody", t("B lacked "+missing+" acknowledged writes. ","B에 성공 응답 "+missing+"건이 빠져 있었습니다. ")+
+    finding[engine]+t(" Only after comparing both copies with the client log did the operator enable writes on B.",
+                      " 두 사본을 클라이언트 기록과 대조한 뒤 운영자가 B에만 쓰기를 허용했습니다."));
+  link("incidentGuide",t("Recheck the receipts offline ↗","오프라인에서 직접 대조하기 ↗"),
+    "https://github.com/fjvbn2003/duet-lab/blob/main/docs/isolated-writer"+file);
+}
 function navigation(data) {
   document.documentElement.lang = lang;
   const title = t("When can B take writes?","B로 쓰기를 넘겨도 될까요?");
@@ -588,6 +646,7 @@ function navigation(data) {
   link("partition",t("Partition","단절 실험"),"index.html"+query);
   link("restore",t("Backups","백업 복원"),"recovery.html"+query);
   link("catalog",t("12 tools","도구 12개"),"tools.html?tool="+data.tool+"&lang="+lang);
+  link("compare",t("Compare alternatives","기존 방식과 비교"),"compare.html?tool="+data.tool+"&lang="+lang);
   text("evidence",t("What was tested","실험 범위"));
   text("limits",data.writes
     ? t("Two hosts, a verified power-off and a manual promotion. The operator verified isolation independently. A matching sample cannot rule out lost writes or guarantee a recovery time.",
@@ -597,6 +656,7 @@ function navigation(data) {
   const base = "https://github.com/fjvbn2003/"+data.tool+"/blob/"+data.commit+"/";
   const record = base+"test/results/"+data.file;
   const file = t(".md",".ko.md");
+  otherTrial(data.incident, file);
   link("source",t("Read the drill","실험 절차"),engine==="seaweedfs"?base+"docs/s3"+file:record+".md");
   link("raw",t("Raw JSON","원본 JSON"),record+".json");
   link("handbook",t("Operator guide","운영자 가이드"),"https://github.com/fjvbn2003/duet-lab/blob/main/docs/manual"+file);

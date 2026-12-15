@@ -9,223 +9,7 @@
 <meta name="description" content="Choose a two-host recovery drill. Inspect twelve recorded database, backup and transfer checks with commands, limits and source commits.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
-:root {
-  --ink: #112643;
-  --muted: #50637c;
-  --paper: #f5f8fd;
-  --line: #cfdceb;
-  --blue: #154fc5;
-  --aqua: #77efcb;
-  --orange: #ffae82;
-  color-scheme: light;
-  font:
-    16px/1.52 "Avenir Next",
-    "Segoe UI",
-    "Apple SD Gothic Neo",
-    "Malgun Gothic",
-    Arial,
-    sans-serif;
-  color: var(--ink);
-  background: var(--paper);
-  font-variant-numeric: tabular-nums;
-}
-* {
-  box-sizing: border-box;
-}
-body,
-p,
-h1,
-h2,
-h3,
-dl,
-dd,
-figure,
-pre {
-  margin: 0;
-}
-button,
-select,
-a {
-  font: inherit;
-  color: inherit;
-}
-:lang(ko) {
-  word-break: keep-all;
-}
-a,
-button,
-select,
-summary {
-  cursor: pointer;
-}
-a {
-  text-decoration: none;
-}
-a:hover,
-summary:hover {
-  text-decoration: underline;
-}
-button {
-  border: 0;
-  background: none;
-  padding: 0;
-  min-height: 44px;
-  font-weight: 600;
-}
-button:hover {
-  color: var(--blue);
-}
-:focus-visible {
-  outline: 3px solid #cf5903;
-  outline-offset: 4px;
-}
-svg {
-  display: block;
-}
-[hidden] {
-  display: none !important;
-}
-header {
-  background: white;
-  border-bottom: 1px solid var(--line);
-}
-.top,
-main,
-footer {
-  width: min(1150px, 92%);
-  margin: auto;
-}
-.row,
-.top,
-.brand,
-.actions,
-.launch,
-.note,
-.foot-links,
-footer {
-  display: flex;
-  align-items: center;
-}
-.top,
-footer,
-.row {
-  justify-content: space-between;
-}
-.top {
-  height: 70px;
-}
-.brand {
-  gap: 11px;
-  font-weight: 700;
-  font-size: 24px;
-  letter-spacing: -0.05em;
-}
-.brand:hover {
-  text-decoration: none;
-}
-.brand svg {
-  width: 39px;
-}
-.actions,
-.foot-links {
-  gap: 24px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.actions a:hover,
-.actions button:hover,
-.foot-links a,
-.links a {
-  color: var(--blue);
-}
-.intro {
-  padding: 35px 0 28px;
-}
-h1 {
-  font-size: clamp(34px, 4.3vw, 53px);
-  line-height: 1.14;
-  letter-spacing: -0.05em;
-}
-:lang(ko) h1 {
-  font-size: clamp(31px, 4vw, 45px);
-}
-.intro p {
-  color: var(--muted);
-  font-size: 17px;
-  margin-top: 8px;
-}
-.work {
-  display: grid;
-  grid-template-columns: minmax(200px, 22%) minmax(0, 1fr);
-  gap: 4%;
-}
-nav h2,
-.eyebrow,
-.figure-label {
-  font-size: 12px;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  font-weight: 700;
-}
-nav h2 {
-  color: var(--muted);
-  padding: 0 14px 7px;
-}
-nav section + section {
-  margin-top: 19px;
-}
-nav button {
-  display: flex;
-  align-items: center;
-  text-align: left;
-  padding: 0 14px;
-  gap: 13px;
-  width: 100%;
-  border-radius: 10px;
-  font-size: 16px;
-}
-nav button svg {
-  width: 21px;
-  height: 21px;
-  stroke: var(--muted);
-  stroke-width: 1.7;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-nav button[aria-pressed="true"] {
-  background: #dfeaff;
-  color: #103e9f;
-}
-nav button[aria-pressed="true"]::after {
-  content: "";
-  margin-left: auto;
-  border: solid currentColor;
-  border-width: 2px 2px 0 0;
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
-}
-nav button:hover {
-  background: #eaf0fa;
-}
-nav button:hover svg,
-nav button[aria-pressed="true"] svg {
-  stroke: currentColor;
-}
-.compact {
-  display: none;
-}
-article {
-  min-width: 0;
-}
-.card {
-  border-radius: 19px;
-  border: 1px solid var(--line);
-  overflow: hidden;
-  background: white;
-  box-shadow: 0 6px 22px #10294c06;
-}
+@@GUIDE_CSS@@
 .mast {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(250px, 40%);
@@ -521,67 +305,7 @@ footer {
     font-size: 16px;
   }
 }
-@media (max-width: 800px) {
-  .top {
-    height: 60px;
-  }
-  .brand {
-    font-size: 21px;
-    gap: 7px;
-  }
-  .brand svg {
-    width: 30px;
-  }
-  .actions {
-    font-size: 14px;
-    gap: 18px;
-  }
-  .intro {
-    padding: 23px 0 14px;
-  }
-  .intro p {
-    font-size: 15px;
-  }
-  .work {
-    display: block;
-  }
-  nav {
-    display: none;
-  }
-  .compact {
-    display: block;
-    margin: 0 0 15px;
-    position: relative;
-  }
-  select {
-    font-weight: 650;
-    color: var(--blue);
-    border: 1px solid #9db3d8;
-    appearance: none;
-    background: white;
-    width: 100%;
-    min-height: 48px;
-    border-radius: 10px;
-    padding: 0 14px;
-    font-size: 16px;
-  }
-  .compact:after {
-    pointer-events: none;
-    content: "";
-    position: absolute;
-    right: 20px;
-    top: 17px;
-    width: 9px;
-    height: 9px;
-    border: solid var(--blue);
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-  }
-  footer {
-    align-items: start;
-    flex-direction: column;
-  }
-}
+@@NARROW_CSS@@
 @media (max-width: 590px) {
   .actions {
     gap: 14px;
@@ -770,7 +494,7 @@ footer {
 <section class="reproduce">
 <div class="row"><h3 id="try"></h3><button id="copy" type="button" aria-live="polite">Copy</button></div>
 <p id="needs"></p><pre id="code" tabindex="0"></pre>
-<div class="links"><a id="guide" href="#"></a><a id="contribute" href="#"></a><a id="workflow" href="#"></a></div>
+<div class="links"><a id="compare" href="compare.html"></a><a id="guide" href="#"></a><a id="contribute" href="#"></a><a id="workflow" href="#"></a></div>
 </section>
 </article></div>
 </main>
@@ -791,19 +515,7 @@ let selected = Object.prototype.hasOwnProperty.call(records, params.get("tool"))
 let mode = params.get("view");
 const t = (en, ko) => (language === "ko" ? ko : en);
 const say = (labels) => t(...labels);
-const svgNS = "http://www.w3.org/2000/svg";
-const icons = {
-  sql: "M3 6c0-5 18-5 18 0s-18 5-18 0Zm0 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0",
-  cache: "m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5",
-  files: "M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 11h20",
-  columns: "M4 20v-7h3v7Zm7 0V4h3v16Zm7 0V8h3v12Z",
-  key: "M14 3a7 7 0 1 1-1 13l-3 3H7v3H2v-5l6-6a7 7 0 0 1 6-8ZM16 8h.1",
-  file: "M5 2h10l4 4v16H5ZM14 2v5h5M8 12h8M8 16h6",
-  msg: "M2 5h20v14H2Zm0 1 10 8L22 6",
-  cube: "m12 2 10 5.5v10L12 23 2 17.5v-10Zm-10 5.5 10 5.4 10-5.4M12 23V13M7 5l10 5",
-  git: "M8 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5 8v8M22 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM19 8c0 8-9 3-13 9",
-  cloud: "M7 19a5 5 0 0 1-1-9 7 7 0 0 1 14-1 5 5 0 0 1-2 10Z",
-};
+@@PICKER_JS@@
 const projects = {
   pgduet: [
     "PostgreSQL",
@@ -1083,34 +795,6 @@ function format(n) {
 function fill(s) {
   return say(s).replace(/\{(\w+)\}/g, (_, name) => format(records[selected].facts[name]));
 }
-function options() {
-  const groups = ["g0", "g1"];
-  for (const [index, group] of groups.entries()) {
-    const section = document.createElement("section");
-    const caption = document.createElement("h2");
-    caption.id = group;
-    const submenu = document.createElement("optgroup");
-    section.append(caption);
-    for (const [key, [name, icon, engine]] of Object.entries(projects)) {
-      if (Boolean(engine) !== (index === 0)) continue;
-      const b = document.createElement("button");
-      const svg = document.createElementNS(svgNS, "svg");
-      const path = document.createElementNS(svgNS, "path");
-      b.type = "button";
-      b.dataset.tool = key;
-      svg.setAttribute("aria-hidden", "true");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      path.setAttribute("d", icons[icon]);
-      svg.append(path);
-      b.append(svg, name);
-      b.onclick = () => choose(key);
-      section.append(b);
-      submenu.append(new Option(name, key));
-    }
-    el("picker").append(section);
-    el("select").append(submenu);
-  }
-}
 function choose(key) {
   selected = key;
   mode = "risk";
@@ -1172,8 +856,8 @@ function draw() {
   el("home").href = replay;
   text("replay", t("Replay a split", "단절 재생"));
   el("replay").href = replay;
-  text("manual", t("Handover drill", "쓰기 전환 연습"));
-  el("manual").href = "manual.html?engine=" + (engine || "valkey") + "&lang=" + language;
+  text("manual", engine ? t("Handover drill", "쓰기 전환 연습") : t("Check B on its own ↗", "B 단독 검증 절차 ↗"));
+  el("manual").href = engine ? "manual.html?engine=" + engine + "&lang=" + language : instructions;
   text("language", t("한국어", "English"));
   el("language").lang = t("ko", "en");
   text("heading", t("Choose a two-node drill", "두 노드에서 직접 검증하기"));
@@ -1298,6 +982,8 @@ function draw() {
   );
   text("copy", t("Copy", "복사"));
   text("guide", engine ? t("Setup guide ↗", "구성 방법 ↗") : t("Test source ↗", "실험 코드 ↗"));
+  text("compare", t("Compare alternatives →", "기존 방식과 비교 →"));
+  el("compare").href = "compare.html?tool=" + selected + "&lang=" + language;
   el("guide").href = engine ? guide : evidence + "integration.py";
   text("contribute", t("Contribute ↗", "기여 가이드 ↗"));
   el("contribute").href = repo + "/blob/main/" + t("CONTRIBUTING.md", "CONTRIBUTING.ko.md");
@@ -1343,7 +1029,7 @@ el("copy").onclick = async () => {
     text("copy", t("Selected", "선택됨"));
   }
 };
-options();
+options(projects, choose);
 draw();
 </script>
 </body>

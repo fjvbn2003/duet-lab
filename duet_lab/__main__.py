@@ -15,6 +15,39 @@ from .sources import load_source, read_pins
 from .trials import Trial
 
 
+def ensure_image(pin):
+    if run(["docker", "image", "inspect", pin["image"]], accept=(0, 1)).returncode:
+        print("  Pulling the pinned image", flush=True)
+        run(["docker", "pull", pin["image"]], purpose="docker pull " + pin["tag"], timeout=600)
+
+
+def compare_postgres():
+    from datetime import datetime, timezone
+
+    from .postgres_control import check_recording, compare
+
+    pin = read_pins(ROOT / "engines.lock.json")["postgres"]
+    result = dict(
+        schema=1,
+        docker=preflight(),
+        image=pin["image"],
+        source=pin["commit"],
+        observed_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    )
+    with tempfile.TemporaryDirectory(dir="/tmp", prefix="duet-lab-") as folder:
+        root = Path(folder)
+        binary = load_source(pin, root)
+        ensure_image(pin)
+        result["policies"] = compare(root, binary, pin["image"])
+    check_recording(result, pin)
+    print("Policy         Client success     A and B during cut     B after success    After reconnect")
+    for row in result["policies"]:
+        print(
+            f"{row['mode']:<15}{row['ack']:<19}{' / '.join(row['during']):<23}{row['first_read_b']:<19}{' / '.join(row['after'])}"
+        )
+    return result
+
+
 def exercise(engines, source, *, recovery=False):
     pins = read_pins(ROOT / "engines.lock.json")
     group = "drills" if recovery else "runs"
@@ -25,9 +58,7 @@ def exercise(engines, source, *, recovery=False):
         with tempfile.TemporaryDirectory(dir="/tmp", prefix="duet-lab-") as folder:
             root = Path(folder)
             binary = load_source(pin, root, source=source)
-            if run(["docker", "image", "inspect", pin["image"]], accept=(0, 1)).returncode:
-                print("  Pulling the pinned image", flush=True)
-                run(["docker", "pull", pin["image"]], purpose="docker pull " + pin["tag"], timeout=600)
+            ensure_image(pin)
             if recovery:
                 result = restore.drill(root, engine, binary, pin["image"])
             else:
@@ -78,13 +109,27 @@ def main():
     recovery.add_argument("--json", type=Path, metavar="FILE", help="new file for the evidence")
     recovery.add_argument("--report", type=Path, metavar="FILE", help="write a standalone restore replay")
     recovery.set_defaults(source_dir=None, replace=False)
+    control = sub.add_parser(
+        "compare-postgres", help="compare streaming replication and pgduet in local Docker"
+    )
+    control.add_argument("--json", type=Path, metavar="FILE", help="new file for the observations")
+    control.set_defaults(replace=False, report=None)
+    sqlite = sub.add_parser(
+        "compare-sqlite", help="compare two backup requests with a local Litestream history"
+    )
+    sqlite.add_argument("--litestream", type=Path, required=True, help="trusted Litestream binary path")
+    origin = sqlite.add_mutually_exclusive_group(required=True)
+    origin.add_argument("--fetch", action="store_true", help="fetch, check and run the pinned sqliteduet")
+    origin.add_argument("--checkouts", type=Path, help="use DIR/sqliteduet/bin/sqliteduet offline")
+    sqlite.add_argument("--json", type=Path, metavar="FILE", help="new file for verified restore results")
+    sqlite.set_defaults(replace=False, report=None)
     checkpoint.options(sub)
     collect.options(sub)
     ledger.options(sub)
     args = parser.parse_args()
     if args.action == "checkpoint":
         return checkpoint.command(args, parser)
-    if args.action in ("seal", "reconcile"):
+    if args.action in ("seal", "reconcile", "inspect-survivor"):
         return ledger.command(args)
     if args.action == "collect":
         return collect.collect(args, parser)
@@ -100,6 +145,19 @@ def main():
             parser.error("choose a file in an existing output directory")
         if (path.is_symlink() or path.exists()) and not args.replace:
             parser.error("output %s exists. Choose a new path" % path)
+    if args.action in ("compare-postgres", "compare-sqlite"):
+        if args.action == "compare-postgres":
+            data = compare_postgres()
+        else:
+            from .sqlite_control import compare
+
+            data = compare(args.litestream, args.checkouts)
+            print("Restored order IDs")
+            for key in ("first_snapshot", "second_snapshot", "intermediate", "latest"):
+                print(f"  {key:<20} {data[key]}")
+        if args.json:
+            publish(args.json, json.dumps(data, indent=2) + "\n", False)
+        return 0
     if args.action in ("run", "restore"):
         data = exercise(
             TOOLS if args.engine == "all" else [args.engine],

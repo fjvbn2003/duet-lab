@@ -1,0 +1,636 @@
+{
+  "schema": 1,
+  "environment": {
+    "guests": 2,
+    "separate_workers": true,
+    "os": "Rocky Linux 9.8",
+    "runtime": "rootless Podman 5.8.2",
+    "transport": "WireGuard",
+    "selinux": "Enforcing",
+    "supervisor": "none"
+  },
+  "isolation": {
+    "containers_killed": 4,
+    "vmi_absent": true,
+    "launcher_absent": true,
+    "old_disk_reused": true,
+    "containers_running_on_boot": 0
+  },
+  "timeline": {
+    "start": "2026-12-15T06:43:13+00:00",
+    "baseline": "2026-12-15T06:44:34+00:00",
+    "split": "2026-12-15T06:44:57+00:00",
+    "killed": "2026-12-15T06:45:14+00:00",
+    "fenced": "2026-12-15T06:45:28+00:00",
+    "observed": "2026-12-15T06:45:44+00:00",
+    "back": "2026-12-15T06:46:12+00:00",
+    "recovered": "2026-12-15T06:46:52+00:00",
+    "repaired": "2026-12-15T06:55:36+00:00",
+    "rejoined": "2026-12-15T06:55:51+00:00",
+    "verified": "2026-12-15T06:57:21+00:00"
+  },
+  "code": {
+    "ledger": "baa1c7208fda6e7d2b0c0d401f8776364afa8fe0cec5f85cde05060606f5e149",
+    "collect": "1f1edb7bb042c70262b1c35c5f11e777f9743c4757bc31233e47a25412348698",
+    "tree_check": "3497a5176425751d30a74198fccfaf36d30dad44cc4016a9aca064d9e3ef34ba"
+  },
+  "runs": {
+    "postgres": {
+      "tool": "pgduet",
+      "source_sha256": "9c2bcece931b0d332aa6beb3ef38584197085403ec5f42b010960599bff855e4",
+      "observations": [
+        {
+          "event": "baseline",
+          "acknowledged": 2,
+          "full_reads": [
+            2,
+            2
+          ],
+          "writer": "a",
+          "rejected_on": [
+            "b"
+          ]
+        },
+        {
+          "event": "partition",
+          "acknowledged": 12,
+          "full_reads": [
+            12,
+            2
+          ],
+          "writer": "a",
+          "rejected_on": [
+            "b"
+          ]
+        },
+        {
+          "event": "halted",
+          "writer": "none",
+          "rejected_on": [
+            "b"
+          ],
+          "report": {
+            "acknowledged": 12,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 10,
+              "records": 2
+            },
+            "exceptions": 10,
+            "matches_client": false,
+            "node": "b",
+            "pair": "postgres",
+            "schema": 1,
+            "scope": "single_node",
+            "unobserved": "a",
+            "window": "closed12"
+          },
+          "exit_code": 1
+        },
+        {
+          "event": "recovered_in_isolation",
+          "full_reads": [
+            12,
+            2
+          ],
+          "writer": "none",
+          "rejected_on": [
+            "a",
+            "b"
+          ],
+          "grant_survived_boot": true,
+          "privilege_revoked_before_reconnect": true
+        },
+        {
+          "event": "rejoined",
+          "writer": "none",
+          "rejected_on": [
+            "a",
+            "b"
+          ],
+          "report": {
+            "a": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 12
+            },
+            "acknowledged": 12,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 12
+            },
+            "exceptions": 0,
+            "matched": true,
+            "nodes_disagree": 0,
+            "pair": "postgres",
+            "schema": 1,
+            "window": "closed12"
+          },
+          "exit_code": 0
+        },
+        {
+          "event": "handover",
+          "writer": "b",
+          "rejected_on": [
+            "a"
+          ],
+          "report": {
+            "a": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 13
+            },
+            "acknowledged": 13,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 13
+            },
+            "exceptions": 0,
+            "matched": true,
+            "nodes_disagree": 0,
+            "pair": "postgres",
+            "schema": 1,
+            "window": "closed13"
+          },
+          "exit_code": 0
+        }
+      ],
+      "sql_sha256": "3b6cce44e6f9995267c664744eb3b2cac8e12b7d24837efc720bc7d8933a1669",
+      "commit": "d74633660f4ecbe3fd4bf659d893af1697ab3def",
+      "exports_sha256": {
+        "client12": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "client13": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a",
+        "halted-b": "3ce8b621f4892c17acdb2af1075ab7bf18ebb4132d79c0227c07a9ea18310624",
+        "rejoined-a": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "rejoined-b": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "handover-a": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a",
+        "handover-b": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a"
+      }
+    },
+    "mariadb": {
+      "tool": "mariaduet",
+      "source_sha256": "756ad87ae55230a82275e47d6034b7e2b3bc23e627ec055056b460b5217ad902",
+      "observations": [
+        {
+          "event": "baseline",
+          "acknowledged": 2,
+          "full_reads": [
+            2,
+            2
+          ],
+          "writer": "a",
+          "rejected_on": [
+            "b"
+          ]
+        },
+        {
+          "event": "partition",
+          "acknowledged": 12,
+          "full_reads": [
+            12,
+            2
+          ],
+          "writer": "a",
+          "rejected_on": [
+            "b"
+          ]
+        },
+        {
+          "event": "halted",
+          "writer": "none",
+          "rejected_on": [
+            "b"
+          ],
+          "report": {
+            "acknowledged": 12,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 10,
+              "records": 2
+            },
+            "exceptions": 10,
+            "matches_client": false,
+            "node": "b",
+            "pair": "mariadb",
+            "schema": 1,
+            "scope": "single_node",
+            "unobserved": "a",
+            "window": "closed12"
+          },
+          "exit_code": 1
+        },
+        {
+          "event": "recovered_in_isolation",
+          "full_reads": [
+            12,
+            2
+          ],
+          "writer": "none",
+          "rejected_on": [
+            "a",
+            "b"
+          ],
+          "read_only_at_restart": true
+        },
+        {
+          "event": "rejoined",
+          "writer": "none",
+          "rejected_on": [
+            "a",
+            "b"
+          ],
+          "report": {
+            "a": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 12
+            },
+            "acknowledged": 12,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 12
+            },
+            "exceptions": 0,
+            "matched": true,
+            "nodes_disagree": 0,
+            "pair": "mariadb",
+            "schema": 1,
+            "window": "closed12"
+          },
+          "exit_code": 0
+        },
+        {
+          "event": "handover",
+          "writer": "b",
+          "rejected_on": [
+            "a"
+          ],
+          "report": {
+            "a": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 13
+            },
+            "acknowledged": 13,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 13
+            },
+            "exceptions": 0,
+            "matched": true,
+            "nodes_disagree": 0,
+            "pair": "mariadb",
+            "schema": 1,
+            "window": "closed13"
+          },
+          "exit_code": 0
+        }
+      ],
+      "commit": "e06f6717d951a83ab1c9c7901caeb0634c3bc645",
+      "exports_sha256": {
+        "client12": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "client13": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a",
+        "halted-b": "3ce8b621f4892c17acdb2af1075ab7bf18ebb4132d79c0227c07a9ea18310624",
+        "rejoined-a": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "rejoined-b": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "handover-a": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a",
+        "handover-b": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a"
+      }
+    },
+    "seaweedfs": {
+      "tool": "weedduet",
+      "source_sha256": "9671fa9429bde4022a6f7c40da0cabf0eab0e176f905f1ed91a16ab1f008c839",
+      "observations": [
+        {
+          "event": "baseline",
+          "acknowledged": 2,
+          "full_reads": [
+            2,
+            2
+          ],
+          "writer": "a",
+          "rejected_on": [
+            "b"
+          ]
+        },
+        {
+          "event": "partition",
+          "acknowledged": 12,
+          "full_reads": [
+            12,
+            2
+          ],
+          "writer": "a",
+          "rejected_on": [
+            "b"
+          ]
+        },
+        {
+          "event": "halted",
+          "writer": "none",
+          "rejected_on": [
+            "b"
+          ],
+          "report": {
+            "acknowledged": 12,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 10,
+              "records": 2
+            },
+            "exceptions": 10,
+            "matches_client": false,
+            "node": "b",
+            "pair": "seaweedfs",
+            "schema": 1,
+            "scope": "single_node",
+            "unobserved": "a",
+            "window": "closed12"
+          },
+          "exit_code": 1
+        },
+        {
+          "event": "recovered_in_isolation",
+          "full_reads": [
+            12,
+            2
+          ],
+          "writer": "none",
+          "rejected_on": [
+            "a",
+            "b"
+          ],
+          "writer_key_rotated": true,
+          "old_key_status": 403
+        },
+        {
+          "event": "restored_after_gap",
+          "path": "/buckets/orders",
+          "writer": "none",
+          "rejected_on": [
+            "a",
+            "b"
+          ],
+          "both_sync_stopped": true,
+          "full_reads_before": [
+            12,
+            2
+          ],
+          "signed_reads_after": [
+            12,
+            12
+          ],
+          "source_to_target": "a_to_b",
+          "approved_files": 10,
+          "copied_files": 10,
+          "copied_bytes": 23,
+          "second_apply_copies": 0,
+          "tree_sha256": "5ad726bb29c925ef79194cfae64cfb1a123ab30b6b50bc08fd24a73198abce18"
+        },
+        {
+          "event": "rejoined",
+          "writer": "none",
+          "rejected_on": [
+            "a",
+            "b"
+          ],
+          "report": {
+            "a": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 12
+            },
+            "acknowledged": 12,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 12
+            },
+            "exceptions": 0,
+            "matched": true,
+            "nodes_disagree": 0,
+            "pair": "seaweedfs",
+            "schema": 1,
+            "window": "closed12"
+          },
+          "exit_code": 0
+        },
+        {
+          "event": "handover",
+          "writer": "b",
+          "rejected_on": [
+            "a"
+          ],
+          "report": {
+            "a": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 13
+            },
+            "acknowledged": 13,
+            "b": {
+              "changed": 0,
+              "extra": 0,
+              "missing": 0,
+              "records": 13
+            },
+            "exceptions": 0,
+            "matched": true,
+            "nodes_disagree": 0,
+            "pair": "seaweedfs",
+            "schema": 1,
+            "window": "closed13"
+          },
+          "exit_code": 0
+        }
+      ],
+      "commit": "3ef5ce00812f95dcff68b0c29eeac3e5ca22d081",
+      "exports_sha256": {
+        "client12": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "client13": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a",
+        "halted-b": "3ce8b621f4892c17acdb2af1075ab7bf18ebb4132d79c0227c07a9ea18310624",
+        "rejoined-a": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "rejoined-b": "f8df681b299a4213ec6ae752265f5048c08305865683baa395180edcf1c0772a",
+        "handover-a": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a",
+        "handover-b": "36898e88f489afd97df32c8098350519fb928afbe74df4464b4fb9623b3fda3a"
+      }
+    }
+  },
+  "references": {
+    "closed12": {
+      "bytes": 27,
+      "directories": 0,
+      "files": 12,
+      "path": "/buckets/orders",
+      "schema": 1,
+      "tree_sha256": "5ad726bb29c925ef79194cfae64cfb1a123ab30b6b50bc08fd24a73198abce18"
+    },
+    "closed13": {
+      "bytes": 30,
+      "directories": 0,
+      "files": 13,
+      "path": "/buckets/orders",
+      "schema": 1,
+      "tree_sha256": "df0498dbd8a322afc9e3b997a628f82febcc977cfc3b47c97ad47f1b6e029940"
+    }
+  },
+  "probes": [
+    {
+      "at": "2026-12-15T06:48:07+00:00",
+      "check_exit": 0,
+      "heartbeat_age_seconds": 1,
+      "healthy": true,
+      "verify_exit": 1,
+      "counts": {
+        "files_a": 12,
+        "files_b": 2,
+        "content_differs": 0,
+        "kind_mismatch": 0,
+        "only_a": 10,
+        "only_b": 0,
+        "unreadable_a": 0,
+        "unreadable_b": 0
+      }
+    },
+    {
+      "at": "2026-12-15T06:49:58+00:00",
+      "check_exit": 0,
+      "heartbeat_age_seconds": 0,
+      "healthy": true,
+      "verify_exit": 1,
+      "counts": {
+        "files_a": 12,
+        "files_b": 2,
+        "content_differs": 0,
+        "kind_mismatch": 0,
+        "only_a": 10,
+        "only_b": 0,
+        "unreadable_a": 0,
+        "unreadable_b": 0
+      }
+    },
+    {
+      "at": "2026-12-15T06:55:06+00:00",
+      "check_exit": 0,
+      "heartbeat_age_seconds": 1,
+      "healthy": true,
+      "verify_exit": 1,
+      "counts": {
+        "files_a": 12,
+        "files_b": 2,
+        "content_differs": 0,
+        "kind_mismatch": 0,
+        "only_a": 10,
+        "only_b": 0,
+        "unreadable_a": 0,
+        "unreadable_b": 0
+      }
+    }
+  ],
+  "collector": {
+    "before": {
+      "at": "2026-12-15T06:54:41+00:00",
+      "check_healthy": true,
+      "exit_code": 1,
+      "promtool": true,
+      "reference": "closed12",
+      "metrics": {
+        "collector_success": 1,
+        "healthy": 0,
+        "node_up_a": 1,
+        "node_up_b": 1,
+        "fault": "tree_different",
+        "weedduet_heartbeat_age_seconds": 1,
+        "weedduet_tree_content_differs": 0,
+        "weedduet_tree_files_a": 12,
+        "weedduet_tree_files_b": 2,
+        "weedduet_tree_kind_mismatch": 0,
+        "weedduet_tree_exclusive_paths_a": 10,
+        "weedduet_tree_exclusive_paths_b": 0,
+        "weedduet_tree_unreadable_files_a": 0,
+        "weedduet_tree_unreadable_files_b": 0,
+        "weedduet_tree_verified": 0
+      }
+    },
+    "after": {
+      "at": "2026-12-15T06:55:49+00:00",
+      "check_healthy": true,
+      "exit_code": 0,
+      "promtool": true,
+      "reference": "closed12",
+      "metrics": {
+        "collector_success": 1,
+        "healthy": 1,
+        "node_up_a": 1,
+        "node_up_b": 1,
+        "weedduet_heartbeat_age_seconds": 1,
+        "weedduet_tree_content_differs": 0,
+        "weedduet_tree_files_a": 12,
+        "weedduet_tree_files_b": 12,
+        "weedduet_tree_kind_mismatch": 0,
+        "weedduet_tree_exclusive_paths_a": 0,
+        "weedduet_tree_exclusive_paths_b": 0,
+        "weedduet_tree_unreadable_files_a": 0,
+        "weedduet_tree_unreadable_files_b": 0,
+        "weedduet_tree_verified": 1
+      }
+    },
+    "stale": {
+      "at": "2026-12-15T06:59:54+00:00",
+      "check_healthy": true,
+      "exit_code": 1,
+      "promtool": true,
+      "reference": "closed12",
+      "metrics": {
+        "collector_success": 1,
+        "healthy": 0,
+        "node_up_a": 1,
+        "node_up_b": 1,
+        "fault": "read_budget",
+        "weedduet_heartbeat_age_seconds": 1,
+        "weedduet_tree_verified": 0
+      }
+    },
+    "final": {
+      "at": "2026-12-15T07:00:15+00:00",
+      "check_healthy": true,
+      "exit_code": 0,
+      "promtool": true,
+      "reference": "closed13",
+      "metrics": {
+        "collector_success": 1,
+        "healthy": 1,
+        "node_up_a": 1,
+        "node_up_b": 1,
+        "weedduet_heartbeat_age_seconds": 1,
+        "weedduet_tree_content_differs": 0,
+        "weedduet_tree_files_a": 13,
+        "weedduet_tree_files_b": 13,
+        "weedduet_tree_kind_mismatch": 0,
+        "weedduet_tree_exclusive_paths_a": 0,
+        "weedduet_tree_exclusive_paths_b": 0,
+        "weedduet_tree_unreadable_files_a": 0,
+        "weedduet_tree_unreadable_files_b": 0,
+        "weedduet_tree_verified": 1
+      }
+    }
+  }
+}

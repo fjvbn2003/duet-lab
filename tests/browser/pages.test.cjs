@@ -12,6 +12,17 @@ const axeScript = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const layouts = [["en", 1280], ["ko", 320]];
 const engines = example("results.json").runs.map((run) => run.engine);
 
+const pairs = Object.fromEntries(example("results.json").runs.map((run) => [run.steps[0].check.tool, run.engine]));
+
+async function checkComparisonLink(page, engine, lang) {
+  const locator = page.locator("#compare");
+  assert.equal(await locator.count(), 1);
+  const link = new URL(await locator.getAttribute("href"), page.url());
+  assert.ok(link.pathname.endsWith("/compare.html"));
+  assert.equal(pairs[link.searchParams.get("tool")], engine);
+  assert.equal(link.searchParams.get("lang"), lang);
+}
+
 let browser;
 before(async () => {
   const chrome = process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: "chrome" };
@@ -75,7 +86,17 @@ for (const [lang, width] of layouts) {
     assert.equal(await page.locator("#engines button").count(), engines.length);
     for (const engine of engines) {
       await page.locator('[data-engine="' + engine + '"]').click();
+      await checkComparisonLink(page, engine, lang);
       const promotion = ["valkey", "etcd", "clickhouse"].includes(engine);
+      const incident = page.locator("#incident");
+      assert.equal(await incident.isVisible(), !promotion);
+      if (!promotion) {
+        assert.deepEqual(await incident.locator("strong").allTextContents(), ["12", "2", "12 + 12", "13 + 13"]);
+        const href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/isolated-writer";
+        assert.equal(await page.getAttribute("#incidentGuide", "href"), href + (lang === "ko" ? ".ko.md" : ".md"));
+        assert.match(await incident.innerText(), /10/);
+        assert.match(await incident.innerText(), {postgres: /INSERT/, mariadb: /read_only/, seaweedfs: /23/}[engine]);
+      }
       const correct = promotion ? [1, 0, 2, 1] : [2, 1, 0, 2];
       assert.equal(await page.getAttribute("#monitor", "data-mode"), "down");
       for (const [step, answer] of correct.entries()) {
@@ -118,6 +139,7 @@ for (const [lang, width] of layouts) {
       await replay.locator("#engines button").nth(i).click();
       await restore.locator("#engines button").nth(i).click();
       for (const page of [replay, restore]) {
+        await checkComparisonLink(page, engine, lang);
         const link = new URL(await page.getAttribute("#manual", "href"));
         assert.ok(link.pathname.endsWith("/manual.html"));
         assert.equal(link.searchParams.get("engine"), engine);
@@ -146,13 +168,16 @@ for (const [lang, width] of layouts) {
       if (width <= 800) await page.selectOption("#select", tool);
       else await page.locator('button[data-tool="' + tool + '"]').press("Enter");
       assert.ok((await page.textContent("#digest")).includes(record.source_sha256));
+      assert.equal(await page.getAttribute("#compare", "href"), "compare.html?tool=" + tool + "&lang=" + lang);
       await page.click("#risk");
       const risk = await page.textContent("#lesson");
       await page.click("#checked");
       const verified = await page.textContent("#lesson");
       const hasStandby = Object.hasOwn(record.facts, "reboots") === false;
       assert.equal(await page.locator("#alone").isVisible(), hasStandby);
+      const manual = await page.getAttribute("#manual", "href");
       if (hasStandby) {
+        assert.ok(manual.endsWith((lang === "ko" ? "/standby.ko.md#" : "/standby.md#") + tool));
         await page.locator("#alone").press("Enter");
         assert.equal(await page.getAttribute("#alone", "aria-pressed"), "true");
         assert.equal(await page.getAttribute("#risk", "aria-pressed"), "false");
@@ -165,8 +190,96 @@ for (const [lang, width] of layouts) {
         ));
         await audit(page);
       }
+      if (!hasStandby) assert.equal(manual, "manual.html?engine=" + pairs[tool] + "&lang=" + lang);
       assert.notEqual(await page.textContent("#lesson"), risk);
       await checkWidth(page);
     }
+  });
+}
+
+for (const [lang, width] of layouts) {
+  test("comparison and priorities, " + lang, async (t) => {
+    const page = await open(t, "compare.html", lang, width);
+    const entries = JSON.parse(readFileSync(resolve(root, "duet_lab/alternatives.json"), "utf8"));
+    const trials = example("fieldwork.json");
+    for (const [tool, entry] of Object.entries(entries)) {
+      if (width <= 800) await page.selectOption("#select", tool);
+      else await page.locator('[data-tool="' + tool + '"]').press("Enter");
+      assert.equal(await page.textContent("#question"), entry[lang].question);
+      assert.equal(await page.textContent("#outcome"), entry[lang].outcome);
+      assert.equal(await page.getAttribute("#manual", "href"), pairs[tool]
+        ? "manual.html?engine=" + pairs[tool] + "&lang=" + lang
+        : "tools.html?tool=" + tool + "&view=standby&lang=" + lang);
+
+      const scope = page.locator("#commit-control");
+      assert.equal(await scope.isVisible(), tool === "pgduet" || tool === "sqliteduet");
+      if (tool === "pgduet") {
+        assert.deepEqual(
+          await scope.locator("tbody tr td:last-child").allTextContents(),
+          example("postgres.json").policies.map((row) => row.first_read_b),
+        );
+        assert.match(await page.getAttribute("#commit-source", "href"),
+          lang === "ko" ? /postgres\.ko\.md$/ : /postgres\.md$/);
+      }
+      if (tool === "sqliteduet") {
+        const record = example("sqlite.json");
+        assert.deepEqual(
+          await scope.locator("tbody tr td:last-child").allTextContents(),
+          ["first_snapshot", "second_snapshot", "intermediate", "latest"].map((k) => record[k].join(", ")),
+        );
+        assert.match(await page.getAttribute("#commit-source", "href"),
+          lang === "ko" ? /sqlite\.ko\.md$/ : /sqlite\.md$/);
+      }
+      const table = page.locator("#results");
+      assert.deepEqual(await table.locator("tr").evaluateAll((rows) =>
+        rows.map((r) => Array.from(r.cells, (c) => c.textContent))), entry[lang].results);
+      assert.equal(await table.locator('th[scope="col"]').count(), entry[lang].results[0].length);
+      assert.equal(await table.locator('th[scope="row"]').count(), entry[lang].results.length - 1);
+      assert.equal(await page.getAttribute("#evidence", "data-kind"), entry.kind);
+      assert.ok((await page.getAttribute("#trial", "href")).includes(trials[tool].commit));
+      const records = Object.keys(entry.records);
+      assert.equal(await page.locator("#raw").isVisible(), records.length > 0);
+      if (records.length) {
+        await page.locator("#raw summary").press("Enter");
+        const links = page.locator("#raw a");
+        assert.equal(await links.count(), records.length);
+        for (const [i, key] of records.entries()) {
+          assert.equal(await links.nth(i).getAttribute("href"),
+            "https://github.com/fjvbn2003/" + tool + "/blob/" + trials[tool].commit + "/test/results/" + key);
+          assert.ok(await links.nth(i).isVisible());
+        }
+        await checkWidth(page);
+        await page.locator("#raw summary").press("Enter");
+      }
+      assert.deepEqual(await page.locator("#sources a").evaluateAll((links) =>
+        links.map((l) => l.getAttribute("href"))), entry.sources.map((s) => s[1]));
+      assert.equal(await page.getAttribute("#field", "href"), "tools.html?tool=" + tool + "&lang=" + lang);
+      await page.locator("#need").press("Enter");
+      assert.equal(await page.getAttribute("#need", "aria-pressed"), "true");
+      assert.equal(await page.getAttribute("#prefer", "aria-pressed"), "false");
+      assert.equal(await page.textContent("#advice"), entry[lang].existing_step);
+      await page.locator("#prefer").press("Space");
+      assert.equal(await page.textContent("#advice"), entry[lang].duet_step);
+      assert.equal(await page.getAttribute("#prefer", "aria-pressed"), "true");
+      await checkWidth(page);
+    }
+    await page.locator("#language").press("Enter");
+    const dest = lang === "en" ? "ko" : "en";
+    assert.equal(await page.getAttribute("html", "lang"), dest);
+    assert.equal(await page.textContent("#question"), entries.gitduet[dest].question);
+    assert.equal(await page.getAttribute("#prefer", "aria-pressed"), "true");
+    await audit(page);
+    await page.reload();
+    assert.equal(await page.textContent("#question"), entries.gitduet[dest].question);
+    assert.equal(await page.getAttribute("#prefer", "aria-pressed"), "true");
+    const bad = new URL(page.url());
+    bad.hash = "";
+    bad.searchParams.set("lang", "x");
+    bad.searchParams.set("tool", "__proto__");
+    bad.searchParams.set("priority", "nonexistent");
+    await page.goto(bad.href);
+    assert.equal(await page.textContent("#question"), entries.pgduet.en.question);
+    assert.equal(await page.getAttribute("#need", "aria-pressed"), "false");
+    assert.equal(await page.getAttribute("#prefer", "aria-pressed"), "false");
   });
 }

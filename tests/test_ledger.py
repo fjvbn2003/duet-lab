@@ -90,6 +90,191 @@ class Ledger(unittest.TestCase):
         for role in self.files:
             self.seal(role, row("private-request"))
 
+    def receipt_digest(self):
+        return hashlib.sha256(self.files["client"].read_bytes()).hexdigest()
+
+    def inspect(self, node, *args, digest=None, expect=0):
+        return self.command(
+            "inspect-survivor",
+            "--client",
+            self.files["client"],
+            "--client-sha256",
+            digest if digest is not None else self.receipt_digest(),
+            "--" + node,
+            self.files[node],
+            *args,
+            expect=expect,
+        )
+
+    def test_seal_reports_the_exact_digest_of_the_published_bytes(self):
+        source = self.base / "receipts.tsv"
+        source.write_bytes(row("private-request"))
+        result = self.command(
+            "seal",
+            "--source",
+            "client",
+            "--count",
+            "1",
+            "--input",
+            source,
+            "--out",
+            self.files["client"],
+            "--json",
+        )
+        self.assertEqual(
+            json.loads(result.stdout),
+            {
+                "schema": 1,
+                "source": "client",
+                "count": 1,
+                "pair": "orders",
+                "window": "batch-42",
+                "sha256": self.receipt_digest(),
+            },
+        )
+        self.assertNotIn("private-request", result.stdout + result.stderr)
+
+    def test_survivor_is_an_explicit_single_node_report(self):
+        self.seal("client", row("private-request"))
+        for node, other in (("a", "b"), ("b", "a")):
+            with self.subTest(node=node):
+                self.seal(node, row("private-request"))
+                self.assertFalse(self.files[other].exists())
+                result = self.inspect(node, "--json")
+                self.assertEqual(
+                    json.loads(result.stdout),
+                    {
+                        "schema": 1,
+                        "scope": "single_node",
+                        "pair": "orders",
+                        "window": "batch-42",
+                        "node": node,
+                        "unobserved": other,
+                        "acknowledged": 1,
+                        "exceptions": 0,
+                        "matches_client": True,
+                        node: {"records": 1, "missing": 0, "changed": 0, "extra": 0},
+                    },
+                )
+                self.assertNotIn("private-request", result.stdout + result.stderr)
+                report = self.inspect(node)
+                self.assertIn(f"{other.upper()} was not inspected", report.stdout)
+                self.assertIn("does not authorize promotion", report.stdout)
+                self.files[node].unlink()
+
+    def test_no_implicit_downgrade_of_a_three_way_comparison(self):
+        self.identical()
+        self.inspect("b", "--a", self.files["a"], expect=2)
+        self.command(
+            "inspect-survivor", "--client", self.files["client"], "--a", self.files["a"], expect=2
+        )
+        self.command(
+            "inspect-survivor",
+            "--client",
+            self.files["client"],
+            "--client-sha256",
+            self.receipt_digest(),
+            expect=2,
+        )
+        self.files["a"].unlink()
+        self.compare(expect=2)
+        self.command("reconcile", "--client", self.files["client"], "--b", self.files["b"], expect=2)
+        with self.assertRaises(LabError):
+            ledger.merge({"client": iter(()), "b": iter(())}, None)
+
+    def test_survivor_counts_missing_changed_and_extra_once_each(self):
+        details = self.base / "exceptions.tsv"
+        self.seal("client", row("a01") + row("a02") + row("a03"))
+        self.seal("b", row("a02", b"other") + row("a03") + row("a04"))
+        result = self.inspect("b", "--json", "--details", details, expect=1)
+        report = json.loads(result.stdout)
+        self.assertFalse(report["matches_client"])
+        self.assertEqual(report["exceptions"], 3)
+        self.assertEqual(report["b"], {"records": 3, "missing": 1, "changed": 1, "extra": 1})
+        self.assertEqual(
+            details.read_text(),
+            "id\tclient\tb\na01\tack\tmissing\na02\tack\tchanged\na04\tunknown\textra\n",
+        )
+        self.assertEqual(details.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn("a01", result.stdout + result.stderr)
+        self.assertIn("Hold traffic", self.inspect("b", expect=1).stdout)
+        self.inspect("b", "--details", details, expect=2)
+
+    def test_signature_and_receipt_pin_checked_even_after_the_last_exception(self):
+        self.seal("client", row("e1"))
+        self.seal("a", b"")
+        details = self.base / "exceptions.tsv"
+        self.assertEqual(json.loads(self.inspect("a", "--json", expect=1).stdout)["a"]["missing"], 1)
+        for wrong in ("", "a" * 63, "A" * 64, "b" * 64, self.receipt_digest() + "\n"):
+            with self.subTest(wrong=wrong):
+                self.inspect("a", "--details", details, digest=wrong, expect=2)
+                self.assertFalse(details.exists())
+        for node in ("client", "a"):
+            with self.subTest(source=node):
+                valid = self.files[node].read_bytes()
+                self.files[node].write_bytes(valid[:-4] + b"!!!\n")
+                self.inspect("a", "--details", details, expect=2)
+                self.assertFalse(details.exists())
+                self.files[node].write_bytes(valid)
+        self.assertFalse(list(self.base.glob(".*tmp*")))
+
+    def test_replaying_two_authentic_older_files_cannot_replace_a_pinned_receipt(self):
+        self.identical()
+        original = self.receipt_digest()
+        saved = {role: file.read_bytes() for role, file in self.files.items()}
+        for role, file in self.files.items():
+            file.unlink()
+            self.seal(role, row("later") + row("private-request"))
+        current = self.receipt_digest()
+        self.assertNotEqual(original, current)
+        self.inspect("b", digest=current)
+        self.compare("--client-sha256", current)
+        for role, file in self.files.items():
+            file.write_bytes(saved[role])
+        self.inspect("b", digest=current, expect=2)
+        self.compare("--client-sha256", current, expect=2)
+        self.compare()
+
+    def test_survivor_rejects_the_other_role_and_a_changed_open_input(self):
+        self.identical()
+        details = self.base / "report.tsv"
+        self.command(
+            "inspect-survivor",
+            "--client",
+            self.files["client"],
+            "--client-sha256",
+            self.receipt_digest(),
+            "--b",
+            self.files["a"],
+            "--details",
+            details,
+            expect=2,
+        )
+        self.assertFalse(details.exists())
+        merge = ledger.merge
+
+        def replace_read_file(*args, **kwargs):
+            result = merge(*args, **kwargs)
+            snapshot = self.files["b"]
+            replacement = self.base / "replacement"
+            replacement.write_bytes(snapshot.read_bytes())
+            replacement.replace(snapshot)
+            return result
+
+        with patch.object(ledger, "merge", side_effect=replace_read_file):
+            with self.assertRaisesRegex(LabError, "changed"):
+                ledger.inspect_survivor(
+                    self.files["client"],
+                    "b",
+                    self.files["b"],
+                    KEY,
+                    "orders",
+                    "batch-42",
+                    self.receipt_digest(),
+                    details,
+                )
+        self.assertFalse(details.exists())
+
     def test_independent_hmac_and_private_mode(self):
         body = row("r-01") + row("r-02")
         self.seal("client", body)
@@ -302,4 +487,5 @@ class Ledger(unittest.TestCase):
         self.assertIn("r-004\tack\tmatch\tchanged\tdifferent", result.stdout)
         self.assertIn("r-005\tunknown\textra\tabsent\tdifferent", result.stdout)
         self.assertIn("4 acknowledgements match", result.stdout)
+        self.assertIn("B alone had 1 missing, 1 changed, 0 extra", result.stdout)
         self.assertEqual(list(self.base.iterdir()), [self.key])

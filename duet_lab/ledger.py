@@ -1,5 +1,6 @@
 """Reconcile immutable event IDs and digests, with bounded memory and no network access."""
 
+import hashlib
 import hmac
 import json
 import os
@@ -21,7 +22,10 @@ MAX_ROWS = 2**63 - 1
 def options(sub):
     seal = sub.add_parser("seal", help="authenticate an ordered export of event IDs and SHA-256 digests")
     compare = sub.add_parser("reconcile", help="compare client acknowledgements with both node exports")
-    for parser in (seal, compare):
+    survivor = sub.add_parser(
+        "inspect-survivor", help="check one available node against independently pinned client receipts"
+    )
+    for parser in (seal, compare, survivor):
         parser.add_argument("--pair", required=True, help="expected pair label, e.g. west")
         parser.add_argument("--window", required=True, help="unique closed batch identifier")
         parser.add_argument(
@@ -33,10 +37,20 @@ def options(sub):
         "--input", type=Path, required=True, help="sorted ID<TAB>sha256 lines, LF terminated"
     )
     seal.add_argument("--out", type=Path, required=True, help="new authenticated ledger")
-    for role in ROLES:
-        compare.add_argument("--" + role, type=Path, required=True, help=f"sealed {role} ledger")
-    compare.add_argument("--details", type=Path, help="new private TSV of exceptions, including IDs")
-    compare.add_argument("--json", action="store_true", help="print counts without IDs")
+    seal.add_argument("--json", action="store_true", help="print the sealed file's SHA-256 and labels")
+    for parser in (compare, survivor):
+        parser.add_argument("--client", type=Path, required=True, help="sealed client ledger")
+        parser.add_argument(
+            "--client-sha256",
+            required=parser is survivor,
+            help="expected SHA-256 of the complete sealed client ledger from a trusted, separate record",
+        )
+        parser.add_argument("--details", type=Path, help="new private TSV of exceptions, including IDs")
+        parser.add_argument("--json", action="store_true", help="print counts without IDs")
+    one = survivor.add_mutually_exclusive_group(required=True)
+    for node in ("a", "b"):
+        compare.add_argument("--" + node, type=Path, required=True, help=f"sealed {node} ledger")
+        one.add_argument("--" + node, type=Path, help=f"sealed {node} ledger, if this node survives")
 
 
 def signature(info):
@@ -70,7 +84,7 @@ def header(pair, window, role, count):
     return f"DUET1\t{pair}\t{window}\t{role}\t{count}\n".encode("ascii")
 
 
-def records(stream, role, count, mac):
+def records(stream, role, count, mac, fingerprint=None):
     previous = b""
     for number in range(1, count + 1):
         line = stream.readline(195)
@@ -82,6 +96,8 @@ def records(stream, role, count, mac):
             raise LabError(f"{role} record {number} is duplicated or out of byte order.")
         previous = operation
         mac.update(line)
+        if fingerprint is not None:
+            fingerprint.update(line)
         yield operation, digest
 
 
@@ -92,24 +108,39 @@ def trailer(mac):
 def seal(path, output, key, pair, window, role, count):
     prefix = header(pair, window, role, count)
     mac = hmac.new(key, prefix, "sha256")
+    fingerprint = hashlib.sha256(prefix)
     with atomic_output(output) as dest, snapshot(path) as src:
         dest.write(prefix.decode("ascii"))
-        for operation, digest in records(src, role, count, mac):
+        for operation, digest in records(src, role, count, mac, fingerprint):
             dest.write((operation + b"\t" + digest + b"\n").decode("ascii"))
         if src.read(1):
             raise LabError("More data than the declared record count.")
-        dest.write(trailer(mac).decode("ascii"))
+        tag = trailer(mac)
+        dest.write(tag.decode("ascii"))
+        fingerprint.update(tag)
+    return fingerprint.hexdigest()
 
 
-def verified_rows(stream, key, pair, window, role):
+def check_pin(pin):
+    if not isinstance(pin, str) or not re.fullmatch("[a-f0-9]{64}", pin):
+        raise LabError("Expected 64 lowercase hex digits for --client-sha256.")
+
+
+def verified_rows(stream, key, pair, window, role, expected=None):
     prefix = stream.readline(192)
     field = prefix.rsplit(b"\t", 1)[-1].rstrip(b"\n")
     if not field.isdigit() or prefix != header(pair, window, role, int(field)):
         raise LabError(f"Unexpected {role} header. Check the pair, window and source.")
     mac = hmac.new(key, prefix, "sha256")
-    yield from records(stream, role, int(field), mac)
-    if not hmac.compare_digest(stream.readline(80), trailer(mac)) or stream.read(1):
+    fingerprint = hashlib.sha256(prefix) if expected is not None else None
+    yield from records(stream, role, int(field), mac, fingerprint)
+    tag = stream.readline(80)
+    if not hmac.compare_digest(tag, trailer(mac)) or stream.read(1):
         raise LabError(f"Authentication failed for {role}. Check the complete export and key.")
+    if fingerprint is not None:
+        fingerprint.update(tag)
+        if not hmac.compare_digest(fingerprint.hexdigest(), expected):
+            raise LabError("The sealed client ledger differs from the independent SHA-256 record.")
 
 
 def classify(client, value):
@@ -120,12 +151,20 @@ def classify(client, value):
     return "match" if value == client else "changed"
 
 
-def merge(readers, details):
-    """Three-way merge. Compare each side with the client even when both nodes agree."""
-    result = {n: dict(records=0, missing=0, extra=0, changed=0) for n in ("a", "b")}
-    result.update(acknowledged=0, exceptions=0, nodes_disagree=0)
+def merge(readers, details, nodes=("a", "b")):
+    """Always require exactly the declared sources. Never infer the scope from missing files."""
+    if nodes not in (("a",), ("b",), ("a", "b")) or set(readers) != {"client", *nodes}:
+        raise LabError("Incomplete or unexpected set of ledgers.")
+    both = len(nodes) == 2
+    result = {n: dict(records=0, missing=0, extra=0, changed=0) for n in nodes}
+    result.update(acknowledged=0, exceptions=0)
+    if both:
+        result["nodes_disagree"] = 0
     if details:
-        details.write("id\tclient\ta\tb\tnodes\n")
+        fields = ["id", "client", *nodes]
+        if both:
+            fields.append("nodes")
+        details.write("\t".join(fields) + "\n")
     current = {role: next(stream, None) for role, stream in readers.items()}
     while any(current.values()):
         operation = min(row[0] for row in current.values() if row)
@@ -137,37 +176,54 @@ def merge(readers, details):
         client = seen.get("client")
         result["acknowledged"] += int(client is not None)
         states = []
-        for node in ("a", "b"):
+        for node in nodes:
             state = classify(client, seen.get(node))
             states.append(state)
             result[node]["records"] += int(node in seen)
             if state in ("missing", "changed", "extra"):
                 result[node][state] += 1
-        if states != ["match", "match"]:
-            disagree = seen.get("a") != seen.get("b")
+        if any(state != "match" for state in states):
             result["exceptions"] += 1
-            result["nodes_disagree"] += int(disagree)
+            if both:
+                disagree = seen.get("a") != seen.get("b")
+                result["nodes_disagree"] += int(disagree)
             if details:
-                fields = [
-                    operation.decode("ascii"),
-                    "ack" if client else "unknown",
-                    *states,
-                    "different" if disagree else "equal",
-                ]
+                fields = [operation.decode("ascii"), "ack" if client else "unknown", *states]
+                if both:
+                    fields.append("different" if disagree else "equal")
                 details.write("\t".join(fields) + "\n")
-    result["matched"] = result["exceptions"] == 0
+    result["matched" if both else "matches_client"] = result["exceptions"] == 0
     return result
 
 
-def reconcile(files, key, pair, window, details=None):
-    # A bad signature or changed input must leave no published exceptions file.
+def _compare(files, key, pair, window, details, nodes, client_sha256):
+    # Validate the HMAC and any independent digest on the same bytes in a
+    # single pass. Keep the exceptions private until all inputs close cleanly.
+    if client_sha256 is not None:
+        check_pin(client_sha256)
+    roles = ("client", *nodes)
+    if set(files) != set(roles):
+        raise LabError("Incomplete or unexpected set of ledgers.")
     with atomic_output(details) if details else nullcontext() as out, ExitStack() as inputs:
-        streams = {
-            role: verified_rows(inputs.enter_context(snapshot(files[role])), key, pair, window, role)
-            for role in ROLES
-        }
-        counts = merge(streams, out)
+        streams = {}
+        for role in roles:
+            stream = inputs.enter_context(snapshot(files[role]))
+            expected = client_sha256 if role == "client" else None
+            streams[role] = verified_rows(stream, key, pair, window, role, expected)
+        counts = merge(streams, out, nodes)
     return dict(schema=1, pair=pair, window=window, **counts)
+
+
+def reconcile(files, key, pair, window, details=None, client_sha256=None):
+    return _compare(files, key, pair, window, details, ("a", "b"), client_sha256)
+
+
+def inspect_survivor(client, node, path, key, pair, window, client_sha256, details=None):
+    if node not in ("a", "b"):
+        raise LabError("Choose exactly one surviving node.")
+    check_pin(client_sha256)
+    report = _compare({"client": client, node: path}, key, pair, window, details, (node,), client_sha256)
+    return dict(scope="single_node", node=node, unobserved="b" if node == "a" else "a", **report)
 
 
 def command(args):
@@ -179,29 +235,66 @@ def command(args):
             if len(key) != 32:
                 raise LabError("The key must contain exactly 32 random bytes.")
         if args.action == "seal":
-            seal(args.input, args.out, key, args.pair, args.window, args.source, args.count)
-            print(f"Sealed {args.count} records from {args.source}.")
+            digest = seal(args.input, args.out, key, args.pair, args.window, args.source, args.count)
+            if args.json:
+                print(
+                    json.dumps(
+                        dict(
+                            schema=1,
+                            source=args.source,
+                            count=args.count,
+                            pair=args.pair,
+                            window=args.window,
+                            sha256=digest,
+                        ),
+                        sort_keys=True,
+                    )
+                )
+            else:
+                print(f"Sealed {args.count} records from {args.source}.")
             return 0
-        paths = {role: getattr(args, role) for role in ROLES}
-        report = reconcile(paths, key, args.pair, args.window, args.details)
+        single = args.action == "inspect-survivor"
+        if single:
+            node = "a" if args.a is not None else "b"
+            report = inspect_survivor(
+                args.client,
+                node,
+                getattr(args, node),
+                key,
+                args.pair,
+                args.window,
+                args.client_sha256,
+                args.details,
+            )
+        else:
+            paths = {role: getattr(args, role) for role in ROLES}
+            report = reconcile(paths, key, args.pair, args.window, args.details, args.client_sha256)
     except (LabError, OSError, ValueError) as exc:
         print(f"duet-lab {args.action}: {exc}", file=sys.stderr)
         return 2
+    matched = report["matches_client" if single else "matched"]
     if args.json:
         print(json.dumps(report, sort_keys=True))
     else:
-        print(
-            f"{report['acknowledged']} acknowledgements, {report['exceptions']} exceptions, "
-            f"{report['nodes_disagree']} differences between nodes"
-        )
-        for node in ("a", "b"):
+        message = f"{report['acknowledged']} acknowledgements, {report['exceptions']} exceptions"
+        if not single:
+            message += f", {report['nodes_disagree']} differences between nodes"
+        print(message)
+        nodes = (report["node"],) if single else ("a", "b")
+        for node in nodes:
             counts = report[node]
             print(
                 f"{node.upper()}  {counts['records']} records, {counts['missing']} missing, "
                 f"{counts['changed']} changed, {counts['extra']} extra"
             )
-        if report["matched"]:
-            print("All three exports match in this window. Operator review is still required.")
-        else:
+        if single:
+            print(f"{report['unobserved'].upper()} was not inspected. This does not authorize promotion.")
+        if not matched:
             print("Hold traffic and investigate the exceptions.")
-    return 0 if report["matched"] else 1
+        elif single:
+            print(
+                "The inspected export matches client receipts in this window. Operator review is required."
+            )
+        else:
+            print("All three exports match in this window. Operator review is still required.")
+    return 0 if matched else 1

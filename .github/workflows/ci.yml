@@ -34,6 +34,15 @@ jobs:
           cmp docs/recovery.html "$RUNNER_TEMP/recovery.html"
           python3 -m duet_lab.catalog
           python3 -m duet_lab.tabletop
+          python3 -m duet_lab.incident
+          python3 -m duet_lab.controls
+          python3 -m duet_lab.comparison
+      - name: Verify comparison evidence and repeat Git and SQLite controls
+        if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          python3 -m duet_lab.comparison --verify
+          python3 -m duet_lab.controls --fetch
+          tests/sqlite-history.sh
       - name: Check alert behavior with promtool
         if: runner.os == 'Linux'
         run: |
@@ -69,6 +78,9 @@ jobs:
           ./duet-lab run "$ENGINE" --json "$RUNNER_TEMP/test.json" --report "$RUNNER_TEMP/live.html"
           ./duet-lab replay "$RUNNER_TEMP/test.json" --report "$RUNNER_TEMP/replay.html"
           cmp "$RUNNER_TEMP/live.html" "$RUNNER_TEMP/replay.html"
+      - name: Check when the PostgreSQL write is acknowledged
+        if: matrix.engine == 'postgres'
+        run: ./duet-lab compare-postgres --json "$RUNNER_TEMP/commits.json"
       - name: Restore both checkpoints in isolation and verify client receipts
         env:
           ENGINE: ${{ matrix.engine }}
