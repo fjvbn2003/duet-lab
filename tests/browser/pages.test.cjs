@@ -228,7 +228,7 @@ for (const [lang, width] of layouts) {
         : "tools.html?tool=" + tool + "&view=standby&lang=" + lang);
 
       const scope = page.locator("#commit-control");
-      assert.equal(await scope.isVisible(), ["pgduet", "sqliteduet", "weedduet", "valkeyduet", "clickduet"].includes(tool));
+      assert.equal(await scope.isVisible(), ["pgduet", "sqliteduet", "weedduet", "valkeyduet", "clickduet", "natsduet"].includes(tool));
       assert.equal(await page.locator("#order-link").isVisible(), tool === "pgduet");
       if (tool === "pgduet") {
         assert.equal(await page.getAttribute("#order-link", "href"), "orders.html?lang=" + lang);
@@ -245,6 +245,19 @@ for (const [lang, width] of layouts) {
         assert.match(deadline, /5/);
         assert.match(deadline, lang === "ko" ? /재연결 후/ : /After reconnect/);
         assert.match(await scope.locator("#commit-description").innerText(), /INSERT 0 1/);
+      }
+      if (tool === "natsduet") {
+        const record = example("mirrors.guests.json");
+        assert.deepEqual(
+          await scope.locator("tbody tr td:last-child").allTextContents(),
+          ["source", "existing", "new", "reviewed"].map((k) => record[k].join(", ")),
+        );
+        assert.match(await page.getAttribute("#commit-source", "href"),
+          lang === "ko" ? /mirrors\.ko\.md$/ : /mirrors\.md$/);
+        assert.deepEqual(
+          await scope.locator("tbody tr td:first-of-type").allTextContents(),
+          ["—", "0", "0", "—"],
+        );
       }
       if (tool === "sqliteduet") {
         const record = example("sqlite.json");

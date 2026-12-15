@@ -144,6 +144,9 @@ B에 2건만 남았습니다. `python3 -m duet_lab.incident`로 세 엔진의 �
 A가 중지된 시점부터 수동 복구까지 단계별로 살펴보세요. `python3 -m duet_lab.copies --fetch`로
 [Git과 SQLite에서 재현](docs/copies.ko.md)할 수 있습니다. 컨테이너 없이 일회용 서명 키로 실행합니다.
 
+[NATS 미러 두 개의 지연이 0이어도 보관한 메시지는 달랐습니다.](docs/mirrors.ko.md)
+B가 멈추기 전에 도착한 메시지와 멈춘 동안에 발행된 메시지를 구분해 확인해 보세요.
+
 모든 도구에서 운영자가 복구를 결정합니다. 두 번째 복사본과 별도로
 시점별 백업을 보관하고 실제 업무 데이터의 누락 여부를 확인하세요.
 [가이드 검증 방법](docs/validation.md#field-guide)도 공개했습니다.

@@ -151,6 +151,9 @@ Walk through the shutdown and recovery, or [reproduce it locally](docs/copies.md
 with `python3 -m duet_lab.copies --fetch`. The local version uses Git, SQLite
 and temporary signing keys. It needs no containers.
 
+[Two NATS mirrors reached zero lag with different messages.](docs/mirrors.md)
+Compare what arrived before B stopped with what was published and deleted during the outage.
+
 Recovery stays with the operator. Keep a separate historical backup
 and reconcile acknowledged writes. [Verify the guide against the recorded trials](docs/validation.md#field-guide).
 

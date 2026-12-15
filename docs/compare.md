@@ -310,6 +310,21 @@ Upstream sources  [Replication](https://docs.couchdb.org/en/stable/replication/i
 - Start with a JetStream mirror. Delete a source message and check retention on the mirror. Back up consumer state separately.
 - Before running natsduet, check that the stream starts at sequence 1 with no gaps. Rehearse a missing message with consumers disconnected.
 
+**Both mirrors report zero lag. Do they hold the same messages?**
+
+We stopped B after copying 1–3. A accepted 4 and 5, deleted 2 and 4, then accepted 6. We restarted B, added a second mirror there and read each message. Only the earlier copies kept 2. None held 4. The source gap stopped the reviewed replay. We stopped A and read B again.
+
+| Stream | Mirror lag | Sequences read |
+| --- | --- | --- |
+| A source | — | 1, 3, 5, 6 |
+| B existing mirror | 0 | 1, 2, 3, 5, 6 |
+| B new mirror | 0 | 1, 3, 5, 6 |
+| B natsduet | — | 1, 2, 3 |
+
+[Repeat on two NATS servers](mirrors.md)
+
+**Separate test with a local mirror on A**
+
 **Matched test**  After copying messages 1–3, we removed 2 from A and published 4. A local JetStream mirror retained 1–4. natsduet detected the source gap and left 1–3 intact on B. Both runs used NATS 2.15.3. The mirror shared A’s host, so this compares deletion behavior only.
 
 | Stream | After first copy | After deleting 2 and adding 4 |
@@ -404,6 +419,7 @@ Use the linked version of each project on a dedicated test host. Confirm both co
 
 | Repository | Reproduce |
 | --- | --- |
+| duet-lab | `python3 -m duet_lab.nats_control --record new-mirrors.json` |
 | duet-lab | `./duet-lab compare-postgres --json comparison.json` |
 | duet-lab | `./duet-lab compare-sqlite --litestream /path/to/litestream --fetch` |
 | pgduet | [pgbench setup](https://github.com/fjvbn2003/pgduet/blob/d74633660f4ecbe3fd4bf659d893af1697ab3def/test/results/paired-benchmark.md) |

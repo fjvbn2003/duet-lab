@@ -492,6 +492,25 @@ class ComparisonTests(unittest.TestCase):
         with self.assertRaises(LabError):
             comparison.compile_rows(self.alts, old)
 
+    def test_mirror_lag_is_recorded_separately_from_retained_sequences(self):
+        rows = comparison.compile_rows(self.alts, self.trials)
+        for lang in ("ko", "en"):
+            guide = comparison.markdown(rows, lang)
+            table = rows["natsduet"]["mirrors"][lang]
+            self.assertEqual(
+                [r[1:] for r in table[1:]],
+                [["—", "1, 3, 5, 6"], ["0", "1, 2, 3, 5, 6"], ["0", "1, 3, 5, 6"], ["—", "1, 2, 3"]],
+            )
+            self.assertIn("python3 -m duet_lab.nats_control", guide)
+            self.assertIn("mirrors.ko.md" if lang == "ko" else "mirrors.md", guide)
+            for row in table:
+                self.assertIn("| " + " | ".join(row) + " |", guide)
+        for field in ("commit", "source_sha256"):
+            old = copy.deepcopy(self.trials)
+            old["natsduet"][field] = "b" * len(old["natsduet"][field])
+            with self.assertRaises(LabError):
+                comparison.compile_rows(self.alts, old)
+
     def test_recovery_window_uses_sqlite_rows_from_both_hosts(self):
         rows = comparison.compile_rows(self.alts, self.trials)
         for lang in ("ko", "en"):

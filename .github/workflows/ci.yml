@@ -35,6 +35,7 @@ jobs:
           python3 -m duet_lab.catalog
           python3 -m duet_lab.tabletop
           python3 -m duet_lab.incident
+          python3 -m duet_lab.nats_control
           python3 -m duet_lab.attempts
           python3 -m duet_lab.attempts --replay examples/attempts.linux.json
           python3 -m duet_lab.controls
@@ -89,6 +90,9 @@ jobs:
       - name: Compare uncertain Valkey and ClickHouse writes with both replicas
         if: matrix.engine == 'valkey' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: python3 -m duet_lab.attempts --record "$RUNNER_TEMP/attempts.json"
+      - name: Compare two JetStream mirrors and a reviewed replay while B is offline
+        if: matrix.engine == 'valkey' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: python3 -m duet_lab.nats_control --record "$RUNNER_TEMP/mirrors.json"
       - name: Compare reads after an interrupted SeaweedFS sync
         if: matrix.engine == 'seaweedfs' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: ./duet-lab compare-seaweedfs --json "$RUNNER_TEMP/seaweed.json"

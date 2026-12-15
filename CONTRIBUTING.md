@@ -141,6 +141,11 @@ and again after it closes. Run `python3 -m duet_lab.order_page` to recheck
 the offline demo. Rebuild with `--build` only after reviewing all three
 recordings. The live command requires a fresh Docker pair.
 
+For the [JetStream exercise](docs/mirrors.md), check all three recordings
+with `python3 -m duet_lab.nats_control`. Delete one message that had arrived
+and another published while B was down. Verify each payload and the retained
+count even if the lag and last sequence match.
+
 ### Rebuild a client bundle
 
 After an approved source change, review the [archive format](docs/bundle.md),

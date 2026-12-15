@@ -133,6 +133,35 @@ def commit_tables(revision):
     return tables
 
 
+def mirror_tables(trial):
+    from .nats_control import RECORDINGS, validate
+
+    runs = [read_recording(path) for path in RECORDINGS]
+    for record in runs:
+        validate(record)
+        for key in ("commit", "source_sha256"):
+            require(record[key] == trial[key])
+    require([record["hosts"] for record in runs] == [1, 1, 2])
+
+    def stream(label, key):
+        lag = runs[-1]["mirror_lag"].get(key, "—")
+        return [label, str(lag), ", ".join(str(seq) for seq in runs[-1][key])]
+
+    tables = {}
+    for lang in ("ko", "en"):
+        ko = lang == "ko"
+        table = [
+            ["스트림", "미러 지연", "읽은 순번"] if ko else ["Stream", "Mirror lag", "Sequences read"],
+            stream("A 원본" if ko else "A source", "source"),
+            stream("B 기존 미러" if ko else "B existing mirror", "existing"),
+            stream("B 새 미러" if ko else "B new mirror", "new"),
+            stream("B natsduet", "reviewed"),
+        ]
+        check_table(table)
+        tables[lang] = table
+    return tables
+
+
 def history_tables(revision):
     from .sqlite_control import validate
 
@@ -304,6 +333,7 @@ def compile_rows(data, trials):
             )
     except (AttributeError, KeyError, TypeError, ValueError) as exc:
         raise LabError("Malformed comparison record.") from exc
+    entries["natsduet"]["mirrors"] = mirror_tables(trials["natsduet"])
     entries["pgduet"]["policies"] = commit_tables(trials["pgduet"]["commit"])
     entries["sqliteduet"]["history"] = history_tables(trials["sqliteduet"]["commit"])
     entries["weedduet"]["log_reads"] = filer_tables(trials["weedduet"]["commit"])
@@ -517,6 +547,28 @@ def markdown(rows, lang):
                 ),
                 "",
             ]
+        if name == "natsduet":
+            extra = [
+                t(
+                    "**Both mirrors report zero lag. Do they hold the same messages?**",
+                    "**두 미러의 지연이 모두 0이면 같은 메시지가 남아 있을까요?**",
+                ),
+                "",
+                t(
+                    "We stopped B after copying 1–3. A accepted 4 and 5, deleted 2 and 4, then accepted 6. We restarted B, added a second mirror there and read each message. Only the earlier copies kept 2. None held 4. The source gap stopped the reviewed replay. We stopped A and read B again.",
+                    "1~3번을 복사하고 B를 중지했습니다. A에서 4번과 5번을 넣고 2번과 4번을 삭제한 뒤 6번을 넣었습니다. B를 재시작하고 그곳에 새 미러를 추가했습니다. 먼저 복사한 곳에만 2번이 남았고 4번은 어디에도 없었습니다. 원본 순번이 비어 수동 재생은 중단됐습니다. A를 중지한 뒤에도 B에서 같은 결과를 읽었습니다.",
+                ),
+                "",
+                *markdown_table(row["mirrors"][lang]),
+                "",
+                link(
+                    t("Repeat on two NATS servers", "NATS 서버 두 대에서 재현하기"),
+                    t("mirrors.md", "mirrors.ko.md"),
+                ),
+                "",
+                t("**Separate test with a local mirror on A**", "**별도 실험 · A 안의 미러**"),
+                "",
+            ]
         if name == "sqliteduet":
             extra = [
                 t(
@@ -642,6 +694,7 @@ def markdown(rows, lang):
             "",
             t("| Repository | Reproduce |", "| 저장소 | 실행 방법 |"),
             "| --- | --- |",
+            "| duet-lab | `python3 -m duet_lab.nats_control --record new-mirrors.json` |",
             "| duet-lab | `./duet-lab compare-postgres --json comparison.json` |",
             "| duet-lab | `./duet-lab compare-sqlite --litestream /path/to/litestream --fetch` |",
             "| pgduet | " + link(t("pgbench setup", "pgbench 구성"), rows["pgduet"]["proof"]) + " |",

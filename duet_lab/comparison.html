@@ -307,7 +307,7 @@ function draw() {
   text("alternative",row.alternative);
   text("trade", t("Duet limits", "Duet의 한계"));
   el("evidence").dataset.kind = row.kind;
-  const policy = Boolean(row.policies || row.history || row.log_reads || row.attempts);
+  const policy = Boolean(row.policies || row.history || row.mirrors || row.log_reads || row.attempts);
   el("commit-control").hidden = el("bench-title").hidden = !policy;
   el("results").setAttribute("aria-labelledby", policy ? "bench-title" : "kind");
   el("order-link").hidden = !row.policies;
@@ -323,6 +323,16 @@ function draw() {
     text("commit-source", t("Check six cases and a retry ↗", "여섯 가지 조건과 재시도 실험 ↗"));
     el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("postgres.md", "postgres.ko.md");
     text("bench-title", t("Throughput with two-way logical replication", "양방향 논리 복제의 처리량"));
+  } else if (row.mirrors) {
+    text("commit-title", t("Both mirrors report zero lag. Do they hold the same messages?", "두 미러의 지연이 모두 0이면 같은 메시지가 남아 있을까요?"));
+    text("commit-description", t(
+      "After copying 1–3, we stopped B. A accepted 4 and 5, deleted 2 and 4, then accepted 6. We restarted B and created a second mirror there. Only earlier copies kept 2. No copy received 4. The source gap blocked natsduet.",
+      "1~3번을 복사하고 B를 중지했습니다. A에서 4번과 5번을 넣고 2번과 4번을 삭제한 뒤 6번을 넣었습니다. B를 재시작하고 그곳에 새 미러를 추가했습니다. 먼저 복사한 곳에만 2번이 남았고 4번은 어디에도 없었습니다. natsduet은 순번이 비어 복사를 중단했습니다.",
+    ));
+    renderResults(el("policy-table"), row.mirrors[language]);
+    text("commit-source", t("Run two NATS servers ↗", "NATS 서버 두 대에서 재현하기 ↗"));
+    el("commit-source").href = "https://github.com/fjvbn2003/duet-lab/blob/main/docs/" + t("mirrors.md", "mirrors.ko.md");
+    text("bench-title", t("Separate test with a local mirror on A", "별도 실험 · A 안의 미러"));
   } else if (row.history) {
     text("commit-title", t("What if an order is deleted between two backups?", "백업 사이에 주문을 삭제했다면요?"));
     text("commit-description", t(

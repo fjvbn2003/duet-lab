@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "recorded_at": "2026-12-15T10:28:19+00:00",
+  "runtime": "Podman 5.8.2",
+  "hosts": 2,
+  "transport": "WireGuard",
+  "image": "docker.io/library/nats@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a",
+  "commit": "029f085d8861ae487ac38e8cfd9a1a8e4629b727",
+  "source_sha256": "1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f",
+  "version": "2.15.3",
+  "separate_servers": true,
+  "before_approval": [],
+  "approved": [
+    1,
+    2,
+    3
+  ],
+  "stopped_b_during_writes": true,
+  "deletions": [
+    2,
+    4
+  ],
+  "source": [
+    1,
+    3,
+    5,
+    6
+  ],
+  "existing": [
+    1,
+    2,
+    3,
+    5,
+    6
+  ],
+  "new": [
+    1,
+    3,
+    5,
+    6
+  ],
+  "reviewed": [
+    1,
+    2,
+    3
+  ],
+  "mirror_lag": {
+    "existing": 0,
+    "new": 0
+  },
+  "offline_at_a": true,
+  "refused": [
+    "source_invalid"
+  ],
+  "audit_messages": 3
+}

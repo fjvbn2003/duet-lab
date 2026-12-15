@@ -310,6 +310,21 @@ insert_quorum을 2로 설정했더니 약 5초 뒤 UNKNOWN_STATUS_OF_INSERT(319)
 - JetStream 미러로 시작하세요. 원본에서 메시지 하나를 지우고 미러에서 보존 여부를 확인하세요. 소비자 상태는 별도로 백업하세요.
 - natsduet을 쓰기 전에 첫 순번부터 빠진 메시지가 없는지 확인하세요. 소비자를 분리하고 순번 하나가 빠진 경우도 시험하세요.
 
+**두 미러의 지연이 모두 0이면 같은 메시지가 남아 있을까요?**
+
+1~3번을 복사하고 B를 중지했습니다. A에서 4번과 5번을 넣고 2번과 4번을 삭제한 뒤 6번을 넣었습니다. B를 재시작하고 그곳에 새 미러를 추가했습니다. 먼저 복사한 곳에만 2번이 남았고 4번은 어디에도 없었습니다. 원본 순번이 비어 수동 재생은 중단됐습니다. A를 중지한 뒤에도 B에서 같은 결과를 읽었습니다.
+
+| 스트림 | 미러 지연 | 읽은 순번 |
+| --- | --- | --- |
+| A 원본 | — | 1, 3, 5, 6 |
+| B 기존 미러 | 0 | 1, 2, 3, 5, 6 |
+| B 새 미러 | 0 | 1, 3, 5, 6 |
+| B natsduet | — | 1, 2, 3 |
+
+[NATS 서버 두 대에서 재현하기](mirrors.ko.md)
+
+**별도 실험 · A 안의 미러**
+
 **대조 시험**  NATS 2.15.3에서 1~3번 복사 뒤 A에서 2번을 지우고 4번을 보냈습니다. A와 같은 호스트의 JetStream 미러에는 1~4번이 남았습니다. natsduet은 원본의 빈 순번을 감지해 B를 1~3번에서 멈췄습니다. 미러와는 삭제 뒤 동작만 비교했습니다.
 
 | 스트림 | 첫 복사 후 | 2 삭제, 4 추가 후 |
@@ -404,6 +419,7 @@ insert_quorum을 2로 설정했더니 약 5초 뒤 UNKNOWN_STATUS_OF_INSERT(319)
 
 | 저장소 | 실행 방법 |
 | --- | --- |
+| duet-lab | `python3 -m duet_lab.nats_control --record new-mirrors.json` |
 | duet-lab | `./duet-lab compare-postgres --json comparison.json` |
 | duet-lab | `./duet-lab compare-sqlite --litestream /path/to/litestream --fetch` |
 | pgduet | [pgbench 구성](https://github.com/fjvbn2003/pgduet/blob/d74633660f4ecbe3fd4bf659d893af1697ab3def/test/results/paired-benchmark.md) |
