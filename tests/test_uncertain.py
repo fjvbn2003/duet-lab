@@ -286,6 +286,8 @@ class Uncertain(unittest.TestCase):
         self.assertIn("4 unresolved attempts", proc.stdout)
         self.assertIn("0 acknowledgements", proc.stdout)
         self.assertIn("B alone", proc.stdout)
+        self.assertIn("Signed audit found 4 exceptions", proc.stdout)
+        self.assertIn("Verified B alone against the same signed record.", proc.stdout)
         self.assertIn("two signed client hashes", proc.stdout)
         self.assertNotIn("ssh-ed25519", proc.stdout + proc.stderr)
         self.assertEqual(list(self.home.iterdir()), [self.home / "key"])

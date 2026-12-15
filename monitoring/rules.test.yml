@@ -196,3 +196,102 @@ tests:
               severity: warning
             exp_annotations:
               summary: "No valid weedduet check for closed"
+
+  - name: A good replica check cannot dismiss an exception in a signed client window
+    interval: 1m
+    input_series:
+      - series: 'duet_healthy{tool="pgduet",pair="billing",job="node",instance="west"}'
+        values: "1x7"
+      - series: 'duet_collector_success{tool="duet-lab",pair="billing",job="node",instance="west"}'
+        values: "1x6 0"
+      - series: 'duet_sample_timestamp_seconds{tool="duet-lab",pair="billing",job="node",instance="west"}'
+        values: "0x4 300+60x2"
+      - series: 'duet_window_valid_until_timestamp_seconds{tool="duet-lab",pair="billing",job="node",instance="west"}'
+        values: "120x4 600x2"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="billing",job="node",instance="west"}'
+        values: "1x4 0 1 1"
+      - series: 'duet_window_nodes_disagree{tool="duet-lab",pair="billing",job="node",instance="west"}'
+        values: "0x7"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DuetWindowExceptions
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: billing, job: node, instance: west, severity: warning}
+            exp_annotations:
+              summary: "Review client receipts for billing before retrying writes"
+      - eval_time: 2m
+        alertname: DuetWindowReviewExpired
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetWindowExceptions
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetWindowReviewExpired
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: billing, job: node, instance: west, severity: warning}
+            exp_annotations:
+              summary: "The signed recovery window for billing has expired"
+      - eval_time: 4m
+        alertname: DuetWindowReviewExpired
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: DuetWindowExceptions
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: DuetWindowExceptions
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: DuetWindowExceptions
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: billing, job: node, instance: west, severity: warning}
+            exp_annotations:
+              summary: "Review client receipts for billing before retrying writes"
+      - eval_time: 7m
+        alertname: DuetWindowExceptions
+        exp_alerts: []
+
+  - name: A missing signed comparison cannot be supplied by another instance or job
+    interval: 1m
+    input_series:
+      - series: 'duet_expected{tool="duet-lab",pair="orders",job="node",instance="west"}'
+        values: "1x9"
+      - series: 'duet_sample_timestamp_seconds{tool="duet-lab",pair="orders",job="node",instance="west"}'
+        values: "0+60x9"
+      - series: 'duet_collector_success{tool="duet-lab",pair="orders",job="node",instance="west"}'
+        values: "1x6 0x2"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="orders",job="node",instance="east"}'
+        values: "0x9"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="orders",job="archive",instance="west"}'
+        values: "1x9"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="orders",job="node",instance="west"}'
+        values: "_ _ _ 0x3 stale"
+      - series: 'duet_window_valid_until_timestamp_seconds{tool="duet-lab",pair="orders",job="node",instance="west"}'
+        values: "_ _ _ _ 900x5"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: orders, job: node, instance: west, severity: warning}
+            exp_annotations:
+              summary: "The receipt audit for orders is missing its result or expiration"
+      - eval_time: 3m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: orders, job: node, instance: west, severity: warning}
+            exp_annotations:
+              summary: "The receipt audit for orders is missing its result or expiration"
+      - eval_time: 4m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: DuetCollectorFailed
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: orders, job: node, instance: west, severity: warning}
+            exp_annotations:
+              summary: "No valid duet-lab check for orders"

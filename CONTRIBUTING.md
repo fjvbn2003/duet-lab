@@ -129,6 +129,12 @@ For [operator signatures](docs/signed-window.md), test a revoked key, a
 changed input and a policy change during collection. Use disposable keys
 and synthetic receipts. Never submit a key or a real recovery record.
 
+For the [receipt audit](monitoring/window.md), run
+`python3 examples/acknowledgements.py --signed --uncertain` and
+`(cd monitoring && promtool test rules rules.test.yml)`. Test both nodes
+missing the same confirmation, a signed attempt left out, and an expired
+review. Keep operation IDs out of labels, command output and alert text.
+
 ### Rebuild a client bundle
 
 After an approved source change, review the [archive format](docs/bundle.md),

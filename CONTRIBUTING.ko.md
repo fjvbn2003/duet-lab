@@ -108,6 +108,12 @@ GitHub에서 자료를 내려받아 대조합니다. 내려받은 파일은 실�
 정책 변경도 시험하세요. 테스트에는 일회용 키와 합성 기록을 쓰고 실제 복구 기록이나
 키를 제출하지 마세요.
 
+[앱 기록 감시](monitoring/window.ko.md)를 변경하면
+`python3 examples/acknowledgements.py --signed --uncertain`와
+`(cd monitoring && promtool test rules rules.test.yml)`을 실행하세요.
+두 사본에서 같은 주문이 누락된 경우, 서명한 장부를 빠뜨린 경우, 검토가 만료된
+경우를 시험합니다. 명령 출력, 지표, 경보 문구에 실제 요청 ID를 넣지 마세요.
+
 ### 도구 묶음 다시 만들기
 
 소스 변경을 승인한 뒤 [묶음 형식](docs/bundle.ko.md), 고정한 버전, 현장 시험과 개별

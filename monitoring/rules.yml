@@ -72,3 +72,40 @@ groups:
           severity: warning
         annotations:
           summary: "The {{ $labels.pair }} collector did not verify the required tree signature"
+      # The signed receipts describe one closed window. A healthy replication
+      # probe says nothing about an operation missing from both exports.
+      - alert: DuetWindowExceptions
+        expr: |
+          (duet_window_exceptions{tool="duet-lab"} > 0)
+            and (duet_collector_success == 1)
+            and (time() - duet_sample_timestamp_seconds <= 180)
+            and (duet_sample_timestamp_seconds - time() <= 60)
+            and (time() < duet_window_valid_until_timestamp_seconds + 1)
+        labels:
+          severity: warning
+        annotations:
+          summary: "Review client receipts for {{ $labels.pair }} before retrying writes"
+      - alert: DuetWindowReviewExpired
+        expr: |
+          (duet_window_valid_until_timestamp_seconds{tool="duet-lab"} + 1 <= time())
+            and (duet_collector_success == 1)
+            and (time() - duet_sample_timestamp_seconds <= 180)
+            and (duet_sample_timestamp_seconds - time() <= 60)
+        labels:
+          severity: warning
+        annotations:
+          summary: "The signed recovery window for {{ $labels.pair }} has expired"
+      - alert: DuetWindowAuditIncomplete
+        expr: |
+          (
+            (duet_expected{tool="duet-lab"} == 1)
+              and on (instance, job, tool, pair) (duet_collector_success == 1)
+              and on (instance, job, tool, pair) (time() - duet_sample_timestamp_seconds <= 180)
+              and on (instance, job, tool, pair) (duet_sample_timestamp_seconds - time() <= 60)
+          ) unless on (instance, job, tool, pair)
+            (duet_window_exceptions and duet_window_valid_until_timestamp_seconds)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The receipt audit for {{ $labels.pair }} is missing its result or expiration"

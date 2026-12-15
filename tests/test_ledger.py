@@ -488,6 +488,9 @@ class Ledger(unittest.TestCase):
         self.assertEqual(
             result.stdout.count("Checked a signed client hash without a private signing key."), 2
         )
+        self.assertIn("Signed audit found 3 exceptions and 2 node differences.", result.stdout)
+        self.assertEqual(result.stdout.count("Verified B alone against the same signed record."), 2)
+        self.assertIn("Signed audit found 0 exceptions and 0 node differences.", result.stdout)
         self.assertIn("4 acknowledgements match", result.stdout)
         self.assertIn("B alone had 1 missing, 1 changed, 0 extra", result.stdout)
         self.assertNotIn("ssh-ed25519", result.stdout + result.stderr)

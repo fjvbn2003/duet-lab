@@ -8,6 +8,11 @@ account and environment that can run the read-only probe. Provide a trusted,
 existing node_exporter textfile directory writable by that account and
 readable by the exporter. Restrict all other write access to the directory.
 
+A healthy link can connect two copies missing the same order. For a closed
+batch, [audit the signed client window](window.md) ([한국어](window.ko.md)).
+This second command reads your exports offline. Use a separate inventory
+entry even if you already monitor the database.
+
 ## Start locally
 
 ```sh
@@ -49,7 +54,8 @@ Choose a deadline shorter than your schedule interval.
 Add `rules.yml` to Prometheus rule files and validate with `promtool test rules
 rules.test.yml` from this directory. The tests exercise degraded replication,
 failed collectors, old timestamps, missing files, clocks running ahead and
-omitted tree checks and missing signatures.
+omitted tree checks, missing signatures, receipt exceptions, expired reviews
+and incomplete audits.
 Add your own routing and escalation policy. Never connect these alerts to
 a promotion or write-routing command.
 

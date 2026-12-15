@@ -74,4 +74,8 @@ Put the approved reference, record and detached signature in a protected directo
 
 The collector verifies the operator record before reading either site and rechecks it before publishing. A valid signature can accompany a mismatch. Check both `duet_weedduet_tree_reference_signed` and `duet_weedduet_tree_verified`. Use `check="signed_tree"` in the [independent inventory](../monitoring/README.md). Missing or expired trust material must stop recovery. See the [two-host results](seaweed.md).
 
+With both node exports, [audit the signed client window](../monitoring/window.md).
+Omit `--uncertain` for the single `paid` item here. The audit checks the client
+ledger while `collect` checks the `orders` directory. Review both results.
+
 **No step changes roles.** Keep writes closed until you have isolated the old writer, investigated missing and uncertain responses, tested the restored application and obtained a separate operator decision.

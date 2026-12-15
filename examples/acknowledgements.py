@@ -157,6 +157,45 @@ def example(root, million, signed=False, uncertain=False):
             line_count = sum(1 for _ in rows)
         if report["exceptions"] != expected or line_count != expected + 1:
             raise SystemExit("Unexpected number of exceptions.")
+
+        def audit(nodes, comparison, *options):
+            inputs = []
+            for role in (*metadata, *nodes):
+                inputs.extend(["--" + role, sealed_paths[role]])
+                if role in metadata:
+                    inputs.extend(["--" + role + "-item", role])
+            result = json.loads(
+                run(
+                    "audit-window",
+                    window,
+                    "--record",
+                    root / window / "record.json",
+                    "--allowed-signers",
+                    root / window / "allowed",
+                    "--identity",
+                    "reviewer",
+                    "--max-age-seconds",
+                    "600",
+                    *inputs,
+                    *options,
+                    "--json",
+                    expect=int(comparison["exceptions"] > 0),
+                )
+            )
+            if result["comparison"] != comparison or not result["signature_verified"]:
+                raise SystemExit("The signed audit disagreed with the pinned comparison.")
+
+        if signed:
+            export = root / window / "metrics"
+            export.mkdir(mode=0o700)
+            audit(("a", "b"), report, "--directory", export)
+            sample = (export / "duet_window_orders.prom").read_text().splitlines()
+            for name in ("exceptions", "nodes_disagree"):
+                if f'duet_window_{name}{{tool="duet-lab",pair="orders"}} {report[name]}' not in sample:
+                    raise SystemExit("The published counts differed from the comparison.")
+            print(
+                f"Signed audit found {expected} exceptions and {report['nodes_disagree']} node differences."
+            )
         # The A file is no longer available to the single-node command.
         sealed_paths["a"].unlink()
         counts = report["b"]
@@ -175,6 +214,9 @@ def example(root, million, signed=False, uncertain=False):
         )
         if survivor["b"] != counts or survivor["exceptions"] != errors or survivor["unobserved"] != "a":
             raise SystemExit("The single-node check disagreed with the full comparison.")
+        if signed:
+            audit(("b",), survivor, "--survivor", "b")
+            print("Verified B alone against the same signed record. A was not inspected.")
         if pending:
             print(f"{report['acknowledged']} acknowledgements, {pending} unresolved attempts.")
             print("B alone", json.dumps(survivor["uncertain"], sort_keys=True))

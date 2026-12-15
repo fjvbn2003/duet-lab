@@ -167,7 +167,10 @@ confirmed success even when both copies have the same data.
 
 `collect` runs a read-only Duet check and atomically publishes a Prometheus
 textfile. It reports a failed collector separately from a degraded pair.
-See the [collector and seven tested alerts](monitoring/README.md) for examples.
+See the [collector and ten tested alerts](monitoring/README.md) for examples.
+[Audit a signed window](monitoring/window.md) when both copies agree but
+a customer has a confirmation missing from both. The same check flags
+requests without a clear outcome even if their values appear on both nodes.
 For a closed SeaweedFS prefix, [check every file against an approved reference](monitoring/README.md#verify-a-closed-seaweedfs-directory).
 
 ## What the experiment establishes
