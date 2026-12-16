@@ -15,6 +15,7 @@ DEMOS = (
     "",
     "manual.html",
     "pilot.html",
+    "download.html",
     "orders.html",
     "tools.html",
     "recovery.html",

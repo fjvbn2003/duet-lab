@@ -15,6 +15,18 @@ The [collector](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/READM
 
 [Audit a signed window](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md) · [Check a SeaweedFS tree](https://github.com/fjvbn2003/duet-lab/blob/main/docs/seaweed.md)
 
+### Will a missing node_exporter trigger an alert?
+
+Only if the monitoring system still knows which nodes to expect. `DuetSampleMissing` compares a sample to a local inventory. If both vanish with the exporter, this rule can go quiet.
+
+The optional [two-node example on main](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/pair.example.yml) keeps a second inventory in Prometheus. A failed scrape followed by removal from discovery still counts as one gap. The first rule evaluation that detects it starts the two-minute wait for `DuetObservationGap`. Discovery, missed evaluations and notification delivery can add time. Check `prometheus_rule_group_iterations_missed_total` when an alert arrives late.
+
+1. Check `up` for the exact job and instance. A zero means the scrape failed. If the series is absent, check discovery and the final labels.
+2. Check `node_textfile_scrape_error`. A one means a textfile read or parse failed. If absent on a reachable target, check whether the textfile collector runs.
+3. Check that each exporter exposes `duet_expected` with value one for the right tool and pair. Then inspect the sample age and compare requests before deciding whether to reopen writes.
+
+Test the notification route separately. Keep writes on hold when a signal is missing. An alert clearing says nothing about the last accepted order.
+
 ### Moving service images offline
 
 Record the trusted origin, approved platform digest, config ID and ordered layer DiffIDs. [Save the image](https://docs.podman.io/en/latest/markdown/podman-save.1.html) in a trusted environment and deliver the archive hash independently. Verify the file before [loading it](https://docs.podman.io/en/latest/markdown/podman-load.1.html) into a fresh isolated store. Format conversion can change the manifest digest. Preserve the original approval and compare the config ID, OS, architecture and [ordered layers](https://github.com/opencontainers/image-spec/blob/main/config.md#layer-diffid). Stop on a mismatch.

@@ -1,0 +1,36 @@
+# Optional. Replace both targets with their final scrape labels, including ports.
+# Keep this inventory on the Prometheus side so it survives both nodes going away.
+groups:
+  - name: duet-pair-west
+    interval: 1m
+    rules:
+      - record: duet_watch_target
+        expr: vector(1)
+        labels:
+          job: duet-nodes
+          instance: duet-a.example:9100
+          pair: west
+          tool: valkeyduet
+      - record: duet_watch_target
+        expr: vector(1)
+        labels:
+          job: duet-nodes
+          instance: duet-b.example:9100
+          pair: west
+          tool: valkeyduet
+
+      # Keep labels stable across a failed scrape, removal from discovery and
+      # incomplete recovery. Changing the alert's labels restarts the timer.
+      - alert: DuetObservationGap
+        expr: |
+          (duet_watch_target == 1)
+            unless on (job, instance, pair, tool) (
+              (duet_expected == 1)
+                and on (job, instance) (up == 1)
+                and on (job, instance) (node_textfile_scrape_error == 0)
+            )
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Check node_exporter and the {{ $labels.tool }} inventory for {{ $labels.pair }} on {{ $labels.instance }}"

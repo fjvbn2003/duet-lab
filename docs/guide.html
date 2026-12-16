@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-T/kfsPQ3L+4qDebmLkp5KSYK6F6kQfhFkLDLevkAPjE=';style-src 'sha256-YOKrNLgK8n8FHDDmXUgYbq/rCfkm8ulDnGtrqrLb7vo=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'none';frame-src 'none'">
-<meta name="wiki-sha256" content="89dd937649d9733547d18e2a1a71061bf53ef02038ed9991bbc48155ca33bf90">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-d5QnTLN6BlVqNcGOwOpHZsygsBvpUXIOkf1YHcKSljU=';style-src 'sha256-0eTONJOp5pQVlWO1eLiuHK0TIq0J1THd6pSG6IQLTKU=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'none';frame-src 'none'">
+<meta name="wiki-sha256" content="dd5c7088b5fa22c897ac78c1d1f0fc2d708007845e72685c4940509b4e7c849b">
 <meta name="projects-sha256" content="f3b108dd674fe43e322e1269f2c721b96deaaa7ef6c9bee855eee8e823c91779">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -16,6 +16,8 @@
   --line: #d8e2ee;
   --paper: #f4f7fc;
   --bar: 76px;
+  /* Leave room for the sticky header when keyboard focus moves back up. */
+  scroll-padding-top: calc(var(--bar) + 16px);
   color-scheme: light;
   font:
     16px/1.68 "Avenir Next",
@@ -371,9 +373,6 @@ main {
 #topic {
   margin-right: auto;
   font-weight: 600;
-}
-article {
-  scroll-margin-top: calc(var(--bar) + 16px);
 }
 h1 {
   font-size: clamp(2.1rem, 3.1vw, 2.86rem);
@@ -1105,7 +1104,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 89dd937649d9733547d18e2a1a71061bf53ef02038ed9991bbc48155ca33bf90"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 89dd937649</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 dd5c7088b5fa22c897ac78c1d1f0fc2d708007845e72685c4940509b4e7c849b"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · dd5c7088b5</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 f3b108dd674fe43e322e1269f2c721b96deaaa7ef6c9bee855eee8e823c91779"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · f3b108dd67</a>
 </div>
 </aside>
@@ -1141,13 +1140,14 @@ html:not(.ready) article {
  <p>서비스 노드는 A와 B 두 대입니다. 운영자가 기존 쓰기 경로를 차단하고 요청별로 데이터를 대조한 뒤 복구를 승인합니다.</p>
  <a href="#Recovery-decisions-KO">장애 시 확인 순서</a></section>
  <p class="online"><a href="https://fjvbn2003.github.io/duet-lab/cases/ko/" target="_blank" rel="noopener noreferrer">사례 모음</a> · <a href="https://github.com/fjvbn2003/duet-lab/wiki" target="_blank" rel="noopener noreferrer">GitHub Wiki 원문</a> · <a href="https://fjvbn2003.github.io/duet-lab/?lang=ko" target="_blank" rel="noopener noreferrer">브라우저 실습</a></p></article><article tabindex="-1" id="First-restore-KO" lang="ko" data-lang="ko" data-group="시작하기"><h1 tabindex="-1">주문 두 건 복원하기</h1><p><strong>실습 시간은 10분 정도로 잡으세요.</strong> 환경 준비와 다운로드 시간은 별도입니다. 도중에 실제 DB 경로나 암호를 요구하면 중단하세요.</p>
-<p><strong>백업 파일이 멀쩡해도 마지막 주문이 빠질 수 있습니다.</strong> <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko">브라우저 실습</a>에서는 같은 데이터를 두 시점에 복원한 기록을 비교합니다. 아래 실습은 컴퓨터에 임시 SQLite DB를 직접 만듭니다.</p>
+<p><strong>백업 파일이 멀쩡해도 마지막 주문이 빠질 수 있습니다.</strong> <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko">브라우저 실습</a>에서는 같은 데이터를 두 시점에 복원한 기록을 비교합니다. 아래 실습에서는 서버를 만들지 않고 노트북에 임시 SQLite DB를 만들어 주문을 복원합니다.</p>
 <h2>준비하기</h2>
 <p>Linux 또는 macOS에서 Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상을 사용합니다. 빈 작업 폴더에서 시작하세요. 운영 DB, 관리자 권한, Docker, pip는 필요 없습니다.</p>
-<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1">v0.1.0-rc.1 파일</a>에서 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.1/Duet-offline.zip">Duet-offline.zip</a>을 받으세요. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/release.ko.md">출처와 SHA-256 검증</a>을 마치고 빈 디렉터리에 압축을 풉니다. 검토한 커밋과 해시는 독립적으로 보관하세요. GitHub가 자동으로 묶은 소스 파일에는 다른 도구가 들어 있지 않습니다.</p>
-<p>브라우저에서 <code>Duet/START.html</code>을 열면 실습 화면 여섯 개를 볼 수 있습니다. 실제 복원을 실행하려면 <code>Duet</code> 디렉터리에서 다음 두 명령을 차례로 실행하세요.</p>
-<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>python3 -B duet-lab/duet-lab doctor --lang ko
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/download.html?lang=ko">오프라인 실습 묶음 받기</a>에서 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2">평가판 v0.1.0-rc.2</a>의 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip">Duet-offline.zip</a>을 선택하세요. 브라우저에서 파일을 전송하지 않고 크기와 해시를 대조할 수 있습니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md">빌드 출처</a>를 따로 확인한 뒤 새 폴더에 압축을 푸세요. GitHub가 자동으로 만든 소스 압축 파일에는 도구 12개가 없습니다.</p>
+<p>기록된 실습은 <code>Duet/START.html</code>에서 볼 수 있습니다. 직접 복원하려면 터미널에서 <strong>압축을 푼 <code>Duet</code> 폴더</strong>로 이동하세요. RC1을 쓰고 있다면 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.ko.md">해당 버전 안내</a>를 따르세요.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>python3 -B duet-lab/duet-lab doctor --evidence . --lang ko &amp;&amp;
 python3 -B duet-lab/duet-lab demo --lang ko</code></pre></div>
+<p><code>두 노드 시험 기록 일치</code>와 <code>로컬 검사 통과</code>를 확인하세요. 이 검사는 선택한 도구와 과거 시험 자료를 대조합니다. 실패하면 중단하세요. ZIP을 다시 검증한 뒤 새 폴더에서 시작하세요.</p>
 <h2>Git으로 시작할 때</h2>
 <p>인터넷에 연결된 환경에서는 Lab을 복제한 뒤 시험한 SQLite 클라이언트를 받아 해시를 확인하고 실행합니다.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>git clone https://github.com/fjvbn2003/duet-lab.git
@@ -1497,6 +1497,8 @@ PY
 A 쓰기 차단 근거 / B의 복원 지점 / 독립 대조 결과
 승인자 / 결정 및 이유 / 재중단 조건 / 다음 검토 시각</code></pre></div>
 <div class="pager"><a href="#SQLite-transfer-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>두 서버에서 SQLite 복원하기</a><a href="#Verify-data-KO">누락·중복·불확실한 요청<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Verify-data-KO" lang="ko" data-lang="ko" data-group="장애 대응"><h1 tabindex="-1">누락·중복·불확실한 요청</h1><p>연결이 다시 정상이어도 두 노드에 같은 주문이 빠질 수 있습니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/copies.ko.md">사본 6개를 검사한 실험</a>에서 각 사본은 승인한 과거 시점과 일치했지만 이후 쓰기 여섯 건이 없었습니다.</p>
+<h2>백업의 결제 내역과 영수증 비교하기</h2>
+<p>시작과 끝이 정해진 구간에서 승인한 각 요청의 ID와 금액, 통화를 복원한 기록 및 결제사 영수증과 대조합니다. 결제사에는 승인이 있고 복구본에서 누락됐다면 재결제를 보류하고 원래 요청 ID로 확인하세요. 실습에는 가상 영수증을 사용하고 공개 보고서에 고객 정보를 넣지 마세요.</p>
 <h2>서비스에 접속하지 않고 연습하기</h2>
 <p><code>Duet/duet-lab</code> 또는 Git으로 받은 Lab 루트에서 실행하세요. 첫 명령은 합성 데이터를 대조하고, 두 번째는 저장된 Valkey와 ClickHouse 기록을 읽습니다.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>python3 -B examples/acknowledgements.py
@@ -1559,6 +1561,15 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 </tbody>
 </table></div>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md">승인한 구간 검사</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/tree.ko.md">SeaweedFS 파일 전수 검사</a></p>
+<h2>node_exporter가 멈추면 경보가 오나요?</h2>
+<p>감시 대상 목록을 어디에 두었는지에 따라 다릅니다. <code>DuetSampleMissing</code>은 수집한 시료를 같은 서버의 목록과 비교합니다. 서버에 접근할 수 없는 상태에서 두 지표가 함께 사라지면 경보도 사라질 수 있습니다.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/pair.example.yml">두 노드용 선택 예제</a>는 Prometheus에도 대상 목록을 둡니다. 수집 실패 후 대상 목록에서 노드가 빠져도 관측 공백은 이어집니다. 규칙이 처음 공백을 감지한 시점부터 <code>DuetObservationGap</code>의 2분 대기가 시작됩니다. 대상 탐색이나 알림 발송에도 시간이 걸립니다. 경보가 늦었다면 <code>prometheus_rule_group_iterations_missed_total</code>로 규칙 평가가 누락됐는지 확인하세요.</p>
+<ol>
+<li>해당 작업과 인스턴스의 <code>up</code>을 확인하세요. 0이면 수집 실패입니다. 값 자체가 없으면 대상 탐색 설정과 최종 레이블을 확인하세요.</li>
+<li><code>node_textfile_scrape_error</code>가 1이면 파일을 읽거나 해석하는 중에 오류가 난 것입니다. 서버에 접근할 수 있는데도 값이 없으면 파일 수집 기능이 켜져 있는지 확인하세요.</li>
+<li>두 서버 모두 해당 도구와 노드 쌍의 <code>duet_expected</code> 값이 1인지 확인합니다. 마지막 수집 시각과 요청별 데이터도 대조해야 합니다.</li>
+</ol>
+<p>당직자에게 실제 알림이 도착하는지도 시험하세요. 신호가 빠져 있으면 쓰기 전환을 보류하세요. 경보가 해제돼도 마지막 주문이 복제됐는지는 별도 확인이 필요합니다.</p>
 <h2>폐쇄망으로 서비스 이미지 반입하기</h2>
 <p>각 사이트의 허용 목록에 이미지 출처, 승인한 플랫폼별 다이제스트, 이미지 설정 ID, 순서대로 나열한 레이어 DiffID를 기록하세요. 신뢰하는 환경에서 <a target="_blank" rel="noopener noreferrer" href="https://docs.podman.io/en/latest/markdown/podman-save.1.html">Podman으로 저장</a>하고, 반입 파일의 해시를 독립된 경로로 전달합니다. 수신자는 해시를 확인한 뒤 격리된 빈 저장소에 <a target="_blank" rel="noopener noreferrer" href="https://docs.podman.io/en/latest/markdown/podman-load.1.html">불러옵니다</a>. 형식 변환으로 매니페스트 해시가 바뀔 수 있습니다. 원래의 승인 기록을 유지하고, 설정 ID·OS·아키텍처·<a target="_blank" rel="noopener noreferrer" href="https://github.com/opencontainers/image-spec/blob/main/config.md#layer-diffid">레이어 순서</a>를 별도로 대조하세요. 일치하지 않으면 실행을 멈춥니다.</p>
 <h2>실제 서비스의 도입 기준</h2>
@@ -1664,10 +1675,41 @@ RPO 허용 시간과 누락 건수 / RTO 서비스 복구 제한 시간
 <h2>공개해도 되는 피드백</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/issues">이슈</a>에서 <strong>New issue → Try a restore</strong>를 고릅니다. 예를 들어 “브라우저 한국어 실습에서 42만 보였습니다. 파일 검사를 통과하면 43도 있어야 한다고 생각했습니다.”처럼 남기면 됩니다. 위 평가표, 고객 기록, 접속 정보, 화면 캡처와 원본 로그는 올리지 마세요.</p>
 <div class="pager"><a href="#Operations-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>관측과 운영 도입 기준</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Troubleshooting-KO" lang="ko" data-lang="ko" data-group="장애 대응"><h1 tabindex="-1">실패한 단계부터 확인하기</h1><p><strong>쓰기를 요청한 뒤 오류가 나면 요청 ID를 보존하세요.</strong> 시간 초과만 보고 같은 주문을 새 번호로 만들면 중복 처리될 수 있습니다. <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&amp;lang=ko">두 요청의 결과를 비교</a>하세요.</p>
-<h2>실습을 실행하기 전</h2>
+<h2>오프라인 실습의 CLI 오류 해결하기</h2>
+<p><strong><code>unrecognized arguments: --evidence .</code></strong> 가 표시되면 명령과 배포본의 버전을 대조하세요.
+RC1에는 이 옵션이 없습니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.ko.md">RC1 지침</a>을 쓰거나
+<a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/download.html?lang=ko">RC2 ZIP</a>을 새 폴더에 풀어 시작합니다.
+두 버전의 파일을 섞지 마세요.</p>
+<div class="table" tabindex="0" role="region" aria-label="데이터 표 1"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>먼저 할 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub CLI가 <code>gh auth login</code>을 요청함</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/download.html?lang=ko">ZIP 한 개 검증</a>에는 <code>duet-build.sigstore.json</code>도 받아 <code>--bundle</code>이 있는 명령을 쓰세요. 신뢰 루트를 받으려면 인터넷 연결이 필요합니다.</td>
+</tr>
+<tr>
+<td><code>Source code</code>를 받았는데 <code>duet-tools.tar</code>가 없음</td>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2">배포 파일</a> 중 <code>Duet-offline.zip</code>을 검증하고 통째로 푸세요.</td>
+</tr>
+<tr>
+<td>ZIP 크기가 다르거나 SHA-256 불일치</td>
+<td>실행을 중단하고 다운로드가 완료됐는지, 다른 버전이나 소스 압축 파일을 선택했는지 확인하세요. 이름을 바꿔도 해시는 달라지지 않습니다.</td>
+</tr>
+<tr>
+<td>두 노드 시험 기록이 일치하지 않음</td>
+<td><a href="#First-restore-KO">첫 실습</a>은 압축을 푼 <code>Duet</code> 폴더에서 시작합니다. <code>--evidence .</code>의 점이 가리키는 폴더에 <code>SOURCES.txt</code>와 <code>duet-tools.tar</code>가 있어야 합니다. 폴더가 맞다면 실행을 중단하고 출처와 파일 해시를 다시 확인하세요.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>로컬 의존성 확인하기</h2>
 <p>검증한 ZIP을 풀고 <code>Duet/duet-lab</code>에서 실행합니다. 이 예시는 로컬 파일과 SQLite 환경만 확인합니다.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>python3 -B duet-lab doctor --tool sqliteduet --json --lang ko</code></pre></div>
-<div class="table" tabindex="0" role="region" aria-label="데이터 표 1"><table>
+<div class="table" tabindex="0" role="region" aria-label="데이터 표 2"><table>
 <thead>
 <tr>
 <th>증상</th>
@@ -1714,7 +1756,15 @@ RPO 허용 시간과 누락 건수 / RTO 서비스 복구 제한 시간
 </ul>
 <h2>문제를 공유할 때</h2>
 <p>프로젝트와 커밋, OS와 런타임 버전, 테스트한 단계, 예상한 결과와 실제 종료 코드를 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/issues">이슈</a>에 적으세요. 공개 가능한 최소 재현만 사용합니다. 키, 접속 문자열, 영수증 원문, 고객 데이터와 내부 주소는 제외하세요. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/SECURITY.md">보안 문제는 비공개로 신고</a>하세요.</p>
-<div class="pager"><a href="#Pilot-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>우리 팀에서 도입 시험하기</a><a href="#Contributing-KO">첫 기여와 브랜치 전략<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Contributing-KO" lang="ko" data-lang="ko" data-group="참여하기"><h1 tabindex="-1">첫 기여와 브랜치 전략</h1><h2>로컬에서 재현할 수 있는 작은 사례로 시작하세요</h2>
+<div class="pager"><a href="#Pilot-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>우리 팀에서 도입 시험하기</a><a href="#Contributing-KO">첫 기여와 브랜치 전략<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Contributing-KO" lang="ko" data-lang="ko" data-group="참여하기"><h1 tabindex="-1">첫 기여와 브랜치 전략</h1><h2>위키 번역으로 시작하기</h2>
+<p>첫 복원 안내의 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore-KO.md">한국어</a>와 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore.md">영어</a>를 열어 보세요. 처음 읽는 사람이 두 번역에서 같은 결과를 얻는지 확인합니다. 한글 설명에서 오타를 발견하면 포크에서 원본을 고치고 수정 제안을 <code>main</code>으로 보내세요. Wiki 편집 권한은 필요 없습니다.</p>
+<ol>
+<li><strong>실행 위치</strong>는 <code>Duet</code> 폴더입니다. 운영 데이터나 계정이 필요한 단계가 생기면 멈추세요.</li>
+<li><strong>명령</strong>은 <a href="#First-restore-KO">첫 실습</a>의 셸 블록만 복사하세요. 예상 출력 다섯 줄과 명령 프롬프트는 섞지 마세요.</li>
+<li><strong>예상 결과와 중단 조건</strong>을 함께 확인하세요. 첫 복원에 주문 43이 없고 오래된 사본을 거부해야 합니다. 새 사본에도 43이 없으면 실습을 완료한 것으로 표시하지 마세요.</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/handbook/README.ko.md">안내서 다시 만들기</a>를 따라 출력 파일까지 검토하고, PR에는 막힌 단계와 고친 뒤의 결과를 합성 데이터로 적습니다.</li>
+</ol>
+<h2>로컬에서 재현할 수 있는 작은 사례로 시작하세요</h2>
 <p>키보드만으로 <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko">실습 화면</a>을 끝까지 진행하거나, 시간 초과 후 뒤늦게 성공한 요청을 합성 데이터로 만드세요. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/issues">관련 이슈</a>를 먼저 확인합니다. 코드 문제는 해당 도구 저장소에서, 여러 도구의 비교와 실습은 Duet Lab에서 다룹니다.</p>
 <p>포크를 복제하고 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/BRANCHING.md">브랜치 안내</a>에 따라 <code>upstream</code>을 등록하세요. 아래 명령은 <strong>Lab</strong> 루트에서 실행합니다.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>git fetch upstream main
@@ -1832,13 +1882,14 @@ python3 -B examples/acknowledgements.py</code></pre></div>
  <p>Use two service nodes, A and B. An operator isolates the old writer, checks both copies against accepted requests and approves recovery.</p>
  <a href="#Recovery-decisions">Review the recovery checklist</a></section>
  <p class="online"><a href="https://fjvbn2003.github.io/duet-lab/cases/" target="_blank" rel="noopener noreferrer">Case library</a> · <a href="https://github.com/fjvbn2003/duet-lab/wiki" target="_blank" rel="noopener noreferrer">Original Wiki</a> · <a href="https://fjvbn2003.github.io/duet-lab/" target="_blank" rel="noopener noreferrer">Web exercises</a></p></article><article tabindex="-1" id="First-restore" lang="en" data-lang="en" data-group="Getting started"><h1 tabindex="-1">Restore two orders</h1><p><strong>Set aside ten minutes for the exercise</strong>, plus setup and download time. Stop if asked for a real database path or credentials.</p>
-<p><strong>An intact backup can omit the last order.</strong> The <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/recovery.html">browser exercise</a> compares two recorded restores. The commands here create a real temporary SQLite database on your computer.</p>
+<p><strong>An intact backup can omit the last order.</strong> The <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/recovery.html">browser exercise</a> compares two recorded restores. You can restore both orders on a laptop. The commands use a temporary SQLite database and require no server.</p>
 <h2>Set up</h2>
 <p>Use Linux or macOS with Python 3.9+ linked to SQLite 3.31+. Start in a fresh directory. You need no production access, administrator rights, Docker or pip.</p>
-<p>Get <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.1/Duet-offline.zip">Duet-offline.zip</a> from <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1">v0.1.0-rc.1</a>. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/release.md">Check provenance and SHA-256</a> before extracting into an empty directory. Keep the reviewed commit and digests independently. GitHub's generated source archive omits the other tools.</p>
-<p>Open <code>Duet/START.en.html</code> for six browser exercises. To perform a real restore, run both commands from <code>Duet</code>.</p>
-<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>python3 -B duet-lab/duet-lab doctor
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/download.html?lang=en">Get the offline kit</a>. Choose <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip">Duet-offline.zip</a> from the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2">v0.1.0-rc.2 prerelease</a>. Compare its size and SHA-256 locally in your browser. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md">Verify the build source</a> separately before extracting into an empty directory. GitHub’s automatic source archives omit the other twelve clients.</p>
+<p>Open <code>Duet/START.en.html</code> for the recordings. For a real restore, open a terminal <strong>in the extracted <code>Duet</code> folder</strong>. If you have RC1, follow its <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.md">own instructions</a>.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>python3 -B duet-lab/duet-lab doctor --evidence . &amp;&amp;
 python3 -B duet-lab/duet-lab demo</code></pre></div>
+<p>Look for <code>Matched archived two-guest trial</code> and <code>Local checks passed</code>. This compares the selected client to a past trial. If a check fails, stop. Verify the ZIP again and start with a fresh folder.</p>
 <h2>From a Git checkout</h2>
 <p>On a connected machine, clone the lab. It fetches a tested SQLite client and checks its hash before running it.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>git clone https://github.com/fjvbn2003/duet-lab.git
@@ -2188,6 +2239,8 @@ Last receipt checked / missing / duplicate / outcome unknown
 Evidence A cannot write / restore point on B / independent comparison
 Approver / decision and reason / stop conditions / next review</code></pre></div>
 <div class="pager"><a href="#SQLite-transfer"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Restore SQLite across hosts</a><a href="#Verify-data">Find gaps and uncertain writes<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Verify-data" lang="en" data-lang="en" data-group="Incident response"><h1 tabindex="-1">Find gaps and uncertain writes</h1><p>After reconnection both copies can agree and still miss the same order. In the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/copies.md">six-copy exercise</a>, all six matched their reviewed points. Six later writes were absent.</p>
+<h2>Compare payment receipts with a restored backup</h2>
+<p>Pick a closed time window. For each accepted payment, match the original request ID, amount and currency to the restored record and the external provider's receipt. If the provider charged a customer but the backup has no row, hold the retry and investigate with that ID. Rehearse with synthetic receipts and keep customer data out of public reports.</p>
 <h2>Practice offline</h2>
 <p>Run from <code>Duet/duet-lab</code> or a Lab checkout. The first command compares synthetic data. The second reads recorded Valkey and ClickHouse trials.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>python3 -B examples/acknowledgements.py
@@ -2250,6 +2303,15 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 </tbody>
 </table></div>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md">Audit a signed window</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/seaweed.md">Check a SeaweedFS tree</a></p>
+<h2>Will a missing node_exporter trigger an alert?</h2>
+<p>Only if the monitoring system still knows which nodes to expect. <code>DuetSampleMissing</code> compares a sample to a local inventory. If both vanish with the exporter, this rule can go quiet.</p>
+<p>The optional <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/pair.example.yml">two-node example on main</a> keeps a second inventory in Prometheus. A failed scrape followed by removal from discovery still counts as one gap. The first rule evaluation that detects it starts the two-minute wait for <code>DuetObservationGap</code>. Discovery, missed evaluations and notification delivery can add time. Check <code>prometheus_rule_group_iterations_missed_total</code> when an alert arrives late.</p>
+<ol>
+<li>Check <code>up</code> for the exact job and instance. A zero means the scrape failed. If the series is absent, check discovery and the final labels.</li>
+<li>Check <code>node_textfile_scrape_error</code>. A one means a textfile read or parse failed. If absent on a reachable target, check whether the textfile collector runs.</li>
+<li>Check that each exporter exposes <code>duet_expected</code> with value one for the right tool and pair. Then inspect the sample age and compare requests before deciding whether to reopen writes.</li>
+</ol>
+<p>Test the notification route separately. Keep writes on hold when a signal is missing. An alert clearing says nothing about the last accepted order.</p>
 <h2>Moving service images offline</h2>
 <p>Record the trusted origin, approved platform digest, config ID and ordered layer DiffIDs. <a target="_blank" rel="noopener noreferrer" href="https://docs.podman.io/en/latest/markdown/podman-save.1.html">Save the image</a> in a trusted environment and deliver the archive hash independently. Verify the file before <a target="_blank" rel="noopener noreferrer" href="https://docs.podman.io/en/latest/markdown/podman-load.1.html">loading it</a> into a fresh isolated store. Format conversion can change the manifest digest. Preserve the original approval and compare the config ID, OS, architecture and <a target="_blank" rel="noopener noreferrer" href="https://github.com/opencontainers/image-spec/blob/main/config.md#layer-diffid">ordered layers</a>. Stop on a mismatch.</p>
 <h2>Before using real data</h2>
@@ -2355,10 +2417,41 @@ Decision and reason / operator and independent reviewer / conditions for retest<
 <h2>Share only public feedback</h2>
 <p>Open <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/issues">Issues</a> and select <strong>New issue → Try a restore</strong>. A useful example is “The English replay showed only 42. I expected to see 43 because the file passed validation.” Keep the worksheet, customer records, endpoint details, screenshots and raw logs private.</p>
 <div class="pager"><a href="#Operations"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Monitor and assess readiness</a><a href="#Troubleshooting">Troubleshoot a failed step<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Troubleshooting" lang="en" data-lang="en" data-group="Incident response"><h1 tabindex="-1">Troubleshoot a failed step</h1><p><strong>Keep the original request ID after a write error.</strong> A fresh ID after a timeout can book the same order twice. <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&amp;lang=en">Compare the outcomes</a>.</p>
-<h2>Before the exercise</h2>
+<h2>Troubleshooting an offline CLI failure</h2>
+<p>If you see <strong><code>unrecognized arguments: --evidence .</code></strong>, check the command against your release.
+RC1 lacks this option. Use the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.md">RC1 instructions</a>
+or unpack the <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/download.html?lang=en">RC2 ZIP</a> into a new directory.
+Keep each version together.</p>
+<div class="table" tabindex="0" role="region" aria-label="Data table 1"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>First action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub CLI asks for <code>gh auth login</code></td>
+<td>To <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/download.html?lang=en">check just the ZIP</a>, also save <code>duet-build.sigstore.json</code> and use the command with <code>--bundle</code>. Internet access is needed for the trusted roots.</td>
+</tr>
+<tr>
+<td><code>Source code</code> has no <code>duet-tools.tar</code></td>
+<td>Choose <code>Duet-offline.zip</code> from the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2">release assets</a>, verify it and extract the whole archive.</td>
+</tr>
+<tr>
+<td>Wrong ZIP size or SHA-256 mismatch</td>
+<td>Stop. Check for an incomplete download, another version or a source archive. Renaming a file cannot change its digest.</td>
+</tr>
+<tr>
+<td>Archived two-guest trial does not match</td>
+<td>Start the <a href="#First-restore">first exercise</a> inside the extracted <code>Duet</code> directory. The dot in <code>--evidence .</code> must point to the folder with <code>SOURCES.txt</code> and <code>duet-tools.tar</code>. If that is correct, stop and check provenance and the original file hashes.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Check local prerequisites</h2>
 <p>Extract the verified ZIP and run this command in <code>Duet/duet-lab</code>. This example checks the local files and SQLite prerequisites.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>python3 -B duet-lab doctor --tool sqliteduet --json --lang en</code></pre></div>
-<div class="table" tabindex="0" role="region" aria-label="Data table 1"><table>
+<div class="table" tabindex="0" role="region" aria-label="Data table 2"><table>
 <thead>
 <tr>
 <th>Symptom</th>
@@ -2405,7 +2498,15 @@ Decision and reason / operator and independent reviewer / conditions for retest<
 </ul>
 <h2>Sharing a problem</h2>
 <p>Include the project and commit, OS, runtime versions, step, expected outcome and exit code in an <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/issues">issue</a>. Use a small public reproduction. Omit keys, connection strings, raw receipts, customer data and internal addresses. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/SECURITY.md">Report security problems privately</a>.</p>
-<div class="pager"><a href="#Pilot"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Run a pilot with your team</a><a href="#Contributing">Make a first contribution<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Contributing" lang="en" data-lang="en" data-group="Contributing"><h1 tabindex="-1">Make a first contribution</h1><h2>Pick a small, reproducible case</h2>
+<div class="pager"><a href="#Pilot"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Run a pilot with your team</a><a href="#Contributing">Make a first contribution<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Contributing" lang="en" data-lang="en" data-group="Contributing"><h1 tabindex="-1">Make a first contribution</h1><h2>Start with a Wiki translation</h2>
+<p>Open the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore.md">English</a> and <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore-KO.md">Korean</a> editions. Can a newcomer get the same result with either one? To fix a typo, edit the source in your fork and send a pull request to <code>main</code>. You need no Wiki write access.</p>
+<ol>
+<li><strong>Start in the right folder.</strong> Use <code>Duet</code>. Stop if the exercise asks for a real account or service data.</li>
+<li><strong>Copy only commands.</strong> Use the shell block from the <a href="#First-restore">first exercise</a>. Separate it from the five lines of expected output and any shell prompt.</li>
+<li><strong>Check the result and the stop condition.</strong> Order 43 should be absent on the first restore and the stale snapshot should be refused. If the new snapshot still lacks 43, leave the exercise incomplete.</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/handbook/README.md">Rebuild the guide</a>, inspect the generated output and describe the first confusing step and your result using synthetic data in the PR.</li>
+</ol>
+<h2>Pick a small, reproducible case</h2>
 <p>Complete the <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/manual.html">exercise</a> using only a keyboard, or model a receipt arriving after a timeout. Check <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/issues">existing issues</a> first. Use the tool's repository for client changes and Duet Lab for comparisons and cross-tool exercises.</p>
 <p>Clone your fork and add <code>upstream</code> as described in <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/BRANCHING.md">Branches and releases</a>. These commands run from the <strong>Lab</strong> root.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>git fetch upstream main
@@ -2551,11 +2652,27 @@ python3 -B examples/acknowledgements.py</code></pre></div>
   const questions = {
     Home: [
       [
+        "한쪽에서 주문을 받고 다른 노드에서 읽으면 같은 결과가 나오나요?",
+        "Can I read the same order on another node?",
+      ],
+      [
+        "두 서버가 서로를 못 보는 동안 B에서는 같은 주문이 어떻게 보이나요?",
+        "During a network split, can the other node still read an order?",
+      ],
+      [
+        "두 노드의 연결이 끊어지면 B에서 주문을 읽을 수 있나요?",
+        "If the link between nodes breaks, can B read my order?",
+      ],
+      [
         "A와 B 사이 연결을 끊어 보려면 어디서 시작하나요?",
         "What happens if the link between A and B breaks?",
       ],
     ],
     "First-restore": [
+      [
+        "첫 SQLite 복원 실습을 서버 없이 로컬에서 할 수 있나요?",
+        "Can I try my first SQLite restore on a laptop without a server?",
+      ],
       ["노트북에서 주문 데모를 따라하려면 무엇이 필요한가요?", "How do I run the two-order demo locally?"],
       [
         "백업 파일은 정상인데 복원한 주문이 왜 없을까요?",
@@ -2565,6 +2682,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ["오프라인 ZIP을 어디서 받을 수 있나요?", "Where can I download the offline ZIP?"],
     ],
     "Recovery-decisions": [
+      [
+        "이전 서버에 아직 쓸 수 있다면 전환해도 될까요?",
+        "Can I switch while the old writer may still accept writes?",
+      ],
       [
         "네트워크가 끊겼을 때 쓰기를 언제 재개할 수 있나요?",
         "When is it safe to resume writes after a network partition?",
@@ -2577,6 +2698,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ["자동 승격은 왜 하지 않나요?", "Why is automatic failover disabled?"],
     ],
     "Verify-data": [
+      [
+        "성공 응답을 받은 요청이 복구본에 다 있는지 확인하려면요?",
+        "How do I check every acknowledged request against the restored data?",
+      ],
       ["같은 요청이 두 번 처리됐는지 어떻게 확인하나요?", "How can I detect a duplicate transaction?"],
       [
         "응답이 없는 요청을 재시도하면 중복될까요?",
@@ -2584,6 +2709,11 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     Pilot: [
+      [
+        "팀원에게 첫 복구 훈련을 맡길 때 무엇을 기록하나요?",
+        "What should I record during a first recovery drill with teammates?",
+      ],
+      ["팀과 10분 동안 어떤 복구 실습을 해 볼 수 있나요?", "How do I run a ten minute team exercise?"],
       ["우리 팀에서 실제 복구 시간을 어떻게 측정하나요?", "How can our team measure recovery time?"],
       [
         "팀의 운영 도입 시험에서 RPO와 RTO를 어떻게 기록하나요?",
@@ -2591,6 +2721,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     "Choose-a-tool": [
+      [
+        "복제와 백업 중 우리 서비스에 어떤 방식을 써야 할까요?",
+        "When should I choose backup instead of replication?",
+      ],
       ["DB마다 쓰는 도구가 어떻게 다른가요?", "Which tool should I choose for my database or storage?"],
       ["우리 엔진에 맞는 도구는 어떻게 비교하나요?", "How can I compare tools for my engine?"],
     ],
@@ -2599,10 +2733,18 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ["지원하는 버전과 호환성은 어디서 확인하나요?", "How do I check supported versions and compatibility?"],
     ],
     "SQLite-transfer": [
+      [
+        "다른 호스트에서 SQLite 사본과 영수증을 어떻게 검증하나요?",
+        "How does the receiving host check which copy it requested?",
+      ],
       ["SQLite 백업을 다른 서버로 옮기려면요?", "Can I move a SQLite backup to another server?"],
       ["두 서버 사이에 SQLite 사본을 어떻게 전송하나요?", "How do I transfer a SQLite backup between hosts?"],
     ],
     Troubleshooting: [
+      [
+        "오프라인 실습 중 CLI 오류가 나면 어떻게 해결하나요?",
+        "Troubleshooting an offline CLI failure. What should I check first?",
+      ],
       [
         "설치 후 진단이 실패하면 무엇을 확인하나요?",
         "What should I check if diagnostics fail after installation?",
@@ -2613,6 +2755,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     "Client-rollout": [
+      [
+        "클라이언트를 다른 버전으로 바꾼 뒤 원래대로 돌아가려면요?",
+        "How can I switch back after installing a different client version?",
+      ],
       ["클라이언트를 이전 버전으로 되돌리려면요?", "How can I return to the previous client version?"],
       [
         "클라이언트 배포나 업데이트 후 어떻게 롤백하나요?",
@@ -2620,6 +2766,14 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     Contributing: [
+      [
+        "번역에 오타가 있으면 어디에 수정 제안을 보내나요?",
+        "Where should I send a correction for a translation typo?",
+      ],
+      [
+        "위키 번역을 고치려면 어느 파일부터 수정하나요?",
+        "Which file should I edit to correct a Wiki translation?",
+      ],
       ["문서 수정 PR을 어느 브랜치로 보내나요?", "How do I submit a pull request for a documentation fix?"],
       [
         "첫 기여를 위한 브랜치 전략은 무엇인가요?",
@@ -2646,7 +2800,13 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     mariaduet: [
       ["MariaDB 반동기 복제는 언제 수신을 확인하나요?", "What does MariaDB semi-sync acknowledge?"],
     ],
-    valkeyduet: [["Valkey 쓰기 손실은 어떻게 확인하나요?", "How do I check for lost writes in Valkey?"]],
+    valkeyduet: [
+      ["Valkey 쓰기 손실은 어떻게 확인하나요?", "How do I check for lost writes in Valkey?"],
+      [
+        "Valkey 연결 단절 중 성공한 SET의 키는 어느 노드에 남았나요?",
+        "Which Valkey SETs were still present after a network partition?",
+      ],
+    ],
     weedduet: [
       [
         "연결이 끊겨 SeaweedFS 파일이 일부만 복사되면 어디부터 확인하나요?",
@@ -2654,7 +2814,13 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
       ["SeaweedFS 동기화 후 파일 누락을 어떻게 찾나요?", "How do I find missing files after SeaweedFS sync?"],
     ],
-    clickduet: [["ClickHouse 삽입을 재시도하면 중복될까요?", "Could a retry duplicate a ClickHouse insert?"]],
+    clickduet: [
+      ["ClickHouse 삽입을 재시도하면 중복될까요?", "Could a retry duplicate a ClickHouse insert?"],
+      [
+        "ClickHouse 삽입 쿼리 시간 초과 후 같은 데이터를 다시 넣어도 될까요?",
+        "After a ClickHouse insert query timeout, should I send the same data again?",
+      ],
+    ],
     etcdduet: [
       [
         "etcd 학습자 승격에 필요한 조건은 무엇인가요?",
@@ -2662,6 +2828,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     sqliteduet: [
+      [
+        "백업 사이에 사라진 주문을 복구하려면 Litestream이 필요한가요?",
+        "When would I need Litestream to restore an order between snapshots?",
+      ],
       [
         "SQLite 시점 복구가 필요하면 어떤 방식을 선택하나요?",
         "Which tool offers point-in-time recovery for SQLite?",
@@ -2678,6 +2848,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     ],
     ociduet: [
       [
+        "Skopeo로 이미지를 복사할 때 태그 대신 다이제스트를 쓰는 이유는요?",
+        "Why use an image digest when copying a tag with Skopeo?",
+      ],
+      [
         "OCI 태그 변경 후에도 같은 이미지를 복구할 수 있나요?",
         "Can I restore the original image with a changed OCI tag?",
       ],
@@ -2685,7 +2859,17 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     gitduet: [
       ["Git 브랜치 삭제를 다른 저장소에도 반영해야 할까요?", "Should I mirror a deleted Git branch?"],
     ],
-    s3duet: [["S3 덮어쓰기를 피하려면 어떻게 해야 하나요?", "Will a copy overwrite existing S3 objects?"]],
+    s3duet: [
+      [
+        "같은 키의 내용이 다르면 rclone과 s3duet의 복사 결과는 어떻게 다른가요?",
+        "How does rclone copy behave if an object already exists with different contents?",
+      ],
+      [
+        "S3에 올린 파일이 원본과 일치하는지 어떻게 확인하나요?",
+        "How can I verify S3 object contents against the original files?",
+      ],
+      ["S3 덮어쓰기를 피하려면 어떻게 해야 하나요?", "Will a copy overwrite existing S3 objects?"],
+    ],
   };
   const sections = articles.map((el) => {
     const id = el.id.replace(/-KO$/, "");
@@ -2734,10 +2918,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     etcdduet: ["etcd"],
     weedduet: ["seaweedfs"],
     natsduet: ["nats", "jetstream"],
-    ociduet: ["oci", "registry", "레지스트리"],
-    sqliteduet: ["sqlite"],
+    ociduet: ["oci", "registry", "레지스트리", "skopeo"],
+    sqliteduet: ["sqlite", "litestream"],
     couchduet: ["couchdb"],
-    s3duet: ["s3"],
+    s3duet: ["s3", "rclone"],
     gitduet: ["git"],
   };
   // Only skip common words when looking for related text. Literal phrases
@@ -2804,7 +2988,11 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     }
     // A version, code or identifier must actually occur in the article.
     if (!score || words.some((w) => /^\d+$|_/.test(w) && !found.has(w))) return;
-    const named = id === tool && (words.length === 1 || found.size > 1);
+    // A product may occur anywhere in a long question. Avoid leading with
+    // pages that only match generic words such as “copy” and “already”.
+    const mentionsProduct =
+      tool !== null && words.some((w) => (w === tool || products[tool].includes(w)) && found.has(w));
+    const named = id === tool && mentionsProduct && (words.length === 1 || found.size > 1);
     // Short queries require every term. Longer questions need two matches
     // and at least half the terms, or two matches in the named engine's case.
     const enough = words.length <= 2 ? found.size === words.length : found.size * 2 >= words.length;
@@ -2814,10 +3002,14 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     // several of the terms are stronger signals than a passing mention.
     let relevance = found.size;
     if (words.length >= 3) {
-      if (named) relevance++;
+      // A procedure with the product in its title is also a direct match.
+      const inTitle =
+        mentionsProduct && products[tool].some((w) => words.includes(w) && matchAt(lines[0].lower, w) >= 0);
+      if (named) relevance += 2;
+      else if (inTitle && topicCount >= 2) relevance++;
       if (topicCount >= 2) relevance++;
     }
-    return { el, exactTool, relevance, score, preview, partial: found.size < words.length };
+    return { el, exactTool, mentionsProduct, relevance, score, preview, partial: found.size < words.length };
   }
   function snippet({ text, terms }) {
     const sample = document.createElement("small");
@@ -2856,7 +3048,13 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       .filter(({ el }) => el.lang === html.lang)
       .map((section) => rank(section, query))
       .filter(Boolean)
-      .sort((a, b) => b.exactTool - a.exactTool || b.relevance - a.relevance || b.score - a.score);
+      .sort(
+        (a, b) =>
+          b.exactTool - a.exactTool ||
+          b.mentionsProduct - a.mentionsProduct ||
+          b.relevance - a.relevance ||
+          b.score - a.score,
+      );
     const count = results.length;
     for (const { el, preview, partial } of results) {
       const a = document.createElement("a"),

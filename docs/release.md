@@ -10,9 +10,49 @@
 | `duet-tools.tar` | The same twelve tools and pgduet SQL as in the ZIP | Run `bundle verify` in the matching approved Lab revision |
 | `Duet-offline.cdx.json` | File hashes for the ZIP, thirteen repositories and the embedded tar | Review source and declared licenses |
 | `duet-tools.cdx.json` | Twelve clients, SQL and supporting files in the standalone tar | Check the tools selected for deployment |
+| `duet-build.sigstore.json` | Signed build provenance for the four archives and inventories | Check the ZIP without a GitHub login or prepare an offline verification |
 | `SHA256SUMS` | Digests of the four files above | Compare with an independent approval record |
 
 Download from [GitHub Releases](https://github.com/fjvbn2003/duet-lab/releases). The automatic source archives contain only Duet Lab. Supply your own service images, databases and credentials. Prereleases are for evaluation. Recovering a two-node service needs operator judgment and independently tested backups.
+
+## RC2 offline kit
+
+[Get the ZIP and compare locally](https://fjvbn2003.github.io/duet-lab/download.html?lang=en) · [v0.1.0-rc.2 release notes](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [Two-host upgrade from RC1](../examples/upgrade-rc1.json)
+
+| Item | Check against your approval record |
+| --- | --- |
+| Lab commit | `a9ebd019edb9437c608f5c020348ce8ecbb5b483` |
+| `Duet-offline.zip` | 10,850,020 bytes |
+| ZIP SHA-256 | `f5b8e68e8b069fb6ad26aea69864a7309596a5ae66c68e449dbf6436ba6be5a1` |
+
+The browser compares the ZIP locally without uploading or saving it. After matching the bytes,
+[verify the build source](#check-origin-and-contents) separately before running anything.
+A new build from `main` may have a different hash. `duet-build.sigstore.json` covers all four
+attested files. For a disconnected site, follow the [release instructions](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)
+and bring in fresh trust roots independently.
+
+The [RC2 client list](https://github.com/fjvbn2003/duet-lab/blob/a9ebd019edb9437c608f5c020348ce8ecbb5b483/clients.lock.json) pins twelve projects.
+Keep writes stopped if Valkey, ClickHouse or etcd cannot read both clocks to check approval expiry.
+The other nine executable clients and PostgreSQL SQL match RC1.
+`doctor --evidence` compares files against archived trials. Restore a backup to check real receipts.
+The ClickHouse shutdown order and SeaweedFS checks below also apply to RC2.
+
+### A planned etcd 3.7.4 switch times out
+
+**Keep both nodes and their data directories intact.** In one planned `switch` trial,
+the leadership transfer was unconfirmed after 30 seconds. A still led and B had become
+a voter. Both reported revision 382, yet status was `DEGRADED`.
+[Both voters are needed](https://etcd.io/docs/v3.7/faq/) to commit writes.
+
+1. Pause automatic retries and application writes. Keep both members running.
+2. Look for `TWO VOTING MEMBERS` in `etcdduet status` on both sides. Compare member IDs,
+   roles, leader, Raft term and alarms. Stop if either view is missing or uncertain.
+3. An operator must choose the intended lead using the [manual switch procedure](https://github.com/fjvbn2003/etcdduet/blob/0366a1cb30448d3f4a1a0359a5b15831416ff558/docs/operations.md#an-interrupted-manual-switch).
+   Check communication, rejoin and verification on both servers. Reconcile acknowledged writes.
+
+In a separate test we dropped the request before delivery. Both `check` results showed
+`invalid_roles`. Dropping only the reply after delivery let the command finish once both
+members confirmed the new leader in the same term. A timeout alone cannot tell these cases apart.
 
 ## RC1 field notes
 
@@ -62,13 +102,42 @@ installed. They do not measure how quickly a new user can set up a service.
 
 ## Check origin and contents
 
-Start in a new directory. This example targets the first prerelease. For a different build change both the tag and the reviewed 40-character Lab commit. Set `REVIEWED_COMMIT` independently from your approval records or a trusted Git checkout. A checksum from the same location cannot identify the publisher.
+### Verify just the ZIP without signing in
+
+Save [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip) and [duet-build.sigstore.json](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/duet-build.sigstore.json) in the same new folder.
+Keep the filenames. Check the commit below against a separate approval record. Run this
+from that folder with an internet connection for the trusted roots. Tested with GitHub CLI 2.102.0.
+
+```sh
+gh attestation verify Duet-offline.zip \
+  --bundle duet-build.sigstore.json \
+  --repo fjvbn2003/duet-lab \
+  --signer-workflow fjvbn2003/duet-lab/.github/workflows/ci.yml \
+  --source-ref refs/heads/main \
+  --source-digest a9ebd019edb9437c608f5c020348ce8ecbb5b483 \
+  --deny-self-hosted-runners &&
+echo "Verified Duet-offline.zip"
+```
+
+Continue only if the command succeeds and prints `Verified Duet-offline.zip`.
+[The local proof](https://cli.github.com/manual/gh_attestation_verify) identifies the repository
+by name at signing time. It cannot detect a later rename or name reuse. To check the
+current repository, use the signed-in method below. For a disconnected machine, follow
+the [offline verification procedure](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2). After verifying the ZIP, extract it
+into an empty folder and [restore two orders](deployment.md).
+
+### Check all four files against GitHub
+
+Use a connected machine with GitHub CLI already signed in. If `gh` asks for a login,
+you can use the ZIP procedure above for a local trial.
+
+Start in a new directory. This example targets RC2. For a different build change both the tag and the reviewed 40-character Lab commit. Set `REVIEWED_COMMIT` independently from your approval records or a trusted Git checkout. A checksum from the same location cannot identify the publisher.
 
 ```sh
 (
   set -eu
   repo=fjvbn2003/duet-lab
-  tag=v0.1.0-rc.1
+  tag=v0.1.0-rc.2
   rev="${REVIEWED_COMMIT:?approved Lab commit required}"
   gh release download "$tag" --repo "$repo" \
     -p Duet-offline.zip -p duet-tools.tar -p SHA256SUMS \
@@ -94,7 +163,7 @@ Use a connected verification host with [GitHub CLI support for these flags](http
   unzip -q Duet-offline.zip
   cmp duet-tools.tar Duet/duet-tools.tar
   (cd Duet && shasum -a 256 -c SHA256SUMS)
-  python3 -B Duet/duet-lab/duet-lab doctor
+  python3 -B Duet/duet-lab/duet-lab doctor --evidence Duet
   python3 -B Duet/duet-lab/duet-lab demo
 )
 ```

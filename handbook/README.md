@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md) · [Read online](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en) · [GitHub Wiki](https://github.com/fjvbn2003/duet-lab/wiki)
 
-To read offline, open the guide and choose **Save offline** near the title or **Save this guide** at the bottom. Open the saved HTML file. Try both backups, change the language, search and print without a server. Links marked ↗ require a connection. The single file contains the instructions and example. Download and verify the [prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1) separately to run the tools.
+To read offline, open the guide and choose **Save offline** near the title or **Save this guide** at the bottom. Open the saved HTML file. Try both backups, change the language, search and print without a server. Links marked ↗ require a connection. The single file contains the instructions and example. Download and verify the [prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) separately to run the tools.
 
 Search for `gitduet` and open the first result. The [branch deletion case](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#gitduet) explains what each copy kept, when to stop and which alternative fits. The 12 cases, central chapters and example are available in both languages.
 
@@ -10,7 +10,7 @@ If you don’t know the tool name, try a symptom or error code such as `missing 
 
 For a longer question, include the engine and the symptom. Try `SQLite backup passed integrity_check`. Open the SQLite case to see the two lists of order IDs. A **related** result matches only part of your question. Read the excerpt and confirm the engine, version and stop condition before using any example.
 
-**Which download?** The signed `v0.1.0-rc.1` ZIP contains six browser exercises. The searchable Wiki came later. Save the guide separately for that version. The ZIP built from current `main` also links the guide to the exercises. Extract the full folder, keep `duet-lab/docs/` together and open `START.en.html`. The browser exercises use recordings and examples. They do not connect to your services.
+**Which download?** The [RC2 ZIP](https://fjvbn2003.github.io/duet-lab/download.html?lang=en) includes the searchable guide and six exercises. Extract the full folder, keep `duet-lab/docs/` together and open `START.en.html`. Save the guide separately for RC1. Browser exercises use recordings and examples and never contact your services.
 
 ## Correct a page in a pull request
 
@@ -118,3 +118,13 @@ python3 -B -m handbook.sources --compare-projects ../project-wikis
 ```
 
 Push a normal fast-forward update only after the comparison passes. Recheck the public pages, language switches, links and offline download as a signed-out visitor. Never give an untrusted PR credentials for publishing.
+
+## Point readers at a new evaluation build
+
+After downloading the published assets again and verifying their provenance, update the
+tag, commit, size and ZIP digest in [download.json](download.json) and the
+[release path checks](../tests/test_download.py). Run
+`python3 -m handbook.download /path/to/Duet-offline.zip` against the actual ZIP.
+Exercise both editions of the README, Wiki, installation and verification steps and rebuild
+the guide. The browser reads a ZIP into memory only when its size matches a known release.
+Review the local verification design if a ZIP grows beyond 32 MiB.

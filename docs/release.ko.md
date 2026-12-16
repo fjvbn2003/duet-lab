@@ -10,9 +10,48 @@
 | `duet-tools.tar` | ZIP에 들어 있는 것과 동일한 도구 12개 및 pgduet SQL | 승인된 같은 버전의 Lab에서 `bundle verify` 실행 |
 | `Duet-offline.cdx.json` | ZIP의 파일별 해시, 13개 저장소와 ZIP 안의 tar 구성 | 반입 전 소스와 라이선스 검토 |
 | `duet-tools.cdx.json` | 설치용 tar 안의 클라이언트 12개, SQL과 부속 파일 | 배포할 도구 목록 대조 |
+| `duet-build.sigstore.json` | 배포본 두 개와 구성 목록 두 개의 서명된 빌드 출처 증명 | 로그인 없이 ZIP 검증 또는 폐쇄망 검증 준비 |
 | `SHA256SUMS` | 위 네 파일의 해시 | 별도 승인 기록과 비교 |
 
 [GitHub 릴리스](https://github.com/fjvbn2003/duet-lab/releases)에서 직접 내려받을 수 있습니다. `Source code`는 Lab만 담고 있습니다. 서비스 이미지, DB와 인증 정보는 배포하지 않습니다. 사전 릴리스는 평가용입니다. 두 노드 장애 복구에는 운영자 판단과 별도로 검증한 백업이 필요합니다.
+
+## RC2 실습 묶음
+
+[다운로드와 로컬 파일 대조](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko) · [v0.1.0-rc.2 릴리스 안내](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [RC1에서 두 노드 교체 시험](../examples/upgrade-rc1.json)
+
+| 대조할 값 | 승인 전에 확인할 내용 |
+| --- | --- |
+| Lab 커밋 | `a9ebd019edb9437c608f5c020348ce8ecbb5b483` |
+| `Duet-offline.zip` | 10,850,020바이트 |
+| ZIP SHA-256 | `f5b8e68e8b069fb6ad26aea69864a7309596a5ae66c68e449dbf6436ba6be5a1` |
+
+브라우저에서 비교할 때 ZIP을 전송하거나 보관하지 않습니다. 현재 배포한 파일과 같은지 확인한 뒤,
+실행 전에 [빌드 출처를 따로 검증](#출처와-파일-확인)하세요. `main`을 새로 빌드한 ZIP은 해시가 다를 수 있습니다.
+`duet-build.sigstore.json`은 파일 네 개를 함께 증명하는 자료입니다. 인터넷이 차단된 환경은
+[릴리스의 오프라인 검증 절차](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)에 따라 최신 신뢰 루트를 별도 경로로 준비하세요.
+
+[RC2 클라이언트 12개](https://github.com/fjvbn2003/duet-lab/blob/a9ebd019edb9437c608f5c020348ce8ecbb5b483/clients.lock.json)를 기록과 대조합니다.
+Valkey, ClickHouse, etcd는 만료 확인에 필요한 시계를 읽을 수 없으면 쓰기 중단을 유지합니다.
+다른 도구 9개의 실행 파일과 PostgreSQL SQL은 RC1과 같습니다.
+`doctor --evidence`는 과거 시험 자료를 확인합니다. 실제 요청이 보존됐는지는 복원해서 확인하세요.
+아래 ClickHouse 정지 순서와 SeaweedFS 파일 대조는 RC2에서도 지키세요.
+
+### etcd 3.7.4 수동 전환이 시간 초과로 멈췄을 때
+
+**두 노드와 데이터 디렉터리를 모두 보존하세요.** 계획한 `switch` 시험에서 30초 안에
+리더 이전을 확인하지 못했습니다. A가 여전히 리더였고 B도 투표자였습니다.
+양쪽 리비전은 382로 같았지만 상태는 `DEGRADED`였습니다.
+[투표자 두 명은 모두 있어야](https://etcd.io/docs/v3.7/faq/) 쓰기 정족수를 채웁니다.
+
+1. 자동 재시도와 앱 쓰기를 멈추세요. 한쪽을 재시작하거나 제거하지 마세요.
+2. 양쪽 `etcdduet status`에서 `TWO VOTING MEMBERS`가 표시되는지 확인하세요.
+   두 멤버의 ID와 역할, 리더, Raft 임기와 경보를 대조하세요. 하나라도 확인할 수 없으면 중단하세요.
+3. [수동 전환 점검 절차](https://github.com/fjvbn2003/etcdduet/blob/0366a1cb30448d3f4a1a0359a5b15831416ff558/docs/operations.ko.md#수동-전환-중-응답이-끊긴-경우)를 따라 운영자가 전환할 노드를 명시적으로 결정하세요.
+   두 서버가 정상적으로 통신하고 합류와 검증을 마쳤는지 확인한 후 성공 응답을 받은 쓰기를 대조하세요.
+
+별도 시험에서 요청을 보내기 전에 중단하자 두 노드의 `check`에 `invalid_roles`가 표시됐습니다.
+요청을 전달하고 응답만 누락한 경우에는 두 노드가 새 리더와 같은 임기를 확인해 이전을 마쳤습니다.
+오류 메시지만으로 어느 상황인지 판단할 수 없습니다.
 
 ## RC1 현장 주의사항
 
@@ -59,13 +98,42 @@
 
 ## 출처와 파일 확인
 
-새 디렉터리에서 시작하세요. 아래는 첫 사전 릴리스 예시입니다. 다른 버전을 평가할 때는 태그와 승인한 40자리 Lab 커밋을 함께 바꾸세요. `REVIEWED_COMMIT`은 조직의 검토 기록이나 신뢰하는 Git 사본에서 독립적으로 확인합니다. 같은 위치에서 받은 체크섬만으로는 배포자를 확인할 수 없습니다.
+### 로그인 없이 ZIP 한 개 검증하기
+
+새 폴더에 [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip)과 [duet-build.sigstore.json](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/duet-build.sigstore.json)을 원래 이름으로 저장하세요.
+아래 커밋 전체를 별도 승인 기록과 대조하세요. 신뢰 루트를 받으려면 인터넷 연결이 필요합니다.
+그 폴더에서 실행하세요. GitHub CLI 2.102.0으로 시험했습니다.
+
+```sh
+gh attestation verify Duet-offline.zip \
+  --bundle duet-build.sigstore.json \
+  --repo fjvbn2003/duet-lab \
+  --signer-workflow fjvbn2003/duet-lab/.github/workflows/ci.yml \
+  --source-ref refs/heads/main \
+  --source-digest a9ebd019edb9437c608f5c020348ce8ecbb5b483 \
+  --deny-self-hosted-runners &&
+echo "Verified Duet-offline.zip"
+```
+
+명령이 성공하고 `Verified Duet-offline.zip`이 표시되어야 계속할 수 있습니다.
+[로컬 증명 파일](https://cli.github.com/manual/gh_attestation_verify)은 서명 당시의 저장소 이름을 확인합니다.
+이후 저장소 이름이 바뀌거나 다른 소유자가 그 이름을 다시 썼는지 알 수 없습니다.
+현재 저장소까지 확인하려면 아래 로그인 방식을, 폐쇄망에서는
+[오프라인 검증 절차](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)를 따르세요.
+검증한 ZIP을 빈 폴더에 풀고 [주문 두 건을 복원](deployment.ko.md)하세요.
+
+### GitHub에서 네 파일 모두 대조하기
+
+이미 GitHub CLI에 로그인한 인터넷 연결 환경에서 진행합니다.
+`gh`가 로그인을 요청하면 로컬 실습에는 위의 ZIP 검증 방식을 사용해도 됩니다.
+
+새 디렉터리에서 시작하세요. 아래는 RC2 예시입니다. 다른 버전을 평가할 때는 태그와 승인한 40자리 Lab 커밋을 함께 바꾸세요. `REVIEWED_COMMIT`은 조직의 검토 기록이나 신뢰하는 Git 사본에서 독립적으로 확인합니다. 같은 위치에서 받은 체크섬만으로는 배포자를 확인할 수 없습니다.
 
 ```sh
 (
   set -eu
   repo=fjvbn2003/duet-lab
-  tag=v0.1.0-rc.1
+  tag=v0.1.0-rc.2
   rev="${REVIEWED_COMMIT:?approved Lab commit required}"
   gh release download "$tag" --repo "$repo" \
     -p Duet-offline.zip -p duet-tools.tar -p SHA256SUMS \
@@ -91,7 +159,7 @@
   unzip -q Duet-offline.zip
   cmp duet-tools.tar Duet/duet-tools.tar
   (cd Duet && shasum -a 256 -c SHA256SUMS)
-  python3 -B Duet/duet-lab/duet-lab doctor --lang ko
+  python3 -B Duet/duet-lab/duet-lab doctor --evidence Duet --lang ko
   python3 -B Duet/duet-lab/duet-lab demo --lang ko
 )
 ```

@@ -1,6 +1,6 @@
 # Reproduce the experiment
 
-[Duet Lab](../README.md) · [Replay the sample](https://fjvbn2003.github.io/duet-lab/) · [Source pins](../engines.lock.json)
+[한국어](validation.ko.md) · [Duet Lab](../README.md) · [Replay the sample](https://fjvbn2003.github.io/duet-lab/) · [Source pins](../engines.lock.json)
 
 ## Question and controls
 
@@ -162,3 +162,43 @@ interrupted. The tests covered a closed interval, confirmation of matching
 data, a manual switch and an additional write. They cannot establish
 protection against other credentials or a direct path to an unrestricted
 storage interface.
+
+## When the disk fills up
+
+**Can I still use the previous copy?** In this exercise both previous copies passed
+verification. Neither included order 43. A successful Git retry also left 1.5 MiB
+of unfinished transfers. [Use the recovery checklist](deployment.md#if-a-copy-stops-partway-through)
+before retrying.
+
+### Reproduce in an isolated lab
+
+Use only synthetic data on a disposable Linux host. Never fill a shared filesystem.
+We used a network-disabled arm64 container with Python 3.12.16, SQLite 3.54.1 and
+Git 2.56.1. The two clients in the [RC2 tools archive](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)
+matched RC1 byte for byte. A and B were separate
+[tmpfs filesystems](https://www.kernel.org/doc/html/latest/filesystems/tmpfs.html),
+each limited to 48 MiB and 768 inodes, with 124 MiB of separate scratch space.
+
+1. Save order 42 on A, copy it to B and record the verified digest. Commit order 43
+   on A. Use a 6 MiB payload to make the next transfer larger than the remaining space.
+2. Use disposable filler data to leave 512 KiB free on B. Try the copy and check the
+   original digest and data. Release only the filler. In a separate run leave free bytes
+   but exhaust B's inodes with empty files. Check the same digest and data again.
+3. Restore capacity and review the new request or plan. Verify the copied data,
+   old checkpoint and remaining space separately.
+
+| Test | Observation |
+| --- | --- |
+| SQLite with WAL and a signed receipt | Snapshot, receive and restore refused a full destination. Receive also failed with no free inode. The old snapshot restored order 42. A fresh copy restored 42 and 43, excluding uncommitted order 44. |
+| SQLite receiver killed mid-stream | A 1 MiB partial image remained under `.sqliteduet-`. No final database or receipt appeared. Checking that new path reported `receipt_invalid`. The previous path still passed. |
+| Git, both SHA-1 and SHA-256 | Three attempts with 512 KiB available each time left three `tmp_pack_` files in the object store for each format. All three original refs still passed the previous audit. A fresh plan preserved a deleted branch on B and the new bundle verified with four refs. |
+
+Before Git recovery, `missing_refs`, `retained_refs` and `different_refs` all appeared.
+After copying, only `retained_refs` remained. When we moved A out of reach,
+`check` reported `source_unavailable` and B still passed its new audit.
+[Git's ref transaction](https://git-scm.com/docs/git-update-ref) covers reference changes.
+Space used to transfer objects needs separate monitoring. [SQLite can run out of space](https://sqlite.org/rescode.html#full)
+while writing temporary files too.
+
+These observations cover a local process kill and limited memory-backed filesystems.
+They do not establish persistence across a power loss, a minimum disk size or a safe retry count.

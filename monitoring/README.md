@@ -72,6 +72,45 @@ job), a missing scrape target and textfile parse errors. If the entire
 exporter disappears, its local inventory disappears too. Compare the
 registered targets to your service inventory outside that exporter.
 
+## Watch both exporters independently
+
+The optional [pair.example.yml](pair.example.yml) on `main` defines two
+expected scrape targets in Prometheus itself. It supplements the ten rules
+in `rules.yml`. It does not ship in the RC2 archive.
+
+1. Keep the example intact for the tests. In a copy for your site, replace
+   **both** recording rules' `job` and `instance` labels with the final labels
+   visible in Prometheus, including ports. Use unique identities across all
+   monitored sites. Set `tool` and `pair` to match each static `duet_expected`
+   file. An extra `check` label on the local series is allowed.
+2. In a test environment, load `rules.yml` and the edited copy once. List
+   them explicitly in `rule_files`. Avoid a wildcard that would also load the
+   example or test fixtures. Look for exactly two `duet_watch_target` series
+   for this pair and a matching `duet_expected == 1` on each exporter.
+3. The [scrape status](https://prometheus.io/docs/concepts/jobs_instances/)
+   must be `up == 1` and `node_textfile_scrape_error == 0` on that same
+   target. A missing series, failed scrape, read error or inventory mismatch
+   starts the `DuetObservationGap` timer when the rule first sees it. The
+   rule runs once a minute. It fires on an evaluation where the gap has
+   persisted for at least two minutes. Check for an increase in
+   `prometheus_rule_group_iterations_missed_total`. Staleness, skipped
+   evaluations and notification delivery can extend the time to a page.
+4. From this directory, run the checks below with the original files.
+   Expect `SUCCESS` from both. The test moves A through a failed scrape,
+   removal, a parse error and recovery while B stays visible. A second case
+   shows how both targets can disappear from coverage at once. The third
+   shows why coverage can return while `DuetSampleMissing` still fires.
+
+```sh
+promtool check rules rules.yml pair.example.yml
+promtool test rules rules.test.yml
+```
+
+In an isolated drill, confirm your on-call route receives a firing and a
+resolved notification for the correct node. A silent Prometheus server or
+failed delivery needs separate monitoring. A cleared alert does not prove that
+the sample is fresh, that both copies agree or that a write switch is safe.
+
 ## Respond
 
 1. Check exporter reachability, sample time and collector success.

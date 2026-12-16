@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="@@policy@@">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get the offline kit · Duet Lab</title>
+<meta name="description" content="Download Duet Lab, compare the ZIP locally and restore two orders using a temporary SQLite database.">
+<link rel="canonical" href="@@site@@download.html">
+<style>@@style@@</style>
+</head>
+<body>
+<nav aria-label="Duet Lab">
+  <a class="brand" href="index.html" data-local><svg viewBox="0 0 38 32" fill="none" aria-hidden="true">
+    <path d="M2 2h10a14 14 0 0 1 0 28H2z" fill="#154fc5"/>
+    <path d="M14 2h10a14 14 0 0 1 0 28H14z" fill="#009c96"/>
+    <path d="M14 2.15a14 14 0 0 1 0 27.7z" fill="#082e68"/>
+  </svg>Duet Lab</a>
+  <a href="guide.html" data-local><span lang="en">Guide</span><span lang="ko">안내서</span></a>
+  <button id="language" type="button" hidden><span lang="ko"><span lang="en" data-choice>English</span></span><span lang="en"><span lang="ko" data-choice>한국어</span></span></button>
+</nav>
+<main>
+  <noscript>
+    <p><a lang="ko" data-choice href="@@repo@@/blob/main/docs/release.ko.md">한국어로 배포본 검증 안내 읽기 ↗</a></p>
+  </noscript>
+  <header>
+    <div class="intro">
+      <p class="edition">@@tag@@ <span aria-hidden="true"> / </span><span lang="en">Evaluation</span><span lang="ko">평가판</span></p>
+      <h1><span lang="en">Get the offline kit</span><span lang="ko">오프라인 실습 시작하기</span></h1>
+      <p class="lead"><span lang="en">Restore two SQLite snapshots and find the missing order. All twelve clients are included. No server or account needed for this exercise.</span><span lang="ko">SQLite 백업 두 개를 복원해 누락된 주문을 찾아보세요. 도구 12개가 들어 있습니다. 첫 실습에는 서버나 계정이 필요 없습니다.</span></p>
+      <div class="actions">
+        <a id="get" href="@@repo@@/releases/download/@@tag@@/Duet-offline.zip">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span lang="en">Download ZIP</span><span lang="ko">ZIP 받기</span>
+          <small>@@megabytes@@ MiB</small>
+        </a>
+        <a href="@@repo@@/releases/tag/@@tag@@"><span lang="en">Release notes</span><span lang="ko">릴리스 안내</span> ↗</a>
+      </div>
+      <p class="minor"><span lang="en">Choose <strong>Duet-offline.zip</strong>. GitHub’s <strong>Source code</strong> archives only contain the Lab.</span><span lang="ko"><strong>Duet-offline.zip</strong>을 선택하세요. GitHub의 <strong>Source code</strong> 파일에는 Lab만 들어 있습니다.</span></p>
+    </div>
+    <aside class="proof">
+      <div class="paper">
+        <div class="record"><span lang="en">Restore log</span><span lang="ko">복원 기록</span><span>SQLite</span></div>
+        <div class="orders" aria-hidden="true"><span></span><span lang="en">Order 42</span><span lang="ko">주문 42</span><span lang="en">Order 43</span><span lang="ko">주문 43</span></div>
+        <div class="orders line" aria-hidden="true"><strong>01</strong><b>✓</b><b class="missing">–</b></div>
+        <div class="orders line" aria-hidden="true"><strong>02</strong><b>✓</b><b>✓</b></div>
+        <p class="legend"><span lang="en">Both backups pass integrity checks. Only the second contains order 43.</span><span lang="ko">두 백업 모두 검사에 통과했지만 주문 43은 두 번째에만 있습니다.</span></p>
+      </div>
+    </aside>
+  </header>
+  <section class="stage" aria-labelledby="verify">
+    <div class="number" aria-hidden="true">01</div>
+    <div class="step">
+      <h2 id="verify"><span lang="en">Check your ZIP</span><span lang="ko">받은 ZIP 대조하기</span></h2>
+      <p><span lang="en">Compare the file size and SHA-256 with @@tag@@. The file stays in this tab. Nothing is uploaded or saved.</span><span lang="ko">@@tag@@의 크기와 SHA-256을 비교합니다. 이 탭 안에서만 파일을 읽고 전송하거나 저장하지 않습니다.</span></p>
+      <div class="controls" hidden>
+        <label class="choose" for="file">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4h7l2 3h9v12zM3 10h18"/></svg>
+          <span lang="en">Choose ZIP</span><span lang="ko">ZIP 선택</span>
+          <input type="file" id="file" accept=".zip,application/zip" aria-describedby="limit">
+        </label>
+        <button id="reset" type="button" hidden><span lang="en">Clear</span><span lang="ko">지우기</span></button>
+      </div>
+      <p id="limit" class="minor"><span lang="en">Use only the public Duet ZIP. Keep your own backups private.</span><span lang="ko">공개된 Duet ZIP만 고르세요. 개인 백업은 선택하지 마세요.</span></p>
+      <noscript><p>Use the SHA-256 below to check the ZIP with a local tool. <span lang="ko" data-choice>로컬 도구로 아래 SHA-256과 대조하세요.</span></p></noscript>
+    </div>
+    <div class="review">
+      <div id="result" role="status" aria-live="polite" aria-atomic="true" data-state="idle"></div>
+      <a id="old-release" href="@@repo@@/releases/tag/@@old_tag@@" hidden><span lang="en">Read the previous release notes</span><span lang="ko">이전 버전 안내 보기</span> ↗</a>
+      <p class="hash-title"><span lang="en">Expected</span><span lang="ko">기준값</span> · @@formatted@@ <span lang="en">bytes</span><span lang="ko">바이트</span></p>
+      <code id="sha" data-size="@@bytes@@" data-release="@@tag@@" data-prev-size="@@old_bytes@@" data-prev="@@old_tag@@" data-prev-sha="@@old_sha@@">@@sha256@@</code>
+      <p class="minor"><span lang="en">Matching bytes do not identify the publisher. Verify the build separately before running any code.</span><span lang="ko">같은 파일인지 대조한 뒤 실행 전에 빌드 출처도 따로 확인하세요.</span></p>
+      <details>
+        <summary><span lang="en">Verify the build with GitHub CLI</span><span lang="ko">GitHub CLI로 빌드 출처 확인</span></summary>
+        <p><span lang="en">Save this proof beside the ZIP</span><span lang="ko">ZIP과 같은 폴더에 이 증명 파일도 저장하세요</span> · <a id="proof" href="@@repo@@/releases/download/@@tag@@/duet-build.sigstore.json">duet-build.sigstore.json ↓</a></p>
+        <p><span lang="en">Check the full commit against your approval record. Run this in that folder with internet access. No GitHub login is needed. Stop unless you see “Verified Duet-offline.zip”.</span><span lang="ko">커밋 전체를 별도 승인 기록과 대조하세요. 인터넷에 연결한 뒤 그 폴더에서 실행합니다. GitHub 로그인이 필요 없습니다. “Verified Duet-offline.zip”이 나오지 않으면 중단하세요.</span></p>
+      <div class="copy-row" hidden>
+        <button class="copy" type="button"><span lang="en">Copy command</span><span lang="ko">명령 복사</span></button>
+        <span class="feedback" aria-live="polite"></span>
+      </div>
+        <pre><code>gh attestation verify Duet-offline.zip \
+  --bundle duet-build.sigstore.json \
+  --repo fjvbn2003/duet-lab \
+  --signer-workflow fjvbn2003/duet-lab/.github/workflows/ci.yml \
+  --source-ref refs/heads/main \
+  --source-digest @@commit@@ \
+  --deny-self-hosted-runners &amp;&amp;
+echo "Verified Duet-offline.zip"</code></pre>
+        <p><span lang="en">This checks the repository name at signing time. For a current ownership check or an offline site, see the <a href="@@repo@@/blob/main/docs/release.md">verification guide</a>.</span><span lang="ko">서명 시점의 저장소 이름을 검사합니다. 현재 소유자 확인이나 폐쇄망 검증은 <a href="@@repo@@/blob/main/docs/release.ko.md">검증 안내</a>를 참고하세요.</span></p>
+        <a href="@@repo@@/commit/@@commit@@">GitHub · @@short@@ ↗</a>
+      </details>
+    </div>
+  </section>
+  <section class="stage" aria-labelledby="restore">
+    <div class="number" aria-hidden="true">02</div>
+    <div class="step">
+      <h2 id="restore"><span lang="en">Restore two orders</span><span lang="ko">주문 두 건 복원하기</span></h2>
+      <p><span lang="en">Extract the verified ZIP into a new folder. Open <code>Duet/START.en.html</code> to explore recorded drills.</span><span lang="ko">검증한 ZIP을 새 폴더에 푸세요. <code>Duet/START.html</code>을 열면 기록된 실습을 볼 수 있습니다.</span></p>
+      <p><span lang="en">For a real restore, use a terminal in <code>Duet</code> on Linux or macOS. You need Python 3.9+ with SQLite 3.31+.</span><span lang="ko">직접 복원하려면 Linux 또는 macOS에서 <code>Duet</code> 폴더를 터미널로 여세요. Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상이 필요합니다.</span></p>
+    </div>
+    <div class="commands">
+      <div class="copy-row" hidden>
+        <button class="copy" type="button"><span lang="en">Copy command</span><span lang="ko">명령 복사</span></button>
+        <span class="feedback" aria-live="polite"></span>
+      </div>
+      <pre lang="en"><code>python3 -B duet-lab/duet-lab doctor --evidence . &amp;&amp;
+python3 -B duet-lab/duet-lab demo</code></pre>
+      <pre lang="ko"><code>python3 -B duet-lab/duet-lab doctor --evidence . --lang ko &amp;&amp;
+python3 -B duet-lab/duet-lab demo --lang ko</code></pre>
+      <p><span lang="en">Expect 42 alone, a rejected stale snapshot, then 42 and 43. The demo removes the temporary databases and key. If a step fails, stop and check the original ZIP.</span><span lang="ko">처음에는 42만 나오고, 새 요청에 이전 백업을 제출하면 거부됩니다. 42와 43이 모두 복원되면 임시 DB와 키를 지웁니다. 실패하면 멈추고 원본 ZIP부터 확인하세요.</span></p>
+      <a href="guide.html#First-restore" data-local data-guide><span lang="en">Read the five expected lines</span><span lang="ko">예상 결과 다섯 줄 보기</span> →</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><span lang="en">Two service nodes. An operator must confirm isolation and reconcile requests before changing the writer. No automatic promotion.</span><span lang="ko">서비스 노드는 두 대입니다. 자동 승격은 없습니다. 운영자가 기존 쓰기 서버의 격리를 확인하고 요청을 대조한 뒤 전환을 결정합니다.</span></p>
+  <a href="recovery.html" data-local><span lang="en">Try the browser demo</span><span lang="ko">브라우저에서 실습하기</span> →</a>
+</footer>
+<script>@@script@@</script>
+</body>
+</html>

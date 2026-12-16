@@ -4,20 +4,22 @@
 
 **Set aside ten minutes for the exercise**, plus setup and download time. Stop if asked for a real database path or credentials.
 
-**An intact backup can omit the last order.** The [browser exercise](https://fjvbn2003.github.io/duet-lab/recovery.html) compares two recorded restores. The commands here create a real temporary SQLite database on your computer.
+**An intact backup can omit the last order.** The [browser exercise](https://fjvbn2003.github.io/duet-lab/recovery.html) compares two recorded restores. You can restore both orders on a laptop. The commands use a temporary SQLite database and require no server.
 
 ### Set up
 
 Use Linux or macOS with Python 3.9+ linked to SQLite 3.31+. Start in a fresh directory. You need no production access, administrator rights, Docker or pip.
 
-Get [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.1/Duet-offline.zip) from [v0.1.0-rc.1](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1). [Check provenance and SHA-256](https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/release.md) before extracting into an empty directory. Keep the reviewed commit and digests independently. GitHub's generated source archive omits the other tools.
+[Get the offline kit](https://fjvbn2003.github.io/duet-lab/download.html?lang=en). Choose [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip) from the [v0.1.0-rc.2 prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2). Compare its size and SHA-256 locally in your browser. [Verify the build source](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md) separately before extracting into an empty directory. GitHub’s automatic source archives omit the other twelve clients.
 
-Open `Duet/START.en.html` for six browser exercises. To perform a real restore, run both commands from `Duet`.
+Open `Duet/START.en.html` for the recordings. For a real restore, open a terminal **in the extracted `Duet` folder**. If you have RC1, follow its [own instructions](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.md).
 
 ```sh
-python3 -B duet-lab/duet-lab doctor
+python3 -B duet-lab/duet-lab doctor --evidence . &&
 python3 -B duet-lab/duet-lab demo
 ```
+
+Look for `Matched archived two-guest trial` and `Local checks passed`. This compares the selected client to a past trial. If a check fails, stop. Verify the ZIP again and start with a fresh folder.
 
 ### From a Git checkout
 

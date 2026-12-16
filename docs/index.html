@@ -205,6 +205,7 @@ footer {margin:0 3% 40px}
  </section>
  <details><summary id="expand"></summary><p id="about"></p><a id="code"></a><pre id="json" tabindex="0"></pre></details>
  <div class="links">
+  <a id="kit"></a>
   <a id="try" href="https://github.com/fjvbn2003/duet-lab"></a>
   <a id="restore-link"></a>
   <a id="manual"></a>
@@ -357,6 +358,10 @@ function draw() {
   set("json", JSON.stringify(run, null, 2));
   const base = "https://github.com/fjvbn2003/";
   const localized = ko ? "/blob/main/README.ko.md" : "";
+  set("kit", inKit ? t("Restore with SQLite", "SQLite 복원 실습") : t("Get the offline kit ↗", "오프라인 실습 묶음 받기 ↗"));
+  byId("kit").href = pages + (inKit
+    ? "guide.html?lang=" + p.lang + "#First-restore" + (ko ? "-KO" : "")
+    : "download.html?lang=" + p.lang);
   set("try", t("Run this drill", "직접 실험하기") + " ↗");
   byId("try").href = base + "duet-lab" + localized + (ko ? "#직접-장애-실험하기" : "#run-your-own-drill");
   set("restore-link", t("Compare two restores", "백업 두 개 비교") + " ↗");

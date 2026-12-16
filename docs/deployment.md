@@ -6,14 +6,13 @@
 
 ## First download
 
-1. Choose `Duet-offline.zip` on the [releases page](https://github.com/fjvbn2003/duet-lab/releases). The automatically generated source archives omit the twelve other repositories and `duet-tools.tar`. [Verify provenance and checksums](release.md) before extracting into a fresh directory.
+1. Choose `Duet-offline.zip` on the [download page](https://fjvbn2003.github.io/duet-lab/download.html?lang=en). The automatically generated source archives omit the twelve other repositories and `duet-tools.tar`. [Verify provenance and checksums](release.md) before extracting into a fresh directory.
 2. Open `Duet/START.en.html` in a browser to explore six offline pages. They make no service connections.
 3. From `Duet` on Linux or macOS, run the following with Python 3.9+ and its SQLite 3.31+ module. No administrator access, pip, containers or internet connection required.
 
 ```sh
-cd duet-lab
-python3 -B duet-lab doctor
-python3 -B duet-lab demo
+python3 -B duet-lab/duet-lab doctor --evidence . &&
+python3 -B duet-lab/duet-lab demo
 ```
 
 The exercise writes order 42 to a temporary database and runs the actual `sqliteduet` client. It adds order 43 after the first snapshot. The first restore returns only 42. A new request rejects that snapshot. A second backup and restore returns both orders. A normal exit removes the temporary key and databases. The exercise runs on one host. It does not test transport across machines.
@@ -22,7 +21,7 @@ From a Git checkout of Duet Lab alone, use `python3 -B duet-lab demo --fetch` to
 
 ## Check the record behind one tool
 
-For kits that list `--evidence` under `doctor --help`, stay in `Duet/duet-lab`. The argument `..` selects the extracted `Duet` folder. The command reads local files and never executes the client. RC1 predates this option. Use its [versioned guide](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.md) and keep the matching checkout.
+For kits that list `--evidence` under `doctor --help`, run `cd duet-lab` from the `Duet` folder above. Use `Duet/duet-lab` for the remaining steps. The argument `..` selects the extracted `Duet` folder. The command reads local files and never executes the client. RC1 predates this option. Use its [versioned guide](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.md) and keep the matching checkout.
 
 ```sh
 python3 -B duet-lab doctor --tool sqliteduet --evidence ..
@@ -49,6 +48,21 @@ Check individual tools with e.g. `python3 -B duet-lab doctor --tool pgduet`. It 
 | gitduet | Git 2.39+ and access to both repositories |
 | sqliteduet | Python with SQLite and space for separate copies in writable directories |
 | couchduet, natsduet, s3duet, ociduet | Two endpoints, credentials, trusted TLS configuration and tool-specific permissions |
+
+### If a copy stops partway through
+
+Stop retries. Preserve the last verified copy, its approved digest and the failure log.
+Check free bytes and free file entries (inodes) on B **and** in the process's temporary
+directory (`TMPDIR` if set). Check quotas too. A successful retry can leave old temporary files.
+
+| Observation | What to do before another attempt |
+| --- | --- |
+| `sqliteduet check` reports `receipt_invalid` | Check the path, key and original challenge. Preserve partial files. Verify the previous snapshot with its own receipt and restore to a fresh path. Compare orders with the application log. |
+| `gitduet apply` failed | Stop other writers and review object storage. Run `gitduet audit` against the previously approved checkpoint, then compare A and B with `gitduet check`. Review a fresh plan before applying. |
+| `retained_refs` remains after a successful apply | Check which branches or tags exist only on B. Decide whether each deletion on A was intentional. Keep B's copy while investigating. |
+
+[See the disk limits, observed leftovers and recovery checks](validation.md#when-the-disk-fills-up).
+Do not delete a file based only on its name or switch traffic while requests remain unaccounted for.
 
 ## Review a change
 

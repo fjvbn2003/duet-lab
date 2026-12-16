@@ -27,6 +27,7 @@ DEMOS = (
     "guide.html",
     "manual.html",
     "pilot.html",
+    "download.html",
     "compare.html",
 )
 
@@ -188,6 +189,7 @@ class CasePages(unittest.TestCase):
         )
         self.assertEqual(len(urls), len(DEMOS) + 2 * (len(TOOLS) + 1))
         self.assertIn(SITE + "pilot.html", urls)
+        self.assertIn(SITE + "download.html", urls)
 
     def test_text_below_the_preview_does_not_need_chrome(self):
         page = Page(DOCS / "cases/gitduet.html")

@@ -15,6 +15,18 @@
 
 [승인한 구간 검사](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md) · [SeaweedFS 파일 전수 검사](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/tree.ko.md)
 
+### node_exporter가 멈추면 경보가 오나요?
+
+감시 대상 목록을 어디에 두었는지에 따라 다릅니다. `DuetSampleMissing`은 수집한 시료를 같은 서버의 목록과 비교합니다. 서버에 접근할 수 없는 상태에서 두 지표가 함께 사라지면 경보도 사라질 수 있습니다.
+
+[두 노드용 선택 예제](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/pair.example.yml)는 Prometheus에도 대상 목록을 둡니다. 수집 실패 후 대상 목록에서 노드가 빠져도 관측 공백은 이어집니다. 규칙이 처음 공백을 감지한 시점부터 `DuetObservationGap`의 2분 대기가 시작됩니다. 대상 탐색이나 알림 발송에도 시간이 걸립니다. 경보가 늦었다면 `prometheus_rule_group_iterations_missed_total`로 규칙 평가가 누락됐는지 확인하세요.
+
+1. 해당 작업과 인스턴스의 `up`을 확인하세요. 0이면 수집 실패입니다. 값 자체가 없으면 대상 탐색 설정과 최종 레이블을 확인하세요.
+2. `node_textfile_scrape_error`가 1이면 파일을 읽거나 해석하는 중에 오류가 난 것입니다. 서버에 접근할 수 있는데도 값이 없으면 파일 수집 기능이 켜져 있는지 확인하세요.
+3. 두 서버 모두 해당 도구와 노드 쌍의 `duet_expected` 값이 1인지 확인합니다. 마지막 수집 시각과 요청별 데이터도 대조해야 합니다.
+
+당직자에게 실제 알림이 도착하는지도 시험하세요. 신호가 빠져 있으면 쓰기 전환을 보류하세요. 경보가 해제돼도 마지막 주문이 복제됐는지는 별도 확인이 필요합니다.
+
 ### 폐쇄망으로 서비스 이미지 반입하기
 
 각 사이트의 허용 목록에 이미지 출처, 승인한 플랫폼별 다이제스트, 이미지 설정 ID, 순서대로 나열한 레이어 DiffID를 기록하세요. 신뢰하는 환경에서 [Podman으로 저장](https://docs.podman.io/en/latest/markdown/podman-save.1.html)하고, 반입 파일의 해시를 독립된 경로로 전달합니다. 수신자는 해시를 확인한 뒤 격리된 빈 저장소에 [불러옵니다](https://docs.podman.io/en/latest/markdown/podman-load.1.html). 형식 변환으로 매니페스트 해시가 바뀔 수 있습니다. 원래의 승인 기록을 유지하고, 설정 ID·OS·아키텍처·[레이어 순서](https://github.com/opencontainers/image-spec/blob/main/config.md#layer-diffid)를 별도로 대조하세요. 일치하지 않으면 실행을 멈춥니다.

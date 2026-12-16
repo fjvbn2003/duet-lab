@@ -4,7 +4,21 @@
 
 **Keep the original request ID after a write error.** A fresh ID after a timeout can book the same order twice. [Compare the outcomes](https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&lang=en).
 
-### Before the exercise
+### Troubleshooting an offline CLI failure
+
+If you see **`unrecognized arguments: --evidence .`**, check the command against your release.
+RC1 lacks this option. Use the [RC1 instructions](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.md)
+or unpack the [RC2 ZIP](https://fjvbn2003.github.io/duet-lab/download.html?lang=en) into a new directory.
+Keep each version together.
+
+| Symptom | First action |
+| --- | --- |
+| GitHub CLI asks for `gh auth login` | To [check just the ZIP](https://fjvbn2003.github.io/duet-lab/download.html?lang=en), also save `duet-build.sigstore.json` and use the command with `--bundle`. Internet access is needed for the trusted roots. |
+| `Source code` has no `duet-tools.tar` | Choose `Duet-offline.zip` from the [release assets](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2), verify it and extract the whole archive. |
+| Wrong ZIP size or SHA-256 mismatch | Stop. Check for an incomplete download, another version or a source archive. Renaming a file cannot change its digest. |
+| Archived two-guest trial does not match | Start the [first exercise](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) inside the extracted `Duet` directory. The dot in `--evidence .` must point to the folder with `SOURCES.txt` and `duet-tools.tar`. If that is correct, stop and check provenance and the original file hashes. |
+
+### Check local prerequisites
 
 Extract the verified ZIP and run this command in `Duet/duet-lab`. This example checks the local files and SQLite prerequisites.
 

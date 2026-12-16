@@ -1,0 +1,14 @@
+{
+  "previous": {
+    "tag": "v0.1.0-rc.1",
+    "commit": "cdf1a56dbfc2272e77f3027e79156b3836201cdf",
+    "bytes": 8155817,
+    "sha256": "de9d1a7a29aacecb562f5dab1e92b6d0aa213a2a9c8efb6157c43d66b9d04e0d"
+  },
+  "current": {
+    "tag": "v0.1.0-rc.2",
+    "commit": "a9ebd019edb9437c608f5c020348ce8ecbb5b483",
+    "bytes": 10850020,
+    "sha256": "f5b8e68e8b069fb6ad26aea69864a7309596a5ae66c68e449dbf6436ba6be5a1"
+  }
+}

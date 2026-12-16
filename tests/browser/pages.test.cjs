@@ -1,6 +1,7 @@
 // Exercise the generated files exactly as a reader would open them offline.
 const assert = require("node:assert/strict");
-const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } = require("node:fs");
+const { createHash } = require("node:crypto");
+const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { createServer } = require("node:http");
 const { resolve } = require("node:path");
@@ -181,6 +182,7 @@ test("offline kit connects the demos and preserves standalone report links", asy
     await page.getAttribute("#handbook", "href"),
     "https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko",
   );
+  assert.equal(await page.getAttribute("#kit", "href"), "https://fjvbn2003.github.io/duet-lab/download.html?lang=ko");
   const saved = resolve(site, "Duet-Wiki.html");
   copyFileSync(resolve(folder, "guide.html"), saved);
   await page.goto(pathToFileURL(saved).href + "#valkeyduet-KO");
@@ -198,13 +200,17 @@ test("offline kit connects the demos and preserves standalone report links", asy
     ["#manual", "manual"],
     ["#compare", "compare"],
     ["#handbook", "guide"],
+    ["#kit", "guide"],
     ["#case-link", "cases/ko/valkeyduet"],
   ]) {
     assert.equal((await target(selector)).pathname, new URL(file + ".html", home).pathname);
     assert.equal((await target(selector)).protocol, "file:");
   }
+  assert.equal((await target("#kit")).hash, "#First-restore-KO");
   await page.locator("#restore-link").press("Enter");
   await page.waitForURL("**/recovery.html?*");
+  assert.equal((await target("#kit")).hash, "#First-restore-KO");
+  assert.equal((await target("#kit")).protocol, "file:");
   for (const selector of ["#partition", "#network", "#catalog", "#manual", "#compare"]) {
     assert.equal((await target(selector)).protocol, "file:");
   }
@@ -339,9 +345,27 @@ for (const [lang, width] of layouts) {
       ["First-restore", "복원했는데 주문이 없어요", "missing order after restore"],
       ["Recovery-decisions", "A가 안 보이는데 B를 열어도 되나요?", "A is unreachable. Can I promote B?"],
       ["Verify-data", "중복 요청", "duplicate requests"],
+      ["Pilot", "팀과 10분 동안 테스트해 보기", "ten minute team exercise"],
+      ["Troubleshooting", "오프라인 실습 오류 해결", "troubleshooting CLI failure"],
+      ["Troubleshooting", "unrecognized arguments: --evidence .", "unrecognized arguments: --evidence ."],
+      ["Client-rollout", "다른 버전으로 설치한 뒤 원래대로 돌아가기", "back to previous client version"],
+      ["Contributing", "위키 번역 고치려면", "correct a Wiki translation"],
+      ["Pilot", "팀원에게 복구 훈련을 맡기면", "first recovery drill with teammates"],
+      ["s3duet", "S3에 올린 파일 확인", "verify S3 object contents"],
       ["Pilot", "RPO RTO", "RTO RPO"],
       ["Pilot", "RTO/RPO", "RPO / RTO"],
       ["Contributing", "브랜치 전략", "branch strategy"],
+      ["Operations", "node_exporter가 멈추면 경보가 오나요", "missing node_exporter alert"],
+      ["Operations", "DuetObservationGap", "DuetObservationGap"],
+      ["Operations", "node_textfile_scrape_error", "node_textfile_scrape_error"],
+      ["Verify-data", "결제 내역과 영수증 비교", "payment receipts"],
+      ["clickduet", "ClickHouse 쿼리 시간 초과", "ClickHouse query timeout"],
+      ["Contributing", "한글 오타 수정", "fix a typo"],
+      ["sqliteduet", "Litestream이 필요한 경우", "compare Litestream with a snapshot"],
+      ["s3duet", "rclone의 복사 동작 비교", "rclone copy if an object already exists"],
+      ["ociduet", "Skopeo로 이미지 복사", "Skopeo copy image digest"],
+      ["SQLite-transfer", "두 계정으로 SQLite 파일 복원", "transfer a SQLite snapshot over SSH"],
+      ["valkeyduet", "Valkey 단절 중 저장한 키는 어떻게 되나요", "Valkey after a partition"],
       ["Client-rollout", "업데이트 후 롤백", "rollback an update"],
       ["clickduet", "ClickHouse 319", "319  ClickHouse"],
       ["pgduet", "복제 지연 Postgres", "Postgres replication lag"],
@@ -412,6 +436,9 @@ for (const [lang, width] of layouts) {
       "ClickHouse 9876543210",
       "unknownsignal duplicatexyz",
       "DuetReplicationDegraded_Unk",
+      "node_textfile_scrape",
+      "node_exporter_bad",
+      "DuetObservationGap_Unk",
       "tree_diff missing",
       "this/unknown Git",
     ]) {
@@ -515,6 +542,14 @@ for (const [lang, width] of layouts) {
     assert.ok(guide.pathname.endsWith("/guide.html"));
     assert.equal(guide.searchParams.get("lang"), lang);
     const restore = await open(t, "recovery.html", lang, width);
+    for (const page of [replay, restore]) {
+      const kit = new URL(await page.getAttribute("#kit", "href"));
+      const inside = new URL(page.url()).pathname.includes("/duet-lab/docs/");
+      assert.equal(kit.protocol, inside ? "file:" : "https:");
+      assert.ok(kit.pathname.endsWith(inside ? "/guide.html" : "/download.html"));
+      assert.equal(kit.searchParams.get("lang"), lang);
+      assert.equal(kit.hash, inside ? "#First-restore" + (lang === "ko" ? "-KO" : "") : "");
+    }
     const reports = example("restores.json").drills;
     for (const [i, engine] of engines.entries()) {
       await replay.locator("#engines button").nth(i).click();
@@ -883,6 +918,28 @@ for (const [lang, width] of layouts) {
   });
 }
 
+for (const [file, width, height, next, previous] of [
+  ["guide.html", 1100, 360, ".caution a", ".start a:last-child"],
+  ["pilot.html", 320, 256, "#case", "#tool"],
+]) {
+  test("Shift+Tab reveals the control below the sticky navigation in " + file, async (t) => {
+    for (const lang of ["ko", "en"]) {
+      const page = await open(t, file, lang, width);
+      await page.setViewportSize({ width, height });
+      const control = page.locator(previous + ":visible");
+      await page.locator(next + ":visible").focus();
+      // Scroll the preceding control just under the sticky bar, as on a short screen.
+      await control.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 6));
+      await page.keyboard.press("Shift+Tab");
+      const visible = await control.evaluate((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return document.activeElement === el && el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      });
+      assert.ok(visible, lang + " " + previous);
+    }
+  });
+}
+
 test("a delayed layout change does not dismiss a newly opened guide", async (t) => {
   const page = await open(t, "guide.html", "ko", 881);
   const checkLayout = async (width, narrow) => {
@@ -900,4 +957,135 @@ test("a delayed layout change does not dismiss a newly opened guide", async (t) 
     await checkLayout(880, true);
     await checkLayout(881, false);
   }
+});
+
+for (const [lang, width] of layouts) {
+  test("Verify the offline ZIP locally with no network or filename disclosure · " + lang, async (t) => {
+    const page = await open(t, "download.html", lang, width);
+    const control = page.locator("#file");
+    const result = page.getByRole("status");
+    assert.equal(await page.locator("#get").getAttribute("href"),
+      "https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip");
+    assert.equal(await result.getAttribute("data-state"), "idle");
+    const name = "private-project-name.zip";
+    await control.setInputFiles({ name, mimeType: "application/zip", buffer: Buffer.from("test") });
+    await page.waitForSelector('[data-state="size"]');
+    assert.equal(await control.inputValue(), "");
+    assert.ok(!(await page.locator("body").innerText()).includes(name));
+    await audit(page);
+
+    // Same length is insufficient. Run the browser's real digest on a synthetic ZIP-sized file.
+    await page.evaluate(() => {
+      const file = new File([new Uint8Array(10850020)], "Duet-offline.zip");
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      const input = document.querySelector("#file");
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change"));
+    });
+    await page.waitForSelector('[data-state="mismatch"]');
+    await audit(page);
+    await page.locator("#reset").click();
+    assert.equal(await result.getAttribute("data-state"), "idle");
+
+    // Simulate a slow reader. A stale completion must never clear a newer error.
+    await page.evaluate(() => {
+      const file = new File([new Uint8Array(10850020)], "renamed.zip");
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      const input = document.querySelector("#file");
+      Object.defineProperty(File.prototype, "arrayBuffer", {
+        configurable: true, value: () => new Promise((resolve) => {
+          window.releaseRead = () => resolve(new ArrayBuffer(10850020));
+        }),
+      });
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change"));
+    });
+    await page.waitForSelector('[data-state="checking"]');
+    await control.setInputFiles({ name, mimeType: "application/zip", buffer: Buffer.from("other") });
+    await page.waitForSelector('[data-state="size"]');
+    await page.evaluate(async () => {
+      window.releaseRead();
+      delete File.prototype.arrayBuffer;
+      await crypto.subtle.digest("SHA-256", new ArrayBuffer(10850020));
+    });
+    assert.equal(await result.getAttribute("data-state"), "size");
+    await page.locator("#language").click();
+    assert.equal(await page.getAttribute("html", "lang"), lang === "ko" ? "en" : "ko");
+    assert.equal(await result.getAttribute("data-state"), "size");
+    await audit(page);
+  });
+}
+
+test("Copy only the visible recipe, and select the text if clipboard access is denied", async (t) => {
+  const page = await open(t, "download.html", "ko", 375);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text) => { window.copiedRecipe = text; } },
+    });
+  });
+  const action = page.locator(".commands .copy");
+  assert.equal(await action.count(), 1);
+  await action.press("Enter");
+  const text = await page.evaluate(() => window.copiedRecipe);
+  assert.equal(text, "python3 -B duet-lab/duet-lab doctor --evidence . --lang ko &&\npython3 -B duet-lab/duet-lab demo --lang ko");
+  await page.locator("#language").click();
+  await action.click();
+  assert.equal(await page.evaluate(() => window.copiedRecipe), text.replaceAll(" --lang ko", ""));
+  await page.locator("summary").click();
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error("denied"); }; });
+  await page.locator("details .copy").click();
+  assert.equal(await page.evaluate(() => window.getSelection().toString()), await page.locator("details code").textContent());
+  assert.match(await page.locator("details .feedback").textContent(), /selected/i);
+  await audit(page);
+});
+
+test("Keep the download and verification instructions usable without JavaScript", async (t) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, offline: true, viewport: { width: 320, height: 740 } });
+  t.after(() => page.close());
+  await page.goto(pathToFileURL(resolve(root, "docs/download.html")).href);
+  assert.equal(await page.locator("#get").isVisible(), true);
+  assert.equal(await page.locator("#language").isVisible(), false);
+  assert.equal(await page.locator("#file").isVisible(), false);
+  assert.equal(await page.locator("#result").isVisible(), false);
+  assert.equal(await page.locator("noscript a[lang=ko]").isVisible(), true);
+  assert.match(await page.locator("noscript a[lang=ko]").getAttribute("href"), /release\.ko\.md$/);
+  await page.locator("summary").click();
+  assert.match(await page.locator("details pre").innerText(), /^gh attestation verify/);
+  assert.match(await page.locator("details pre").innerText(), /--bundle duet-build\.sigstore\.json/);
+  const proof = page.locator("#proof");
+  assert.equal(await proof.isVisible(), true);
+  assert.equal(await proof.getAttribute("href"), (await page.locator("#get").getAttribute("href")).replace("Duet-offline.zip", "duet-build.sigstore.json"));
+  await checkWidth(page);
+});
+
+test("Distinguish equal-length releases by content, even when renamed", async (t) => {
+  // Use tiny reviewed inputs to exercise the actual Web Crypto path without a release download.
+  const dir = mkdtempSync(resolve(tmpdir(), "duet-release-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = resolve(dir, "download.html");
+  let html = readFileSync(resolve(root, "docs/download.html"), "utf8");
+  const records = JSON.parse(readFileSync(resolve(root, "handbook/download.json"), "utf8"));
+  const data = { current: Buffer.from("one"), previous: Buffer.from("two") };
+  for (const [key, sample] of Object.entries(data)) {
+    const prefix = key === "current" ? "" : "prev-";
+    const attr = 'data-' + prefix + 'size="';
+    html = html.replace(attr + records[key].bytes + '"', attr + sample.length + '"')
+      .replace(records[key].sha256, createHash("sha256").update(sample).digest("hex"));
+  }
+  writeFileSync(file, html);
+  const page = await open(t, file, "en", 360);
+  for (const [state, buffer] of [["matched", data.current], ["previous", data.previous], ["mismatch", Buffer.from("ten")]]) {
+    await page.locator("#file").setInputFiles({ name: "renamed.zip", mimeType: "application/zip", buffer });
+    await page.waitForSelector('#result[data-state="' + state + '"]');
+    assert.equal(await page.isVisible("#old-release"), state === "previous");
+    await audit(page);
+  }
+  await page.evaluate(() => {
+    File.prototype.arrayBuffer = async () => { throw new Error("unreadable"); };
+  });
+  await page.locator("#file").setInputFiles({ name: "error.zip", mimeType: "application/zip", buffer: data.current });
+  await page.waitForSelector('#result[data-state="failed"]');
+  assert.equal(await page.isVisible("#old-release"), false);
 });

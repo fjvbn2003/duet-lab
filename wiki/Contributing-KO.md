@@ -2,6 +2,15 @@
 
 ## 첫 기여와 브랜치 전략
 
+### 위키 번역으로 시작하기
+
+첫 복원 안내의 [한국어](https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore-KO.md)와 [영어](https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore.md)를 열어 보세요. 처음 읽는 사람이 두 번역에서 같은 결과를 얻는지 확인합니다. 한글 설명에서 오타를 발견하면 포크에서 원본을 고치고 수정 제안을 `main`으로 보내세요. Wiki 편집 권한은 필요 없습니다.
+
+1. **실행 위치**는 `Duet` 폴더입니다. 운영 데이터나 계정이 필요한 단계가 생기면 멈추세요.
+2. **명령**은 [첫 실습](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)의 셸 블록만 복사하세요. 예상 출력 다섯 줄과 명령 프롬프트는 섞지 마세요.
+3. **예상 결과와 중단 조건**을 함께 확인하세요. 첫 복원에 주문 43이 없고 오래된 사본을 거부해야 합니다. 새 사본에도 43이 없으면 실습을 완료한 것으로 표시하지 마세요.
+4. [안내서 다시 만들기](https://github.com/fjvbn2003/duet-lab/blob/main/handbook/README.ko.md)를 따라 출력 파일까지 검토하고, PR에는 막힌 단계와 고친 뒤의 결과를 합성 데이터로 적습니다.
+
 ### 로컬에서 재현할 수 있는 작은 사례로 시작하세요
 
 키보드만으로 [실습 화면](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko)을 끝까지 진행하거나, 시간 초과 후 뒤늦게 성공한 요청을 합성 데이터로 만드세요. [관련 이슈](https://github.com/fjvbn2003/duet-lab/issues)를 먼저 확인합니다. 코드 문제는 해당 도구 저장소에서, 여러 도구의 비교와 실습은 Duet Lab에서 다룹니다.

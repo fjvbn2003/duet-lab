@@ -220,7 +220,7 @@ footer {margin:6px 0 26px}
    </div>
    <pre id="json" tabindex="0"></pre>
  </details>
- <div class="links"><a id="ledger"></a><a id="manual"></a><a id="compare"></a><a id="network"></a><a id="tool"></a></div>
+ <div class="links"><a id="kit"></a><a id="ledger"></a><a id="manual"></a><a id="compare"></a><a id="network"></a><a id="tool"></a></div>
  <footer id="limits"></footer>
  <noscript>Enable JavaScript to explore this local recording. 이 기록을 보려면 자바스크립트를 켜세요.</noscript>
 </main>
@@ -342,6 +342,8 @@ function draw() {
  link("source",repo+" · "+current.source.slice(0,8)+" ↗",base+repo+"/tree/"+current.source);
  set("download",t("Download all results (JSON)","전체 결과 내려받기 (JSON)"));
  set("json",JSON.stringify(current,null,2));
+ link("kit",inKit?t("Restore with SQLite","SQLite 복원 실습"):t("Get the offline kit ↗","오프라인 실습 묶음 받기 ↗"),
+   pages+(inKit?"guide.html?lang="+lang+"#First-restore"+(ko?"-KO":""):"download.html?lang="+lang));
  link("ledger",t("Compare your own receipts ↗","직접 대조하기 ↗"),path+"reconciliation"+doc);
  link("manual",t("Practice the handover ↗","쓰기 전환 연습 ↗"),pages+"manual.html"+q);
  link("compare",t("Compare alternatives ↗","기존 방식과 비교 ↗"),pages+"compare.html?tool="+repo+"&lang="+lang);

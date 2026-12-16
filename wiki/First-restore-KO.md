@@ -4,20 +4,22 @@
 
 **실습 시간은 10분 정도로 잡으세요.** 환경 준비와 다운로드 시간은 별도입니다. 도중에 실제 DB 경로나 암호를 요구하면 중단하세요.
 
-**백업 파일이 멀쩡해도 마지막 주문이 빠질 수 있습니다.** [브라우저 실습](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko)에서는 같은 데이터를 두 시점에 복원한 기록을 비교합니다. 아래 실습은 컴퓨터에 임시 SQLite DB를 직접 만듭니다.
+**백업 파일이 멀쩡해도 마지막 주문이 빠질 수 있습니다.** [브라우저 실습](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko)에서는 같은 데이터를 두 시점에 복원한 기록을 비교합니다. 아래 실습에서는 서버를 만들지 않고 노트북에 임시 SQLite DB를 만들어 주문을 복원합니다.
 
 ### 준비하기
 
 Linux 또는 macOS에서 Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상을 사용합니다. 빈 작업 폴더에서 시작하세요. 운영 DB, 관리자 권한, Docker, pip는 필요 없습니다.
 
-[v0.1.0-rc.1 파일](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1)에서 [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.1/Duet-offline.zip)을 받으세요. [출처와 SHA-256 검증](https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/release.ko.md)을 마치고 빈 디렉터리에 압축을 풉니다. 검토한 커밋과 해시는 독립적으로 보관하세요. GitHub가 자동으로 묶은 소스 파일에는 다른 도구가 들어 있지 않습니다.
+[오프라인 실습 묶음 받기](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)에서 [평가판 v0.1.0-rc.2](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)의 [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip)을 선택하세요. 브라우저에서 파일을 전송하지 않고 크기와 해시를 대조할 수 있습니다. [빌드 출처](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md)를 따로 확인한 뒤 새 폴더에 압축을 푸세요. GitHub가 자동으로 만든 소스 압축 파일에는 도구 12개가 없습니다.
 
-브라우저에서 `Duet/START.html`을 열면 실습 화면 여섯 개를 볼 수 있습니다. 실제 복원을 실행하려면 `Duet` 디렉터리에서 다음 두 명령을 차례로 실행하세요.
+기록된 실습은 `Duet/START.html`에서 볼 수 있습니다. 직접 복원하려면 터미널에서 **압축을 푼 `Duet` 폴더**로 이동하세요. RC1을 쓰고 있다면 [해당 버전 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.ko.md)를 따르세요.
 
 ```sh
-python3 -B duet-lab/duet-lab doctor --lang ko
+python3 -B duet-lab/duet-lab doctor --evidence . --lang ko &&
 python3 -B duet-lab/duet-lab demo --lang ko
 ```
+
+`두 노드 시험 기록 일치`와 `로컬 검사 통과`를 확인하세요. 이 검사는 선택한 도구와 과거 시험 자료를 대조합니다. 실패하면 중단하세요. ZIP을 다시 검증한 뒤 새 폴더에서 시작하세요.
 
 ### Git으로 시작할 때
 

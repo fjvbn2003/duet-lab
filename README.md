@@ -17,17 +17,20 @@ and the elapsed time. No account or install is needed to [open the demo](https:/
 
 ## Restore your first two orders
 
-**For evaluation.** Allow ten minutes after setup. The [Wiki](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) follows `main`. For the exact files shipped in the prerelease use [its verification guide](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/release.md).
+**[Get the offline kit](https://fjvbn2003.github.io/duet-lab/download.html?lang=en)** · [v0.1.0-rc.2 prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [Verify the files](docs/release.md) · [Step by step](https://github.com/fjvbn2003/duet-lab/wiki/First-restore)
 
-Verify and unpack `Duet-offline.zip` from the
-[v0.1.0-rc.1 prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1). Open `Duet/START.en.html`
-in a browser. On Linux or macOS with Python 3.9+ and SQLite 3.31+, try a real
-restore in `Duet/duet-lab` without starting a server.
+Allow ten minutes after setup. Verify `Duet-offline.zip`, extract it into an empty folder
+and open `Duet/START.en.html` for the recordings. For a real restore, use Linux or
+macOS with Python 3.9+ and SQLite 3.31+. Open a terminal **in the extracted `Duet` folder**.
 
 ```sh
-python3 -B duet-lab doctor
-python3 -B duet-lab demo
+python3 -B duet-lab/duet-lab doctor --evidence . &&
+python3 -B duet-lab/duet-lab demo
 ```
+
+The exercise creates a temporary database only after the client matches its trial
+record and the local checks pass. If either check fails, stop and verify the download.
+RC1 predates `--evidence`.
 
 The first snapshot passes its checks but misses order 43. A new one restores both orders.
 From a Git checkout alone, start with `python3 -B duet-lab demo --fetch`.

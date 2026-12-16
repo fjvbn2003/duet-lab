@@ -4,7 +4,21 @@
 
 **쓰기를 요청한 뒤 오류가 나면 요청 ID를 보존하세요.** 시간 초과만 보고 같은 주문을 새 번호로 만들면 중복 처리될 수 있습니다. [두 요청의 결과를 비교](https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&lang=ko)하세요.
 
-### 실습을 실행하기 전
+### 오프라인 실습의 CLI 오류 해결하기
+
+**`unrecognized arguments: --evidence .`** 가 표시되면 명령과 배포본의 버전을 대조하세요.
+RC1에는 이 옵션이 없습니다. [RC1 지침](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.ko.md)을 쓰거나
+[RC2 ZIP](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)을 새 폴더에 풀어 시작합니다.
+두 버전의 파일을 섞지 마세요.
+
+| 증상 | 먼저 할 일 |
+| --- | --- |
+| GitHub CLI가 `gh auth login`을 요청함 | [ZIP 한 개 검증](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)에는 `duet-build.sigstore.json`도 받아 `--bundle`이 있는 명령을 쓰세요. 신뢰 루트를 받으려면 인터넷 연결이 필요합니다. |
+| `Source code`를 받았는데 `duet-tools.tar`가 없음 | [배포 파일](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) 중 `Duet-offline.zip`을 검증하고 통째로 푸세요. |
+| ZIP 크기가 다르거나 SHA-256 불일치 | 실행을 중단하고 다운로드가 완료됐는지, 다른 버전이나 소스 압축 파일을 선택했는지 확인하세요. 이름을 바꿔도 해시는 달라지지 않습니다. |
+| 두 노드 시험 기록이 일치하지 않음 | [첫 실습](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)은 압축을 푼 `Duet` 폴더에서 시작합니다. `--evidence .`의 점이 가리키는 폴더에 `SOURCES.txt`와 `duet-tools.tar`가 있어야 합니다. 폴더가 맞다면 실행을 중단하고 출처와 파일 해시를 다시 확인하세요. |
+
+### 로컬 의존성 확인하기
 
 검증한 ZIP을 풀고 `Duet/duet-lab`에서 실행합니다. 이 예시는 로컬 파일과 SQLite 환경만 확인합니다.
 

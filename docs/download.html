@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-0dY20z8RI6rXDgyy+b927Um0XLNj4F8erfAYRtefDpQ=';style-src 'sha256-CZQtcVIulOx56RRVTBOseuuLyU8Y3HhtuL0XtUVsLFg=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'none';frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get the offline kit · Duet Lab</title>
+<meta name="description" content="Download Duet Lab, compare the ZIP locally and restore two orders using a temporary SQLite database.">
+<link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/download.html">
+<style>:root {
+  --ink: #102644;
+  --blue: #154fc5;
+  --dim: #425870;
+  --rule: #cddaea;
+  --good: #006153;
+  --bad: #913602;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color-scheme: light;
+  font: 16px/1.55 "Avenir Next", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, p, h1, h2, pre { margin: 0; }
+body { overflow-wrap: anywhere; }
+html:lang(ko) { word-break: keep-all; }
+html[lang=en] [lang=ko]:not([data-choice]), html[lang=ko] [lang=en]:not([data-choice]), [hidden] { display: none !important; }
+body > nav, main, body > footer { width: min(1064px, 91%); margin-inline: auto; }
+a, button, summary, .choose {
+  color: var(--blue);
+  text-underline-offset: .2em;
+  font-weight: 650;
+  cursor: pointer;
+}
+button { font: inherit; color: var(--blue); font-weight: 650; background: none; border: none; padding: 0; }
+a:hover, button:hover, summary:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+:focus-visible, .choose:focus-within { outline: 3px solid #985200; outline-offset: 4px; }
+nav, nav .brand, .actions, .controls, #get, .choose, .record, footer { display: flex; align-items: center; }
+nav { min-height: 74px; gap: 1.5rem; border-bottom: 1px solid var(--rule); }
+nav a, nav button { color: var(--ink); text-decoration: none; font-size: .94rem; }
+nav .brand { margin-right: auto; gap: .62rem; font-size: 1.21rem; font-weight: 760; letter-spacing: -.035em; }
+.brand svg { width: 2rem; }
+nav button { padding-left: 1.45rem; border-left: 1px solid var(--rule); }
+header { display: grid; grid-template-columns: 1.52fr 1fr; align-items: center; gap: 5%; padding-block: 3.4rem; }
+.edition, .record, .hash-title, .number { font: 640 .84rem/1.5 var(--mono); letter-spacing: .02em; }
+.edition, .number { color: var(--blue); }
+.edition span:first-child { color: #7187a4; margin-inline: .35rem; }
+h1 { margin: .6rem 0 .9rem; font-size: clamp(2.35rem, 4.7vw, 3.55rem); line-height: 1.12; letter-spacing: -.047em; }
+html:lang(ko) h1 { font-size: clamp(2.05rem, 4vw, 3rem); line-height: 1.23; }
+.lead { max-width: 53ch; font-size: 1.11rem; color: var(--dim); }
+.actions { flex-wrap: wrap; gap: .95rem 1.25rem; margin-block: 1.6rem .8rem; }
+#get, .choose { justify-content: center; gap: .65rem; padding: .74rem 1.12rem; border-radius: .52rem; border: 1px solid var(--blue); }
+#get { background: var(--blue); color: white; text-decoration: none; font-size: 1.05rem; }
+#get:hover { background: #0c3892; }
+#get small { font: 500 .82rem/1.2 var(--mono); border-left: 1px solid #9abcff; padding-left: .65rem; }
+.icon { flex: none; width: 1.32rem; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linejoin: round; stroke-linecap: round; }
+.minor, .hash-title { color: var(--dim); }
+.minor { font-size: .91rem; }
+.proof {
+  padding: 1.9rem 1.25rem 2.25rem;
+  border-radius: .85rem;
+  background: radial-gradient(#c6d8ef .83px, transparent 1px) 0 0 / 12px 12px, #eef5ff;
+}
+.paper {
+  max-width: 18.8rem; margin: auto; padding: 1.12rem 1.28rem; position: relative;
+  background: #fff; border: 1px solid #bacce6; border-radius: .45rem;
+  box-shadow: 0 5px 0 -1px white, 0 5px 0 #bfd0e6, 0 10px 0 -1px white, 0 10px 0 #bfd0e6, 0 14px 20px #14346414;
+}
+.record { justify-content: space-between; color: var(--blue); border-bottom: 1px dashed #b5c8df; padding-bottom: .85rem; }
+.record span:last-child { color: var(--dim); }
+.orders { display: grid; align-items: center; text-align: center; grid-template-columns: 1fr repeat(2, 1.35fr); padding: .58rem 0; color: var(--dim); font-size: .87rem; }
+.line { border-top: 1px solid #e1e7ed; padding-block: .42rem; }
+.line strong { font: 650 .88rem/1.45 var(--mono); text-align: left; }
+.line b { justify-self: center; background: #dff7ef; color: var(--good); width: 1.7rem; height: 1.7rem; border-radius: 50%; font-size: 1.08rem; }
+.line .missing { background: #ffebdb; color: var(--bad); }
+.legend { margin-top: .44rem; padding-top: .8rem; border-top: 1px dashed #b5c8df; line-height: 1.42; font-size: .91rem; }
+.stage { display: grid; grid-template-columns: 2.8rem 1fr 1.23fr; gap: 3%; padding: 2.4rem 0; border-top: 1px solid var(--rule); }
+.number { font-size: 1rem; padding-top: .31rem; }
+.number::before { display: block; margin-top: -2.81rem; margin-bottom: 2.55rem; height: .26rem; content: ""; background: var(--blue); }
+.stage > * { min-width: 0; }
+h2 { font-size: 1.56rem; letter-spacing: -.025em; line-height: 1.26; margin-bottom: .8rem; }
+.step p + p { margin-top: .9rem; }
+.controls { gap: 1.25rem; flex-wrap: wrap; margin: 1.1rem 0 .75rem; }
+.choose { position: relative; padding: .62rem 1rem; }
+.choose:hover { background: #ebf3ff; }
+.copy-row { display: flex; flex-direction: row-reverse; align-items: center; gap: 1rem; font-size: .89rem; }
+.copy { flex: none; padding: .3rem 0; text-decoration: underline; text-underline-offset: .18em; }
+.feedback { color: var(--dim); }
+#file::file-selector-button { width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; border: none; font-size: 0; }
+#file { position: absolute; width: 100%; height: 100%; inset: 0; font-size: 0; min-width: 0; padding: 0; cursor: pointer; opacity: 0; }
+.review, .commands { align-self: start; }
+noscript p { margin-top: 1rem; }
+#result:empty { display: none; }
+#result { padding: .82rem 1rem; background: #edf4ff; color: #153d78; border-left: .23rem solid var(--blue); font-weight: 600; }
+#result:is([data-state=size], [data-state=mismatch], [data-state=previous], [data-state=failed], [data-state=unavailable]) {
+  color: var(--bad); border-color: var(--bad); background: #fff0e6;
+}
+#result[data-state=matched] { color: var(--good); border-color: var(--good); background: #e2f8f1; }
+#old-release { display: inline-block; margin-top: .6rem; }
+.hash-title { font-size: .81rem; margin: .94rem 0 .26rem; }
+code { font: .91rem/1.6 var(--mono); }
+#sha { display: block; margin-bottom: .7rem; word-break: break-all; font-size: .85rem; }
+details { margin-top: 1rem; padding-top: .76rem; border-top: 1px solid var(--rule); }
+details p { margin: .7rem 0; font-size: .94rem; }
+pre { background: #102644; border-radius: .5rem; color: #f1f7ff; padding: 1rem; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; margin-bottom: .9rem; }
+pre code { font-size: .84rem; }
+.commands a { display: inline-block; margin-top: .75rem; }
+footer { justify-content: space-between; gap: 1rem 3rem; border-top: 1px solid var(--rule); padding: 1.7rem 0 2.5rem; color: var(--dim); font-size: .94rem; }
+footer p { max-width: 72ch; }
+footer a { flex-shrink: 0; }
+@media (max-width: 900px) {
+  header { padding-block: 2.3rem; grid-template-columns: 1.4fr 1fr; gap: 3.6%; }
+  .proof { padding-inline: 1rem; }
+  .paper { padding: 1rem; }
+  .stage { grid-template-columns: .87fr 1fr; gap: 1rem 4%; padding-block: 1.7rem; }
+  .number { grid-column: 1 / -1; max-width: 2.3rem; }
+  .number::before { margin-top: -2.1rem; margin-bottom: 1.2rem; }
+  .actions { margin-top: 1.2rem; }
+}
+@media (max-width: 700px) {
+  nav { min-height: 62px; gap: .95rem; }
+  nav button { padding-left: .8rem; }
+  header, .stage { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; }
+  .stage { gap: 1rem; }
+  .lead { font-size: 1rem; }
+  .proof { padding: 1rem 1rem 1.6rem; }
+  .paper { max-width: 23rem; }
+  .actions { flex-wrap: wrap; gap: .75rem 1rem; }
+  .actions a:last-child { font-size: .93rem; }
+  footer { flex-direction: column; align-items: start; }
+}
+@media (max-width: 390px) {
+  nav { gap: .66rem; }
+  nav .brand { gap: .38rem; font-size: 1rem; }
+  .brand svg { width: 1.65rem; }
+  nav button { padding-left: .62rem; }
+  #get { width: 100%; }
+  header { padding-block: 1.55rem; }
+}
+@media print {
+  .copy-row, .controls, nav button, #limit, #get { display: none; }
+  header, .stage, .review { break-inside: avoid; }
+  .proof { background: white; }
+  .paper { box-shadow: none; }
+  pre { color: var(--ink); background: white; border: 1px solid var(--rule); }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Duet Lab">
+  <a class="brand" href="index.html" data-local><svg viewBox="0 0 38 32" fill="none" aria-hidden="true">
+    <path d="M2 2h10a14 14 0 0 1 0 28H2z" fill="#154fc5"/>
+    <path d="M14 2h10a14 14 0 0 1 0 28H14z" fill="#009c96"/>
+    <path d="M14 2.15a14 14 0 0 1 0 27.7z" fill="#082e68"/>
+  </svg>Duet Lab</a>
+  <a href="guide.html" data-local><span lang="en">Guide</span><span lang="ko">안내서</span></a>
+  <button id="language" type="button" hidden><span lang="ko"><span lang="en" data-choice>English</span></span><span lang="en"><span lang="ko" data-choice>한국어</span></span></button>
+</nav>
+<main>
+  <noscript>
+    <p><a lang="ko" data-choice href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md">한국어로 배포본 검증 안내 읽기 ↗</a></p>
+  </noscript>
+  <header>
+    <div class="intro">
+      <p class="edition">v0.1.0-rc.2 <span aria-hidden="true"> / </span><span lang="en">Evaluation</span><span lang="ko">평가판</span></p>
+      <h1><span lang="en">Get the offline kit</span><span lang="ko">오프라인 실습 시작하기</span></h1>
+      <p class="lead"><span lang="en">Restore two SQLite snapshots and find the missing order. All twelve clients are included. No server or account needed for this exercise.</span><span lang="ko">SQLite 백업 두 개를 복원해 누락된 주문을 찾아보세요. 도구 12개가 들어 있습니다. 첫 실습에는 서버나 계정이 필요 없습니다.</span></p>
+      <div class="actions">
+        <a id="get" href="https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          <span lang="en">Download ZIP</span><span lang="ko">ZIP 받기</span>
+          <small>10.35 MiB</small>
+        </a>
+        <a href="https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2"><span lang="en">Release notes</span><span lang="ko">릴리스 안내</span> ↗</a>
+      </div>
+      <p class="minor"><span lang="en">Choose <strong>Duet-offline.zip</strong>. GitHub’s <strong>Source code</strong> archives only contain the Lab.</span><span lang="ko"><strong>Duet-offline.zip</strong>을 선택하세요. GitHub의 <strong>Source code</strong> 파일에는 Lab만 들어 있습니다.</span></p>
+    </div>
+    <aside class="proof">
+      <div class="paper">
+        <div class="record"><span lang="en">Restore log</span><span lang="ko">복원 기록</span><span>SQLite</span></div>
+        <div class="orders" aria-hidden="true"><span></span><span lang="en">Order 42</span><span lang="ko">주문 42</span><span lang="en">Order 43</span><span lang="ko">주문 43</span></div>
+        <div class="orders line" aria-hidden="true"><strong>01</strong><b>✓</b><b class="missing">–</b></div>
+        <div class="orders line" aria-hidden="true"><strong>02</strong><b>✓</b><b>✓</b></div>
+        <p class="legend"><span lang="en">Both backups pass integrity checks. Only the second contains order 43.</span><span lang="ko">두 백업 모두 검사에 통과했지만 주문 43은 두 번째에만 있습니다.</span></p>
+      </div>
+    </aside>
+  </header>
+  <section class="stage" aria-labelledby="verify">
+    <div class="number" aria-hidden="true">01</div>
+    <div class="step">
+      <h2 id="verify"><span lang="en">Check your ZIP</span><span lang="ko">받은 ZIP 대조하기</span></h2>
+      <p><span lang="en">Compare the file size and SHA-256 with v0.1.0-rc.2. The file stays in this tab. Nothing is uploaded or saved.</span><span lang="ko">v0.1.0-rc.2의 크기와 SHA-256을 비교합니다. 이 탭 안에서만 파일을 읽고 전송하거나 저장하지 않습니다.</span></p>
+      <div class="controls" hidden>
+        <label class="choose" for="file">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4h7l2 3h9v12zM3 10h18"/></svg>
+          <span lang="en">Choose ZIP</span><span lang="ko">ZIP 선택</span>
+          <input type="file" id="file" accept=".zip,application/zip" aria-describedby="limit">
+        </label>
+        <button id="reset" type="button" hidden><span lang="en">Clear</span><span lang="ko">지우기</span></button>
+      </div>
+      <p id="limit" class="minor"><span lang="en">Use only the public Duet ZIP. Keep your own backups private.</span><span lang="ko">공개된 Duet ZIP만 고르세요. 개인 백업은 선택하지 마세요.</span></p>
+      <noscript><p>Use the SHA-256 below to check the ZIP with a local tool. <span lang="ko" data-choice>로컬 도구로 아래 SHA-256과 대조하세요.</span></p></noscript>
+    </div>
+    <div class="review">
+      <div id="result" role="status" aria-live="polite" aria-atomic="true" data-state="idle"></div>
+      <a id="old-release" href="https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1" hidden><span lang="en">Read the previous release notes</span><span lang="ko">이전 버전 안내 보기</span> ↗</a>
+      <p class="hash-title"><span lang="en">Expected</span><span lang="ko">기준값</span> · 10,850,020 <span lang="en">bytes</span><span lang="ko">바이트</span></p>
+      <code id="sha" data-size="10850020" data-release="v0.1.0-rc.2" data-prev-size="8155817" data-prev="v0.1.0-rc.1" data-prev-sha="de9d1a7a29aacecb562f5dab1e92b6d0aa213a2a9c8efb6157c43d66b9d04e0d">f5b8e68e8b069fb6ad26aea69864a7309596a5ae66c68e449dbf6436ba6be5a1</code>
+      <p class="minor"><span lang="en">Matching bytes do not identify the publisher. Verify the build separately before running any code.</span><span lang="ko">같은 파일인지 대조한 뒤 실행 전에 빌드 출처도 따로 확인하세요.</span></p>
+      <details>
+        <summary><span lang="en">Verify the build with GitHub CLI</span><span lang="ko">GitHub CLI로 빌드 출처 확인</span></summary>
+        <p><span lang="en">Save this proof beside the ZIP</span><span lang="ko">ZIP과 같은 폴더에 이 증명 파일도 저장하세요</span> · <a id="proof" href="https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/duet-build.sigstore.json">duet-build.sigstore.json ↓</a></p>
+        <p><span lang="en">Check the full commit against your approval record. Run this in that folder with internet access. No GitHub login is needed. Stop unless you see “Verified Duet-offline.zip”.</span><span lang="ko">커밋 전체를 별도 승인 기록과 대조하세요. 인터넷에 연결한 뒤 그 폴더에서 실행합니다. GitHub 로그인이 필요 없습니다. “Verified Duet-offline.zip”이 나오지 않으면 중단하세요.</span></p>
+      <div class="copy-row" hidden>
+        <button class="copy" type="button"><span lang="en">Copy command</span><span lang="ko">명령 복사</span></button>
+        <span class="feedback" aria-live="polite"></span>
+      </div>
+        <pre><code>gh attestation verify Duet-offline.zip \
+  --bundle duet-build.sigstore.json \
+  --repo fjvbn2003/duet-lab \
+  --signer-workflow fjvbn2003/duet-lab/.github/workflows/ci.yml \
+  --source-ref refs/heads/main \
+  --source-digest a9ebd019edb9437c608f5c020348ce8ecbb5b483 \
+  --deny-self-hosted-runners &amp;&amp;
+echo "Verified Duet-offline.zip"</code></pre>
+        <p><span lang="en">This checks the repository name at signing time. For a current ownership check or an offline site, see the <a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md">verification guide</a>.</span><span lang="ko">서명 시점의 저장소 이름을 검사합니다. 현재 소유자 확인이나 폐쇄망 검증은 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md">검증 안내</a>를 참고하세요.</span></p>
+        <a href="https://github.com/fjvbn2003/duet-lab/commit/a9ebd019edb9437c608f5c020348ce8ecbb5b483">GitHub · a9ebd019e ↗</a>
+      </details>
+    </div>
+  </section>
+  <section class="stage" aria-labelledby="restore">
+    <div class="number" aria-hidden="true">02</div>
+    <div class="step">
+      <h2 id="restore"><span lang="en">Restore two orders</span><span lang="ko">주문 두 건 복원하기</span></h2>
+      <p><span lang="en">Extract the verified ZIP into a new folder. Open <code>Duet/START.en.html</code> to explore recorded drills.</span><span lang="ko">검증한 ZIP을 새 폴더에 푸세요. <code>Duet/START.html</code>을 열면 기록된 실습을 볼 수 있습니다.</span></p>
+      <p><span lang="en">For a real restore, use a terminal in <code>Duet</code> on Linux or macOS. You need Python 3.9+ with SQLite 3.31+.</span><span lang="ko">직접 복원하려면 Linux 또는 macOS에서 <code>Duet</code> 폴더를 터미널로 여세요. Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상이 필요합니다.</span></p>
+    </div>
+    <div class="commands">
+      <div class="copy-row" hidden>
+        <button class="copy" type="button"><span lang="en">Copy command</span><span lang="ko">명령 복사</span></button>
+        <span class="feedback" aria-live="polite"></span>
+      </div>
+      <pre lang="en"><code>python3 -B duet-lab/duet-lab doctor --evidence . &amp;&amp;
+python3 -B duet-lab/duet-lab demo</code></pre>
+      <pre lang="ko"><code>python3 -B duet-lab/duet-lab doctor --evidence . --lang ko &amp;&amp;
+python3 -B duet-lab/duet-lab demo --lang ko</code></pre>
+      <p><span lang="en">Expect 42 alone, a rejected stale snapshot, then 42 and 43. The demo removes the temporary databases and key. If a step fails, stop and check the original ZIP.</span><span lang="ko">처음에는 42만 나오고, 새 요청에 이전 백업을 제출하면 거부됩니다. 42와 43이 모두 복원되면 임시 DB와 키를 지웁니다. 실패하면 멈추고 원본 ZIP부터 확인하세요.</span></p>
+      <a href="guide.html#First-restore" data-local data-guide><span lang="en">Read the five expected lines</span><span lang="ko">예상 결과 다섯 줄 보기</span> →</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><span lang="en">Two service nodes. An operator must confirm isolation and reconcile requests before changing the writer. No automatic promotion.</span><span lang="ko">서비스 노드는 두 대입니다. 자동 승격은 없습니다. 운영자가 기존 쓰기 서버의 격리를 확인하고 요청을 대조한 뒤 전환을 결정합니다.</span></p>
+  <a href="recovery.html" data-local><span lang="en">Try the browser demo</span><span lang="ko">브라우저에서 실습하기</span> →</a>
+</footer>
+<script>(() => {
+  "use strict";
+  const one = (selector) => document.querySelector(selector);
+  const root = document.documentElement;
+  const input = one("#file");
+  const reset = one("#reset");
+  const status = one("#result");
+  const source = one("#sha");
+  const { release, prev, prevSha } = source.dataset;
+  const size = Number(source.dataset.size);
+  const oldSize = Number(source.dataset.prevSize);
+  const messages = {
+    idle: ["Choose the downloaded ZIP to compare it here.", "받은 ZIP을 선택하면 여기에 대조 결과가 나옵니다."],
+    checking: ["Reading the selected file…", "선택한 파일을 읽고 있습니다…"],
+    size: [
+      "Different size. Stop before extracting. Check that the download finished and you selected Duet-offline.zip.",
+      "크기가 다릅니다. 압축을 풀지 마세요. 다운로드가 끝났는지, Duet-offline.zip을 골랐는지 확인하세요.",
+    ],
+    mismatch: [
+      "SHA-256 mismatch. Do not extract or run this file. Check the version and obtain a fresh copy.",
+      "SHA-256이 다릅니다. 이 파일을 풀거나 실행하지 마세요. 버전을 확인하고 다시 받으세요.",
+    ],
+    previous: [
+      "Matches " + prev + ". This older kit lacks doctor --evidence. Use its own instructions or download " + release + ".",
+      prev + " 파일입니다. 이 버전에는 doctor --evidence가 없습니다. 이전 안내를 따르거나 " + release + " 파일을 받으세요.",
+    ],
+    matched: [
+      "Size and SHA-256 match " + release + ". Next, check the build source.",
+      release + " 파일의 크기와 SHA-256이 일치합니다. 이제 빌드 출처를 확인하세요.",
+    ],
+    unavailable: [
+      "Local hashing is unavailable. Use the HTTPS page or compare the hash with a trusted local tool.",
+      "이 환경에서 대조할 수 없습니다. HTTPS 페이지를 열거나 신뢰하는 로컬 도구로 해시를 확인하세요.",
+    ],
+    failed: [
+      "Could not read or hash this file. Keep it closed and retry with a local copy.",
+      "파일을 읽거나 해시를 계산하지 못했습니다. 열지 말고 로컬 사본으로 다시 확인하세요.",
+    ],
+  };
+  const supported = Boolean(window.crypto?.subtle?.digest && window.File?.prototype?.arrayBuffer);
+  const initial = supported ? "idle" : "unavailable";
+  let generation = 0;
+  let state = initial;
+
+  function display(next) {
+    state = next;
+    status.dataset.state = state;
+    status.textContent = messages[state][root.lang === "ko" ? 1 : 0];
+    reset.hidden = state === initial;
+    one("#old-release").hidden = state !== "previous";
+  }
+
+  // Copy only the visible code under this control, never the filename or file contents.
+  for (const row of document.querySelectorAll(".copy-row")) {
+    row.hidden = false;
+    row.querySelector(".copy").addEventListener("click", async () => {
+      const feedback = row.querySelector(".feedback");
+      const lang = root.lang;
+      const code = row.parentElement.querySelector('pre:not([lang]) code, pre[lang="' + lang + '"] code');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        if (lang === root.lang) feedback.textContent = lang === "ko" ? "복사했습니다." : "Copied.";
+      } catch {
+        if (lang !== root.lang) return;
+        const selection = window.getSelection();
+        selection.selectAllChildren(code);
+        feedback.textContent = lang === "ko" ? "선택한 명령을 직접 복사하세요." : "Text selected. Copy it manually.";
+      }
+    });
+  }
+
+  const links = Array.from(document.querySelectorAll("[data-local]"),
+    (link) => [link, link.getAttribute("href").split("#")[0]]);
+  function setLanguage(lang) {
+    root.lang = lang;
+    for (const item of document.querySelectorAll(".feedback")) item.textContent = "";
+    document.title = (lang === "ko" ? "오프라인 실습 시작하기" : "Get the offline kit") + " · Duet Lab";
+    for (const [link, target] of links) {
+      const anchor = link.hasAttribute("data-guide") ? "#First-restore" + (lang === "ko" ? "-KO" : "") : "";
+      link.setAttribute("href", target + "?lang=" + lang + anchor);
+    }
+    display(state);
+  }
+  one("#language").addEventListener("click", () => {
+    setLanguage(root.lang === "en" ? "ko" : "en");
+    if (location.protocol === "https:" || location.protocol === "http:") {
+      history.replaceState(null, "", "?lang=" + root.lang + location.hash);
+    }
+  });
+
+  function clear() {
+    generation += 1;
+    input.value = "";
+    display(initial);
+  }
+  reset.addEventListener("click", () => {
+    clear();
+    input.focus();
+  });
+  window.addEventListener("pagehide", clear);
+  window.addEventListener("pageshow", (event) => { if (event.persisted) clear(); });
+  input.addEventListener("cancel", clear);
+  input.addEventListener("change", async () => {
+    const ticket = ++generation;
+    const file = input.files[0];
+    input.value = "";
+    if (!file || !supported) return display(initial);
+    // Never allocate a buffer for an unknown size. Do not read, display or retain filenames.
+    if (file.size !== size && file.size !== oldSize) return display("size");
+    display("checking");
+    try {
+      const bytes = await file.arrayBuffer();
+      if (ticket !== generation) return;
+      if (bytes.byteLength !== file.size) return display("failed");
+      const result = await crypto.subtle.digest("SHA-256", bytes);
+      if (ticket !== generation) return;
+      const hex = Array.from(new Uint8Array(result), (v) => v.toString(16).padStart(2, "0")).join("");
+      if (file.size === size && hex === source.textContent) return display("matched");
+      if (file.size === oldSize && hex === prevSha) return display("previous");
+      display("mismatch");
+    } catch {
+      if (ticket === generation) display("failed");
+    }
+  });
+  const requested = new URLSearchParams(location.search).get("lang");
+  const korean = requested === "ko" || (requested !== "en" && navigator.language.startsWith("ko"));
+  input.value = "";
+  one("#language").hidden = false;
+  one(".controls").hidden = !supported;
+  setLanguage(korean ? "ko" : "en");
+})();
+</script>
+</body>
+</html>

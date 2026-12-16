@@ -17,17 +17,20 @@ Duet Lab은 두 노드에 장애가 났을 때 **성공 응답을 받은 요청 
 
 ## 한 번의 복원으로 시작하기
 
-**평가용으로 먼저 사용하세요.** 준비를 마친 뒤 10분 정도를 잡으세요. [Wiki](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)는 `main` 기준입니다. 배포본을 검증할 때는 [해당 버전의 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/release.ko.md)를 따르세요.
+**[오프라인 실습 묶음 받기](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)** · [평가판 v0.1.0-rc.2](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [파일 검증](docs/release.ko.md) · [한 단계씩 따라 하기](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)
 
-[사전 릴리스 v0.1.0-rc.1](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1)에서 검증한 `Duet-offline.zip`을
-풀어 `Duet/START.html`을 열어 보세요.
-Linux·macOS에서 Python 3.9 이상과 SQLite 3.31 이상이 있다면
-`Duet/duet-lab`에서 서버 없이 주문 두 건을 직접 복원할 수 있습니다.
+준비 후 10분 정도를 잡으세요. `Duet-offline.zip`을 검증하고 새 폴더에 풉니다.
+`Duet/START.html`을 열면 기록된 실습을 볼 수 있습니다. 직접 복원하려면 Linux 또는
+macOS에서 Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상을 준비하세요.
+터미널에서 **압축을 푼 `Duet` 폴더**로 이동합니다.
 
 ```sh
-python3 -B duet-lab doctor --lang ko
-python3 -B duet-lab demo --lang ko
+python3 -B duet-lab/duet-lab doctor --evidence . --lang ko &&
+python3 -B duet-lab/duet-lab demo --lang ko
 ```
+
+도구와 과거 시험 기록이 일치하고 준비 검사를 통과하면 임시 DB를 만듭니다.
+실패하면 실행을 멈추고 받은 파일을 확인하세요. RC1에는 `--evidence`가 없습니다.
 
 첫 백업은 검사에 통과해도 주문 43을 담고 있지 않습니다. 다시 백업하면 두 건 모두 복원됩니다.
 Git으로 이 저장소만 받았다면 `python3 -B duet-lab demo --fetch --lang ko`로 시작하세요.
@@ -181,7 +184,7 @@ B가 멈추기 전에 도착한 메시지와 멈춘 동안에 발행된 메시�
 
 모든 도구에서 운영자가 복구를 결정합니다. 두 번째 복사본과 별도로
 시점별 백업을 보관하고 실제 업무 데이터의 누락 여부를 확인하세요.
-[가이드 검증 방법](docs/validation.md#field-guide)도 공개했습니다.
+[가이드 검증 방법](docs/validation.ko.md#도구별-기록)도 공개했습니다.
 
 ## 두 노드에서 함께 사라진 요청 찾기
 
@@ -217,7 +220,7 @@ SeaweedFS에서 쓰기가 끝난 경로는 [별도로 보관한 원본과 양쪽
 
 기록은 한쪽에서만 쓰기를 수행한 실험입니다. 두 노드의 동시 쓰기, 데이터 손실
 상한, 서비스 복구 시간, 정족수 보장을 증명하지 않습니다. 경과 시간에는
-폴링과 명령 실행 시간이 포함됩니다. [재현 방법과 한계](docs/validation.md).
+폴링과 명령 실행 시간이 포함됩니다. [재현 방법과 한계](docs/validation.ko.md).
 
 핵심 서비스는 별도 경로로 이전 쓰기 노드를 격리하고 성공 응답을 받은 요청을
 대조하세요. 백업은 격리된 환경에서 복원한 뒤 검증하세요. 자동 승격은 하지

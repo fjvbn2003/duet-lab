@@ -1,5 +1,6 @@
 rule_files:
   - rules.yml
+  - pair.example.yml
 
 evaluation_interval: 1m
 tests:
@@ -295,3 +296,129 @@ tests:
           - exp_labels: {tool: duet-lab, pair: orders, job: node, instance: west, severity: warning}
             exp_annotations:
               summary: "No valid duet-lab check for orders"
+
+  - name: A failed scrape followed by target removal still pages for the same node
+    interval: 1m
+    input_series:
+      - series: 'up{job="duet-nodes",instance="duet-a.example:9100"}'
+        values: "1 0 stale _ _ 1 1 1"
+      - series: 'node_textfile_scrape_error{job="duet-nodes",instance="duet-a.example:9100"}'
+        values: "0 stale _ _ _ 1 0 0"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-a.example:9100",pair="west",tool="valkeyduet"}'
+        values: "1 stale _ _ _ _ _ 1"
+      - series: 'up{job="duet-nodes",instance="duet-b.example:9100"}'
+        values: "1x7"
+      - series: 'node_textfile_scrape_error{job="duet-nodes",instance="duet-b.example:9100"}'
+        values: "0x7"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-b.example:9100",pair="west",tool="valkeyduet"}'
+        values: "1x7"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-a.example:9100",pair="east",tool="valkeyduet"}'
+        values: "1x7"
+      - series: 'duet_expected{job="other",instance="duet-a.example:9100",pair="west",tool="valkeyduet"}'
+        values: "1x7"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DuetObservationGap
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetObservationGap
+        exp_alerts:
+          - exp_labels:
+              job: duet-nodes
+              instance: duet-a.example:9100
+              pair: west
+              tool: valkeyduet
+              severity: warning
+            exp_annotations:
+              summary: "Check node_exporter and the valkeyduet inventory for west on duet-a.example:9100"
+      - eval_time: 6m
+        alertname: DuetObservationGap
+        exp_alerts:
+          - exp_labels:
+              job: duet-nodes
+              instance: duet-a.example:9100
+              pair: west
+              tool: valkeyduet
+              severity: warning
+            exp_annotations:
+              summary: "Check node_exporter and the valkeyduet inventory for west on duet-a.example:9100"
+      - eval_time: 7m
+        alertname: DuetObservationGap
+        exp_alerts: []
+
+  - name: Inventory alone cannot hide a disabled textfile collector or a parser error
+    interval: 1m
+    input_series:
+      - series: 'up{job="duet-nodes",instance="duet-a.example:9100"}'
+        values: "1x4"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-a.example:9100",pair="west",tool="valkeyduet"}'
+        values: "1x4"
+      - series: 'up{job="duet-nodes",instance="duet-b.example:9100"}'
+        values: "1x4"
+      - series: 'node_textfile_scrape_error{job="duet-nodes",instance="duet-b.example:9100"}'
+        values: "1 1 1 0 0"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-b.example:9100",pair="west",tool="valkeyduet"}'
+        values: "1x4"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DuetObservationGap
+        exp_alerts:
+          - exp_labels:
+              job: duet-nodes
+              instance: duet-a.example:9100
+              pair: west
+              tool: valkeyduet
+              severity: warning
+            exp_annotations:
+              summary: "Check node_exporter and the valkeyduet inventory for west on duet-a.example:9100"
+          - exp_labels:
+              job: duet-nodes
+              instance: duet-b.example:9100
+              pair: west
+              tool: valkeyduet
+              severity: warning
+            exp_annotations:
+              summary: "Check node_exporter and the valkeyduet inventory for west on duet-b.example:9100"
+      - eval_time: 3m
+        alertname: DuetObservationGap
+        exp_alerts:
+          - exp_labels:
+              job: duet-nodes
+              instance: duet-a.example:9100
+              pair: west
+              tool: valkeyduet
+              severity: warning
+            exp_annotations:
+              summary: "Check node_exporter and the valkeyduet inventory for west on duet-a.example:9100"
+
+  - name: Old inventory cannot mask a down target and a different tool cannot fill a gap
+    interval: 1m
+    input_series:
+      - series: 'up{job="duet-nodes",instance="duet-a.example:9100"}'
+        values: "0 0 0 1"
+      - series: 'node_textfile_scrape_error{job="duet-nodes",instance="duet-a.example:9100"}'
+        values: "0x3"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-a.example:9100",pair="west",tool="valkeyduet"}'
+        values: "1x3"
+      - series: 'up{job="duet-nodes",instance="duet-b.example:9100"}'
+        values: "1x3"
+      - series: 'node_textfile_scrape_error{job="duet-nodes",instance="duet-b.example:9100"}'
+        values: "0x3"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-b.example:9100",pair="west",tool="pgduet"}'
+        values: "1x3"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-b.example:9100",pair="west",tool="valkeyduet"}'
+        values: "0 0 0 1"
+    promql_expr_test:
+      - eval_time: 2m
+        expr: sum(ALERTS{alertname="DuetObservationGap",alertstate="firing"})
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - eval_time: 3m
+        expr: ALERTS{alertname="DuetObservationGap"}
+        exp_samples: []
+      - eval_time: 3m
+        expr: sum(ALERTS{alertname="DuetSampleMissing",alertstate="firing",tool="valkeyduet"})
+        exp_samples:
+          - labels: '{}'
+            value: 1

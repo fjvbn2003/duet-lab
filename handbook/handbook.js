@@ -52,11 +52,27 @@
   const questions = {
     Home: [
       [
+        "한쪽에서 주문을 받고 다른 노드에서 읽으면 같은 결과가 나오나요?",
+        "Can I read the same order on another node?",
+      ],
+      [
+        "두 서버가 서로를 못 보는 동안 B에서는 같은 주문이 어떻게 보이나요?",
+        "During a network split, can the other node still read an order?",
+      ],
+      [
+        "두 노드의 연결이 끊어지면 B에서 주문을 읽을 수 있나요?",
+        "If the link between nodes breaks, can B read my order?",
+      ],
+      [
         "A와 B 사이 연결을 끊어 보려면 어디서 시작하나요?",
         "What happens if the link between A and B breaks?",
       ],
     ],
     "First-restore": [
+      [
+        "첫 SQLite 복원 실습을 서버 없이 로컬에서 할 수 있나요?",
+        "Can I try my first SQLite restore on a laptop without a server?",
+      ],
       ["노트북에서 주문 데모를 따라하려면 무엇이 필요한가요?", "How do I run the two-order demo locally?"],
       [
         "백업 파일은 정상인데 복원한 주문이 왜 없을까요?",
@@ -66,6 +82,10 @@
       ["오프라인 ZIP을 어디서 받을 수 있나요?", "Where can I download the offline ZIP?"],
     ],
     "Recovery-decisions": [
+      [
+        "이전 서버에 아직 쓸 수 있다면 전환해도 될까요?",
+        "Can I switch while the old writer may still accept writes?",
+      ],
       [
         "네트워크가 끊겼을 때 쓰기를 언제 재개할 수 있나요?",
         "When is it safe to resume writes after a network partition?",
@@ -78,6 +98,10 @@
       ["자동 승격은 왜 하지 않나요?", "Why is automatic failover disabled?"],
     ],
     "Verify-data": [
+      [
+        "성공 응답을 받은 요청이 복구본에 다 있는지 확인하려면요?",
+        "How do I check every acknowledged request against the restored data?",
+      ],
       ["같은 요청이 두 번 처리됐는지 어떻게 확인하나요?", "How can I detect a duplicate transaction?"],
       [
         "응답이 없는 요청을 재시도하면 중복될까요?",
@@ -85,6 +109,11 @@
       ],
     ],
     Pilot: [
+      [
+        "팀원에게 첫 복구 훈련을 맡길 때 무엇을 기록하나요?",
+        "What should I record during a first recovery drill with teammates?",
+      ],
+      ["팀과 10분 동안 어떤 복구 실습을 해 볼 수 있나요?", "How do I run a ten minute team exercise?"],
       ["우리 팀에서 실제 복구 시간을 어떻게 측정하나요?", "How can our team measure recovery time?"],
       [
         "팀의 운영 도입 시험에서 RPO와 RTO를 어떻게 기록하나요?",
@@ -92,6 +121,10 @@
       ],
     ],
     "Choose-a-tool": [
+      [
+        "복제와 백업 중 우리 서비스에 어떤 방식을 써야 할까요?",
+        "When should I choose backup instead of replication?",
+      ],
       ["DB마다 쓰는 도구가 어떻게 다른가요?", "Which tool should I choose for my database or storage?"],
       ["우리 엔진에 맞는 도구는 어떻게 비교하나요?", "How can I compare tools for my engine?"],
     ],
@@ -100,10 +133,18 @@
       ["지원하는 버전과 호환성은 어디서 확인하나요?", "How do I check supported versions and compatibility?"],
     ],
     "SQLite-transfer": [
+      [
+        "다른 호스트에서 SQLite 사본과 영수증을 어떻게 검증하나요?",
+        "How does the receiving host check which copy it requested?",
+      ],
       ["SQLite 백업을 다른 서버로 옮기려면요?", "Can I move a SQLite backup to another server?"],
       ["두 서버 사이에 SQLite 사본을 어떻게 전송하나요?", "How do I transfer a SQLite backup between hosts?"],
     ],
     Troubleshooting: [
+      [
+        "오프라인 실습 중 CLI 오류가 나면 어떻게 해결하나요?",
+        "Troubleshooting an offline CLI failure. What should I check first?",
+      ],
       [
         "설치 후 진단이 실패하면 무엇을 확인하나요?",
         "What should I check if diagnostics fail after installation?",
@@ -114,6 +155,10 @@
       ],
     ],
     "Client-rollout": [
+      [
+        "클라이언트를 다른 버전으로 바꾼 뒤 원래대로 돌아가려면요?",
+        "How can I switch back after installing a different client version?",
+      ],
       ["클라이언트를 이전 버전으로 되돌리려면요?", "How can I return to the previous client version?"],
       [
         "클라이언트 배포나 업데이트 후 어떻게 롤백하나요?",
@@ -121,6 +166,14 @@
       ],
     ],
     Contributing: [
+      [
+        "번역에 오타가 있으면 어디에 수정 제안을 보내나요?",
+        "Where should I send a correction for a translation typo?",
+      ],
+      [
+        "위키 번역을 고치려면 어느 파일부터 수정하나요?",
+        "Which file should I edit to correct a Wiki translation?",
+      ],
       ["문서 수정 PR을 어느 브랜치로 보내나요?", "How do I submit a pull request for a documentation fix?"],
       [
         "첫 기여를 위한 브랜치 전략은 무엇인가요?",
@@ -147,7 +200,13 @@
     mariaduet: [
       ["MariaDB 반동기 복제는 언제 수신을 확인하나요?", "What does MariaDB semi-sync acknowledge?"],
     ],
-    valkeyduet: [["Valkey 쓰기 손실은 어떻게 확인하나요?", "How do I check for lost writes in Valkey?"]],
+    valkeyduet: [
+      ["Valkey 쓰기 손실은 어떻게 확인하나요?", "How do I check for lost writes in Valkey?"],
+      [
+        "Valkey 연결 단절 중 성공한 SET의 키는 어느 노드에 남았나요?",
+        "Which Valkey SETs were still present after a network partition?",
+      ],
+    ],
     weedduet: [
       [
         "연결이 끊겨 SeaweedFS 파일이 일부만 복사되면 어디부터 확인하나요?",
@@ -155,7 +214,13 @@
       ],
       ["SeaweedFS 동기화 후 파일 누락을 어떻게 찾나요?", "How do I find missing files after SeaweedFS sync?"],
     ],
-    clickduet: [["ClickHouse 삽입을 재시도하면 중복될까요?", "Could a retry duplicate a ClickHouse insert?"]],
+    clickduet: [
+      ["ClickHouse 삽입을 재시도하면 중복될까요?", "Could a retry duplicate a ClickHouse insert?"],
+      [
+        "ClickHouse 삽입 쿼리 시간 초과 후 같은 데이터를 다시 넣어도 될까요?",
+        "After a ClickHouse insert query timeout, should I send the same data again?",
+      ],
+    ],
     etcdduet: [
       [
         "etcd 학습자 승격에 필요한 조건은 무엇인가요?",
@@ -163,6 +228,10 @@
       ],
     ],
     sqliteduet: [
+      [
+        "백업 사이에 사라진 주문을 복구하려면 Litestream이 필요한가요?",
+        "When would I need Litestream to restore an order between snapshots?",
+      ],
       [
         "SQLite 시점 복구가 필요하면 어떤 방식을 선택하나요?",
         "Which tool offers point-in-time recovery for SQLite?",
@@ -179,6 +248,10 @@
     ],
     ociduet: [
       [
+        "Skopeo로 이미지를 복사할 때 태그 대신 다이제스트를 쓰는 이유는요?",
+        "Why use an image digest when copying a tag with Skopeo?",
+      ],
+      [
         "OCI 태그 변경 후에도 같은 이미지를 복구할 수 있나요?",
         "Can I restore the original image with a changed OCI tag?",
       ],
@@ -186,7 +259,17 @@
     gitduet: [
       ["Git 브랜치 삭제를 다른 저장소에도 반영해야 할까요?", "Should I mirror a deleted Git branch?"],
     ],
-    s3duet: [["S3 덮어쓰기를 피하려면 어떻게 해야 하나요?", "Will a copy overwrite existing S3 objects?"]],
+    s3duet: [
+      [
+        "같은 키의 내용이 다르면 rclone과 s3duet의 복사 결과는 어떻게 다른가요?",
+        "How does rclone copy behave if an object already exists with different contents?",
+      ],
+      [
+        "S3에 올린 파일이 원본과 일치하는지 어떻게 확인하나요?",
+        "How can I verify S3 object contents against the original files?",
+      ],
+      ["S3 덮어쓰기를 피하려면 어떻게 해야 하나요?", "Will a copy overwrite existing S3 objects?"],
+    ],
   };
   const sections = articles.map((el) => {
     const id = el.id.replace(/-KO$/, "");
@@ -235,10 +318,10 @@
     etcdduet: ["etcd"],
     weedduet: ["seaweedfs"],
     natsduet: ["nats", "jetstream"],
-    ociduet: ["oci", "registry", "레지스트리"],
-    sqliteduet: ["sqlite"],
+    ociduet: ["oci", "registry", "레지스트리", "skopeo"],
+    sqliteduet: ["sqlite", "litestream"],
     couchduet: ["couchdb"],
-    s3duet: ["s3"],
+    s3duet: ["s3", "rclone"],
     gitduet: ["git"],
   };
   // Only skip common words when looking for related text. Literal phrases
@@ -305,7 +388,11 @@
     }
     // A version, code or identifier must actually occur in the article.
     if (!score || words.some((w) => /^\d+$|_/.test(w) && !found.has(w))) return;
-    const named = id === tool && (words.length === 1 || found.size > 1);
+    // A product may occur anywhere in a long question. Avoid leading with
+    // pages that only match generic words such as “copy” and “already”.
+    const mentionsProduct =
+      tool !== null && words.some((w) => (w === tool || products[tool].includes(w)) && found.has(w));
+    const named = id === tool && mentionsProduct && (words.length === 1 || found.size > 1);
     // Short queries require every term. Longer questions need two matches
     // and at least half the terms, or two matches in the named engine's case.
     const enough = words.length <= 2 ? found.size === words.length : found.size * 2 >= words.length;
@@ -315,10 +402,14 @@
     // several of the terms are stronger signals than a passing mention.
     let relevance = found.size;
     if (words.length >= 3) {
-      if (named) relevance++;
+      // A procedure with the product in its title is also a direct match.
+      const inTitle =
+        mentionsProduct && products[tool].some((w) => words.includes(w) && matchAt(lines[0].lower, w) >= 0);
+      if (named) relevance += 2;
+      else if (inTitle && topicCount >= 2) relevance++;
       if (topicCount >= 2) relevance++;
     }
-    return { el, exactTool, relevance, score, preview, partial: found.size < words.length };
+    return { el, exactTool, mentionsProduct, relevance, score, preview, partial: found.size < words.length };
   }
   function snippet({ text, terms }) {
     const sample = document.createElement("small");
@@ -357,7 +448,13 @@
       .filter(({ el }) => el.lang === html.lang)
       .map((section) => rank(section, query))
       .filter(Boolean)
-      .sort((a, b) => b.exactTool - a.exactTool || b.relevance - a.relevance || b.score - a.score);
+      .sort(
+        (a, b) =>
+          b.exactTool - a.exactTool ||
+          b.mentionsProduct - a.mentionsProduct ||
+          b.relevance - a.relevance ||
+          b.score - a.score,
+      );
     const count = results.length;
     for (const { el, preview, partial } of results) {
       const a = document.createElement("a"),

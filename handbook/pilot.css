@@ -1,5 +1,7 @@
 :root {
   color-scheme: light;
+  --jump-space: 0px;
+  scroll-padding-top: var(--jump-space);
   --ink: #102644;
   --blue: #154fc5;
   --dim: #445d78;
@@ -83,7 +85,7 @@ aside { min-width: 0; }
 .summary-head { flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .summary-head h2 { font-size: .96rem; color: #d6e5fc; letter-spacing: 0; font-weight: 570; }
 #picked { font-size: .89rem; color: #bddeff; }
-#verdict { scroll-margin: 128px; }
+#verdict { scroll-margin: calc(128px - var(--jump-space)); }
 #verdict:focus-visible { outline-color: #fff; }
 h3 { font-size: 1.85rem; font-weight: 700; line-height: 1.25; letter-spacing: -.04em; }
 [data-state=hold] h3, [data-state=invalid] h3, li.hold strong, li.invalid strong { color: #ffbf9d; }
@@ -111,8 +113,10 @@ footer { margin-top: 38px; padding: 24px 0 40px; color: var(--dim); border-top: 
 #resolve { margin-top: 6px; background: none; color: #bcdbff; border: 0; text-decoration: underline; text-underline-offset: .25em; font-size: .92rem; padding: 0; min-height: 36px; }
 #resolve:hover { color: white; }
 #resolve:focus-visible { outline-color: white; }
-input { scroll-margin: 95px; }
+input { scroll-margin: calc(95px - var(--jump-space)); }
 @media (max-width: 880px), (max-height: 759px) {
+  /* Reserve the sticky result link's space for all controls, including links and selects. */
+  :root { --jump-space: 72px; }
   .jump { display: block; position: sticky; top: 0; z-index: 1; padding: 11px; text-align: center; font-size: .95rem; background: var(--ink); color: white; }
 }
 @media (max-width: 880px) {

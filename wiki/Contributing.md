@@ -2,6 +2,15 @@
 
 ## Make a first contribution
 
+### Start with a Wiki translation
+
+Open the [English](https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore.md) and [Korean](https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore-KO.md) editions. Can a newcomer get the same result with either one? To fix a typo, edit the source in your fork and send a pull request to `main`. You need no Wiki write access.
+
+1. **Start in the right folder.** Use `Duet`. Stop if the exercise asks for a real account or service data.
+2. **Copy only commands.** Use the shell block from the [first exercise](https://github.com/fjvbn2003/duet-lab/wiki/First-restore). Separate it from the five lines of expected output and any shell prompt.
+3. **Check the result and the stop condition.** Order 43 should be absent on the first restore and the stale snapshot should be refused. If the new snapshot still lacks 43, leave the exercise incomplete.
+4. [Rebuild the guide](https://github.com/fjvbn2003/duet-lab/blob/main/handbook/README.md), inspect the generated output and describe the first confusing step and your result using synthetic data in the PR.
+
 ### Pick a small, reproducible case
 
 Complete the [exercise](https://fjvbn2003.github.io/duet-lab/manual.html) using only a keyboard, or model a receipt arriving after a timeout. Check [existing issues](https://github.com/fjvbn2003/duet-lab/issues) first. Use the tool's repository for client changes and Duet Lab for comparisons and cross-tool exercises.

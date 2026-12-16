@@ -7,6 +7,8 @@
   --line: #d8e2ee;
   --paper: #f4f7fc;
   --bar: 76px;
+  /* Leave room for the sticky header when keyboard focus moves back up. */
+  scroll-padding-top: calc(var(--bar) + 16px);
   color-scheme: light;
   font:
     16px/1.68 "Avenir Next",
@@ -362,9 +364,6 @@ main {
 #topic {
   margin-right: auto;
   font-weight: 600;
-}
-article {
-  scroll-margin-top: calc(var(--bar) + 16px);
 }
 h1 {
   font-size: clamp(2.1rem, 3.1vw, 2.86rem);

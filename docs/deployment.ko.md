@@ -6,14 +6,13 @@
 
 ## 처음 내려받았다면
 
-1. [릴리스](https://github.com/fjvbn2003/duet-lab/releases)에서 `Duet-offline.zip`을 선택합니다. GitHub가 생성한 소스 압축 파일에는 다른 저장소 12개와 `duet-tools.tar`가 없습니다. [검증 절차](release.ko.md)를 따라 출처와 해시를 확인한 뒤 새 디렉터리에 푸세요.
+1. [다운로드 안내](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)에서 `Duet-offline.zip`을 선택합니다. GitHub가 생성한 소스 압축 파일에는 다른 저장소 12개와 `duet-tools.tar`가 없습니다. [검증 절차](release.ko.md)를 따라 출처와 해시를 확인한 뒤 새 디렉터리에 푸세요.
 2. `Duet/START.html`을 열면 브라우저만으로 여섯 화면을 볼 수 있습니다. 서버에 연결하지 않습니다.
 3. Linux 또는 macOS에서 `Duet` 폴더를 열고 아래 명령을 실행하세요. 첫 실습은 Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상만 사용합니다. 관리자 권한, pip, 컨테이너와 인터넷이 필요 없습니다.
 
 ```sh
-cd duet-lab
-python3 -B duet-lab doctor --lang ko
-python3 -B duet-lab demo --lang ko
+python3 -B duet-lab/duet-lab doctor --evidence . --lang ko &&
+python3 -B duet-lab/duet-lab demo --lang ko
 ```
 
 임시 DB에 주문 42를 넣고 실제 `sqliteduet`으로 백업합니다. 주문 43을 추가한 뒤 첫 백업을 복원하면 42만 나옵니다. 새 요청에 이전 백업을 제출하면 거부됩니다. 다시 백업하고 복원하면 42와 43이 모두 나옵니다. 정상 종료 시 임시 키와 DB를 삭제합니다. 이 실습은 한 호스트에서 작동하며 VM 간 전송을 시험하지 않습니다.
@@ -22,7 +21,7 @@ Git으로 Duet Lab만 받은 경우 `python3 -B duet-lab demo --fetch --lang ko`
 
 ## 도구별 시험 기록 확인
 
-`doctor --help`에 `--evidence`가 표시되는 묶음에서 사용할 수 있습니다. 위 명령을 마친 `Duet/duet-lab`에서 실행하세요. `..`는 압축을 푼 `Duet` 폴더를 가리킵니다. 도구를 실행하지 않고 로컬 파일을 읽습니다. RC1에는 이 옵션이 없으므로 [RC1 설치 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.ko.md)를 따르세요.
+`doctor --help`에 `--evidence`가 표시되는 묶음에서 사용할 수 있습니다. 앞에서 사용한 `Duet` 폴더에서 `cd duet-lab`으로 이동하세요. 아래부터는 `Duet/duet-lab`에서 작업합니다. `..`는 압축을 푼 `Duet` 폴더를 가리킵니다. 도구를 실행하지 않고 로컬 파일을 읽습니다. RC1에는 이 옵션이 없으므로 [RC1 설치 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.ko.md)를 따르세요.
 
 ```sh
 python3 -B duet-lab doctor --tool sqliteduet --evidence .. --lang ko
@@ -49,6 +48,21 @@ python3 -B duet-lab doctor --tool sqliteduet --evidence .. --lang ko
 | gitduet | Git 2.39 이상과 두 저장소의 접근 권한 |
 | sqliteduet | SQLite가 포함된 Python, 기록할 수 있는 별도 경로와 사본 용량 |
 | couchduet, natsduet, s3duet, ociduet | 해당 서비스 두 곳, 인증 정보, TLS 신뢰 설정과 도구별 권한 |
+
+### 전송 도중 멈췄다면
+
+재시도를 멈추고 마지막으로 검증한 사본, 당시 승인한 해시와 실패 기록을 보존하세요.
+B와 프로세스의 임시 폴더(지정했다면 `TMPDIR`) 양쪽에서 남은 용량, 새 파일을
+만들 수 있는 수(inode)와 할당량을 확인하세요. 재시도에 성공해도 임시 파일은 남을 수 있습니다.
+
+| 증상 | 다시 시도하기 전에 |
+| --- | --- |
+| `sqliteduet check`에 `receipt_invalid`가 표시됨 | 경로, 키와 처음 사용한 요청값을 확인하세요. 부분 파일은 보존하세요. 이전 백업은 당시 영수증으로 검증하고 새 경로에 복원해 주문을 앱 기록과 대조하세요. |
+| `gitduet apply` 실패 | 다른 쓰기를 멈추고 객체 저장 공간을 확인하세요. 직전에 승인한 기준으로 `gitduet audit`을 실행한 뒤 `gitduet check`로 A와 B를 비교하세요. 새 계획을 검토한 뒤 적용하세요. |
+| 적용 성공 뒤에도 `retained_refs`가 표시됨 | B에만 있는 브랜치와 태그를 확인하세요. A에서 의도한 삭제인지 확인할 때까지 B의 사본을 보존하세요. |
+
+[용량 제한과 남은 파일, 복구 확인 결과](validation.ko.md#저장-공간이-부족할-때)를 참고하세요.
+이름만 보고 파일을 지우지 마세요. 처리 결과를 확인하지 못한 요청이 있다면 트래픽 전환을 보류하세요.
 
 ## 선택을 변경하기 전 확인
 
