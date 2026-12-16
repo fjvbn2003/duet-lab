@@ -10,7 +10,7 @@
 
 Linux 또는 macOS에 유닉스 소켓으로 연결하는 로컬 Docker Engine과 Python 3.9
 이상, Bash, OpenSSL이 필요합니다. 이미지와 임시 노드 두 대를 위한 공간을 확보하세요.
-저장소 루트에서 실행하면 [버전과 해시가 고정된 도구와 이미지](../engines.lock.json)를
+저장소 루트에서 실행하면 [고정된 도구](../clients.lock.json)와 [이미지](../engines.lock.json)를
 확인합니다. 외부 서버 주소, 사용자 백업, 운영 대상은 입력받지 않습니다.
 결과 파일은 새 이름을 사용하세요.
 

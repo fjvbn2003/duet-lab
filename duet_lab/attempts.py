@@ -11,12 +11,12 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import bundle, ledger
+from . import bundle, clients, ledger
 from .__main__ import ensure_image
 from .arena import Arena, LabError, preflight, run
 from .recovery_view import exact
 from .report import ROOT, publish, read_recording
-from .sources import load_source, read_pins
+from .sources import load_source
 from .trials import Trial, until
 
 CASES = {"valkey": ("WAIT 1", "WAIT 0"), "clickhouse": ("Quorum 2", "UNKNOWN_STATUS_OF_INSERT (319)")}
@@ -192,11 +192,11 @@ def measure(trial, pin):
 
 
 def record(directory, expected):
-    pins = read_pins(ROOT / "engines.lock.json")
+    pins = clients.live_pins()
     bundled = None
     if directory is not None:
         bundled = bundle.drill_files(directory, expected, [pins[k]["tool"] for k in CASES])
-    result = dict(schema=1, docker=preflight(), pairs=[])
+    result = dict(schema=2, docker=preflight(), pairs=[])
     for engine in CASES:
         ensure_image(pins[engine], local_only=bundled is not None)
     for engine in CASES:
@@ -211,14 +211,13 @@ def record(directory, expected):
 
 
 def validate(data, *, replay=True):
-    pins = read_pins(ROOT / "engines.lock.json")
     try:
         require(
             isinstance(data, dict)
             and set(data) == {"schema", "docker", "pairs"}
-            and exact(data["schema"], 1)
             and re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?[a-zA-Z0-9.+_-]*", data["docker"])
         )
+        pins = clients.measurement_pins(data["schema"])
         require(isinstance(data["pairs"], list) and len(data["pairs"]) == len(CASES))
         for engine, pair in zip(CASES, data["pairs"]):
             samples = pair["samples"]

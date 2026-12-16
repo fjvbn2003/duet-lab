@@ -147,7 +147,7 @@ jobs:
           cd "$RUNNER_TEMP/unpacked/Duet"
           sha256sum -c --quiet SHA256SUMS
           cmp duet-tools.tar "$RUNNER_TEMP/duet-tools.tar"
-          python3 -B duet-lab/duet-lab doctor
+          python3 -B duet-lab/duet-lab doctor --evidence .
           python3 -B duet-lab/duet-lab demo
           sha256sum -c --quiet SHA256SUMS
       - id: digests

@@ -100,7 +100,7 @@ cd duet-lab
 
 별도 Linux 또는 macOS 테스트 환경에 Python 3.9 이상, Bash, OpenSSL,
 Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외부 패키지는
-필요 없습니다. 처음 실행할 때 [고정된 이미지와 검증할 소스](engines.lock.json)를
+필요 없습니다. 처음 실행할 때 [고정된 이미지](engines.lock.json)와 [도구 소스](clients.lock.json)를
 받습니다. 별도의 네트워크와 볼륨을 사용하며 각 실행의 이름에 임의 식별자가 붙습니다.
 
 ```sh

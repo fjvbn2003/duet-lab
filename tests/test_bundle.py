@@ -23,10 +23,10 @@ def sha(content):
 
 
 class Inventory(unittest.TestCase):
-    def test_release_is_derived_from_the_tested_commit_and_hashes(self):
+    def test_field_guide_preserves_original_commits_and_hashes(self):
         recorded = json.loads((ROOT / "examples/fieldwork.json").read_bytes())
         pins = json.loads((ROOT / "engines.lock.json").read_bytes())
-        tools = bundle.inventory(None)
+        tools = bundle.recorded_inventory(None)
         self.assertEqual(set(tools), set(recorded))
         self.assertEqual(len(tools), 12)
         for name, spec in tools.items():
@@ -43,7 +43,7 @@ class Inventory(unittest.TestCase):
         rows = json.loads(catalog.TRIALS.read_bytes())
         rows["pgduet"]["commit"] = "a" * 40
         with mock.patch.object(catalog, "read_recording", return_value=rows), self.assertRaises(LabError):
-            bundle.inventory(["pgduet"])
+            bundle.recorded_inventory(["pgduet"])
 
 
 class OfflineBundle(unittest.TestCase):

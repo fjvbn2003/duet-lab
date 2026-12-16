@@ -113,7 +113,7 @@ The first run downloads pinned images and hash-checked source files.
 
 The lab creates separate networks, volumes and random container names.
 It disconnects only the test replication link. It leaves the operator in
-charge of write ownership throughout. Inspect [the exact inputs](engines.lock.json)
+charge of write ownership throughout. Review the [drivers](clients.lock.json) and [images](engines.lock.json)
 before executing. Use a fresh output name, or opt into replacement with `--replace`.
 
 | Try `./duet-lab run …` | What B reads during a partition | Deployment tool and two-VM evidence |

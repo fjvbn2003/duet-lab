@@ -10,6 +10,7 @@ from pathlib import Path
 from . import (
     bundle,
     checkpoint,
+    clients,
     collect,
     deploy,
     first_run,
@@ -81,7 +82,7 @@ def compare_replication(engine):
 
 
 def exercise(engines, source, *, recovery=False, bundled=None):
-    pins = read_pins(ROOT / "engines.lock.json")
+    pins = clients.live_pins()
     group = "drills" if recovery else "runs"
     results = {"schema": 1, "docker": preflight(), group: []}
     if bundled is not None:

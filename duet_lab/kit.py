@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from . import bundle, catalog, sbom
+from . import bundle, catalog, clients, sbom
 from .arena import LabError
 from .report import ROOT, atomic_output
 
@@ -178,10 +178,11 @@ def build(archive, checkouts, *, release):
     tools = bundle.inventory(None)
     raw = bundle.read(archive, bundle.MAX_ARCHIVE)
     hashes, _ = bundle.layout(tools)
-    clients = bundle.decode(raw, hashes)
+    packaged = bundle.decode(raw, hashes)
     require(
         body(payload, "examples/duet-tools.sha256") == (bundle.sha(raw) + "  duet-tools.tar\n").encode()
     )
+    locks, records = clients.selection()
     for name, lock in sorted(tools.items()):
         commit = lock["commit"]
         print("Reading", name, commit, flush=True)
@@ -190,7 +191,11 @@ def build(archive, checkouts, *, release):
         else:
             files = repo_at(checkouts / name, commit, name)
         for path in lock["files"]:
-            require(files[name + "/" + path][1] == clients[path], name)
+            require(files[name + "/" + path][1] == packaged[path], name)
+        require(lock == clients.driver(locks[name]))
+        paths = (*lock["files"], *locks[name]["reports"])
+        evidence = {path: files[name + "/" + path][1] for path in paths}
+        clients.verify_tree(name, locks[name], records[name], evidence.__getitem__)
         payload.update(files)
     payload["duet-tools.tar"] = (0o644, raw)
     payload["SOURCES.txt"] = (0o644, sbom.sources(rev, tools))
@@ -451,6 +456,13 @@ def render(payload, lang, rev):
             "Use Python 3.9+ with SQLite 3.31+ on Linux or macOS. Open a terminal in the Duet directory containing this page.",
         ),
         flag=t(" --lang ko", ""),
+        evidence=t(
+            "‘두 노드 시험 기록 일치’와 ‘로컬 검사 통과’가 모두 나오면 다음 명령을 실행하세요. "
+            "실패하면 같은 묶음의 파일과 로컬 준비 사항을 확인하세요. 서버에 접속하지 않습니다.",
+            "Look for ‘Matched archived two-guest trial’ and ‘Local checks passed’ before continuing. "
+            "If either is missing, check that the files come from the same kit and review the local prerequisites. "
+            "No server is contacted.",
+        ),
         outcome=t(
             "첫 백업에는 주문 42만 있습니다. 다시 백업해서 주문 43도 복원해 보세요. 실습이 끝나면 임시 DB를 지웁니다.",
             "The first backup restores only order 42. A new one restores order 43 as well. The demo removes its temporary databases.",

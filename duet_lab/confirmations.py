@@ -12,12 +12,12 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import bundle
+from . import bundle, clients
 from .__main__ import ensure_image
 from .arena import Arena, LabError, preflight
 from .recovery_view import exact
 from .report import ROOT, publish, read_recording
-from .sources import load_source, read_pins
+from .sources import load_source
 from .trials import Trial, until
 
 FILES = tuple(ROOT / "examples" / ("confirmations" + ext + ".json") for ext in ("", ".linux", ".guests"))
@@ -219,10 +219,11 @@ def valkey(trial, rdb):
     return dict(aof=[initial, isolated, final], first_healthy=first, caught_up=caught_up)
 
 
-def measure(context, *, runtime, hosts):
-    pins = read_pins(ROOT / "engines.lock.json")
+def measure(context, *, runtime, hosts, pins=None):
+    if pins is None:
+        pins = clients.live_pins()
     record = dict(
-        schema=1,
+        schema=2,
         recorded_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         runtime=runtime,
         hosts=hosts,
@@ -242,7 +243,7 @@ def measure(context, *, runtime, hosts):
 def validate(data):
     """Recreate both expected histories. Timing and first-read races are observations."""
     try:
-        pins = read_pins(ROOT / "engines.lock.json")
+        pins = clients.measurement_pins(data["schema"])
         require(datetime.fromisoformat(data["recorded_at"]).tzinfo == timezone.utc)
         hosts = data["hosts"]
         require(type(hosts) is int and hosts in (1, 2))
@@ -281,7 +282,7 @@ def validate(data):
         require(set(probe) == {"lag_bytes", "b"} and probe["b"] in ("", "v2"))
         require(type(probe["lag_bytes"]) is int and 0 <= probe["lag_bytes"] < 2**63)
         approved = dict(
-            schema=1,
+            schema=data["schema"],
             recorded_at=data["recorded_at"],
             runtime=data["runtime"],
             hosts=hosts,
@@ -314,7 +315,7 @@ def validate(data):
 
 def record(directory, digest):
     runtime = preflight()
-    pins = read_pins(ROOT / "engines.lock.json")
+    pins = clients.live_pins()
     files = None
     if directory is not None:
         files = bundle.drill_files(directory, digest, [pins[k]["tool"] for k in ENGINES])
@@ -332,7 +333,7 @@ def record(directory, digest):
             with Arena(root, engine) as arena:
                 yield Pair(arena, binary, pin["image"], rdb)
 
-    return measure(context, runtime="Docker " + runtime, hosts=1)
+    return measure(context, runtime="Docker " + runtime, hosts=1, pins=pins)
 
 
 def show(data):

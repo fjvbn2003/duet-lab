@@ -1,0 +1,135 @@
+{
+  "clickduet": {
+    "commit": "c819218db74cf5541964f345a2eeb294c9bbe727",
+    "facts": {
+      "reboots": 2,
+      "rejoined_ms": 9759,
+      "split_ms": 6204
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T21:28:52+00:00",
+    "source_sha256": "988a250f2c3ee6fe7865593a8521fecba08b6b50bd9c9fb7a46be74277fc9ef0"
+  },
+  "couchduet": {
+    "commit": "e6ce2da1b57f4b8ae25023a1fb2dfe333336c8e0",
+    "facts": {
+      "attachment_bytes": 8756,
+      "conflicts": 2,
+      "documents": 3
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T00:02:56+00:00",
+    "source_sha256": "35ba09e7ec39fa3cb502dccf8d389219282568ea0db4f1a360ae1b4a029f7419"
+  },
+  "etcdduet": {
+    "commit": "0366a1cb30448d3f4a1a0359a5b15831416ff558",
+    "facts": {
+      "reboots": 2,
+      "rejoined_ms": 9016,
+      "split_ms": 5094
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T21:28:13+00:00",
+    "source_sha256": "e1a39c76b362670c58fc115242b086e7d7d6df5742f07e27c64d73ea643f2090"
+  },
+  "gitduet": {
+    "commit": "6903aa2c27b08193d531b485bfb36fbfd4c83603",
+    "facts": {
+      "refs": 3,
+      "retag_blocks": 1,
+      "truncation_blocks": 1
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T00:19:52+00:00",
+    "source_sha256": "4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c"
+  },
+  "mariaduet": {
+    "commit": "fe6645eb548fc5af9230376515da515eb965e6e2",
+    "facts": {
+      "reboots": 2,
+      "rejoined_ms": 8923,
+      "split_ms": 4850
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T03:30:56+00:00",
+    "source_sha256": "756ad87ae55230a82275e47d6034b7e2b3bc23e627ec055056b460b5217ad902"
+  },
+  "natsduet": {
+    "commit": "bca2e26d38e71fa46c24b411fc88b4f1dfbd192e",
+    "facts": {
+      "divergent_size": 4,
+      "messages": 3,
+      "pending": 0,
+      "resume_at": 2
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T00:05:00+00:00",
+    "source_sha256": "1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f"
+  },
+  "ociduet": {
+    "commit": "b815eb61d77f8a03a5f5fe9a9dfc59e8d13b0b71",
+    "facts": {
+      "blobs": 3,
+      "manifests": 3,
+      "verified_gets": 6
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T00:14:56+00:00",
+    "source_sha256": "38e390d30995b916f6566eadef6f325b0114f397f876c3f9a026e966cf6297df"
+  },
+  "pgduet": {
+    "commit": "f4f8e9cbc0eff44155fa4990583b6edaf228d96c",
+    "facts": {
+      "reboots": 2,
+      "rejoined_ms": 5464,
+      "split_ms": 4732
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T03:30:27+00:00",
+    "source_sha256": "9c2bcece931b0d332aa6beb3ef38584197085403ec5f42b010960599bff855e4"
+  },
+  "s3duet": {
+    "commit": "2630c15f52ac44de3952c61a6528b286b6236bf6",
+    "facts": {
+      "conditional_status": 412,
+      "objects": 5,
+      "payload_bytes": 1280016
+    },
+    "guests": 2,
+    "observed_at": "2026-12-14T23:59:17+00:00",
+    "source_sha256": "02205519ee6598e3d0b6c2b7a6c4fab4b4003eef6fd1f4c6bb8e8a022f7c21d2"
+  },
+  "sqliteduet": {
+    "commit": "f673fdbd379f277a4cac2f283d52ab90e8fce9d4",
+    "facts": {
+      "live_rows": 2007,
+      "restored_rows": 1524,
+      "snapshot_bytes": 6926336
+    },
+    "guests": 2,
+    "observed_at": "2026-12-14T23:52:24+00:00",
+    "source_sha256": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361"
+  },
+  "valkeyduet": {
+    "commit": "16e3d9ce48f1461ae27cb1480da97a739ad1d496",
+    "facts": {
+      "reboots": 2,
+      "rejoined_ms": 8395,
+      "split_ms": 4909
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T21:27:54+00:00",
+    "source_sha256": "7fcec8a220ed4cae7a267597a4d9f122eeb2491f75d4dd197591f965555372cc"
+  },
+  "weedduet": {
+    "commit": "6af0427331540df82014267e360fd2077237a729",
+    "facts": {
+      "reboots": 2,
+      "rejoined_ms": 7615,
+      "split_ms": 5496
+    },
+    "guests": 2,
+    "observed_at": "2026-12-15T06:36:18+00:00",
+    "source_sha256": "9671fa9429bde4022a6f7c40da0cabf0eab0e176f905f1ed91a16ab1f008c839"
+  }
+}

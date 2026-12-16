@@ -111,6 +111,121 @@ class FirstRun(unittest.TestCase):
                 self.assertEqual(report["scope"], "local_only")
                 self.assertEqual(bool(report["missing"]), blocked)
 
+    def archived_trial(self):
+        from duet_lab import clients
+
+        item = "sqliteduet"
+        receipt = {
+            "guests": 2,
+            "source_sha256": self.pins[item]["files"]["bin/sqliteduet"],
+            "observed_at": "2026-01-01T00:00:00+00:00",
+            "single_writer": "a",
+            "schema": 2,
+            "check": {
+                "healthy": True,
+                "metrics": {"age_seconds": 1, "snapshot_bytes": 2048},
+                "nodes": {"receipt": True, "snapshot": True},
+                "reasons": [],
+                "schema": 1,
+                "tool": item,
+            },
+            "live_rows_at_stop": 2,
+            "restored_prefix": 1,
+            **dict.fromkeys(
+                (
+                    "existing_target_refused",
+                    "sidecar_path_refused",
+                    "wrong_version_refused",
+                    "replayed_challenge_refused",
+                    "missing_challenge_refused",
+                    "truncated_image_refused",
+                    "sha256_and_hmac_verified",
+                    "trigger_count_matches",
+                    "metadata_checked",
+                ),
+                True,
+            ),
+        }
+        program = self.home / item / "bin/sqliteduet"
+        report = self.home / item / "tests/two-guest.json"
+        program.parent.mkdir(parents=True)
+        report.parent.mkdir()
+        program.write_bytes(self.fixture)
+        report.write_text(json.dumps(receipt))
+        locks, records = clients.selection()
+        locks[item] = dict(
+            **self.pins[item], reports={"tests/two-guest.json": bundle.sha(report.read_bytes())}
+        )
+        records[item] = dict(
+            commit=self.pins[item]["commit"],
+            guests=2,
+            observed_at=receipt["observed_at"],
+            source_sha256=receipt["source_sha256"],
+            facts=dict(live_rows=2, restored_rows=1, snapshot_bytes=2048),
+        )
+        clients.validate(locks, records)
+        for helper in (
+            mock.patch.object(bundle, "inventory", return_value=self.pins),
+            mock.patch.object(clients, "selection", return_value=(locks, records)),
+            mock.patch("subprocess.run", side_effect=AssertionError("no process")),
+            mock.patch("duet_lab.catalog.fetch", side_effect=AssertionError("no HTTP")),
+        ):
+            helper.start()
+            self.addCleanup(helper.stop)
+        return program, report, locks[item]
+
+    def test_evidence_shows_only_the_matched_record(self):
+        program, report, lock = self.archived_trial()
+        args = ("doctor", "--archive", self.archive, "--evidence", self.home)
+        out, err = self.run_cli(*args, "--json")
+        self.assertFalse(err)
+        result = json.loads(out)
+        self.assertTrue(result["ready"])
+        self.assertEqual(result["scope"], "local_only")
+        self.assertEqual(result["sha256"], bundle.sha(self.good))
+        self.assertEqual(
+            result["evidence"], {**lock, "guests": 2, "observed_at": "2026-01-01T00:00:00+00:00"}
+        )
+        for lang, text in (("ko", "두 노드"), ("en", "two-guest")):
+            shown, _ = self.run_cli(*args, "--lang", lang)
+            self.assertIn(text, shown)
+            self.assertIn(lock["commit"], shown)
+            self.assertIn(bundle.sha(program.read_bytes()), shown)
+            self.assertIn(bundle.sha(report.read_bytes()), shown)
+        normal, _ = self.run_cli("doctor", "--json", "--archive", self.archive)
+        self.assertNotIn("evidence", json.loads(normal))
+
+    def test_changed_file_or_other_checkout_blocks_evidence(self):
+        program, report, lock = self.archived_trial()
+        args = ("doctor", "--archive", self.archive, "--evidence", self.home, "--json")
+        for path in (program, report, self.archive):
+            original = path.read_bytes()
+            path.write_bytes(original + b" ")
+            out, _ = self.run_cli(*args, code=1)
+            value = json.loads(out)
+            self.assertIsNone(value["evidence"])
+            self.assertFalse(value["ready"])
+            path.write_bytes(original)
+        lock["commit"] = "7" * 40
+        out, _ = self.run_cli(*args, code=1)
+        self.assertIsNone(json.loads(out)["evidence"])
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "POSIX input checks")
+    def test_evidence_does_not_follow_links_or_open_special_files(self):
+        program, report, _ = self.archived_trial()
+        args = ("doctor", "--archive", self.archive, "--evidence", self.home, "--json")
+        for child in (program, report, program.parent, report.parent, program.parents[1]):
+            target = child.rename(self.home / "held")
+            child.symlink_to(target)
+            out, _ = self.run_cli(*args, code=1)
+            self.assertIsNone(json.loads(out)["evidence"])
+            child.unlink()
+            target.rename(child)
+        report.unlink()
+        os.mkfifo(report)
+        out, _ = self.run_cli(*args, code=1)
+        self.assertIsNone(json.loads(out)["evidence"])
+
     def test_demo_cli_does_not_accept_a_database_or_ambiguous_source(self):
         self.run_cli("demo", "--archive", self.archive, "--fetch", code=2)
         self.run_cli("demo", str(self.home / "user.db"), code=2)

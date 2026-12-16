@@ -16,9 +16,9 @@ class ValkeyRecovery(unittest.TestCase):
         data = self.report
         self.assertEqual(data["schema"], 1)
         self.assertEqual(data["guests"], 2)
-        self.assertEqual(data["tool"], bundle.inventory(["valkeyduet"])["valkeyduet"]["commit"])
+        self.assertEqual(data["tool"], bundle.recorded_inventory(["valkeyduet"])["valkeyduet"]["commit"])
         self.assertEqual(data["engine"], read_recording(ROOT / "engines.lock.json")["valkey"]["image"])
-        self.assertEqual(data["archive"], (ROOT / "examples/duet-tools.sha256").read_text().split()[0])
+        self.assertEqual(data["archive"], (ROOT / "examples/fieldwork.sha256").read_text().split()[0])
         self.assertEqual(data["changed_roles"], 0)
         self.assertEqual(data["retries"], 0)
         self.assertEqual(data["saved_volumes"], 2)

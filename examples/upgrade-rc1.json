@@ -1,0 +1,118 @@
+{
+  "arch": "x86_64",
+  "archive_sha256": {
+    "candidate": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
+    "rc1": "671285b59358f5b4794850477c05cdb4c7249d7548a84887c669a58b48de9786"
+  },
+  "changed_client_files": [
+    "bin/clickduet",
+    "bin/etcdduet",
+    "bin/valkeyduet"
+  ],
+  "checked_tools_per_guest": 12,
+  "guests": 2,
+  "hosts": 2,
+  "install_process_network": "loopback-only",
+  "measured_at": "2026-12-16T02:36:38.971736+00:00",
+  "operator_selections": [
+    {
+      "operation": "install",
+      "selected": [
+        "RC1",
+        "RC1"
+      ]
+    },
+    {
+      "operation": "update_b",
+      "selected": [
+        "RC1",
+        "candidate"
+      ]
+    },
+    {
+      "operation": "update_a",
+      "selected": [
+        "candidate",
+        "candidate"
+      ]
+    },
+    {
+      "operation": "rollback_a",
+      "selected": [
+        "RC1",
+        "candidate"
+      ]
+    },
+    {
+      "operation": "rollback_b",
+      "selected": [
+        "RC1",
+        "RC1"
+      ]
+    }
+  ],
+  "os": "Ubuntu 24.04.5 LTS",
+  "promotion_tests_per_guest": {
+    "clickduet": 33,
+    "etcdduet": 34,
+    "valkeyduet": 24
+  },
+  "published_after_refusal": 0,
+  "refused_previous_request": true,
+  "rejected_on_each_guest": [
+    "wrong_digest",
+    "mixed_version",
+    "stale_preview",
+    "inactive_path",
+    "changed_trial",
+    "modified_candidate"
+  ],
+  "restores": [
+    {
+      "acknowledged": [
+        42,
+        43
+      ],
+      "checksum": true,
+      "integrity": "ok",
+      "mismatch_refused": true,
+      "missing": [
+        43
+      ],
+      "receiver": "candidate",
+      "restored": [
+        42
+      ],
+      "sender": "RC1"
+    },
+    {
+      "acknowledged": [
+        42,
+        43
+      ],
+      "checksum": true,
+      "integrity": "ok",
+      "mismatch_refused": true,
+      "missing": [],
+      "receiver": "candidate",
+      "restored": [
+        42,
+        43
+      ],
+      "sender": "candidate"
+    },
+    {
+      "integrity": "ok",
+      "missing": [],
+      "receiver": "RC1",
+      "restored": [
+        42,
+        43
+      ],
+      "sender": "candidate"
+    }
+  ],
+  "runtime": "Python 3.12.3",
+  "schema": 1,
+  "sqlite": "3.45.1"
+}

@@ -1,8 +1,14 @@
 # 외부 접속이 제한된 환경으로 도구 반입하기
 
-[English](bundle.md) · [원본 커밋](../examples/fieldwork.json) · [전체 묶음 SHA-256](../examples/duet-tools.sha256) · [복구 훈련](manual.ko.md)
+[English](bundle.md) · [도구별 커밋](../clients.lock.json) · [두 노드 시험](../examples/client-trials.json) · [전체 묶음 SHA-256](../examples/duet-tools.sha256) · [복구 훈련](manual.ko.md)
 
-Linux 또는 macOS와 Python 3.9 이상을 사용하세요. 반출·반입 환경 모두에서 같은 커밋의 Duet Lab을 검토하고 승인합니다. [고정한 파일과 이미지 해시](../engines.lock.json)도 먼저 확인하세요. 묶음에는 명령행 도구 12개, PostgreSQL용 SQL, 라이선스, 원본 커밋별 파일 목록과 `SHA256SUMS`가 들어 있습니다. Duet Lab 자체와 서비스 이미지, 인증 정보, 시스템 의존성은 따로 준비합니다. 도구를 준비할 때 관리자 권한은 필요하지 않습니다.
+Linux 또는 macOS와 Python 3.9 이상을 사용하세요. 반출·반입 환경 모두에서 같은 커밋의 Duet Lab을 검토하고 승인합니다. [도구 파일](../clients.lock.json)과 [서비스 이미지](../engines.lock.json)의 해시도 먼저 확인하세요. 묶음에는 명령행 도구 12개, PostgreSQL용 SQL, 라이선스, 원본 커밋별 파일 목록과 `SHA256SUMS`가 들어 있습니다. Duet Lab 자체와 서비스 이미지, 인증 정보, 시스템 의존성은 따로 준비합니다. 도구를 준비할 때 관리자 권한은 필요하지 않습니다.
+
+### 어떤 버전으로 시험했나요?
+
+- **현재 묶음**의 `clients.lock.json`에는 실행 파일과 PostgreSQL SQL, 시험 원본의 SHA-256이 있습니다. ZIP을 만들 때 12개 소스에서 [측정값](../examples/client-trials.json)을 다시 계산합니다. 설치 전에 [도구별 기록을 오프라인에서 확인](deployment.ko.md#도구별-시험-기록-확인)하세요.
+- **새 실험**에서 `run`, `restore`와 새 응답 비교는 현재 도구와 `engines.lock.json`의 서비스 이미지 해시를 사용합니다. tar만 전달받았다면 `bundle verify`로 확인하세요. tar에는 소스 트리와 시험 원본이 들어 있지 않습니다.
+- **과거 실험**의 [사례별 기록](../examples/fieldwork.json), [RC1 해시](../examples/fieldwork.sha256)와 스키마 1의 응답 비교는 당시 입력을 유지합니다. 예전 묶음은 해당 버전의 Lab과 함께 보관하세요. 실행 파일만 바꾸면 검증에 실패합니다.
 
 ## 1. 묶음을 받거나 직접 만들기
 

@@ -84,6 +84,12 @@ use measurements from the two-host trials in each repository. The replay
 uses a separate recording from two Docker containers. Even when the
 sources match, timings, probe reasons and host topology can differ.
 
+The [current archive](../clients.lock.json) has its own [two-guest observations](../examples/client-trials.json).
+During packaging each raw report and client file must hash to the reviewed lock,
+then the loader recomputes the measurements from those exact files. A change
+to one report, the SQL file, a commit or a measured value blocks publication.
+[Check one tool](deployment.md#check-the-record-behind-one-tool) in a locally extracted ZIP.
+
 Each [guide entry](../examples/fieldwork.json) identifies a commit, the hash
 of its executable, the UTC observation time and a small set of measured
 values. The numbers describe synthetic tests, including deliberate errors.

@@ -1,8 +1,14 @@
 # Bring the tested tools into a restricted network
 
-[한국어](bundle.ko.md) · [Source commits](../examples/fieldwork.json) · [Full archive SHA-256](../examples/duet-tools.sha256) · [Recovery drill](manual.md)
+[한국어](bundle.ko.md) · [Client revisions](../clients.lock.json) · [Two-guest trials](../examples/client-trials.json) · [Full archive SHA-256](../examples/duet-tools.sha256) · [Recovery drill](manual.md)
 
-Use an approved copy of Duet Lab on Linux or macOS with Python 3.9 or newer. Keep the same reviewed commit on both sides of the transfer. Before selecting it, review the [pinned files and image digests](../engines.lock.json). The bundle includes twelve command-line tools, PostgreSQL SQL, their license, a source manifest and `SHA256SUMS`. It excludes Duet Lab itself, service images, credentials and system dependencies. No root access is needed to prepare the tools.
+Use an approved copy of Duet Lab on Linux or macOS with Python 3.9 or newer. Keep the same reviewed commit on both sides of the transfer. Before selecting it, review the [client files](../clients.lock.json) and [service images](../engines.lock.json). The bundle includes twelve command-line tools, PostgreSQL SQL, their license, a source manifest and `SHA256SUMS`. It excludes Duet Lab itself, service images, credentials and system dependencies. No root access is needed to prepare the tools.
+
+### Which inputs does this build use?
+
+- **Current kit.** `clients.lock.json` identifies every program, the PostgreSQL SQL file and the raw reports by SHA-256. The ZIP build recomputes [the measured values](../examples/client-trials.json) from all twelve source trees. Check [one tool offline](deployment.md#check-the-record-behind-one-tool) before staging it.
+- **New drills.** `run`, `restore` and new receipt comparisons use the selected clients and the image digests in `engines.lock.json`. For a tar-only delivery, use `bundle verify`. The tar omits the source trees and trial reports.
+- **Earlier measurements.** [Field guide](../examples/fieldwork.json) entries, the [RC1 digest](../examples/fieldwork.sha256) and schema 1 receipt comparisons refer to the original inputs. Keep the earlier checkout with that archive for replay. Never copy a newer executable over an older installation.
 
 ## 1. Get or rebuild the archive
 

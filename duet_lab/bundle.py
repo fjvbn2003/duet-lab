@@ -10,7 +10,7 @@ import tempfile
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
-from . import catalog
+from . import catalog, clients
 from .arena import LabError
 from .ledger import signature, snapshot
 from .report import ROOT, atomic_output
@@ -31,12 +31,24 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def inventory(tools):
+def selection_for(tools):
     selection = sorted(catalog.FIELDS if tools is None else tools)
     require(
         selection and len(set(selection)) == len(selection) and set(selection) <= set(catalog.FIELDS),
         "Choose each known tool once.",
     )
+    return selection
+
+
+def inventory(tools):
+    selection = selection_for(tools)
+    locks, _ = clients.selection()
+    return {name: clients.driver(locks[name]) for name in selection}
+
+
+def recorded_inventory(tools):
+    """Resolve only the original recording inputs, never a fallback for a new build."""
+    selection = selection_for(tools)
     trials = catalog.read_recording(catalog.TRIALS)
     catalog.validate(trials)
     locks = read_pins(ROOT / "engines.lock.json")

@@ -12,7 +12,7 @@ the experiment with synthetic events.
 From the repository root, use a local Docker Engine with a Unix socket on
 Linux or macOS, Python 3.9+, Bash and OpenSSL. Reserve space for the images
 and two temporary nodes. The command downloads and checks the
-[pinned tools and images](../engines.lock.json). It accepts no external DSN,
+[pinned clients](../clients.lock.json) and [images](../engines.lock.json). It accepts no external DSN,
 backup path or production target. Use fresh filenames.
 
 ```sh

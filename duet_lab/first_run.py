@@ -9,7 +9,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from . import bundle, catalog
+from . import bundle, catalog, clients
 from .arena import LabError
 from .report import ROOT
 
@@ -28,6 +28,12 @@ def options(sub):
         choices=sorted(catalog.FIELDS),
         default=TOOL,
         help="local profile to check (default sqliteduet)",
+    )
+    doctor.add_argument(
+        "--evidence",
+        metavar="DIR",
+        type=Path,
+        help="also check the selected tool and its archived two-guest trial inside the extracted Duet directory",
     )
     demo = sub.add_parser(
         "demo", help="recover two sample SQLite orders in a temporary directory", allow_abbrev=False
@@ -130,6 +136,13 @@ def doctor(args):
         bundle.require("bin/" + args.tool in files)
     except (ValueError, LabError, OSError):
         missing.append("duet-tools.tar")
+    evidence = None
+    if args.evidence is not None and pin:
+        try:
+            manifest = json.loads(files[bundle.MANIFEST])
+            evidence = clients.archived_trial(args.evidence, args.tool, manifest)
+        except (OSError, ValueError, LabError):
+            missing.append("evidence")
     row = dict(
         schema=1,
         scope="local_only",
@@ -139,12 +152,29 @@ def doctor(args):
         ready=not missing,
         note=advice(args.tool, ko),
     )
+    if args.evidence is not None:
+        row["evidence"] = evidence
     if args.json:
         print(json.dumps(row, sort_keys=True, ensure_ascii=False))
     else:
         print(args.tool, ("· 로컬 준비 확인" if ko else "· local prerequisites"))
         if pin:
             print("SHA-256", pin)
+        if evidence:
+            print(
+                "두 노드 시험 기록 일치" if ko else "Matched archived two-guest trial",
+                evidence["observed_at"],
+            )
+            print("도구 커밋" if ko else "Tool commit", evidence["commit"])
+            for group in ("files", "reports"):
+                for path, digest in sorted(evidence[group].items()):
+                    print(digest, " " + path)
+        elif pin and args.evidence is not None:
+            print(
+                "시험 기록을 확인하지 못했습니다. 같은 배포본의 Duet 폴더에서 다시 검사하세요."
+                if ko
+                else "Could not verify the trial. Check the Duet directory from this exact build."
+            )
         if missing:
             print("필요하거나 검증 실패" if ko else "Missing or failed verification", ", ".join(missing))
             if not pin:
@@ -197,7 +227,8 @@ def run_client(folder, *args, refusal=False):
         )
         return None
     bundle.require(
-        process.returncode == 0, "The SQLite exercise failed. Check Python, SQLite and temporary storage."
+        process.returncode == 0,
+        "The SQLite exercise failed. Check Python, SQLite and temporary storage.",
     )
     return json.loads(process.stdout)
 
@@ -228,7 +259,9 @@ def exercise(folder, client):
 
     def restore(name, nonce, pin):
         target = "recovered-" + name
-        run_client(folder, "restore", name, "--out", target, "--challenge", nonce, "--expect-sha256", pin)
+        run_client(
+            folder, "restore", name, "--out", target, "--challenge", nonce, "--expect-sha256", pin
+        )
         return ids(target)
 
     first, second = secrets.token_hex(32), secrets.token_hex(32)

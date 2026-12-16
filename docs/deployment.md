@@ -20,6 +20,24 @@ The exercise writes order 42 to a temporary database and runs the actual `sqlite
 
 From a Git checkout of Duet Lab alone, use `python3 -B duet-lab demo --fetch` to download and hash-check just the pinned SQLite client before execution. Both `demo` and `doctor` normally look for `duet-tools.tar` alongside the Duet Lab directory. Use `--archive FILE` to specify another location.
 
+## Check the record behind one tool
+
+For kits that list `--evidence` under `doctor --help`, stay in `Duet/duet-lab`. The argument `..` selects the extracted `Duet` folder. The command reads local files and never executes the client. RC1 predates this option. Use its [versioned guide](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.md) and keep the matching checkout.
+
+```sh
+python3 -B duet-lab doctor --tool sqliteduet --evidence ..
+```
+
+Look for **Matched archived two-guest trial**, a timestamp, a tool commit and the hashes of the files compared. **Local checks passed** means the basic local prerequisites were present too. To record the result for a review, add `--json`. Replace `sqliteduet` with another tool to check its program and reports, including restart observations for the six replication tools.
+
+| Observation | Action |
+|---|---|
+| An archive or evidence check fails | Stop. Verify the original download and unpack the whole kit in a new directory. Do not mix builds. |
+| Evidence matches and a prerequisite is missing | Install the named dependency, then repeat the same check. |
+| Both checks pass | Rehearse a restore in isolation. The result covers the selected files and archived test. Check the full ZIP separately. |
+
+The test records what happened with synthetic data at the displayed time. It cannot confirm current server health, client receipts or permission to resume writes.
+
 ## Before using real services
 
 Check individual tools with e.g. `python3 -B duet-lab doctor --tool pgduet`. It verifies the complete archive and the basic local prerequisites without invoking external programs or contacting a server. Check external program versions, access, ports, disk space and restore procedures separately.
@@ -83,3 +101,15 @@ This was a test fixture. We installed it first, switched B then A to the full ki
 broke and restored replication, then rolled back and reselected in the same order.
 At every connected step we ran `verify` on each node and checked the selected executable hashes,
 roles and server processes. B rejected writes throughout.
+
+### Upgrading both clients from RC1
+
+In the [two-host upgrade trial](../examples/upgrade-rc1.json) two Ubuntu 24.04 guests started with the [RC1 tar](../examples/fieldwork.sha256). The operator staged [this archive](../examples/duet-tools.sha256) on both guests, previewed each change and selected B, then A. Only `bin/clickduet`, `bin/etcdduet` and `bin/valkeyduet` changed. The installer ran as an ordinary user with only a loopback interface. The test controller carried the synthetic SQLite stream between hosts over SSH.
+
+| A tools | B tools | Observation |
+|---|---|---|
+| RC1 | New | Both orders were acknowledged on A. The first snapshot predated order 43. B verified the snapshot and restored only 42. Reusing it for a new request published no file. |
+| New | New | B restored 42 and 43 from a fresh snapshot. |
+| RC1 | RC1 | After rolling back A and then B, a new restore of the second snapshot still returned both orders. |
+
+Both guests rejected a wrong digest, a tar from the wrong build, a stale switch, an inactive path, an altered trial report and a modified staged program. SQLite client bytes stayed identical throughout. This exercise checks tool selection and file recovery. It cannot establish database upgrade compatibility, write ownership or the retention of real customer requests.

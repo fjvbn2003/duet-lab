@@ -60,7 +60,7 @@ def summarize(name, trial, reboot=None):
         ):
             require((row["phase"], row["a"], row["b"]) == (phase, a, b))
             metrics(name, row["check"], int(a != b))
-        require(reboot["guests"] == 2 and reboot["tool"] == name)
+        require(type(reboot["guests"]) is int and reboot["guests"] == 2 and reboot["tool"] == name)
         require(reboot["source_sha256"] == trial["source_sha256"]["bin/" + name])
         restarts = [x for x in reboot["observations"] if x["event"] in ("reboot_b", "reboot_a")]
         require([x["event"] for x in restarts] == ["reboot_b", "reboot_a"])
@@ -178,9 +178,23 @@ def check_revision(tool, commit):
 def read_trial(tool, commit):
     check_revision(tool, commit)
     base = "https://raw.githubusercontent.com/fjvbn2003/" + tool + "/" + commit + "/"
+    return evidence(tool, commit, lambda path: fetch(base + path))[0]
+
+
+def evidence(tool, commit, read):
+    """Validate the two-guest reports against files from the same immutable tree."""
+    check_revision(tool, commit)
     folder = "test/results/" if tool in LIVE else "tests/"
+    reports = {}
+
+    def report(name):
+        path = folder + name
+        raw = read(path)
+        reports[path] = hashlib.sha256(raw).hexdigest()
+        return parse_json(raw.decode("utf-8"))
+
     try:
-        trial = parse_json(fetch(base + folder + "two-guest.json").decode("utf-8"))
+        trial = report("two-guest.json")
         source = trial["source_sha256"]
         if tool in LIVE:
             require(
@@ -188,30 +202,26 @@ def read_trial(tool, commit):
                 == ({"bin/" + tool, "sql/pgduet.sql"} if tool == "pgduet" else {"bin/" + tool})
             )
         else:
-            require(trial["guests"] == 2)
+            require(type(trial["guests"]) is int and trial["guests"] == 2)
             source = {"bin/" + tool: source}
         for path, expected in source.items():
-            if hashlib.sha256(fetch(base + path)).hexdigest() != expected:
+            if hashlib.sha256(read(path)).hexdigest() != expected:
                 raise LabError("Trial digest does not match the source at this revision.")
-        reboot = (
-            parse_json(fetch(base + folder + "rolling-reboot.json").decode("utf-8"))
-            if tool in LIVE
-            else None
-        )
+        reboot = report("rolling-reboot.json") if tool in LIVE else None
         values = summarize(tool, trial, reboot)
-        return dict(
+        row = dict(
             commit=commit,
             guests=2,
             source_sha256=source["bin/" + tool],
             observed_at=trial["observed_at"],
             facts=dict(zip(FIELDS[tool], values)),
         )
+        return row, source, reports
     except (TypeError, KeyError, ValueError) as exc:
         raise LabError("Invalid two-guest result for " + tool) from exc
 
 
-def validate(rows):
-    pins = read_pins(ROOT / "engines.lock.json")
+def validate_trials(rows):
     try:
         require(isinstance(rows, dict) and set(rows) == set(FIELDS))
         for name, row in rows.items():
@@ -220,16 +230,20 @@ def validate(rows):
             require(type(row["guests"]) is int and row["guests"] == 2)
             require(re.fullmatch("[a-f0-9]{64}", row["source_sha256"]))
             require(datetime.fromisoformat(row["observed_at"]).utcoffset() is not None)
-            if name in LIVE:
-                pin = pins[LIVE[name]]
-                require(
-                    pin["commit"] == row["commit"] and pin["files"]["bin/" + name] == row["source_sha256"]
-                )
             facts = row["facts"]
             require(isinstance(facts, dict) and set(facts) == set(FIELDS[name]))
             require(all(type(n) is int and 0 <= n < 2**53 for n in facts.values()))
     except (TypeError, ValueError, KeyError) as exc:
         raise LabError("Invalid field guide data.") from exc
+
+
+def validate(rows):
+    """The field guide always replays its original source selections."""
+    validate_trials(rows)
+    pins = read_pins(ROOT / "engines.lock.json")
+    for name, engine in LIVE.items():
+        pin, row = pins[engine], rows[name]
+        require(pin["commit"] == row["commit"] and pin["files"]["bin/" + name] == row["source_sha256"])
 
 
 def guide_template(name):
