@@ -329,6 +329,84 @@ for (const [lang, width] of layouts) {
     await audit(page);
   });
 
+  test("guide finds symptoms and keeps exact identifiers, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const suffix = lang === "ko" ? "-KO" : "";
+    const query = page.locator("#query");
+    const hits = page.locator("#contents a.hit");
+    if (width <= 880) await page.locator("#menu").press("Enter");
+    const cases = [
+      ["First-restore", "복원했는데 주문이 없어요", "missing order after restore"],
+      ["Recovery-decisions", "A가 안 보이는데 B를 열어도 되나요?", "A is unreachable. Can I promote B?"],
+      ["Verify-data", "중복 요청", "duplicate requests"],
+      ["Pilot", "RPO RTO", "RTO RPO"],
+      ["Pilot", "RTO/RPO", "RPO / RTO"],
+      ["Contributing", "브랜치 전략", "branch strategy"],
+      ["Client-rollout", "업데이트 후 롤백", "rollback an update"],
+      ["clickduet", "ClickHouse 319", "319  ClickHouse"],
+      ["pgduet", "복제 지연 Postgres", "Postgres replication lag"],
+      ["gitduet", "Git 브랜치 삭제", "deleted Git branch"],
+      ["Troubleshooting", "tree_different", "tree_different"],
+    ];
+    for (const [article, koQuery, enQuery] of cases) {
+      const userText = lang === "ko" ? koQuery.normalize("NFD") : enQuery;
+      await query.fill(userText);
+      const targets = await hits.evaluateAll((list) => list.map((a) => a.hash));
+      assert.equal(targets[0], "#" + article + suffix, userText);
+      assert.equal(new Set(targets).size, targets.length);
+      assert.ok(targets.every((id) => id.endsWith("-KO") === (lang === "ko")));
+      await checkWidth(page);
+    }
+    const checksumHits = [];
+    for (const spelling of ["sha-256", "SHA256", "sha 256"]) {
+      await query.fill(spelling);
+      assert.match(await hits.first().innerText(), /sha[ -]?256/i);
+      checksumHits.push(await hits.evaluateAll((list) => list.map((a) => a.hash).sort()));
+    }
+    assert.deepEqual(checksumHits[0], checksumHits[1]);
+    assert.deepEqual(checksumHits[1], checksumHits[2]);
+    for (const code of ["--invalid-option", "v0.1.0-rc.987", "duet_missing_metric", "other/unknown/file"]) {
+      await query.fill(code);
+      assert.equal(await hits.count(), 0);
+    }
+    await query.fill(lang === "ko" ? "주문 복원" : "restore order");
+    assert.equal(await hits.first().getAttribute("href"), "#First-restore" + suffix);
+    const preview = hits.first().locator("small");
+    assert.notEqual(await preview.textContent(), await hits.first().locator("strong").textContent());
+    await query.fill(lang === "ko" ? "복원은 됐는데 주문이 없다" : "missing order after restore");
+    assert.equal(await hits.first().getAttribute("href"), "#First-restore" + suffix);
+    const emphasis = await preview.locator("mark").allTextContents();
+    for (const term of lang === "ko" ? ["주문", "복원"] : ["order", "restore"]) {
+      assert.ok(emphasis.map((text) => text.toLowerCase()).includes(term), term);
+    }
+    assert.doesNotMatch((await hits.allTextContents()).join("\n"), /43(?:Missing|누락)/i);
+    const before = page.url();
+    for (const key of ["Enter", "Escape"]) {
+      await query.dispatchEvent("keydown", { key, isComposing: true, bubbles: true });
+      assert.equal(page.url(), before);
+      assert.notEqual(await query.inputValue(), "");
+    }
+    await query.press("Escape");
+    assert.equal(await query.inputValue(), "");
+    await query.fill("DuetReplicationDegraded");
+    assert.equal(await hits.first().getAttribute("href"), "#Operations" + suffix);
+    await query.fill("DuetReplicationDegraded_UNKNOWN");
+    assert.equal(await hits.count(), 0);
+    const start = page.url();
+    await query.fill("<img src=unrecognized onerror=alert(1)>");
+    assert.equal(await hits.count(), 0);
+    await query.press("Enter");
+    assert.equal(page.url(), start);
+    await query.fill(lang === "ko" ? "장애 시 쓰기 전환" : "automatic failover");
+    await audit(page);
+    await query.press("Enter");
+    await page.waitForURL("**#Recovery-decisions" + suffix);
+    await page.locator("#Recovery-decisions" + suffix).waitFor();
+    assert.equal(await query.inputValue(), "");
+    assert.equal(await page.locator("article:visible").getAttribute("id"), "Recovery-decisions" + suffix);
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), "H1");
+  });
+
   test("manual recovery, " + lang, async (t) => {
     const page = await open(t, "manual.html", lang, width);
     const next = page.locator("#next");
@@ -753,3 +831,22 @@ for (const [lang, width] of layouts) {
     assert.equal(await state(), "incomplete");
   });
 }
+
+test("a delayed layout change does not dismiss a newly opened guide", async (t) => {
+  const page = await open(t, "guide.html", "ko", 881);
+  const checkLayout = async (width, narrow) => {
+    await page.setViewportSize({ width, height: 840 });
+    await page.evaluate(async (openMenu) => {
+      // The new layout can be visible before the matchMedia change event fires.
+      if (openMenu) document.getElementById("menu").click();
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    }, narrow);
+    assert.equal(await page.getAttribute("#menu", "aria-expanded"), String(narrow));
+    assert.equal(await page.locator("#read").evaluate((el) => el.inert), narrow);
+    assert.equal(await page.locator("#query").isVisible(), true);
+  };
+  for (let i = 0; i < 4; ++i) {
+    await checkLayout(880, true);
+    await checkLayout(881, false);
+  }
+});

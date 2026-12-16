@@ -6,6 +6,8 @@ To read offline, open the guide and choose **Save offline** near the title or **
 
 Search for `gitduet` and open the first result. The [branch deletion case](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#gitduet) explains what each copy kept, when to stop and which alternative fits. The 12 cases, central chapters and example are available in both languages.
 
+If you don’t know the tool name, try a symptom or error code such as `missing order`, `switch writes` or `ClickHouse 319`. Words can appear in any order. Enter opens the first result. Escape clears the search. Type flags, metric names and versions as shown in the guide. Search runs in your browser.
+
 **Which download?** The signed `v0.1.0-rc.1` ZIP contains six browser exercises. The searchable Wiki came later. Save the guide separately for that version. The ZIP built from current `main` also links the guide to the exercises. Extract the full folder, keep `duet-lab/docs/` together and open `START.en.html`. The browser exercises use recordings and examples. They do not connect to your services.
 
 ## Correct a page in a pull request
@@ -33,6 +35,8 @@ git diff --check
 ```
 
 Review the diff. The temporary directory contains the environment and can be discarded. The source check verifies navigation, shell examples, linked chapters, the Wiki digest and embedded assets. CI also rebuilds the HTML from scratch and exercises it [offline in Chrome](../tests/browser/pages.test.cjs). These checks cannot detect a misleading explanation or prove a real restore.
+
+If a chapter is hard to find, try a reader’s question in both languages. Add alternative questions to `questions` in [the guide script](handbook.js) only when the chapter answers them. They can appear in results. In the [browser test](../tests/browser/pages.test.cjs), phrase the question differently and check which article Enter opens. Read it to confirm that it answers the question. Use fictional addresses, accounts and orders.
 
 ## Edit a case and its preview
 
