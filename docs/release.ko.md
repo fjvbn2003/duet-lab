@@ -14,6 +14,49 @@
 
 [GitHub 릴리스](https://github.com/fjvbn2003/duet-lab/releases)에서 직접 내려받을 수 있습니다. `Source code`는 Lab만 담고 있습니다. 서비스 이미지, DB와 인증 정보는 배포하지 않습니다. 사전 릴리스는 평가용입니다. 두 노드 장애 복구에는 운영자 판단과 별도로 검증한 백업이 필요합니다.
 
+## RC1 현장 주의사항
+
+[평가판](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1)의 [도구별 커밋](https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/examples/fieldwork.json)은
+고정돼 있습니다. 개별 저장소의 새 예시를 쓰기 전에 `SOURCES.txt`와 대조하고
+검증한 묶음 전체를 보존하세요. 도구 하나를 교체해도 기존 검증값이 맞지 않습니다.
+
+- **Valkey·ClickHouse·etcd** 실습은 RC1에서 Python 3.9 이상을 사용하세요.
+  세 도구의 승격 절차가 호출하는 [`clock_gettime_ns`](https://docs.python.org/3.12/library/time.html#time.clock_gettime_ns)는
+  Python 3.6에 없습니다. 시계 오류가 나면 쓰기 차단을 유지하세요.
+  승인 검사를 우회하거나 이전 계획을 재사용하지 마세요.
+- **ClickHouse rootless Quadlet**의 경우 RC1 복구 문서에서 두 유닛을 한 번에
+  멈추라는 내용을 정정합니다. 접속 차단 후 서버만 먼저 멈추고 정상 종료를
+  확인한 뒤 Keeper를 멈추세요. Rocky Linux에서 일괄 정지했을 때 B의 서버가
+  [상태 137로 종료](https://github.com/fjvbn2003/clickduet/blob/c819218db74cf5541964f345a2eeb294c9bbe727/test/results/operations.md#stopping-the-server-first)됐습니다.
+  유닛이 실패하면 접속 차단을 유지하고 로그를 조사하세요.
+  [Ubuntu 24.04 시험](https://github.com/fjvbn2003/clickduet/blob/c819218db74cf5541964f345a2eeb294c9bbe727/test/results/operations.md#ubuntu-2404)에서는 VM 한 대에 두 노드를 띄우고
+  서버와 Keeper를 함께 재시작하자 각 서버가 60초 후 강제 종료됐습니다. 재시작 후 실행 중으로 표시돼도
+  이전 종료 상태를 확인하세요. 처음에는 두 호스트에서 [Podman 네트워크 DNS](https://github.com/fjvbn2003/clickduet/blob/c819218db74cf5541964f345a2eeb294c9bbe727/docs/operations.ko.md#podman-네트워크-점검)도
+  점검하세요.
+  [정지 순서와 점검 방법](https://github.com/fjvbn2003/clickduet/blob/c819218db74cf5541964f345a2eeb294c9bbe727/docs/operations.ko.md#quadlet-계획-정지)의
+  예제 스크립트는 RC1과 별도로 제공됩니다.
+- **SeaweedFS 3.85**에서 확인용 파일이 양쪽에 도착해도 누락이 남을 수 있습니다.
+  [한 시험](https://github.com/fjvbn2003/weedduet/blob/17c0801a7332d27d4a3fe12bf3453699bfd77932/test/results/partial-transfer.md)에서 120초가 지나도 A에는 100개 중 72개만 있었습니다.
+  두 사본을 보존하고, 복구나 삭제 전에 성공 응답을 받은 업로드 목록과 실제
+  내용을 대조하세요.
+
+이 기록은 장애 전환을 승인하지 않습니다. 서비스 노드는 두 대를 유지하고
+운영자가 격리, 성공 응답을 받은 쓰기와 복구 결과를 확인해야 합니다.
+
+## RC1 ZIP에서 확인한 범위
+
+`demo`는 매번 새 예제 데이터를 만듭니다. 첫 복원 결과에는 주문 42만 있습니다.
+더 최신 상태를 요청하면 그 백업을 거부해야 합니다. 다시 백업한 뒤 주문 42와
+43이 모두 복원되는지 확인하세요.
+
+| 환경 | 시험한 Python 버전 | 자동 검사 범위 |
+| --- | --- | --- |
+| macOS | 3.9.6, 3.12.14, 3.14.7 | 문서 네 종류의 한·영 안내로 24회 실행했습니다. 경로에 한글과 공백을 넣었습니다. 활성화 후 `--from none`으로 다시 전환하자 요청이 거부되고 사용 중인 버전은 그대로 유지됐습니다. |
+| Linux ARM64 | 3.9.25, 3.12.16, 3.14.11 | 일반 사용자 권한으로 6회 실행했습니다. 각 환경에서 741개 파일을 확인하고 소스를 읽기 전용으로 설정한 뒤 외부 통신 없이 한·영 실습을 진행했습니다. |
+
+미리 준비한 환경에서 임시 SQLite 데이터를 복원한 기록입니다.
+처음 사용하는 사람의 설치 시간이나 실제 서비스의 복구 시간을 측정하지 않았습니다.
+
 ## 출처와 파일 확인
 
 새 디렉터리에서 시작하세요. 아래는 첫 사전 릴리스 예시입니다. 다른 버전을 평가할 때는 태그와 승인한 40자리 Lab 커밋을 함께 바꾸세요. `REVIEWED_COMMIT`은 조직의 검토 기록이나 신뢰하는 Git 사본에서 독립적으로 확인합니다. 같은 위치에서 받은 체크섬만으로는 배포자를 확인할 수 없습니다.

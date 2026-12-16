@@ -14,6 +14,52 @@
 
 Download from [GitHub Releases](https://github.com/fjvbn2003/duet-lab/releases). The automatic source archives contain only Duet Lab. Supply your own service images, databases and credentials. Prereleases are for evaluation. Recovering a two-node service needs operator judgment and independently tested backups.
 
+## RC1 field notes
+
+The [evaluation release](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.1) pins
+[these client revisions](https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/examples/fieldwork.json).
+Individual repositories can move ahead of this ZIP. Compare `SOURCES.txt`
+before following a newer example. Keep a verified copy of the entire kit.
+Replacing one client invalidates the recorded digest.
+
+- **Valkey, ClickHouse and etcd.** Use Python 3.9 or later for the RC1
+  drills. The bundled promotion clients call [`clock_gettime_ns`](https://docs.python.org/3.12/library/time.html#time.clock_gettime_ns),
+  which is unavailable on Python 3.6. A clock error blocks recovery.
+  Keep writes paused. Never bypass the approval check or reuse a plan.
+- **ClickHouse with rootless Quadlet.** Treat this as a correction to the
+  grouped stop in RC1's recovery guide. After draining traffic, stop the
+  server alone, check that it stopped cleanly and only then stop Keeper.
+  One grouped stop [ended with status 137](https://github.com/fjvbn2003/clickduet/blob/c819218db74cf5541964f345a2eeb294c9bbe727/test/results/operations.md#stopping-the-server-first)
+  on node B in a Rocky Linux test. If either unit fails, keep traffic blocked and inspect
+  the journal. Follow the [ordered checks](https://github.com/fjvbn2003/clickduet/blob/c819218db74cf5541964f345a2eeb294c9bbe727/docs/operations.md#planned-quadlet-stop).
+  The example script in those notes is separate from RC1.
+  On [Ubuntu 24.04](https://github.com/fjvbn2003/clickduet/blob/c819218db74cf5541964f345a2eeb294c9bbe727/test/results/operations.md#ubuntu-2404), a
+  grouped restart forced each server to stop after 60 seconds in a
+  two-node test on a single VM. Check the previous exit status even if
+  both units are active again. Check [Podman network DNS](https://github.com/fjvbn2003/clickduet/blob/c819218db74cf5541964f345a2eeb294c9bbe727/docs/operations.md#podman-network-check)
+  before the first start on both hosts.
+- **SeaweedFS 3.85.** A heartbeat can reach both sites while files are
+  still missing. In [one trial](https://github.com/fjvbn2003/weedduet/blob/17c0801a7332d27d4a3fe12bf3453699bfd77932/test/results/partial-transfer.md) A had 72 of 100 files after
+  120 seconds. Preserve both copies. Compare contents against the list
+  of accepted uploads before repairing or removing anything.
+
+These observations do not authorize failover. Keep two service nodes and
+require the operator to confirm isolation, accepted writes and recovery.
+
+## What worked with the RC1 ZIP
+
+Each `demo` starts with new sample data. The first restore should return
+only order 42. A request for the newer state must reject that backup.
+Look for both 42 and 43 after taking a new backup.
+
+| Platform | Python versions tested | What the automated checks covered |
+| --- | --- | --- |
+| macOS | 3.9.6, 3.12.14, 3.14.7 | 24 runs using four guides in both languages, with spaces and Korean characters in paths. After activation, repeating the switch with `--from none` failed and left the active version unchanged. |
+| Linux ARM64 | 3.9.25, 3.12.16, 3.14.11 | Six runs as an unprivileged user. Each environment checked 741 files, then ran both languages with a read-only source tree and no external network. |
+
+These tests cover a temporary SQLite restore with prerequisites already
+installed. They do not measure how quickly a new user can set up a service.
+
 ## Check origin and contents
 
 Start in a new directory. This example targets the first prerelease. For a different build change both the tag and the reviewed 40-character Lab commit. Set `REVIEWED_COMMIT` independently from your approval records or a trusted Git checkout. A checksum from the same location cannot identify the publisher.

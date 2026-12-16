@@ -33,6 +33,9 @@ The first snapshot passes its checks but misses order 43. A new one restores bot
 From a Git checkout alone, start with `python3 -B duet-lab demo --fetch`.
 See [prerequisites, installation and rollback](docs/deployment.md).
 
+For a team drill, [compare the results with your loss and recovery time limits](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en).
+
+Using RC1 for a two-host trial? [Check the Python requirement, ClickHouse stop order and SeaweedFS file checks](docs/release.md#rc1-field-notes).
 For a deployment review, [verify the build provenance and both SBOMs](docs/release.md).
 The kit and client inventories list source commits, declared licenses and file hashes.
 

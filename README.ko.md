@@ -33,6 +33,9 @@ python3 -B duet-lab demo --lang ko
 Git으로 이 저장소만 받았다면 `python3 -B duet-lab demo --fetch --lang ko`로 시작하세요.
 [도구별 준비 사항과 설치·롤백](docs/deployment.ko.md)을 확인하세요.
 
+팀에서 평가한다면 [두 노드 복구 훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)로 허용 손실과 복구 시간을 실측값과 대조하세요.
+
+RC1으로 두 호스트를 시험한다면 [Python 버전, ClickHouse 정지 순서, SeaweedFS 파일 대조](docs/release.ko.md#rc1-현장-주의사항)를 먼저 확인하세요.
 조직에서 반입을 검토한다면 [서명된 빌드 출처와 두 SBOM](docs/release.ko.md)을 확인하세요.
 ZIP용과 도구용 목록에 소스 커밋, 선언한 라이선스, 파일별 해시가 들어 있습니다.
 

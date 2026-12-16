@@ -28,6 +28,29 @@ cmp restores.html reviewed.html
 ./duet-lab replay examples/restores.linux.json --report linux.html
 ```
 
+### 격리한 서버가 준비되지 않으면
+
+준비 여부를 확인할 수 없으면 실습이 중단됩니다. 원본 백업을 보존하고 트래픽을
+옮기지 마세요. 엔진 이름과 두 종료 코드를 구분해서 확인합니다.
+
+```text
+Cannot start isolated mariadb (container exited, exit 37, OOMKilled=false, probe exit 1).
+```
+
+시험용 프로세스를 의도적으로 종료한 예입니다. `37`은 컨테이너의 프로세스,
+`1`은 준비 확인 명령이 반환했습니다. 서버가 확인 전에 멈추면 프로세스의
+종료 코드가 0이어도 실습은 실패합니다. `OOMKilled=true`라면 메모리 제한과
+호스트 메모리 부족 여부를 확인합니다. 120초가 지나 `running`이 표시되면
+조회 시점에 프로세스가 실행 중이었다는 뜻입니다. 디스크 여유 공간, 저장 장치
+지연, 가용 메모리를 확인한 뒤 부하가 없는 장비에서 새 결과 파일명으로 다시
+실습하세요. 시간 초과만으로 원인이나 백업의 복원 가능 여부를 판단할 수 없습니다.
+
+Lab은 준비 여부만 다시 확인합니다. 실패한 서버를 재기동하거나 가져오기를
+반복하지 않습니다. Docker 오류가 나면 더 일찍 중단할 수 있습니다. 메시지는
+[Docker inspect](https://docs.docker.com/reference/cli/docker/container/inspect/)의
+일부 상태만 사용하며 서버 로그, 인증 정보와 컨테이너 ID를 표시하지 않습니다.
+현장 진단 자료는 비공개로 보관하세요.
+
 ## 실험 순서
 
 1. A와 B를 시작합니다. A에 불변 이벤트 01과 02를 기록하고 성공 응답을

@@ -24,7 +24,7 @@
   // recorded demos are siblings. Map only known demo pages, never arbitrary paths.
   if (location.protocol === "file:" && location.pathname.endsWith("/duet-lab/docs/guide.html")) {
     const root = "https://fjvbn2003.github.io/duet-lab/";
-    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html"];
+    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html"];
     for (const prefix of ["cases/", "cases/ko/"]) {
       demos.push(prefix);
       for (const article of all("article[data-source][lang=en]")) demos.push(prefix + article.id + ".html");

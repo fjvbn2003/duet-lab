@@ -59,6 +59,29 @@ npm --prefix tests/browser test
 
 Review `handbook/previews.json` and any changed sources, HTML, PNGs and sitemap together. Automated layout checks cannot establish that the numbers are correct or that the recovery policy fits an application.
 
+## Check the recovery worksheet
+
+The [worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en)
+uses both tables in [Pilot](../wiki/Pilot.md) and [Pilot-KO](../wiki/Pilot-KO.md).
+Keep every tool in both tables. Each row needs a test event and a concrete
+reason to hold. Use plain text. Run `python -m handbook.build --write` in the
+environment above and review `docs/pilot.html` with the updated guide.
+
+Check the [recovery objectives](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html) for the workload and
+[rehearse the plan](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html) in isolation.
+Keep lost requests, the recovery point gap and interruption time separate.
+An earlier snapshot can miss orders even when the restore finishes quickly.
+
+Try a missing order with a limit of zero. Exceed a time limit, clear it,
+then leave isolation unknown. A fully checked form still requires operator
+review. Check each language, the printed page and the Markdown download.
+Keep test evidence private. The worksheet cannot verify operator entries.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_pilot.py
+npm --prefix tests/browser test
+```
+
 ## What makes a useful change?
 
 | Reader's question | What to include |

@@ -1,11 +1,12 @@
 """Read back one locally created artifact in a new networkless Docker sandbox."""
 
 import base64
+import re
 import secrets
+import time
 
 from .arena import Arena, LabError, run
 from .events import ETCD, QUERIES, VALKEY, columns, etcd_rows, filenames
-from .trials import until
 
 FILE = "/tmp/duet.backup"
 
@@ -50,23 +51,75 @@ class Isolated:
     def execute(self, cid, *command, options=(), stdin=None):
         return self.a.docker("exec", "-i", *options, cid, *command, stdin=stdin, timeout=120)
 
+    def startup_state(self, cid, probe):
+        # Request only these fields. Logs and the full config can contain credentials.
+        message = "Cannot confirm the state of isolated " + self.a.engine + "."
+        try:
+            state = self.a.docker(
+                "container",
+                "inspect",
+                "--format",
+                "{{.State.Status}} {{.State.ExitCode}} {{.State.OOMKilled}}",
+                cid,
+                timeout=5,
+            )
+        except LabError:
+            raise LabError(message) from None
+        match = re.fullmatch(
+            r"(running|exited|dead|paused|created|restarting|removing) ([0-9]{1,3}) (true|false)",
+            state,
+        )
+        if not match:
+            raise LabError(message)
+        status, code, oom = match.groups()
+        detail = f"container {status}, exit {code}, OOMKilled={oom}, probe exit {probe}"
+        if status != "running" or oom == "true":
+            raise LabError(f"Cannot start isolated {self.a.engine} ({detail}).")
+        return detail
+
     def start(self, cid, *health, options=()):
         self.a.docker("start", cid)
         if not health:
             return
 
-        def ready():
-            p = run(
+        # Poll less often on slow storage. Never retry a start or a restore.
+        deadline = time.monotonic() + 120
+        inspect_at = 0
+        delay = 0.5
+        count = 0
+        last = None
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                break
+            result = run(
                 ["docker", "exec", *options, cid, *health],
                 env=self.a.env,
                 cwd=self.a.root,
                 accept=(0, 1, 2),
-                timeout=12,
+                timeout=min(12, left),
                 purpose="restore readiness probe",
             )
-            return p.returncode == 0
+            count += 1
+            last = result.returncode
+            now = time.monotonic()
+            if now >= deadline:
+                break
+            if last == 0:
+                return
+            if now >= inspect_at:
+                self.startup_state(cid, last)
+                inspect_at = now + 5
+            left = deadline - time.monotonic()
+            if left > 0:
+                time.sleep(min(delay, left))
+                delay = min(2, delay * 2)
 
-        until(ready, "isolated " + self.a.engine + " to start", timeout=120)
+        detail = self.startup_state(cid, last)
+        raise LabError(
+            f"Timed out waiting for isolated {self.a.engine} to start "
+            f"(120 seconds, {count} probes, {detail})."
+        )
 
     def read(self, artifact):
         restore = {

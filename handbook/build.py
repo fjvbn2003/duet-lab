@@ -8,7 +8,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import cases, sources
+from . import cases, pilot, sources
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -237,13 +237,14 @@ def build(pages):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="write the guide, case pages and sitemap after validation")
+    parser.add_argument("--write", action="store_true", help="write the guide, worksheet, case pages and sitemap after validation")
     args = parser.parse_args()
     dest = sources.ROOT / "docs/guide.html"
     try:
         pages = sources.read(sources.ROOT / "wiki")
         page = build(pages).encode("utf-8")
         files = cases.render(pages, markdown.renderInline)
+        files["pilot.html"] = pilot.render(pages)
         sources.require(
             not dest.is_symlink() and dest.resolve() == dest
             and (not dest.exists() or (dest.is_file() and dest.stat().st_nlink == 1)),
@@ -256,7 +257,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {len(files) - 1} case pages and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {len(files) - 2} case pages, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

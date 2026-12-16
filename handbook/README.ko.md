@@ -59,6 +59,29 @@ npm --prefix tests/browser test
 
 `handbook/previews.json`과 변경된 원본, HTML, PNG, 사이트맵을 함께 검토하세요. 화면 검사는 잘못된 숫자나 업무에 맞는 복구 기준을 판단할 수 없습니다.
 
+## 복구 훈련표 점검하기
+
+[훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)는
+[한국어](../wiki/Pilot-KO.md)와 [영어](../wiki/Pilot.md) 문서의 표에서
+각 도구의 장애 시나리오와 보류 조건을 읽습니다. 양쪽에 모든 도구를 넣고
+표 안에는 일반 텍스트만 사용하세요. 위 환경에서 `python -m handbook.build --write`를
+실행한 뒤 안내서와 `docs/pilot.html`의 변경을 함께 검토합니다.
+
+업무별로 [복구 목표를 정하고](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html)
+[계획을 검증](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_dr_tested.html)하는 절차를 참고하세요.
+누락 건수와 데이터 공백, 업무 중단 시간은 각각 측정합니다. 이전 시점의
+백업은 복원이 아무리 빨라도 주문이 빠질 수 있습니다.
+
+누락 허용량 0건에 누락 1건을 입력해 보세요. 시간 한도를 넘겨 보고
+실측값을 지운 뒤 격리 여부를 미확인으로 두세요. 모두 확인해도 운영자의
+검토가 필요합니다. 양쪽 언어, 인쇄본과 Markdown 저장을 점검합니다.
+훈련표는 입력이 사실인지 알 수 없습니다. 실측 결과는 비공개로 보관하세요.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_pilot.py
+npm --prefix tests/browser test
+```
+
 ## 좋은 문서의 기준
 
 | 독자의 질문 | 문서에 담을 내용 |

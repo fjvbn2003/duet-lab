@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-8IMjnfMQJafl7vCed4PfxWjEUuxlImtVvLi+3lyQLw4='; script-src 'sha256-DdgPpgtDJzvHU5RELk/+n9MMY2NfJIxBIwPRiMCARFc='">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare a two-node recovery drill with your loss and time limits. Open it offline and export a private checklist.">
+<title>Two-node recovery worksheet · Duet Lab</title>
+<style>:root {
+  color-scheme: light;
+  --ink: #102644;
+  --blue: #154fc5;
+  --dim: #445d78;
+  --line: #d7e1ee;
+  --tint: #edf4ff;
+  --stop: #983609;
+  font: 16px/1.5 "Avenir Next", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+*, ::before, ::after { box-sizing: border-box; }
+body, form, h1, h2, h3, p, fieldset, legend, ul { margin: 0; padding: 0; }
+html:lang(ko) { word-break: keep-all; }
+body { overflow-wrap: anywhere; }
+a { color: var(--blue); font-weight: 620; text-underline-offset: .24em; }
+a:hover { text-decoration-thickness: 2px; }
+button, input, select { color: inherit; font: inherit; background: white; border: 1px solid #849ab5; border-radius: 8px; }
+button, label, select, summary, input[type=radio] { cursor: pointer; }
+button, select { min-height: 44px; padding: 7px 15px; font-weight: 650; }
+button:hover, select:hover { border-color: var(--blue); background: #f5f9ff; }
+:focus-visible { outline: 3px solid #1463d4; outline-offset: 4px; }
+.skip { position: fixed; left: 1rem; top: -8rem; padding: 10px; background: white; z-index: 2; }
+.skip:focus { top: 1rem; }
+header { border-bottom: 1px solid var(--line); }
+main, footer, .bar, noscript { width: min(1100px, 100% - 88px); margin: auto; }
+.bar, .brand, nav, .line, .summary-head, .count, #summary-lines li, footer, .primary, .options label {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.bar { min-height: 76px; }
+.bar a { text-decoration: none; }
+.brand { gap: 10px; font-weight: 790; font-size: 1.35rem; letter-spacing: -.04em; color: var(--ink); }
+nav { gap: 24px; font-size: .94rem; }
+nav button { min-height: 37px; }
+.intro { margin: 45px 0 36px; }
+h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.16; letter-spacing: -.045em; }
+.intro p { color: var(--dim); font-size: 1.08rem; margin-top: 12px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.94fr) minmax(312px, 1fr); gap: clamp(32px, 6vw, 92px); align-items: start; }
+section { min-width: 0; }
+form > section { border-top: 1px solid var(--line); padding: 24px 0 30px; }
+form > .trial { border-top: 2px solid var(--ink); }
+h2 { display: flex; align-items: baseline; gap: 12px; font-weight: 730; font-size: 1.31rem; line-height: 1.35; letter-spacing: -.035em; }
+form h2 > :first-child { color: var(--blue); font: bold .96rem/1.3 ui-monospace, monospace; }
+.line select, #picked { font: 600 .96rem/1.5 ui-monospace, monospace; }
+.line select { min-width: 166px; }
+.exercise { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px; margin-top: 18px; background: var(--tint); border-radius: 12px; }
+.exercise strong { display: block; font-size: 1.1rem; line-height: 1.45; }
+.exercise p { font-size: .96rem; margin: 7px 0 11px; }
+#stop-label { color: var(--stop); padding-right: 5px; }
+.diagram { flex: none; width: 120px; color: var(--blue); }
+.exercise a, details, #privacy, footer, #clear { font-size: .9rem; }
+.muted { color: var(--dim); margin: 8px 0 21px; }
+input[type=text] { width: 100%; min-width: 0; height: 45px; padding: 6px 12px; text-align: right; font-variant-numeric: tabular-nums; }
+input[type=text]:hover { border-color: var(--blue); }
+input[aria-invalid=true] { border: 2px solid #b63c11; background: #fff5f0; }
+.count { font-weight: 650; }
+.count input[type=text] { width: calc((100% - 32px) * .27); font-weight: 500; }
+.metric, .headings { display: grid; grid-template-columns: minmax(0,46fr) minmax(0,27fr) minmax(0,27fr); align-items: center; column-gap: 16px; }
+.headings { margin-top: 20px; padding: 9px 0; font-size: .86rem; font-weight: 650; color: var(--dim); }
+.headings > :not(:first-child) { text-align: center; }
+.metric { padding: 11px 0; border-top: 1px solid var(--line); }
+.metric-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.metric-label strong { font-weight: 630; }
+small { color: var(--dim); }
+.error { color: var(--stop); grid-column: 1/-1; font-size: .9rem; }
+.error:not(:empty) { margin-top: 7px; }
+details { margin-top: 12px; }
+summary { color: var(--blue); font-weight: 650; padding: 5px 0; }
+details p { margin-top: 10px; }
+fieldset { border: none; min-width: 0; margin-top: 21px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+legend { font-weight: 560; }
+.options { display: flex; gap: 9px; margin-top: 11px; }
+.options label { padding: 7px 15px; min-height: 44px; border: 1px solid #b4c6db; border-radius: 8px; font-size: .92rem; gap: 8px; justify-content: center; }
+.options label:hover { border-color: var(--blue); }
+input[type=radio] { flex: none; margin: 0; accent-color: var(--blue); width: 16px; height: 16px; }
+label:has(input:checked) { background: var(--tint); border-color: var(--blue); color: #123e9d; font-weight: 650; }
+label:has(input[value=no]:checked) { background: #fff4eb; border-color: var(--stop); color: var(--stop); }
+input[value=no] { accent-color: var(--stop); }
+aside { min-width: 0; }
+@media (min-width: 881px) and (min-height: 760px) { aside { position: sticky; top: 22px; } }
+.summary { background: var(--ink); color: #fff; padding: clamp(20px, 2.25vw, 31px); border-radius: 16px; }
+.summary-head { flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.summary-head h2 { font-size: .96rem; color: #d6e5fc; letter-spacing: 0; font-weight: 570; }
+#picked { font-size: .89rem; color: #bddeff; }
+#verdict { scroll-margin: 128px; }
+#verdict:focus-visible { outline-color: #fff; }
+h3 { font-size: 1.85rem; font-weight: 700; line-height: 1.25; letter-spacing: -.04em; }
+[data-state=hold] h3, [data-state=invalid] h3, li.hold strong, li.invalid strong { color: #ffbf9d; }
+[data-state=review] h3, li.within strong { color: #81f4d2; }
+#next, #caution { font-size: .94rem; margin-top: 8px; color: #d6e5fc; }
+#progress { display: flex; margin: 22px 0; gap: 5px; }
+#progress span { flex: 1; background: #526b8b; height: 6px; border-radius: 4px; }
+#progress .yes { background: #81f4d2; }
+#progress .no { background: #ffbf9d; }
+#summary-lines { padding-bottom: 12px; border-bottom: 1px solid #385371; }
+#summary-lines li { align-items: baseline; padding: 6px 0; font-size: .96rem; }
+li > span { color: #d6e5fc; }
+li > strong { text-align: right; font-variant-numeric: tabular-nums; }
+#caution { margin-top: 16px; }
+.actions { display: flex; gap: 10px; margin-top: 16px; }
+.actions button { min-height: 46px; }
+.primary, .primary:hover { flex: 1; justify-content: center; gap: 8px; background: var(--blue); border-color: var(--blue); color: #fff; }
+.primary:hover { background: #073b9f; }
+.primary svg { flex: none; }
+#privacy { margin: 14px 0 2px; color: var(--dim); }
+#clear { border: 0; color: var(--blue); padding: 0; text-decoration: underline; text-underline-offset: .2em; }
+footer { margin-top: 38px; padding: 24px 0 40px; color: var(--dim); border-top: 1px solid var(--line); }
+.jump, #paper, .number-cell span { display: none; }
+.number-cell { min-width: 0; }
+#resolve { margin-top: 6px; background: none; color: #bcdbff; border: 0; text-decoration: underline; text-underline-offset: .25em; font-size: .92rem; padding: 0; min-height: 36px; }
+#resolve:hover { color: white; }
+#resolve:focus-visible { outline-color: white; }
+input { scroll-margin: 95px; }
+@media (max-width: 880px), (max-height: 759px) {
+  .jump { display: block; position: sticky; top: 0; z-index: 1; padding: 11px; text-align: center; font-size: .95rem; background: var(--ink); color: white; }
+}
+@media (max-width: 880px) {
+  main, footer, .bar { width: min(660px, 100% - 48px); }
+  .intro { margin: 32px 0 25px; }
+  .grid { display: flex; flex-direction: column; gap: 0; align-items: stretch; }
+  .summary { padding: 24px; }
+  aside { margin-top: 2px; }
+  #clear { margin-top: 2px; }
+  footer { flex-wrap: wrap; }
+}
+@media (max-width: 530px) {
+  main, footer, .bar { width: calc(100% - 32px); }
+  .bar, nav, .line, .brand { gap: 7px; }
+  nav { font-size: .86rem; }
+  .bar { min-height: 68px; flex-wrap: wrap; padding: 12px 0; }
+  .brand { font-size: 1.12rem; }
+  .brand svg { width: 29px; }
+  .bar button { padding: 6px 9px; }
+  .intro p, legend { font-size: 1rem; }
+  h2 { font-size: 1.17rem; gap: 8px; }
+  .line { flex-wrap: wrap; gap: 10px; }
+  .line select { min-width: 132px; padding-left: 10px; }
+  .diagram { display: none; }
+  .exercise { padding: 17px; }
+  .muted, .count, .metric-label { font-size: .94rem; }
+  input[type=text] { padding: 5px 7px; }
+  .metric, .headings { column-gap: 8px; grid-template-columns: 40fr 30fr 30fr; }
+  .count input[type=text] { width: calc((100% - 16px) * .30); }
+  .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .options label { font-size: .86rem; gap: 5px; padding: 6px 3px; }
+  input[type=radio] { width: 15px; height: 15px; }
+  .actions button { padding: 7px 10px; font-size: .95rem; }
+  .summary { padding: 21px 18px; }
+  #summary-lines li { font-size: .89rem; }
+}
+@media (max-width: 375px) {
+  .options label { flex-direction: column; gap: 2px; }
+  .options label span { max-width: 100%; }
+  .bar { gap: 6px; }
+  .brand { font-size: 1.03rem; }
+}
+
+@media (max-width: 460px) {
+  .count input[type=text] { flex: none; width: 117px; }
+  .metric { grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .headings { display: none; }
+  #measures { margin-top: 14px; }
+  .metric-label { grid-column: 1 / -1; }
+  .number-cell span { display: block; color: var(--dim); font-size: .84rem; margin-bottom: 4px; }
+}
+@media print {
+  #app { display: none; }
+  #paper { display: block; color: #102644; font: 10.4pt/1.4 "Segoe UI", "Apple SD Gothic Neo", sans-serif; }
+  #paper .kicker { font-weight: 700; border-bottom: 2px solid #132a48; padding-bottom: 8pt; color: #164eba; }
+  #paper h1 { margin: 12pt 0 5pt; font-size: 24pt; }
+  #paper h2 { font-size: 12pt; margin: 15pt 0 6pt; }
+  #paper section { margin-top: 11pt; border-left: 3px solid #164eba; padding-left: 9pt; }
+  #paper table { border-collapse: collapse; width: 100%; }
+  #paper th, #paper td { border-bottom: 1px solid #bdd0e5; text-align: right; padding: 5pt 0; }
+  #paper th:first-child { text-align: left; }
+  #paper li { display: grid; grid-template-columns: 60pt 1fr; gap: 5pt; padding: 5pt 0; border-top: 1px solid #ccd8e5; break-inside: avoid; }
+  #paper li span { color: #102644; }
+  #paper section:last-child { border: 1px solid #8ba1bc; padding: 8pt; break-inside: avoid; }
+  #paper small { display: block; padding-top: 18pt; }
+  @page { margin: 15mm; }
+}
+</style>
+</head>
+<body>
+<noscript>
+  <h1>Duet Lab</h1>
+  <p>Scripts are off. Use the printable <a href="guide.html?lang=en#Pilot">English pilot checklist</a>.</p>
+  <p lang="ko">스크립트 없이 <a href="guide.html?lang=ko#Pilot-KO">한국어 도입 시험표</a>를 볼 수 있습니다.</p>
+</noscript>
+<div id="app" hidden>
+<a class="skip" href="#verdict" id="skip"></a>
+<header>
+  <div class="bar">
+    <a class="brand" href="index.html" id="home">
+      <svg width="37" height="32" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+        <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+      </svg>Duet Lab
+    </a>
+    <nav><a id="guide" target="_blank" rel="noopener noreferrer"></a><button type="button" id="language"></button></nav>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </div>
+  <a class="jump" href="#verdict" id="jump"></a>
+  <div class="grid">
+    <form id="sheet" method="dialog" autocomplete="off" novalidate>
+      <section class="trial" aria-labelledby="tool-title">
+        <div class="line">
+          <h2 id="tool-title"><span aria-hidden="true">01</span><label for="tool" id="choose"></label></h2>
+          <select id="tool"></select>
+        </div>
+        <div class="exercise">
+          <div>
+            <strong id="event"></strong>
+            <p><b id="stop-label"></b> <span id="stop"></span></p>
+            <a id="case" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <svg class="diagram" viewBox="0 0 150 82" aria-hidden="true" fill="none">
+            <g stroke="currentColor" stroke-width="2">
+              <path d="M29 15V6h92v9M29 67v9h92v-9" stroke-dasharray="4 5"/>
+              <path d="m74 1 7 5-7 5M77 71l-7 5 7 5"/>
+              <rect x="3" y="15" width="49" height="52" rx="10" fill="#fff"/>
+              <rect x="98" y="15" width="49" height="52" rx="10" fill="#fff"/>
+              <path d="M60 41h8m13 0h9M71 50l8-18" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g fill="currentColor" font-size="19" font-weight="700" text-anchor="middle">
+              <text x="27" y="48">A</text><text x="122" y="48">B</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+      <section aria-labelledby="numbers-title">
+        <h2 id="numbers-title"><span aria-hidden="true">02</span><span id="measure"></span></h2>
+        <p class="muted" id="measure-help"></p>
+        <div class="count">
+          <label for="accepted" id="count-label"></label>
+          <input id="accepted" type="text" inputmode="numeric" autocomplete="off" aria-describedby="measure-help count-error">
+        </div>
+        <div class="error" id="count-error"></div>
+        <div class="headings" aria-hidden="true">
+          <span id="metric"></span><span id="limit"></span><span id="observed"></span>
+        </div>
+        <div id="measures"></div>
+        <details>
+          <summary id="definitions"></summary>
+          <div id="explain"></div>
+        </details>
+      </section>
+      <section aria-labelledby="checks-title">
+        <h2 id="checks-title"><span aria-hidden="true">03</span><span id="review"></span></h2>
+        <p class="muted" id="checks-help"></p>
+        <div id="checks"></div>
+      </section>
+    </form>
+    <aside aria-labelledby="result-title">
+      <section class="summary">
+        <div class="summary-head">
+          <h2 id="result-title"></h2><span id="picked"></span>
+        </div>
+        <div id="verdict" role="status" tabindex="-1" aria-atomic="true" data-state="incomplete">
+          <h3 id="outcome"></h3><p id="next"></p>
+        </div>
+        <button id="resolve" type="button"></button>
+        <div id="progress"></div>
+        <ul id="summary-lines"></ul>
+        <p id="caution"></p>
+      </section>
+      <div class="actions">
+        <button type="button" id="save" class="primary">
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+          <span id="download"></span>
+        </button>
+        <button type="button" id="print"></button>
+      </div>
+      <p id="privacy"></p>
+      <button type="button" id="clear"></button>
+    </aside>
+  </div>
+</main>
+<footer><strong>Duet Lab</strong><span id="restricted"></span></footer>
+</div>
+<div id="paper"></div>
+<script>(() => {
+  "use strict";
+
+  const scenarios = {"pgduet":{"en":["Apply two debits to the same balance","A debit disappears or the commit outcome is unknown"],"ko":["\uac19\uc740 \uc794\uc561\uc5d0 \ub450 \uac74\uc758 \ucc28\uac10\uc744 \uae30\ub85d","\ud55c \uac74\ub9cc \ubc18\uc601\ub418\uac70\ub098 \ucee4\ubc0b \uc5ec\ubd80\ub97c \ubaa8\ub984"]},"mariaduet":{"en":["Read B between receipt and application of a transaction","You cannot confirm application of the required GTID"],"ko":["B\uc5d0\uc11c \ud2b8\ub79c\uc7ad\uc158 \uc218\uc2e0\uacfc \uc801\uc6a9 \uc0ac\uc774\uc5d0 \uc870\ud68c","\ud544\uc694\ud55c GTID\uac00 \uc801\uc6a9\ub410\ub294\uc9c0 \ubaa8\ub984"]},"valkeyduet":{"en":["Read an acknowledged write on B after breaking replication","The accepted write is missing on B"],"ko":["\ubcf5\uc81c \ub2e8\uc808 \uc9c1\ud6c4 \uc131\uacf5\ud55c \uc4f0\uae30\ub97c B\uc5d0\uc11c \uc870\ud68c","B\uc5d0 \uc131\uacf5\ud55c \uc694\uccad\uc774 \ube60\uc9d0"]},"clickduet":{"en":["Lose an insert response, then query the request ID on each side","Either side has zero or two copies"],"ko":["\uc0bd\uc785 \uc751\ub2f5\uc774 \ub04a\uae34 \ub4a4 \uc591\ucabd\uc5d0\uc11c \uc694\uccad ID \uc870\ud68c","\ud55c\ucabd\uc5d0 \uc5c6\uac70\ub098 \ub450 \ubc88 \ucc98\ub9ac\ub428"]},"etcdduet":{"en":["Stop the voter and check the learner and required revision","Only the learner remains or the revision is uncertain"],"ko":["\ud22c\ud45c\uc790 \uc911\ub2e8 \ub4a4 \ud559\uc2b5\uc790\uc640 \uc694\uccad \ub9ac\ube44\uc804 \ud655\uc778","\ud559\uc2b5\uc790\ub9cc \ub0a8\uac70\ub098 \ud544\uc694\ud55c \ub9ac\ube44\uc804\uc744 \ud655\uc778\ud560 \uc218 \uc5c6\uc74c"]},"weedduet":{"en":["Interrupt transfer, then read files on both sides again","Paths or bytes differ after heartbeats return"],"ko":["\ud30c\uc77c \uc804\uc1a1\uc744 \ub04a\uc5c8\ub2e4\uac00 \uc591\ucabd \ud30c\uc77c\uc744 \ub2e4\uc2dc \uc77d\uae30","\ud558\ud2b8\ube44\ud2b8\uac00 \ub3cc\uc544\uc640\ub3c4 \uacbd\ub85c\ub098 \ub0b4\uc6a9\uc774 \ub2e4\ub984"]},"sqliteduet":{"en":["Restore an earlier backup to a new path after another order","The last accepted order is missing"],"ko":["\uc8fc\ubb38 \ucd94\uac00 \uc804 \ubc31\uc5c5\uc744 \ube48 \uacbd\ub85c\uc5d0 \ubcf5\uc6d0","\ucd5c\uadfc \uc2b9\uc778\ud55c \uc8fc\ubb38\uc774 \ube60\uc9d0"]},"couchduet":{"en":["Replace an attachment and delete a document during copy","A revision, attachment or tombstone differs"],"ko":["\ubcf5\uc0ac \uc911 \ucca8\ubd80 \ud30c\uc77c \ubcc0\uacbd\uacfc \ubb38\uc11c \uc0ad\uc81c","\ub9ac\ube44\uc804, \ucca8\ubd80 \ub610\ub294 \uc0ad\uc81c \ud45c\uc2dd\uc774 \ub2e4\ub984"]},"natsduet":{"en":["Replay a stream missing the first few messages","You find a gap or different payloads or headers"],"ko":["\ucc98\uc74c \uc77c\ubd80\uac00 \ube60\uc9c4 \uc2a4\ud2b8\ub9bc\uc744 \uc7ac\uc0dd","\uc21c\uc11c\uac00 \ub04a\uae30\uac70\ub098 \ubcf8\ubb38\u00b7\ud5e4\ub354\uac00 \ub2e4\ub984"]},"s3duet":{"en":["Copy empty objects and Korean keys, then change metadata","Key sets, bytes or required properties differ"],"ko":["\ube48 \uac1d\uccb4\uc640 \ud55c\uae00 \ud0a4\ub97c \ubcf5\uc0ac\ud55c \ub4a4 \uba54\ud0c0\ub370\uc774\ud130 \ubcc0\uacbd","\ud0a4 \ubaa9\ub85d, \ubc14\uc774\ud2b8 \ub610\ub294 \ud544\uc694\ud55c \uc18d\uc131\uc774 \ub2e4\ub984"]},"ociduet":{"en":["Move a tag after review and check the copy without the source","The approved digest or a required layer is missing"],"ko":["\uac80\ud1a0 \ud6c4 \ud0dc\uadf8 \uc774\ub3d9, \uc6d0\ubcf8 \uc5f0\uacb0 \uc5c6\uc774 \ub300\uc870","\uc2b9\uc778\ud55c \ub2e4\uc774\uc81c\uc2a4\ud2b8\ub098 \ud544\uc694\ud55c \ub808\uc774\uc5b4\uac00 \uc5c6\uc74c"]},"gitduet":{"en":["Move a tag or delete a branch, then receive again","A required ref is gone or an object fails verification"],"ko":["\ud0dc\uadf8 \uc774\ub3d9 \ub610\ub294 \ube0c\ub79c\uce58 \uc0ad\uc81c \ud6c4 \ub2e4\uc2dc \ubc1b\uae30","\ud544\uc694\ud55c \ucc38\uc870\uac00 \ube60\uc9c0\uac70\ub098 \uac1d\uccb4 \uac80\uc0ac \uc2e4\ud328"]}};
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const chosen = params.get("tool");
+  let tool = Object.prototype.hasOwnProperty.call(scenarios, chosen) ? chosen : "sqliteduet";
+  let lang = params.get("lang") === "ko" ? "ko" : "en";
+  const t = (en, ko) => lang === "ko" ? ko : en;
+  const text = (id, value) => { $(id).textContent = value; };
+  const node = (parent, name, value, cls) => {
+    const item = document.createElement(name);
+    if (value !== undefined) item.textContent = value;
+    if (cls) item.className = cls;
+    parent.append(item);
+    return item;
+  };
+  const measures = () => [
+    ["lost", t("Missing requests", "누락 건수"), t("requests", "건")],
+    ["rpo", t("Data gap · RPO", "데이터 공백 · RPO"), t("seconds", "초")],
+    ["rto", t("Outage · RTO", "서비스 중단 · RTO"), t("seconds", "초")],
+  ];
+  const checks = () => [
+    ["topology", t("Did you use exactly two service nodes in separate failure domains with automatic promotion off?",
+      "서비스 노드 두 대를 독립된 장애 영역에 두고 자동 승격을 껐나요?")],
+    ["build", t("Did you record the tested client and engine versions and digests on A and B?",
+      "A와 B에서 시험한 도구와 엔진의 버전 및 해시를 기록했나요?")],
+    ["isolation", t("Did you independently verify that the former writer could neither serve traffic nor restart?",
+      "이전 쓰기 노드의 접속과 재기동이 모두 차단됐음을 별도 경로로 확인했나요?")],
+    ["ledger", t("Did you reconcile both copies against independent receipts and resolve all uncertain results?",
+      "독립된 성공 기록과 두 사본을 대조하고 결과가 불확실한 요청을 모두 확인했나요?")],
+    ["scenario", t("Did you reproduce the selected fault and confirm that the reason to hold was resolved?",
+      "선택한 장애를 재현하고 마지막에 위의 보류 사유가 해소됐는지 확인했나요?")],
+    ["backup", t("Did you restore an independent backup to a new location and verify the application data?",
+      "독립 보관한 백업을 새 경로에 복원하고 애플리케이션 데이터를 확인했나요?")],
+    ["rollback", t("Did a second operator repeat recovery and rollback while preserving both originals?",
+      "다른 운영자도 원본 두 개를 보존한 채 복구와 원복을 반복했나요?")],
+    ["alert", t("Did the on-call operator receive the alert and the recovery notice without an automatic role change?",
+      "당직자가 장애와 해제 알림을 받고 자동으로 역할이 바뀌지 않았음을 확인했나요?")],
+  ];
+  const outcomes = () => ({
+    incomplete: t("Evidence missing", "확인 필요"),
+    invalid: t("Check the numbers", "입력값 확인"),
+    hold: t("Hold recovery", "복구 보류"),
+    review: t("Ready for review", "운영자 검토 필요"),
+  });
+  const answers = () => ({
+    open: t("Unknown", "미확인"),
+    yes: t("Verified", "확인"),
+    no: t("Failed", "실패"),
+  });
+  const reject = () => t("Enter a whole number from 0 to 999999999.", "0부터 999999999까지 정수로 입력하세요.");
+  const countError = () => t("Use at least one acknowledged test request.", "성공 응답을 받은 시험 요청이 한 건 이상 필요합니다.");
+  const lostError = () => t("Missing requests cannot exceed acknowledgements.", "누락 건수가 성공 응답 건수보다 많습니다.");
+  const limitName = () => t("Limit", "허용 한도");
+  const observedName = () => t("Observed", "실측값");
+  const countName = () => t("Acknowledged requests", "성공 응답 건수");
+  const warning = () => t("Keep writes paused. Only the operator can authorize recovery. This sheet never approves promotion.",
+    "쓰기 차단을 유지하세요. 운영자만 복구를 승인합니다. 이 기록으로 승격할 수 없습니다.");
+
+  function makeControls() {
+    for (const name of Object.keys(scenarios)) node($("tool"), "option", name).value = name;
+    for (const [key] of measures()) {
+      const row = node($("measures"), "div", undefined, "metric");
+      const label = node(row, "div", undefined, "metric-label");
+      node(label, "strong").id = key + "-label";
+      node(label, "small").id = key + "-unit";
+      for (const role of ["limit", "observed"]) {
+        const cell = node(row, "label", undefined, "number-cell");
+        node(cell, "span").id = key + "-" + role + "-name";
+        const input = node(cell, "input");
+        input.id = key + "-" + role;
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.autocomplete = "off";
+        input.setAttribute("aria-describedby", "measure-help " + key + "-error");
+      }
+      node(row, "div", undefined, "error").id = key + "-error";
+    }
+    for (const [key] of checks()) {
+      const field = node($("checks"), "fieldset");
+      node(field, "legend").id = key + "-label";
+      const options = node(field, "div", undefined, "options");
+      for (const value of Object.keys(answers())) {
+        const label = node(options, "label");
+        const input = node(label, "input");
+        input.type = "radio";
+        input.name = key;
+        input.value = value;
+        input.defaultChecked = value === "open";
+        node(label, "span").id = key + "-" + value;
+      }
+    }
+  }
+
+  // Keep blanks distinct from zero. Never include free-form input in a report.
+  function read(id) {
+    const input = $(id);
+    const raw = input.value;
+    const value = /^(0|[1-9][0-9]{0,8})$/.test(raw) ? Number(raw) : null;
+    const error = value === null && raw !== "" ? reject()
+      : id === "accepted" && value === 0 ? countError() : "";
+    input.setAttribute("aria-invalid", String(Boolean(error)));
+    return { value, error };
+  }
+
+  function assess() {
+    const accepted = read("accepted");
+    text("count-error", accepted.error);
+    const faults = [];
+    const unknown = [];
+    const problems = [];
+    if (accepted.error) problems.push(countName());
+    else if (accepted.value === null) unknown.push(countName());
+    const rows = measures().map(([key, title, unit]) => {
+      const bound = read(key + "-limit");
+      const actual = read(key + "-observed");
+      if (key === "lost" && accepted.value > 0 && actual.value > accepted.value) {
+        actual.error = lostError();
+        $("lost-observed").setAttribute("aria-invalid", "true");
+      }
+      const error = actual.error || bound.error;
+      text(key + "-error", error);
+      let status;
+      if (error) {
+        problems.push(title);
+        status = "invalid";
+      } else if (bound.value === null || actual.value === null) {
+        unknown.push(title);
+        status = "incomplete";
+      } else if (actual.value > bound.value) {
+        faults.push(title);
+        status = "hold";
+      } else {
+        status = "within";
+      }
+      return { key, title, unit, bound, actual, status };
+    });
+    const records = checks().map(([key, label]) => {
+      const value = $("sheet").elements.namedItem(key).value;
+      if (value === "no") faults.push(label);
+      else if (value !== "yes") unknown.push(label);
+      return { key, label, value };
+    });
+    const confirmed = records.filter(c => c.value === "yes").length;
+    const state = problems.length ? "invalid" : faults.length ? "hold" : unknown.length ? "incomplete" : "review";
+    return { accepted, rows, records, confirmed, faults, problems, unknown, state };
+  }
+
+  function describe(row) {
+    if (row.status === "invalid") return t("Invalid", "입력 오류");
+    if (row.status === "incomplete") return t("Pending", "미입력");
+    const margin = row.actual.value - row.bound.value;
+    if (margin === 0) return t("At limit", "한도와 같음");
+    const value = Math.abs(margin);
+    const english = row.key === "lost" ? String(value) : value + " s";
+    return margin > 0 ? t(english + " over", value + row.unit + " 초과")
+      : t(english + " below", value + row.unit + " 여유");
+  }
+
+  function target(s) {
+    for (const status of ["invalid", "hold", "incomplete"]) {
+      if ((status === "invalid" && s.accepted.error) ||
+          (status === "incomplete" && s.accepted.value === null)) return $("accepted");
+      const row = s.rows.find(r => r.status === status);
+      if (row) {
+        const limit = status === "invalid" ? row.bound.error :
+          status === "incomplete" && row.bound.value === null;
+        return $(row.key + (limit ? "-limit" : "-observed"));
+      }
+      if (status !== "invalid") {
+        const record = s.records.find(r => r.value === (status === "hold" ? "no" : "open"));
+        if (record) return $("sheet").elements.namedItem(record.key)[0].closest("fieldset").querySelector(":checked");
+      }
+    }
+    return null;
+  }
+
+  function update() {
+    const s = assess();
+    const next = s.problems.length ? t("Correct the highlighted fields.", "표시된 숫자를 고쳐 주세요.")
+      : s.faults.length ? t("Review the failed checks and exceeded limits.", "실패한 항목과 초과한 수치를 점검하세요.")
+      : s.unknown.length ? t("Complete the measurements and verify every check.", "실측값과 증거를 모두 확인하세요.")
+      : t("All entries are within the stated limits. Review the evidence independently.", "작성한 수치는 한도 이내입니다. 근거 자료를 별도로 검토하세요.");
+    const name = outcomes()[s.state];
+    if ($("outcome").textContent !== name) {
+      $("verdict").dataset.state = s.state;
+      text("outcome", name);
+      text("next", next);
+    }
+    $("progress").replaceChildren();
+    for (const record of s.records) {
+      const block = node($("progress"), "span", "", record.value);
+      block.setAttribute("aria-hidden", "true");
+    }
+    const summary = $("summary-lines");
+    summary.replaceChildren();
+    for (const row of s.rows) {
+      const li = node(summary, "li", undefined, row.status);
+      node(li, "span", row.title);
+      node(li, "strong", describe(row));
+    }
+    const failed = s.records.filter(r => r.value === "no").length;
+    const li = node(summary, "li", undefined, failed ? "hold" : "");
+    node(li, "span", t("Checks verified", "확인한 항목"));
+    node(li, "strong", s.confirmed + " / " + s.records.length +
+      (failed ? t(" · " + failed + " failed", " · 실패 " + failed) : ""));
+    $("resolve").hidden = !target(s);
+    text("resolve", s.state === "incomplete" ? t("Go to first blank", "첫 미확인 항목 보기") :
+      t("Find the first issue", "첫 문제 확인하기"));
+    text("jump", name + "   ·   " + t("View result ↓", "결과 보기 ↓"));
+    paper(s);
+  }
+
+  const value = x => x.error ? t("Invalid", "입력 오류") : x.value ?? t("Unknown", "미확인");
+
+  function paper(s) {
+    const container = $("paper");
+    container.replaceChildren();
+    const [event, stop] = scenarios[tool][lang];
+    node(container, "p", "Duet Lab  /  " + tool + "  /  " + t("Private rehearsal", "비공개 훈련 기록"), "kicker");
+    node(container, "h1", outcomes()[s.state]);
+    node(container, "p", warning());
+    const example = node(container, "section");
+    node(example, "strong", event);
+    node(example, "p", t("Hold if", "보류 사유") + " — " + stop);
+    node(container, "h2", countName() + "   " + value(s.accepted));
+    const table = node(container, "table");
+    const top = node(node(table, "thead"), "tr");
+    for (const title of [t("Measure", "항목"), limitName(), observedName(), t("Finding", "결과")])
+      node(top, "th", title).scope = "col";
+    const body = node(table, "tbody");
+    for (const r of s.rows) {
+      const line = node(body, "tr");
+      node(line, "th", r.title + " (" + r.unit + ")").scope = "row";
+      for (const cell of [value(r.bound), value(r.actual), describe(r)]) node(line, "td", cell);
+    }
+    node(container, "h2", t("Checks verified", "확인한 항목") + "   " + s.confirmed + " / " + s.records.length);
+    const list = node(container, "ul");
+    for (const r of s.records) {
+      const item = node(list, "li");
+      node(item, "strong", answers()[r.value]);
+      node(item, "span", r.label);
+    }
+    const sign = node(container, "section");
+    node(sign, "p", t("Drill date, evidence reference and reviewer", "훈련 날짜, 근거 자료 번호, 검토자"));
+    node(sign, "small", t("Keep this record with the approved versions and independent receipts.",
+      "승인한 버전 정보와 독립 보관한 성공 기록을 함께 보존하세요."));
+  }
+
+  function report(s) {
+    const [event, stop] = scenarios[tool][lang];
+    return [
+      "# Duet Lab · " + tool + " · " + t("Private rehearsal", "비공개 훈련 기록"),
+      "", "**" + outcomes()[s.state] + "**", warning(), "",
+      t("Test event", "시험할 사건") + " — " + event,
+      t("Hold if", "보류 사유") + " — " + stop,
+      "", countName() + " — " + value(s.accepted), "",
+      ...s.rows.map(r => "- " + r.title + " (" + r.unit + ") · " + limitName() + " " + value(r.bound) +
+        " · " + observedName() + " " + value(r.actual) + " · " + describe(r)),
+      "", "## " + t("Evidence", "확인 기록"), "",
+      ...s.records.map(r => "- " + answers()[r.value] + " — " + r.label),
+      "", t("Self-reported test. Attach the version digests, clock readings, receipt comparison and independent review privately.",
+        "직접 입력한 실습 결과입니다. 버전 해시, 측정 시각, 성공 기록 대조 결과와 독립 검토 기록은 비공개로 첨부하세요."),
+      "",
+    ].join("\n");
+  }
+
+  function render() {
+    document.documentElement.lang = lang;
+    document.title = t("Two-node recovery worksheet", "두 노드 복구 훈련표") + " · Duet Lab";
+    text("title", t("Two-node recovery worksheet", "두 노드 복구 훈련표"));
+    text("intro", t("Rehearse one failure with synthetic data. Compare the outcome with the limits your team agreed on.",
+      "합성 데이터로 장애 한 가지를 재현하고 팀이 정한 허용 한도와 실측값을 비교합니다."));
+    text("skip", t("Skip to result", "결과로 건너뛰기"));
+    text("guide", t("Pilot guide ↗", "도입 시험 안내 ↗"));
+    $("home").href = "index.html?lang=" + lang;
+    $("guide").href = "guide.html?lang=" + lang + t("#Pilot", "#Pilot-KO");
+    text("language", t("한국어", "English"));
+    $("language").lang = t("ko", "en");
+    text("choose", t("Choose a tool", "도구 선택"));
+    $("tool").value = tool;
+    text("picked", tool);
+    const [event, stop] = scenarios[tool][lang];
+    text("event", event);
+    text("stop", stop);
+    text("stop-label", t("Hold if", "보류 조건"));
+    text("case", t("Read the case ↗", "사례 보기 ↗"));
+    $("case").href = "cases/" + t("", "ko/") + tool + ".html";
+    text("measure", t("Compare the measurements", "허용 한도와 실측값"));
+    text("measure-help", t("Use whole numbers. Leave unknown values blank. Zero is a measurement.",
+      "정수로 입력하세요. 모르는 값은 비워 두세요. 0은 측정값입니다."));
+    text("count-label", countName());
+    text("metric", t("Measure", "항목"));
+    text("limit", limitName());
+    text("observed", observedName());
+    for (const [key, title, unit] of measures()) {
+      text(key + "-label", title);
+      text(key + "-unit", unit);
+      text(key + "-limit-name", limitName());
+      text(key + "-observed-name", observedName());
+      $(key + "-limit").setAttribute("aria-label", title + " · " + limitName() + " (" + unit + ")");
+      $(key + "-observed").setAttribute("aria-label", title + " · " + observedName() + " (" + unit + ")");
+    }
+    text("definitions", t("How do I measure these?", "어떻게 측정하나요?"));
+    $("explain").replaceChildren();
+    for (const line of [
+      t("Compare a separate log of accepted test requests with the restored data. If orders 42 and 43 succeeded but only 42 returned, enter 2 accepted and 1 missing.",
+        "독립 보관한 성공 기록과 복원 데이터를 대조합니다. 주문 42와 43이 성공했는데 42만 복원됐다면 성공 2건, 누락 1건입니다."),
+      t("RPO limits the data gap. Measure from the last verified, consistent recovery point to the outage. A count of missing requests cannot give you this duration.",
+        "RPO는 허용하는 데이터 공백 시간입니다. 마지막으로 검증한 일관된 복구 시점부터 장애 발생까지 잽니다. 누락 건수만으로는 계산할 수 없습니다."),
+      t("RTO limits the outage. Measure from interruption until the test service meets its agreed criteria. Include detection, operator response and application checks. Round measured times up to whole seconds.",
+        "RTO는 허용하는 서비스 중단 시간입니다. 장애 발생부터 시험 서비스가 합의한 기준을 충족할 때까지 잽니다. 감지, 담당자 대응, 앱 확인을 포함합니다. 실측 시간은 초 단위로 올림하세요."),
+    ]) node($("explain"), "p", line);
+    text("review", t("Verify the evidence", "근거 자료 확인"));
+    text("checks-help", t("Use the evidence from this drill only. Keep any unresolved result marked unknown.",
+      "이번 훈련에서 확인한 내용만 선택하세요. 판단이 어려우면 미확인으로 두세요."));
+    for (const [key, title] of checks()) {
+      text(key + "-label", title);
+      for (const [id, value] of Object.entries(answers())) text(key + "-" + id, value);
+    }
+    text("result-title", t("Drill result", "훈련 결과"));
+    text("caution", warning());
+    text("download", t("Save Markdown", "기록 저장 (.md)"));
+    text("print", t("Print", "인쇄"));
+    text("privacy", t("Entries stay in this tab. Nothing is uploaded or autosaved. Keep exports private.",
+      "입력 내용은 전송하거나 자동 저장하지 않습니다. 내려받은 기록은 비공개로 보관하세요."));
+    text("clear", t("Clear this record", "입력값 지우기"));
+    text("restricted", t("Test environments only. Keep customer data and credentials out.", "시험 환경 전용입니다. 고객 정보나 인증 정보를 입력하지 마세요."));
+    update();
+  }
+
+  function reset(nextTool) {
+    const changed = Array.from($("sheet").querySelectorAll("input[type=text]")).some(i => i.value) ||
+      checks().some(([name]) => $("sheet").elements.namedItem(name).value !== "open");
+    if (changed && !confirm(t("Clear all measurements and checks? Save the current record first if needed.",
+      "모든 측정값과 확인 기록을 지울까요? 필요한 기록은 먼저 저장하세요."))) {
+      $("tool").value = tool;
+      return;
+    }
+    tool = nextTool;
+    $("sheet").reset();
+    render();
+  }
+
+  makeControls();
+  $("sheet").addEventListener("submit", event => event.preventDefault());
+  $("sheet").addEventListener("input", event => {
+    if (event.target !== $("tool")) update();
+  });
+  $("tool").addEventListener("change", () => reset($("tool").value));
+  $("language").addEventListener("click", () => {
+    lang = t("ko", "en");
+    render();
+  });
+  $("save").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([report(assess())], { type: "text/markdown;charset=utf-8" }));
+    a.download = "duet-" + tool + "-" + lang + ".md";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  });
+  $("clear").addEventListener("click", () => reset(tool));
+  $("print").addEventListener("click", () => window.print());
+  $("resolve").addEventListener("click", () => {
+    const focus = target(assess());
+    if (focus) {
+      focus.focus({ preventScroll: true });
+      focus.scrollIntoView({ block: "center" });
+    }
+  });
+  const refreshPrint = () => paper(assess());
+  window.addEventListener("beforeprint", refreshPrint);
+  $("sheet").reset();
+  render();
+  $("app").hidden = false;
+})();
+</script>
+</body>
+</html>

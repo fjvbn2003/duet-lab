@@ -83,7 +83,7 @@ class Kit(unittest.TestCase):
                 make.encode({key: (0o644, b"xx") for key in names})
 
     def test_index_for_each_language_only_uses_present_local_files(self):
-        docs = {"index", "tools", "compare", "manual", "recovery", "orders", "guide"}
+        docs = {"index", "tools", "compare", "manual", "recovery", "orders", "guide", "pilot"}
         paths = [
             "duet_lab/comparison.html",
             "examples/approved-copies.json",
@@ -103,10 +103,15 @@ class Kit(unittest.TestCase):
             self.assertIn("duet-lab/docs/deployment" + suffix + ".md", page)
             lang = "ko" if suffix else "en"
             self.assertIn('href="duet-lab/docs/guide.html?lang=' + lang + '"', page)
+            self.assertIn('href="duet-lab/docs/pilot.html?lang=' + lang + '"', page)
             self.assertNotIn("<script", page)
             self.assertIn("python3 -B duet-lab/duet-lab demo", page)
         incomplete = dict(files)
         del incomplete["duet-lab/docs/guide.html"]
+        with self.assertRaises(ValueError):
+            make.add_pages(incomplete, "b" * 40)
+        incomplete = dict(files)
+        del incomplete["duet-lab/docs/pilot.html"]
         with self.assertRaises(ValueError):
             make.add_pages(incomplete, "b" * 40)
         del files["duet-lab/docs/tools.html"]

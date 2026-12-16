@@ -29,6 +29,29 @@ or the [Ubuntu recording](../examples/restores.linux.json).
 ./duet-lab replay examples/restores.linux.json --report linux.html
 ```
 
+### If the isolated server does not start
+
+A failed readiness check stops the drill. Keep the original backups and
+do not redirect traffic. Check the engine name and the two exit codes.
+
+```text
+Cannot start isolated mariadb (container exited, exit 37, OOMKilled=false, probe exit 1).
+```
+
+This example uses a deliberately stopped test process. `37` came from
+the process, `1` from the probe. Even exit 0 from a server that stopped
+before the probe succeeded is a failure. If `OOMKilled=true`, check the
+memory limit and host pressure. If `running` appears after 120 seconds,
+the process was still running when checked. Check free disk space,
+storage latency and available memory before repeating the drill on an
+idle host with fresh output filenames. A timeout alone cannot identify
+the cause or tell you whether a backup is usable.
+
+The lab polls readiness, never restarts a failed server and never retries
+the import. A Docker error can end the test earlier. The message omits
+server logs, credentials and container IDs. [Docker inspect](https://docs.docker.com/reference/cli/docker/container/inspect/)
+supplies the selected state fields. Keep local diagnostics private.
+
 ## What happens
 
 1. Start A and B and write immutable events 01 and 02 on A. Record a

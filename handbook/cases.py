@@ -14,6 +14,7 @@ HERE = ROOT / "handbook"
 DEMOS = (
     "",
     "manual.html",
+    "pilot.html",
     "orders.html",
     "tools.html",
     "recovery.html",

@@ -662,3 +662,94 @@ for (const [lang, width] of layouts) {
     await audit(page);
   });
 }
+
+for (const [lang, width] of layouts) {
+  test("private rehearsal worksheet, " + lang, async (t) => {
+    const page = await open(t, "pilot.html", lang, width);
+    const form = page.locator("#sheet");
+    const verdict = page.locator("#verdict");
+    const state = () => verdict.getAttribute("data-state");
+    const set = (key, val) => page.locator("#" + key).fill(val);
+    assert.equal(await state(), "incomplete");
+    assert.equal(await form.locator("input[type=text]").count(), 7);
+    assert.equal(await form.locator("fieldset").count(), 8);
+    assert.equal(await page.locator("#tool option").count(), 12);
+    const initialURL = page.url();
+    await page.locator("#resolve").click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "accepted");
+    await set("accepted", "999999999");
+    await set("lost-limit", "999999999");
+    assert.deepEqual(await page.evaluate(() =>
+      [...document.querySelectorAll("input[type=text]")]
+        .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.id)
+    ), []);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator("#clear").click();
+    for (const tool of ["sqliteduet", "etcdduet", "natsduet"]) {
+      await page.selectOption("#tool", tool);
+      assert.match(await page.getAttribute("#case", "href"), new RegExp(tool + "\\.html$"));
+    }
+    await set("accepted", "10");
+    for (const item of ["rpo", "rto", "lost"]) {
+      for (const role of ["limit", "observed"]) await set(item + "-" + role, "0");
+    }
+    assert.equal(await state(), "incomplete");
+    for (const yes of await form.locator("input[value=yes]").all()) await yes.check();
+    assert.equal(await state(), "review");
+    assert.equal(await page.isVisible("#resolve"), false);
+    await form.locator("input[value=no]").first().check();
+    assert.equal(await state(), "hold");
+    await form.locator("input[value=yes]").first().check();
+    assert.equal(await state(), "review");
+    for (const invalid of ["-1", "0.1", "1e2", " 4", "01", "1000000000", "<b>"]) {
+      await set("rpo-limit", invalid);
+      assert.equal(await state(), "invalid");
+    }
+    await set("rpo-limit", "600");
+    await set("rpo-observed", "601");
+    assert.equal(await state(), "hold");
+    await set("rpo-observed", "600");
+    await set("lost-observed", "11");
+    assert.equal(await state(), "invalid");
+    await set("lost-observed", "1");
+    assert.equal(await state(), "hold");
+    assert.equal(page.url(), initialURL);
+    await page.locator("#resolve").click();
+    assert.equal((await page.evaluate(() => document.activeElement.id)), "lost-observed");
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.locator("#paper table tbody tr").count(), 3);
+    assert.equal(await page.locator("#paper li").count(), 8);
+    assert.ok((await page.innerText("#paper")).includes(lang === "ko" ? "보류" : "Hold"));
+    await page.emulateMedia({ media: "screen" });
+    await page.locator("#language").click();
+    assert.equal(await page.getAttribute("html", "lang"), lang === "ko" ? "en" : "ko");
+    assert.equal(await page.locator("#lost-observed").inputValue(), "1");
+    assert.equal(await state(), "hold");
+    await audit(page);
+    await page.locator("#language").click();
+    const downloaded = page.waitForEvent("download");
+    await page.locator("#save").click();
+    const file = await downloaded;
+    assert.equal(file.suggestedFilename(), "duet-natsduet-" + lang + ".md");
+    const content = readFileSync(await file.path(), "utf8");
+    assert.ok(content.includes("natsduet"));
+    assert.ok(content.includes(lang === "ko" ? "보류" : "Hold"));
+    assert.ok(content.includes(lang === "ko" ? "승격" : "promot"));
+    assert.ok(content.includes("600"));
+    assert.doesNotMatch(content, /<b>|1000000000|file:|home\/|Users\//);
+    page.once("dialog", (dialog) => dialog.dismiss());
+    await page.selectOption("#tool", "pgduet");
+    assert.equal(await page.locator("#tool").inputValue(), "natsduet");
+    assert.equal(await state(), "hold");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.selectOption("#tool", "pgduet");
+    assert.equal(await state(), "incomplete");
+    assert.equal(await page.locator("#lost-observed").inputValue(), "");
+    assert.equal(await form.locator("input[value=yes]:checked").count(), 0);
+    await set("accepted", "0");
+    assert.equal(await state(), "invalid");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator("#clear").click();
+    assert.equal(await state(), "incomplete");
+  });
+}

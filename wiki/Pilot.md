@@ -16,6 +16,8 @@ If you get stuck, record the first step that surprised you. Can you continue fro
 
 ### Pick one tool and rehearse a fault
 
+Use the [two-node recovery worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en) to compare a rehearsal with your loss and time limits. It processes entries in the browser. Download a private Markdown record before leaving. There is no automatic save. Hold recovery when evidence is missing.
+
 Use synthetic inputs in an approved test environment. Keep an independent copy of the data and a list of accepted requests from a healthy run. Check the [tested versions](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions) first. Keep these exercises away from live systems.
 
 | Tool | Test event | Pause recovery if |

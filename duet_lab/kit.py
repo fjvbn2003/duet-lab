@@ -383,6 +383,7 @@ def render(payload, lang, rev):
         )
         rows.append("<tr>" + cells + "</tr>")
     checks = [
+        (url("pilot.html"), t("두 노드 복구 훈련표", "Two-node recovery worksheet")),
         (url("guide.html"), t("위키 검색과 도구별 사례", "Search the Wiki and tool cases")),
         (
             "duet-lab/docs/" + t("deployment.ko.md", "deployment.md"),
@@ -433,8 +434,8 @@ def render(payload, lang, rev):
         ),
         heading=t("이 자료를 사용하는 방법", "Using this kit"),
         directions=t(
-            "안내서와 실습 여섯 개는 인터넷 없이 열립니다. 실제 서비스에 접속하거나 자동으로 승격하지 않습니다. 외부 참고 링크와 컨테이너 이미지 다운로드에는 인터넷이 필요합니다. 각 소스 폴더의 README와 LICENSE를 확인하세요.",
-            "The guide and six exercises work offline. They never contact a service or promote a node. External references and image downloads require a network. Check the README and LICENSE in each source directory.",
+            "안내서와 훈련표, 실습 여섯 개는 인터넷 없이 열립니다. 실제 서비스에 접속하거나 자동으로 승격하지 않습니다. 외부 참고 링크와 컨테이너 이미지 다운로드에는 인터넷이 필요합니다. 각 소스 폴더의 README와 LICENSE를 확인하세요.",
+            "The guide, worksheet and six exercises work offline. They never contact a service or promote a node. External references and image downloads require a network. Check the README and LICENSE in each source directory.",
         ),
         checks="".join('<a href="' + k + '">' + v + "</a>" for k, v in checks),
         version=rev[:10],

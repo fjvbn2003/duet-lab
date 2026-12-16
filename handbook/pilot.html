@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; style-src 'sha256-@@STYLE_DIGEST@@'; script-src 'sha256-@@SCRIPT_DIGEST@@'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare a two-node recovery drill with your loss and time limits. Open it offline and export a private checklist.">
+<title>Two-node recovery worksheet · Duet Lab</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<noscript>
+  <h1>Duet Lab</h1>
+  <p>Scripts are off. Use the printable <a href="guide.html?lang=en#Pilot">English pilot checklist</a>.</p>
+  <p lang="ko">스크립트 없이 <a href="guide.html?lang=ko#Pilot-KO">한국어 도입 시험표</a>를 볼 수 있습니다.</p>
+</noscript>
+<div id="app" hidden>
+<a class="skip" href="#verdict" id="skip"></a>
+<header>
+  <div class="bar">
+    <a class="brand" href="index.html" id="home">
+      <svg width="37" height="32" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+        <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+      </svg>Duet Lab
+    </a>
+    <nav><a id="guide" target="_blank" rel="noopener noreferrer"></a><button type="button" id="language"></button></nav>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </div>
+  <a class="jump" href="#verdict" id="jump"></a>
+  <div class="grid">
+    <form id="sheet" method="dialog" autocomplete="off" novalidate>
+      <section class="trial" aria-labelledby="tool-title">
+        <div class="line">
+          <h2 id="tool-title"><span aria-hidden="true">01</span><label for="tool" id="choose"></label></h2>
+          <select id="tool"></select>
+        </div>
+        <div class="exercise">
+          <div>
+            <strong id="event"></strong>
+            <p><b id="stop-label"></b> <span id="stop"></span></p>
+            <a id="case" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <svg class="diagram" viewBox="0 0 150 82" aria-hidden="true" fill="none">
+            <g stroke="currentColor" stroke-width="2">
+              <path d="M29 15V6h92v9M29 67v9h92v-9" stroke-dasharray="4 5"/>
+              <path d="m74 1 7 5-7 5M77 71l-7 5 7 5"/>
+              <rect x="3" y="15" width="49" height="52" rx="10" fill="#fff"/>
+              <rect x="98" y="15" width="49" height="52" rx="10" fill="#fff"/>
+              <path d="M60 41h8m13 0h9M71 50l8-18" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <g fill="currentColor" font-size="19" font-weight="700" text-anchor="middle">
+              <text x="27" y="48">A</text><text x="122" y="48">B</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+      <section aria-labelledby="numbers-title">
+        <h2 id="numbers-title"><span aria-hidden="true">02</span><span id="measure"></span></h2>
+        <p class="muted" id="measure-help"></p>
+        <div class="count">
+          <label for="accepted" id="count-label"></label>
+          <input id="accepted" type="text" inputmode="numeric" autocomplete="off" aria-describedby="measure-help count-error">
+        </div>
+        <div class="error" id="count-error"></div>
+        <div class="headings" aria-hidden="true">
+          <span id="metric"></span><span id="limit"></span><span id="observed"></span>
+        </div>
+        <div id="measures"></div>
+        <details>
+          <summary id="definitions"></summary>
+          <div id="explain"></div>
+        </details>
+      </section>
+      <section aria-labelledby="checks-title">
+        <h2 id="checks-title"><span aria-hidden="true">03</span><span id="review"></span></h2>
+        <p class="muted" id="checks-help"></p>
+        <div id="checks"></div>
+      </section>
+    </form>
+    <aside aria-labelledby="result-title">
+      <section class="summary">
+        <div class="summary-head">
+          <h2 id="result-title"></h2><span id="picked"></span>
+        </div>
+        <div id="verdict" role="status" tabindex="-1" aria-atomic="true" data-state="incomplete">
+          <h3 id="outcome"></h3><p id="next"></p>
+        </div>
+        <button id="resolve" type="button"></button>
+        <div id="progress"></div>
+        <ul id="summary-lines"></ul>
+        <p id="caution"></p>
+      </section>
+      <div class="actions">
+        <button type="button" id="save" class="primary">
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+          <span id="download"></span>
+        </button>
+        <button type="button" id="print"></button>
+      </div>
+      <p id="privacy"></p>
+      <button type="button" id="clear"></button>
+    </aside>
+  </div>
+</main>
+<footer><strong>Duet Lab</strong><span id="restricted"></span></footer>
+</div>
+<div id="paper"></div>
+<script>@@SCRIPT@@</script>
+</body>
+</html>
