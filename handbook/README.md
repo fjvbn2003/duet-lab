@@ -8,6 +8,8 @@ Search for `gitduet` and open the first result. The [branch deletion case](https
 
 If you don’t know the tool name, try a symptom or error code such as `missing order`, `switch writes` or `ClickHouse 319`. Words can appear in any order. Enter opens the first result. Escape clears the search. Type flags, metric names and versions as shown in the guide. Search runs in your browser.
 
+For a longer question, include the engine and the symptom. Try `SQLite backup passed integrity_check`. Open the SQLite case to see the two lists of order IDs. A **related** result matches only part of your question. Read the excerpt and confirm the engine, version and stop condition before using any example.
+
 **Which download?** The signed `v0.1.0-rc.1` ZIP contains six browser exercises. The searchable Wiki came later. Save the guide separately for that version. The ZIP built from current `main` also links the guide to the exercises. Extract the full folder, keep `duet-lab/docs/` together and open `START.en.html`. The browser exercises use recordings and examples. They do not connect to your services.
 
 ## Correct a page in a pull request

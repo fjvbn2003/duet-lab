@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-7Xgcp7+0rtbAW5q8aZ3vtQ7AoQjC2hCoDhQYtKatMKY=';style-src 'sha256-YOKrNLgK8n8FHDDmXUgYbq/rCfkm8ulDnGtrqrLb7vo=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'none';frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-T/kfsPQ3L+4qDebmLkp5KSYK6F6kQfhFkLDLevkAPjE=';style-src 'sha256-YOKrNLgK8n8FHDDmXUgYbq/rCfkm8ulDnGtrqrLb7vo=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'none';frame-src 'none'">
 <meta name="wiki-sha256" content="89dd937649d9733547d18e2a1a71061bf53ef02038ed9991bbc48155ca33bf90">
-<meta name="projects-sha256" content="e9c3abe8a7027569fc1ee7573a9f0f479d88aa409e83305f256fb0fb055f2e2c">
+<meta name="projects-sha256" content="f3b108dd674fe43e322e1269f2c721b96deaaa7ef6c9bee855eee8e823c91779">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/guide.html">
@@ -1106,7 +1106,7 @@ html:not(.ready) article {
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 89dd937649d9733547d18e2a1a71061bf53ef02038ed9991bbc48155ca33bf90"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 89dd937649</a>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 e9c3abe8a7027569fc1ee7573a9f0f479d88aa409e83305f256fb0fb055f2e2c"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · e9c3abe8a7</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 f3b108dd674fe43e322e1269f2c721b96deaaa7ef6c9bee855eee8e823c91779"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · f3b108dd67</a>
 </div>
 </aside>
 <main id="read">
@@ -1755,7 +1755,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.ko.md#gitduet">실험 기록</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=gitduet&amp;lang=ko">대안 비교</a> · <a href="#Recovery-decisions-KO">복구 판단</a></p>
 <p><a href="#Pilot-KO">도입 시험</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/gitduet/blob/main/CONTRIBUTING.ko.md">기여 안내</a> · <a href="#Home-KO">전체 Wiki</a></p>
 <p class="online"><a href="https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html" target="_blank" rel="noopener noreferrer">실험 결과와 기존 방식 비교</a></p><div class="pager"><a href="#etcdduet-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>etcdduet</a><a href="#mariaduet-KO">mariaduet<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="mariaduet-KO" lang="ko" data-lang="ko" data-group="도구별 사례" data-source="https://github.com/fjvbn2003/mariaduet/wiki"><h1 tabindex="-1">mariaduet · B가 트랜잭션 수신을 확인하면 앱에서도 읽을 수 있을까요?</h1><p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/tools.html?tool=mariaduet&amp;lang=ko">브라우저 실습</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/README.ko.md">시작하기</a> · <a href="#Engine-versions-KO">시험한 버전</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.ko.md">운영 절차</a></p>
-<p>MariaDB 11.8.10 실험에서만 반동기 복제를 켜고 B의 SQL 스레드만 멈췄습니다. B가 <code>v2</code> 수신을 확인했지만 GTID 대기 결과는 <code>-1</code>이었고 조회 결과에는 <code>v1</code>만 있었습니다. 반영을 재개한 뒤 B에서 <code>v2</code>도 읽혔습니다.</p>
+<p>MariaDB 11.8.10 실험에서만 <a target="_blank" rel="noopener noreferrer" href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication">반동기 복제</a>를 켜고 B의 SQL 스레드만 멈췄습니다. B가 <code>v2</code>를 릴레이 로그에 기록하고 디스크에 반영한 뒤 수신 확인 횟수가 1에서 2로 늘었습니다. 그러나 GTID 대기 결과는 <code>-1</code>이었고 조회 결과에는 <code>v1</code>만 있었습니다. 반영을 재개한 뒤 B에서 <code>v2</code>도 읽혔습니다.</p>
 <p><strong>중단할 때</strong>  필요한 GTID가 반영되기 전에는 트래픽을 넘기지 마세요. 쓰기에 사용한 연결에서 얻은 GTID를 확인하고 B의 실제 행을 읽으세요. 역할을 바꾸기 전에 기존 쓰기 서버를 격리합니다.</p>
 <p>GTID와 데이터를 운영자가 직접 확인하고 복구하려면 mariaduet을 살펴보세요. 성공 응답에 과반 동의가 필요하다면 정족수 구성과 두 노드 중 한 대를 잃을 때의 영향을 검토하세요.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/confirmations.ko.md">실험 기록</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=mariaduet&amp;lang=ko">대안 비교</a> · <a href="#Recovery-decisions-KO">복구 판단</a></p>
@@ -1785,7 +1785,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.ko.md#s3duet">실험 기록</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=s3duet&amp;lang=ko">대안 비교</a> · <a href="#Recovery-decisions-KO">복구 판단</a></p>
 <p><a href="#Pilot-KO">도입 시험</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/s3duet/blob/main/CONTRIBUTING.ko.md">기여 안내</a> · <a href="#Home-KO">전체 Wiki</a></p>
 <p class="online"><a href="https://fjvbn2003.github.io/duet-lab/cases/ko/s3duet.html" target="_blank" rel="noopener noreferrer">실험 결과와 기존 방식 비교</a></p><div class="pager"><a href="#pgduet-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>pgduet</a><a href="#sqliteduet-KO">sqliteduet<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="sqliteduet-KO" lang="ko" data-lang="ko" data-group="도구별 사례" data-source="https://github.com/fjvbn2003/sqliteduet/wiki"><h1 tabindex="-1">sqliteduet · 무결성 검사에 통과한 백업에도 주문이 빠질까요?</h1><p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/tools.html?tool=sqliteduet&amp;lang=ko">브라우저 실습</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/sqliteduet/blob/main/README.ko.md">시작하기</a> · <a href="#Engine-versions-KO">시험한 버전</a></p>
-<p>주문 42를 백업한 뒤 43을 추가합니다. 첫 사본은 정상적으로 열리지만 42만 담고 있습니다. 먼저 한 컴퓨터에서 <a href="#First-restore-KO">주문 두 건을 복원</a>한 뒤 <a href="#SQLite-transfer-KO">두 호스트 실습</a>으로 넘어가세요.</p>
+<p>주문 42를 백업한 뒤 43을 추가합니다. 한 번 더 백업합니다. 복원한 두 파일 모두 정상적으로 열리고 구조를 검사하는 <a target="_blank" rel="noopener noreferrer" href="https://www.sqlite.org/pragma.html#pragma_integrity_check">PRAGMA integrity_check</a> 결과도 <code>ok</code>입니다. 어떤 주문이 남았을까요? <code>SELECT id FROM orders ORDER BY id</code>로 조회하니 첫 파일은 <code>42</code>, 다음 파일은 <code>42, 43</code>을 반환했습니다. 먼저 한 컴퓨터에서 <a href="#First-restore-KO">주문 두 건을 복원</a>한 뒤 <a href="#SQLite-transfer-KO">두 호스트 실습</a>으로 넘어가세요.</p>
 <p><strong>중단할 때</strong>  B가 받은 인증 기록이 이전 요청의 것이라면 이번 요청에서 거부하세요. 새 파일에 복원하고 독립된 장부와 주문을 대조합니다. 운영자가 복구를 승인할 때까지 A의 격리를 유지하세요.</p>
 <p>B가 이번에 요청한 사본을 확인하려면 sqliteduet을 살펴보세요. 두 백업 사이에 생겼다 지워진 주문까지 필요하다면 Litestream처럼 변경 이력을 계속 남기는 방식과 비교하세요.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/sqlite.ko.md">실험 기록</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=sqliteduet&amp;lang=ko">대안 비교</a> · <a href="#Recovery-decisions-KO">복구 판단</a></p>
@@ -2446,7 +2446,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.md#gitduet">Read the experiment</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=gitduet&amp;lang=en">Compare options</a> · <a href="#Recovery-decisions">Recovery checks</a></p>
 <p><a href="#Pilot">Team exercise</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/gitduet/blob/main/CONTRIBUTING.md">Contribute</a> · <a href="#Home">Duet Lab Wiki</a></p>
 <p class="online"><a href="https://fjvbn2003.github.io/duet-lab/cases/gitduet.html" target="_blank" rel="noopener noreferrer">View the results and alternatives</a></p><div class="pager"><a href="#etcdduet"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>etcdduet</a><a href="#mariaduet">mariaduet<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="mariaduet" lang="en" data-lang="en" data-group="Tool cases" data-source="https://github.com/fjvbn2003/mariaduet/wiki"><h1 tabindex="-1">mariaduet · B acknowledged the transaction. Can the application read it?</h1><p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/tools.html?tool=mariaduet&amp;lang=en">Try the browser drill</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/README.md">Start locally</a> · <a href="#Engine-versions">Tested versions</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.md">Operations</a></p>
-<p>In a MariaDB 11.8.10 lab we enabled semi-synchronous replication for this test and paused only the SQL thread on B. B acknowledged receipt of <code>v2</code>. Waiting for its GTID returned <code>-1</code> and the query still showed <code>v1</code>. After applying the transaction, B also showed <code>v2</code>.</p>
+<p>In a MariaDB 11.8.10 lab we enabled <a target="_blank" rel="noopener noreferrer" href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication">semi-synchronous replication</a> and paused only the SQL thread on B. B acknowledged receipt of <code>v2</code> after flushing it to the relay log. The receipt count rose from 1 to 2. Waiting for its GTID returned <code>-1</code> and the query still showed <code>v1</code>. After applying the transaction, B also showed <code>v2</code>.</p>
 <p><strong>When to stop</strong>  If the required GTID has not been applied, hold traffic. Check the transaction ID captured on the same writing connection and read the actual rows on B. Isolate the earlier writer before any role change.</p>
 <p>Choose mariaduet for operator-reviewed GTID recovery. If success must mean that a majority agreed, evaluate a quorum design and the effect of losing one of two service nodes.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/confirmations.md">Read the experiment</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=mariaduet&amp;lang=en">Compare options</a> · <a href="#Recovery-decisions">Recovery checks</a></p>
@@ -2476,7 +2476,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.md#s3duet">Read the experiment</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=s3duet&amp;lang=en">Compare options</a> · <a href="#Recovery-decisions">Recovery checks</a></p>
 <p><a href="#Pilot">Team exercise</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/s3duet/blob/main/CONTRIBUTING.md">Contribute</a> · <a href="#Home">Duet Lab Wiki</a></p>
 <p class="online"><a href="https://fjvbn2003.github.io/duet-lab/cases/s3duet.html" target="_blank" rel="noopener noreferrer">View the results and alternatives</a></p><div class="pager"><a href="#pgduet"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>pgduet</a><a href="#sqliteduet">sqliteduet<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="sqliteduet" lang="en" data-lang="en" data-group="Tool cases" data-source="https://github.com/fjvbn2003/sqliteduet/wiki"><h1 tabindex="-1">sqliteduet · Can a healthy backup miss an order?</h1><p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/tools.html?tool=sqliteduet&amp;lang=en">Try the browser drill</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/sqliteduet/blob/main/README.md">Start locally</a> · <a href="#Engine-versions">Tested versions</a></p>
-<p>Take a snapshot with order 42, then add order 43. The first copy opens cleanly and contains only 42. <a href="#First-restore">Restore both orders</a> on one computer before trying the <a href="#SQLite-transfer">two-host drill</a>.</p>
+<p>Take a snapshot with order 42, then add order 43. Take a second snapshot. Each restored copy opens cleanly and passes <a target="_blank" rel="noopener noreferrer" href="https://www.sqlite.org/pragma.html#pragma_integrity_check">PRAGMA integrity_check</a> with <code>ok</code>. Which orders survived? <code>SELECT id FROM orders ORDER BY id</code> returned <code>42</code> in the first file and <code>42, 43</code> in the next. <a href="#First-restore">Restore both orders</a> on one computer before trying the <a href="#SQLite-transfer">two-host drill</a>.</p>
 <p><strong>When to stop</strong>  If B receives a valid receipt from an earlier request, reject the old snapshot for this request. Restore to a new file and compare its rows with an independent record. Keep A isolated until an operator approves the recovery.</p>
 <p>Use sqliteduet for a snapshot B explicitly requested. If an order could appear and disappear between snapshots, compare a continuous history such as Litestream.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/sqlite.md">Read the experiment</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=sqliteduet&amp;lang=en">Compare options</a> · <a href="#Recovery-decisions">Recovery checks</a></p>
@@ -2549,7 +2549,14 @@ python3 -B examples/acknowledgements.py</code></pre></div>
   // Short, visible alternative questions for readers who don't know our terms.
   // Keep the actual answers, commands and version numbers in the articles.
   const questions = {
+    Home: [
+      [
+        "A와 B 사이 연결을 끊어 보려면 어디서 시작하나요?",
+        "What happens if the link between A and B breaks?",
+      ],
+    ],
     "First-restore": [
+      ["노트북에서 주문 데모를 따라하려면 무엇이 필요한가요?", "How do I run the two-order demo locally?"],
       [
         "백업 파일은 정상인데 복원한 주문이 왜 없을까요?",
         "The backup passed its checks. Why is an order missing after restore?",
@@ -2558,6 +2565,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ["오프라인 ZIP을 어디서 받을 수 있나요?", "Where can I download the offline ZIP?"],
     ],
     "Recovery-decisions": [
+      [
+        "네트워크가 끊겼을 때 쓰기를 언제 재개할 수 있나요?",
+        "When is it safe to resume writes after a network partition?",
+      ],
       ["A가 안 보이면 B를 열어도 될까요?", "Can I promote B when A is unreachable?"],
       [
         "장애 시 쓰기 전환 전에 A의 격리를 어떻게 확인하나요?",
@@ -2566,51 +2577,67 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ["자동 승격은 왜 하지 않나요?", "Why is automatic failover disabled?"],
     ],
     "Verify-data": [
+      ["같은 요청이 두 번 처리됐는지 어떻게 확인하나요?", "How can I detect a duplicate transaction?"],
       [
         "응답이 없는 요청을 재시도하면 중복될까요?",
         "Could a retry after a timeout create duplicate requests?",
       ],
     ],
     Pilot: [
+      ["우리 팀에서 실제 복구 시간을 어떻게 측정하나요?", "How can our team measure recovery time?"],
       [
         "팀의 운영 도입 시험에서 RPO와 RTO를 어떻게 기록하나요?",
         "What RPO and RTO should we record in a production pilot?",
       ],
     ],
     "Choose-a-tool": [
+      ["DB마다 쓰는 도구가 어떻게 다른가요?", "Which tool should I choose for my database or storage?"],
       ["우리 엔진에 맞는 도구는 어떻게 비교하나요?", "How can I compare tools for my engine?"],
     ],
     "Engine-versions": [
+      ["엔진별로 테스트한 릴리스 목록은 어디에 있나요?", "Which releases of each engine were tested?"],
       ["지원하는 버전과 호환성은 어디서 확인하나요?", "How do I check supported versions and compatibility?"],
     ],
     "SQLite-transfer": [
+      ["SQLite 백업을 다른 서버로 옮기려면요?", "Can I move a SQLite backup to another server?"],
       ["두 서버 사이에 SQLite 사본을 어떻게 전송하나요?", "How do I transfer a SQLite backup between hosts?"],
     ],
     Troubleshooting: [
+      [
+        "설치 후 진단이 실패하면 무엇을 확인하나요?",
+        "What should I check if diagnostics fail after installation?",
+      ],
       [
         "설치가 안 될 때 doctor로 오류를 어떻게 찾나요?",
         "Can doctor help me diagnose a failed installation?",
       ],
     ],
     "Client-rollout": [
+      ["클라이언트를 이전 버전으로 되돌리려면요?", "How can I return to the previous client version?"],
       [
         "클라이언트 배포나 업데이트 후 어떻게 롤백하나요?",
         "How do I deploy a client update and plan a rollback?",
       ],
     ],
     Contributing: [
+      ["문서 수정 PR을 어느 브랜치로 보내나요?", "How do I submit a pull request for a documentation fix?"],
       [
         "첫 기여를 위한 브랜치 전략은 무엇인가요?",
         "What branch strategy should I use for my first contribution?",
       ],
     ],
     Operations: [
+      ["서버 상태와 함께 어떤 데이터를 모니터링해야 하나요?", "What should I monitor beyond server health?"],
       [
         "Prometheus 지표와 복제 알림을 어떻게 확인하나요?",
         "Which Prometheus metrics and replication alerts should I check?",
       ],
     ],
     pgduet: [
+      [
+        "PostgreSQL에서 주문을 쓴 직후 B에서 왜 이전 값이 읽히나요?",
+        "Can a PostgreSQL standby return an older value right after a write?",
+      ],
       [
         "PostgreSQL 복제 지연 중에 커밋이 성공하면 B에는 무엇이 보이나요?",
         "Can Postgres replication lag leave a stale row on B after commit?",
@@ -2621,6 +2648,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     ],
     valkeyduet: [["Valkey 쓰기 손실은 어떻게 확인하나요?", "How do I check for lost writes in Valkey?"]],
     weedduet: [
+      [
+        "연결이 끊겨 SeaweedFS 파일이 일부만 복사되면 어디부터 확인하나요?",
+        "What can I check after a partial SeaweedFS sync?",
+      ],
       ["SeaweedFS 동기화 후 파일 누락을 어떻게 찾나요?", "How do I find missing files after SeaweedFS sync?"],
     ],
     clickduet: [["ClickHouse 삽입을 재시도하면 중복될까요?", "Could a retry duplicate a ClickHouse insert?"]],
@@ -2693,51 +2724,106 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     ledger.querySelector(".early").hidden = next;
     ledger.querySelector(".latest").hidden = !next;
   }
-  // Don't turn a pasted command, metric or version into unrelated word hits.
+  // When a product also appears on the comparison page, prefer its own case.
+  // Match the product as a whole query word so “digital” cannot select Git.
+  const products = {
+    pgduet: ["postgres", "postgresql"],
+    mariaduet: ["mariadb"],
+    clickduet: ["clickhouse"],
+    valkeyduet: ["valkey"],
+    etcdduet: ["etcd"],
+    weedduet: ["seaweedfs"],
+    natsduet: ["nats", "jetstream"],
+    ociduet: ["oci", "registry", "레지스트리"],
+    sqliteduet: ["sqlite"],
+    couchduet: ["couchdb"],
+    s3duet: ["s3"],
+    gitduet: ["git"],
+  };
+  // Only skip common words when looking for related text. Literal phrases
+  // still include them, even when every word in the phrase is common.
+  const ignored = new Set([
+    ..."a after am an and are as at b between both but can did do does during for from have how i if in is it me my of on should the to using was what when where which why with you".split(
+      " ",
+    ),
+    ..."나요 내 돼요 되나요 될까요 두 뒤 때 를 법 시 어느 어떤 우리 을 있나요 있어요 있을 저희 제 하나요 할까요 합니다 혹시 후".split(
+      " ",
+    ),
+  ]);
   function parseSearch(value) {
     if (/^r[pt]o\s*\/\s*r[pt]o$/.test(value)) value = value.replace(/\s*\/\s*/, " ");
     const aliases = /^sha[ -]?256$/.test(value) ? ["sha256", "sha-256", "sha 256"] : [value];
-    const literalOnly = aliases.length > 1 || /[<>=_/\x00-\x1f]|--|\d\.\d/.test(value);
-    const tokens = literalOnly ? [] : value.match(/[\p{L}\p{N}]+/gu) || [];
-    const ignored =
-      /^(a|an|b|do|i|is|can|the|after|during|for|of|to|between|how|when|why|should|with|my|at|in|시|후|두|을|를|될까요|돼요|되나요|있나요|하나요|할까요)$/;
+    const literalOnly = aliases.length > 1 || /[<>=/\x00-\x1f]|--|\d\.\d|^-\d+$/.test(value);
+    const tokens = literalOnly ? [] : value.match(/[\p{L}\p{N}_]+/gu) || [];
     const words = tokens
+      // Korean particles can attach directly to product names, acronyms and numbers.
       .map((w) =>
-        w.replace(/^([가-힣]{2,}?|\d+|a|b)(했는데|는데|하는|한|번|가|이|은|는|를|을|와|과|에|의|로)$/, "$1"),
+        w.replace(
+          /^([가-힣]{2,}?|[a-z0-9_]+)(했는데|는데|하는|으로|에서|에만|에는|마다|한|번|가|이|은|는|를|을|와|과|에|의|로)$/,
+          "$1",
+        ),
       )
-      .filter((w) => !ignored.test(w));
-    return { value, aliases, tokens, words: [...new Set(words)] };
+      .filter((w) => !ignored.has(w));
+    const unique = [...new Set(words)];
+    const tools = Object.keys(products).filter((key) =>
+      unique.some((w) => w === key || products[key].includes(w)),
+    );
+    return { value, aliases, tokens, words: unique, tool: tools.length === 1 ? tools[0] : null };
   }
-  function rank({ id, lines, el }, { value, aliases, tokens, words }) {
+  // Skip partial codes even when the same line contains a later exact hit.
+  // A search for 19 should not highlight the end of ClickHouse error 319.
+  function matchAt(line, term) {
+    let i = line.indexOf(term);
+    if (i < 0 || !/\d|_/.test(term)) return i;
+    while (i >= 0) {
+      const left = line.charAt(i - 1),
+        right = line.charAt(i + term.length);
+      if (!/[a-z0-9_]/.test(left + right)) return i;
+      i = line.indexOf(term, i + 1);
+    }
+    return -1;
+  }
+  function rank({ id, lines, el }, { value, aliases, tokens, words, tool }) {
     const found = new Set();
     let score = 0,
-      preview;
+      preview,
+      topicCount = 0;
     for (const line of lines) {
       const { lower, text, topic } = line;
-      const literal = aliases.find((part) => lower.includes(part));
-      const matches = words.filter((word) => lower.includes(word));
+      const literal = aliases.find((part) => matchAt(lower, part) >= 0);
+      const matches = words.filter((word) => matchAt(lower, word) >= 0);
       if (!literal && !matches.length) continue;
       for (const word of matches) found.add(word);
-
-      // For equal coverage prefer an intact phrase, then all original words
-      // on the same line, then a heading or question. Keep snippets verbatim.
-      const intact = tokens.length > 1 && tokens.every((word) => lower.includes(word));
+      if (topic) topicCount = Math.max(topicCount, matches.length);
+      const intact = tokens.length > 1 && tokens.every((word) => matchAt(lower, word) >= 0);
       const weight = matches.length * 8 + (literal ? 4 : 0) + (intact ? 2 : 0) + (topic ? 1 : 0);
       score = Math.max(score, weight);
       if (line !== lines[0] && (!preview || weight > preview.weight)) {
         preview = { text, terms: literal ? [literal] : matches, weight };
       }
     }
-    // Require both words for a two-word query, at least two thirds for longer ones.
-    if (!score || found.size * 3 < words.length * 2) return;
+    // A version, code or identifier must actually occur in the article.
+    if (!score || words.some((w) => /^\d+$|_/.test(w) && !found.has(w))) return;
+    const named = id === tool && (words.length === 1 || found.size > 1);
+    // Short queries require every term. Longer questions need two matches
+    // and at least half the terms, or two matches in the named engine's case.
+    const enough = words.length <= 2 ? found.size === words.length : found.size * 2 >= words.length;
+    if (!named && !enough) return;
     const exactTool = Boolean(el.dataset.source && value === id);
-    return { el, exactTool, coverage: found.size, score, preview };
+    // On a long question, a case for the named engine and a heading with
+    // several of the terms are stronger signals than a passing mention.
+    let relevance = found.size;
+    if (words.length >= 3) {
+      if (named) relevance++;
+      if (topicCount >= 2) relevance++;
+    }
+    return { el, exactTool, relevance, score, preview, partial: found.size < words.length };
   }
   function snippet({ text, terms }) {
     const sample = document.createElement("small");
     const lower = text.toLowerCase();
     const spans = terms
-      .map((word) => ({ at: lower.indexOf(word), size: word.length }))
+      .map((word) => ({ at: matchAt(lower, word), size: word.length }))
       .sort((a, b) => a.at - b.at || b.size - a.size);
     // Keep short questions intact. Bound long log lines and table rows.
     const at = spans[0]?.at || 0;
@@ -2770,17 +2856,31 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       .filter(({ el }) => el.lang === html.lang)
       .map((section) => rank(section, query))
       .filter(Boolean)
-      .sort((a, b) => b.exactTool - a.exactTool || b.coverage - a.coverage || b.score - a.score);
+      .sort((a, b) => b.exactTool - a.exactTool || b.relevance - a.relevance || b.score - a.score);
     const count = results.length;
-    for (const { el, preview } of results) {
+    for (const { el, preview, partial } of results) {
       const a = document.createElement("a"),
         heading = document.createElement("strong");
       a.className = "hit";
       a.href = "#" + el.id;
-      heading.textContent = label(el);
+      heading.textContent = (partial ? t("관련 문서 · ", "Related · ") : "") + label(el);
       a.append(heading);
       if (preview) a.append(snippet(preview));
       list.append(a);
+    }
+    const related = results.filter((result) => result.partial).length;
+    if (related) {
+      status.textContent = t(
+        "문서 " + count + "편 중 " + related + "편은 검색어 일부가 일치하는 관련 문서입니다.",
+        count +
+          (count === 1 ? " result" : " results") +
+          " · " +
+          related +
+          " related " +
+          (related === 1 ? "article" : "articles") +
+          " with a partial match.",
+      );
+      return;
     }
     status.textContent = count
       ? t("문서 " + count + "편을 찾았습니다.", count + " matching " + (count === 1 ? "article" : "articles"))

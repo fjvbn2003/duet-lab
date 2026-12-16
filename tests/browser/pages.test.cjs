@@ -347,6 +347,17 @@ for (const [lang, width] of layouts) {
       ["pgduet", "복제 지연 Postgres", "Postgres replication lag"],
       ["gitduet", "Git 브랜치 삭제", "deleted Git branch"],
       ["Troubleshooting", "tree_different", "tree_different"],
+      ["pgduet", "PostgreSQL에 쓴 주문을 B에서 못 읽어요", "PostgreSQL read after write on a standby"],
+      ["mariaduet", "MariaDB에서 릴레이 로그에만 남은 주문", "MariaDB relay log applied later"],
+      [
+        "Recovery-decisions",
+        "네트워크가 끊겼을 때 쓰기를 재개해도 돼요?",
+        "Is it safe to resume writes during a partition?",
+      ],
+      ["SQLite-transfer", "SQLite 백업을 다른 서버로 옮기는 법", "Move a SQLite backup to a second host"],
+      ["Contributing", "문서 오타 PR은 어느 브랜치로 보내나요", "Where should I send a docs pull request?"],
+      ["natsduet", "JetStream 미러가 따라잡아도 빠진 메시지", "JetStream mirror lag zero but messages gone"],
+      ["s3duet", "S3의 양쪽 버킷에 같은 키가 있을 때", "Same object key in both S3 buckets"],
     ];
     for (const [article, koQuery, enQuery] of cases) {
       const userText = lang === "ko" ? koQuery.normalize("NFD") : enQuery;
@@ -390,6 +401,46 @@ for (const [lang, width] of layouts) {
     assert.equal(await query.inputValue(), "");
     await query.fill("DuetReplicationDegraded");
     assert.equal(await hits.first().getAttribute("href"), "#Operations" + suffix);
+    for (const sample of [
+      "PostgreSQL --unknown-mode",
+      "7.40.21 MariaDB",
+      "no_such_metric Valkey",
+      "on my what the when",
+      "the after an",
+      "두 시 후",
+      "which tool zzqxkzz",
+      "ClickHouse 9876543210",
+      "unknownsignal duplicatexyz",
+      "DuetReplicationDegraded_Unk",
+      "tree_diff missing",
+      "this/unknown Git",
+    ]) {
+      await query.fill(sample);
+      assert.equal(await hits.count(), 0, sample);
+    }
+    for (const code of ["ClickHouse 19", "19 ClickHouse", "ClickHouse 31"]) {
+      await query.fill(code);
+      assert.ok(
+        !(await hits.evaluateAll((nodes) => nodes.map((a) => a.hash))).includes("#clickduet" + suffix),
+        code,
+      );
+    }
+    await query.fill("ClickHouse 319 zzyyxx");
+    const related = lang === "ko" ? /관련 문서/ : /related article/;
+    assert.match(await page.innerText("#found"), related);
+    const partial = lang === "ko" ? /^관련 문서 · / : /^Related · /;
+    assert.match(await hits.first().locator("strong").innerText(), partial);
+    assert.equal(await hits.first().getAttribute("href"), "#clickduet" + suffix);
+    await query.fill("ClickHouse 319");
+    assert.ok((await hits.first().innerText()).includes("319"));
+    assert.doesNotMatch(await page.innerText("#found"), related);
+    assert.doesNotMatch(await hits.first().locator("strong").innerText(), partial);
+    await query.fill(
+      lang === "ko" ? "SQLite integrity_check 결과 ok" : "SQLite backup passed integrity_check",
+    );
+    assert.equal(await hits.first().getAttribute("href"), "#sqliteduet" + suffix);
+    await query.fill("tree_diff");
+    assert.equal(await hits.count(), 0);
     await query.fill("DuetReplicationDegraded_UNKNOWN");
     assert.equal(await hits.count(), 0);
     const start = page.url();

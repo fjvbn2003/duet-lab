@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>SQLite · Can a healthy backup miss an order? | Duet Lab</title>
 <meta name="description" content="Order IDs in each restore. First backup 42 · New backup 42, 43.">
-<meta name="source-sha256" content="c8484ceef7e783b36ea32f9310695450476a94334ac71020258e511d1537be4a">
+<meta name="source-sha256" content="5f93259e7710131c06ff304e5c38ea36ba2b60debf7fc25a92b9167fc0af8f81">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/sqliteduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/sqliteduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/sqliteduet.html">
@@ -660,7 +660,7 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>What happened</h2>
-<p>Take a snapshot with order 42, then add order 43. The first copy opens cleanly and contains only 42. <a href="../guide.html?lang=en#First-restore">Restore both orders</a> on one computer before trying the <a href="../guide.html?lang=en#SQLite-transfer">two-host drill</a>.</p>
+<p>Take a snapshot with order 42, then add order 43. Take a second snapshot. Each restored copy opens cleanly and passes <a href="https://www.sqlite.org/pragma.html#pragma_integrity_check">PRAGMA integrity_check</a> with <code>ok</code>. Which orders survived? <code>SELECT id FROM orders ORDER BY id</code> returned <code>42</code> in the first file and <code>42, 43</code> in the next. <a href="../guide.html?lang=en#First-restore">Restore both orders</a> on one computer before trying the <a href="../guide.html?lang=en#SQLite-transfer">two-host drill</a>.</p>
 <p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If B receives a valid receipt from an earlier request, reject the old snapshot for this request. Restore to a new file and compare its rows with an independent record. Keep A isolated until an operator approves the recovery.</p>

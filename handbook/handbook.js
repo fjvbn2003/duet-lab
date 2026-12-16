@@ -50,7 +50,14 @@
   // Short, visible alternative questions for readers who don't know our terms.
   // Keep the actual answers, commands and version numbers in the articles.
   const questions = {
+    Home: [
+      [
+        "A와 B 사이 연결을 끊어 보려면 어디서 시작하나요?",
+        "What happens if the link between A and B breaks?",
+      ],
+    ],
     "First-restore": [
+      ["노트북에서 주문 데모를 따라하려면 무엇이 필요한가요?", "How do I run the two-order demo locally?"],
       [
         "백업 파일은 정상인데 복원한 주문이 왜 없을까요?",
         "The backup passed its checks. Why is an order missing after restore?",
@@ -59,6 +66,10 @@
       ["오프라인 ZIP을 어디서 받을 수 있나요?", "Where can I download the offline ZIP?"],
     ],
     "Recovery-decisions": [
+      [
+        "네트워크가 끊겼을 때 쓰기를 언제 재개할 수 있나요?",
+        "When is it safe to resume writes after a network partition?",
+      ],
       ["A가 안 보이면 B를 열어도 될까요?", "Can I promote B when A is unreachable?"],
       [
         "장애 시 쓰기 전환 전에 A의 격리를 어떻게 확인하나요?",
@@ -67,51 +78,67 @@
       ["자동 승격은 왜 하지 않나요?", "Why is automatic failover disabled?"],
     ],
     "Verify-data": [
+      ["같은 요청이 두 번 처리됐는지 어떻게 확인하나요?", "How can I detect a duplicate transaction?"],
       [
         "응답이 없는 요청을 재시도하면 중복될까요?",
         "Could a retry after a timeout create duplicate requests?",
       ],
     ],
     Pilot: [
+      ["우리 팀에서 실제 복구 시간을 어떻게 측정하나요?", "How can our team measure recovery time?"],
       [
         "팀의 운영 도입 시험에서 RPO와 RTO를 어떻게 기록하나요?",
         "What RPO and RTO should we record in a production pilot?",
       ],
     ],
     "Choose-a-tool": [
+      ["DB마다 쓰는 도구가 어떻게 다른가요?", "Which tool should I choose for my database or storage?"],
       ["우리 엔진에 맞는 도구는 어떻게 비교하나요?", "How can I compare tools for my engine?"],
     ],
     "Engine-versions": [
+      ["엔진별로 테스트한 릴리스 목록은 어디에 있나요?", "Which releases of each engine were tested?"],
       ["지원하는 버전과 호환성은 어디서 확인하나요?", "How do I check supported versions and compatibility?"],
     ],
     "SQLite-transfer": [
+      ["SQLite 백업을 다른 서버로 옮기려면요?", "Can I move a SQLite backup to another server?"],
       ["두 서버 사이에 SQLite 사본을 어떻게 전송하나요?", "How do I transfer a SQLite backup between hosts?"],
     ],
     Troubleshooting: [
+      [
+        "설치 후 진단이 실패하면 무엇을 확인하나요?",
+        "What should I check if diagnostics fail after installation?",
+      ],
       [
         "설치가 안 될 때 doctor로 오류를 어떻게 찾나요?",
         "Can doctor help me diagnose a failed installation?",
       ],
     ],
     "Client-rollout": [
+      ["클라이언트를 이전 버전으로 되돌리려면요?", "How can I return to the previous client version?"],
       [
         "클라이언트 배포나 업데이트 후 어떻게 롤백하나요?",
         "How do I deploy a client update and plan a rollback?",
       ],
     ],
     Contributing: [
+      ["문서 수정 PR을 어느 브랜치로 보내나요?", "How do I submit a pull request for a documentation fix?"],
       [
         "첫 기여를 위한 브랜치 전략은 무엇인가요?",
         "What branch strategy should I use for my first contribution?",
       ],
     ],
     Operations: [
+      ["서버 상태와 함께 어떤 데이터를 모니터링해야 하나요?", "What should I monitor beyond server health?"],
       [
         "Prometheus 지표와 복제 알림을 어떻게 확인하나요?",
         "Which Prometheus metrics and replication alerts should I check?",
       ],
     ],
     pgduet: [
+      [
+        "PostgreSQL에서 주문을 쓴 직후 B에서 왜 이전 값이 읽히나요?",
+        "Can a PostgreSQL standby return an older value right after a write?",
+      ],
       [
         "PostgreSQL 복제 지연 중에 커밋이 성공하면 B에는 무엇이 보이나요?",
         "Can Postgres replication lag leave a stale row on B after commit?",
@@ -122,6 +149,10 @@
     ],
     valkeyduet: [["Valkey 쓰기 손실은 어떻게 확인하나요?", "How do I check for lost writes in Valkey?"]],
     weedduet: [
+      [
+        "연결이 끊겨 SeaweedFS 파일이 일부만 복사되면 어디부터 확인하나요?",
+        "What can I check after a partial SeaweedFS sync?",
+      ],
       ["SeaweedFS 동기화 후 파일 누락을 어떻게 찾나요?", "How do I find missing files after SeaweedFS sync?"],
     ],
     clickduet: [["ClickHouse 삽입을 재시도하면 중복될까요?", "Could a retry duplicate a ClickHouse insert?"]],
@@ -194,51 +225,106 @@
     ledger.querySelector(".early").hidden = next;
     ledger.querySelector(".latest").hidden = !next;
   }
-  // Don't turn a pasted command, metric or version into unrelated word hits.
+  // When a product also appears on the comparison page, prefer its own case.
+  // Match the product as a whole query word so “digital” cannot select Git.
+  const products = {
+    pgduet: ["postgres", "postgresql"],
+    mariaduet: ["mariadb"],
+    clickduet: ["clickhouse"],
+    valkeyduet: ["valkey"],
+    etcdduet: ["etcd"],
+    weedduet: ["seaweedfs"],
+    natsduet: ["nats", "jetstream"],
+    ociduet: ["oci", "registry", "레지스트리"],
+    sqliteduet: ["sqlite"],
+    couchduet: ["couchdb"],
+    s3duet: ["s3"],
+    gitduet: ["git"],
+  };
+  // Only skip common words when looking for related text. Literal phrases
+  // still include them, even when every word in the phrase is common.
+  const ignored = new Set([
+    ..."a after am an and are as at b between both but can did do does during for from have how i if in is it me my of on should the to using was what when where which why with you".split(
+      " ",
+    ),
+    ..."나요 내 돼요 되나요 될까요 두 뒤 때 를 법 시 어느 어떤 우리 을 있나요 있어요 있을 저희 제 하나요 할까요 합니다 혹시 후".split(
+      " ",
+    ),
+  ]);
   function parseSearch(value) {
     if (/^r[pt]o\s*\/\s*r[pt]o$/.test(value)) value = value.replace(/\s*\/\s*/, " ");
     const aliases = /^sha[ -]?256$/.test(value) ? ["sha256", "sha-256", "sha 256"] : [value];
-    const literalOnly = aliases.length > 1 || /[<>=_/\x00-\x1f]|--|\d\.\d/.test(value);
-    const tokens = literalOnly ? [] : value.match(/[\p{L}\p{N}]+/gu) || [];
-    const ignored =
-      /^(a|an|b|do|i|is|can|the|after|during|for|of|to|between|how|when|why|should|with|my|at|in|시|후|두|을|를|될까요|돼요|되나요|있나요|하나요|할까요)$/;
+    const literalOnly = aliases.length > 1 || /[<>=/\x00-\x1f]|--|\d\.\d|^-\d+$/.test(value);
+    const tokens = literalOnly ? [] : value.match(/[\p{L}\p{N}_]+/gu) || [];
     const words = tokens
+      // Korean particles can attach directly to product names, acronyms and numbers.
       .map((w) =>
-        w.replace(/^([가-힣]{2,}?|\d+|a|b)(했는데|는데|하는|한|번|가|이|은|는|를|을|와|과|에|의|로)$/, "$1"),
+        w.replace(
+          /^([가-힣]{2,}?|[a-z0-9_]+)(했는데|는데|하는|으로|에서|에만|에는|마다|한|번|가|이|은|는|를|을|와|과|에|의|로)$/,
+          "$1",
+        ),
       )
-      .filter((w) => !ignored.test(w));
-    return { value, aliases, tokens, words: [...new Set(words)] };
+      .filter((w) => !ignored.has(w));
+    const unique = [...new Set(words)];
+    const tools = Object.keys(products).filter((key) =>
+      unique.some((w) => w === key || products[key].includes(w)),
+    );
+    return { value, aliases, tokens, words: unique, tool: tools.length === 1 ? tools[0] : null };
   }
-  function rank({ id, lines, el }, { value, aliases, tokens, words }) {
+  // Skip partial codes even when the same line contains a later exact hit.
+  // A search for 19 should not highlight the end of ClickHouse error 319.
+  function matchAt(line, term) {
+    let i = line.indexOf(term);
+    if (i < 0 || !/\d|_/.test(term)) return i;
+    while (i >= 0) {
+      const left = line.charAt(i - 1),
+        right = line.charAt(i + term.length);
+      if (!/[a-z0-9_]/.test(left + right)) return i;
+      i = line.indexOf(term, i + 1);
+    }
+    return -1;
+  }
+  function rank({ id, lines, el }, { value, aliases, tokens, words, tool }) {
     const found = new Set();
     let score = 0,
-      preview;
+      preview,
+      topicCount = 0;
     for (const line of lines) {
       const { lower, text, topic } = line;
-      const literal = aliases.find((part) => lower.includes(part));
-      const matches = words.filter((word) => lower.includes(word));
+      const literal = aliases.find((part) => matchAt(lower, part) >= 0);
+      const matches = words.filter((word) => matchAt(lower, word) >= 0);
       if (!literal && !matches.length) continue;
       for (const word of matches) found.add(word);
-
-      // For equal coverage prefer an intact phrase, then all original words
-      // on the same line, then a heading or question. Keep snippets verbatim.
-      const intact = tokens.length > 1 && tokens.every((word) => lower.includes(word));
+      if (topic) topicCount = Math.max(topicCount, matches.length);
+      const intact = tokens.length > 1 && tokens.every((word) => matchAt(lower, word) >= 0);
       const weight = matches.length * 8 + (literal ? 4 : 0) + (intact ? 2 : 0) + (topic ? 1 : 0);
       score = Math.max(score, weight);
       if (line !== lines[0] && (!preview || weight > preview.weight)) {
         preview = { text, terms: literal ? [literal] : matches, weight };
       }
     }
-    // Require both words for a two-word query, at least two thirds for longer ones.
-    if (!score || found.size * 3 < words.length * 2) return;
+    // A version, code or identifier must actually occur in the article.
+    if (!score || words.some((w) => /^\d+$|_/.test(w) && !found.has(w))) return;
+    const named = id === tool && (words.length === 1 || found.size > 1);
+    // Short queries require every term. Longer questions need two matches
+    // and at least half the terms, or two matches in the named engine's case.
+    const enough = words.length <= 2 ? found.size === words.length : found.size * 2 >= words.length;
+    if (!named && !enough) return;
     const exactTool = Boolean(el.dataset.source && value === id);
-    return { el, exactTool, coverage: found.size, score, preview };
+    // On a long question, a case for the named engine and a heading with
+    // several of the terms are stronger signals than a passing mention.
+    let relevance = found.size;
+    if (words.length >= 3) {
+      if (named) relevance++;
+      if (topicCount >= 2) relevance++;
+    }
+    return { el, exactTool, relevance, score, preview, partial: found.size < words.length };
   }
   function snippet({ text, terms }) {
     const sample = document.createElement("small");
     const lower = text.toLowerCase();
     const spans = terms
-      .map((word) => ({ at: lower.indexOf(word), size: word.length }))
+      .map((word) => ({ at: matchAt(lower, word), size: word.length }))
       .sort((a, b) => a.at - b.at || b.size - a.size);
     // Keep short questions intact. Bound long log lines and table rows.
     const at = spans[0]?.at || 0;
@@ -271,17 +357,31 @@
       .filter(({ el }) => el.lang === html.lang)
       .map((section) => rank(section, query))
       .filter(Boolean)
-      .sort((a, b) => b.exactTool - a.exactTool || b.coverage - a.coverage || b.score - a.score);
+      .sort((a, b) => b.exactTool - a.exactTool || b.relevance - a.relevance || b.score - a.score);
     const count = results.length;
-    for (const { el, preview } of results) {
+    for (const { el, preview, partial } of results) {
       const a = document.createElement("a"),
         heading = document.createElement("strong");
       a.className = "hit";
       a.href = "#" + el.id;
-      heading.textContent = label(el);
+      heading.textContent = (partial ? t("관련 문서 · ", "Related · ") : "") + label(el);
       a.append(heading);
       if (preview) a.append(snippet(preview));
       list.append(a);
+    }
+    const related = results.filter((result) => result.partial).length;
+    if (related) {
+      status.textContent = t(
+        "문서 " + count + "편 중 " + related + "편은 검색어 일부가 일치하는 관련 문서입니다.",
+        count +
+          (count === 1 ? " result" : " results") +
+          " · " +
+          related +
+          " related " +
+          (related === 1 ? "article" : "articles") +
+          " with a partial match.",
+      );
+      return;
     }
     status.textContent = count
       ? t("문서 " + count + "편을 찾았습니다.", count + " matching " + (count === 1 ? "article" : "articles"))

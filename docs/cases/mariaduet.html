@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>MariaDB · B acknowledged the transaction. Can the application read it? | Duet Lab</title>
 <meta name="description" content="B with the SQL thread paused. Received v2 · Readable v1.">
-<meta name="source-sha256" content="aeba93f0850e8ab8f10aaa115aaed16f6f89403de986c2133dd60e9938959bdf">
+<meta name="source-sha256" content="4f2a37d4ab7dfd9a61ea88ceb1f05484a39f8554c1afe7ca57701cfd4e00c81e">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/mariaduet.html">
@@ -660,7 +660,7 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>What happened</h2>
-<p>In a MariaDB 11.8.10 lab we enabled semi-synchronous replication for this test and paused only the SQL thread on B. B acknowledged receipt of <code>v2</code>. Waiting for its GTID returned <code>-1</code> and the query still showed <code>v1</code>. After applying the transaction, B also showed <code>v2</code>.</p>
+<p>In a MariaDB 11.8.10 lab we enabled <a href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication">semi-synchronous replication</a> and paused only the SQL thread on B. B acknowledged receipt of <code>v2</code> after flushing it to the relay log. The receipt count rose from 1 to 2. Waiting for its GTID returned <code>-1</code> and the query still showed <code>v1</code>. After applying the transaction, B also showed <code>v2</code>.</p>
 <p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If the required GTID has not been applied, hold traffic. Check the transaction ID captured on the same writing connection and read the actual rows on B. Isolate the earlier writer before any role change.</p>
