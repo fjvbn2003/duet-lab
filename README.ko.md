@@ -211,6 +211,8 @@ ClickHouse가 삽입 결과를 알 수 없다고 응답한 뒤 A에서 행을 �
 `collect`는 읽기 전용 상태 검사를 실행하고 Prometheus 수집용 파일을
 원자적으로 교체합니다. 복제 이상과 수집 실패를 구분합니다.
 [수집기 설정과 열 가지 경보](monitoring/README.md)를 참고하세요.
+`etcdduet expand`로 투표 멤버를 셋으로 늘리면 [세 번째 멤버](monitoring/README.md#etcd-with-three-voting-members)의
+상태도 함께 기록합니다. 확장하기 전에 세 서버의 Duet Lab을 먼저 업데이트하세요. 리플레이 화면과 실험은 그대로 두 노드만 다룹니다.
 [서명한 앱 기록과 대조](monitoring/window.ko.md)하면 두 서버가 같은 주문을
 누락한 경우도 확인할 수 있습니다. 두 서버에 값이 남아 있어도 고객에게 결과가
 전달됐는지 확인하지 못했다면 예외로 집계합니다.

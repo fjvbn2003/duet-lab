@@ -129,6 +129,9 @@ REASONS = {
     },
 }
 
+# After `etcdduet expand` the check has a third node, "other". Only such a report may use these reasons.
+THREE_VOTERS = {"other_unavailable", "peer_port_unreachable", "other_port_unreachable"}
+
 
 def parse_json(text):
     def unique(pairs):
@@ -151,6 +154,9 @@ def validate_check(tool, rc, data):
     keys = COMPONENTS.get(tool) or ({"a", "b"} if tool in ENDPOINTS else {"local", "peer"})
     try:
         nodes, reasons, metrics = data["nodes"], data["reasons"], data["metrics"]
+        known = REASONS[tool]
+        if tool == "etcdduet" and "other" in nodes:
+            keys, known = keys | {"other"}, known | THREE_VOTERS
         if (
             set(data) == {"schema", "tool", "healthy", "nodes", "reasons", "metrics"}
             and type(data["schema"]) is int
@@ -165,7 +171,7 @@ def validate_check(tool, rc, data):
             and isinstance(reasons, list)
             and bool(reasons) == bool(rc)
             and len(set(reasons)) == len(reasons)
-            and set(reasons) <= REASONS[tool]
+            and set(reasons) <= known
             and isinstance(metrics, dict)
             and set(metrics) <= METRICS[tool]
             and (rc or set(metrics) == METRICS[tool])

@@ -281,6 +281,54 @@ class Evidence(unittest.TestCase):
                     )
                     self.assertEqual(observe(tool, 1, json.dumps(row)), row)
 
+    def test_etcd_with_three_voters_reports_the_third_node_and_its_faults(self):
+        # Printed by the check of etcdduet with the stand-in answers of its test_expand.py.
+        metrics = {
+            "certificate_expiration_timestamp_seconds": 4000000000,
+            "lag_entries": 0,
+            "local_lead": 0,
+        }
+        up = {"local": True, "peer": True, "other": True}
+        healthy = sample(True, tool="etcdduet", nodes=up, metrics=metrics)
+        self.assertEqual(observe("etcdduet", 0, json.dumps(healthy)), healthy)
+        for nodes, reasons in (
+            (dict(up, other=False), ["other_unavailable"]),
+            (dict(up, peer=False), ["peer_unavailable"]),
+            (dict(up, peer=False, other=False), ["other_unavailable", "peer_unavailable"]),
+            (up, ["peer_port_unreachable"]),
+            (up, ["other_port_unreachable"]),
+            (up, ["other_port_unreachable", "peer_port_unreachable"]),
+        ):
+            with self.subTest(reasons=reasons):
+                row = sample(False, tool="etcdduet", nodes=nodes, reasons=reasons, metrics=metrics)
+                self.assertEqual(observe("etcdduet", 1, json.dumps(row)), row)
+
+    def test_a_third_node_is_only_accepted_where_etcdduet_defines_it(self):
+        three = {"local": True, "peer": True, "other": True}
+        metrics = {"certificate_expiration_timestamp_seconds": 1, "lag_entries": 0, "local_lead": 1}
+        etcd = sample(True, tool="etcdduet", nodes=three, metrics=metrics)
+        fault = dict(etcd, healthy=False, reasons=["other_port_unreachable"])
+        pair = {"local": True, "peer": True}
+        for tool, rc, report in (
+            ("etcdduet", 0, dict(etcd, nodes=dict(three, fourth=True))),
+            ("etcdduet", 0, dict(etcd, nodes=dict(pair, third=True))),
+            ("etcdduet", 0, dict(etcd, nodes={"local": True, "other": True})),
+            ("etcdduet", 0, dict(etcd, nodes=dict(three, other=False))),
+            ("etcdduet", 0, dict(etcd, nodes=dict(three, other=1))),
+            ("etcdduet", 0, dict(etcd, nodes=["local", "peer", "other"])),
+            ("etcdduet", 1, dict(fault, reasons=["third_port_unreachable"])),
+            ("etcdduet", 1, dict(fault, reasons=["other_port_unreachable", "192.0.2.3"])),
+            # A pair has no third voter and does not probe the peer ports.
+            ("etcdduet", 1, dict(fault, nodes=pair)),
+            ("etcdduet", 1, dict(fault, nodes=pair, reasons=["other_unavailable"])),
+            ("etcdduet", 1, dict(fault, nodes=pair, reasons=["peer_port_unreachable"])),
+            ("valkeyduet", 0, sample(True, nodes=three)),
+            ("valkeyduet", 1, sample(False, reasons=["other_port_unreachable"])),
+        ):
+            with self.subTest(tool=tool, nodes=report["nodes"], reasons=report["reasons"]):
+                with self.assertRaises(LabError):
+                    observe(tool, rc, json.dumps(report))
+
     def test_local_only_replica_reports_degraded_even_when_both_nodes_answer(self):
         report = sample(
             False,

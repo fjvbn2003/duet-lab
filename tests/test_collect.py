@@ -114,6 +114,31 @@ class Collector(unittest.TestCase):
             self.assertEqual(self.collect("pass").returncode, 2)
         self.assertEqual(self.dest.read_text(), "current")
 
+    def test_three_etcd_voters_are_published_as_three_nodes(self):
+        self.cli = self.base / "etcdduet"
+        self.dest = self.base / "duet_etcdduet_west.prom"
+        check = dict(
+            schema=1,
+            tool="etcdduet",
+            healthy=True,
+            nodes={"local": True, "peer": True, "other": True},
+            reasons=[],
+            metrics={
+                "certificate_expiration_timestamp_seconds": 4000000000,
+                "lag_entries": 0,
+                "local_lead": 0,
+            },
+        )
+        p = self.collect("print(%r)" % json.dumps(check))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        for node in ("local", "peer", "other"):
+            self.assertIn('duet_node_up{tool="etcdduet",pair="west",node="%s"} 1\n' % node, self.dest.read_text())
+        check.update(healthy=False, reasons=["other_unavailable"], nodes=dict(check["nodes"], other=False))
+        p = self.collect("print(%r)\nraise SystemExit(1)" % json.dumps(check))
+        self.assertEqual(p.returncode, 1, p.stderr)
+        self.assertIn('node="other"} 0\n', self.dest.read_text())
+        self.assertIn('duet_fault{tool="etcdduet",pair="west",reason="other_unavailable"} 1\n', self.dest.read_text())
+
     def test_sqlite_archive_components_have_distinct_meanings(self):
         self.cli = self.base / "sqliteduet"
         self.dest = self.base / "duet_sqliteduet_west.prom"

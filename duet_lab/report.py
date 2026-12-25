@@ -87,7 +87,10 @@ def validate(data):
                 ):
                     raise ValueError
                 elapsed = step["elapsed_ms"]
-                validate_check(TOOLS[engine], int(step["a"] != step["b"]), step["check"])
+                check = validate_check(TOOLS[engine], int(step["a"] != step["b"]), step["check"])
+                # The replay shows A and B. It must not hide a third voter.
+                if len(check["nodes"]) != 2:
+                    raise ValueError
     except (KeyError, TypeError, ValueError) as exc:
         raise LabError("Invalid or incomplete recording.") from exc
 

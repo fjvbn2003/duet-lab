@@ -72,6 +72,24 @@ class Reports(unittest.TestCase):
             with self.assertRaises(LabError):
                 validate(data)
 
+    def test_two_node_replay_refuses_a_report_from_three_voters(self):
+        data = recording()
+        run = data["runs"][0]
+        run["engine"] = "etcd"
+        for step in run["steps"]:
+            check = step["check"]
+            check["tool"] = "etcdduet"
+            if check["healthy"]:
+                check["metrics"] = {
+                    "certificate_expiration_timestamp_seconds": 1,
+                    "lag_entries": 0,
+                    "local_lead": 1,
+                }
+        validate(data)
+        run["steps"][0]["check"]["nodes"]["other"] = True
+        with self.assertRaises(LabError):
+            validate(data)
+
     def test_output_is_exclusive_and_a_symlink_never_redirects_a_write(self):
         with tempfile.TemporaryDirectory() as folder:
             dest = Path(folder) / "output.json"

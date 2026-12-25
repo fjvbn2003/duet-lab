@@ -118,6 +118,29 @@ the sample is fresh, that both copies agree or that a write switch is safe.
 3. Keep writes on hold if ownership is uncertain. Save both histories, verify
    fencing, compare data and get operator approval before recovery.
 
+## etcd with three voting members
+
+An etcdduet version with the `expand` command can turn a pair into three
+voting members. Its `check --json` then reports a third node. The collector
+publishes it as `duet_node_up` with `node="other"`, next to `local` and `peer`.
+The metric names stay the same. An older Duet Lab rejects that report with
+exit 2, so update the lab on all three hosts before you expand.
+
+| Signal | Meaning with three voting members |
+| --- | --- |
+| `reason="other_unavailable"` or `"peer_unavailable"` | That member did not answer. If only one is down, the other two still accept writes, but `duet_healthy` is 0 and `DuetReplicationDegraded` fires. Repair it before a second one is lost: one member alone accepts no writes. |
+| `reason="other_port_unreachable"` or `"peer_port_unreachable"` | The member answers clients, but this host cannot reach its peer port. If the port is closed between the two members, they may not elect a leader once the third is lost. A wrong probe address gives the same reason. Behind NAT, check the addresses given with `--peer-probe` and `--other-probe` first. |
+| `duet_etcdduet_lag_entries` | Furthest Raft index minus the slowest applied index among the members that answered. The metric's help text describes a pair. |
+| `duet_etcdduet_local_lead` | Whether this node is the leader. All three vote. The help text describes a pair. |
+
+Run the collector on all three hosts with the same `pair` name and add a
+`duet_expected` line on each. Each host tests only its own connections to the
+peer ports. For [pair.example.yml](pair.example.yml) add a third recording rule
+for the third exporter and look for three `duet_watch_target` series.
+
+Only the collector shows the third member. The replay page and the lab's own
+experiments use two nodes, and a recording with a third one is refused.
+
 ## Verify a closed SeaweedFS directory
 
 A recent heartbeat proves that a marker crossed the link. In an
