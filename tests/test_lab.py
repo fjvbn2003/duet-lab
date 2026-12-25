@@ -7,7 +7,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
+from urllib.error import HTTPError, URLError
 
 from duet_lab.arena import Arena, LabError, run
 from duet_lab.sources import fetch, load_source
@@ -64,6 +65,29 @@ class Assets(unittest.TestCase):
             with self.assertRaises(LabError):
                 fetch("https://example.invalid/test")
             self.assertEqual(reply.read.call_args.args[0], 1024 * 1024 + 1)
+
+    def test_a_failed_download_is_repeated_only_if_that_can_help(self):
+        def refused(code):
+            return HTTPError("https://example.invalid/test", code, "", None, None)
+
+        reply = MagicMock()
+        reply.__enter__.return_value.read.return_value = b"source"
+        for failures in ([refused(429)], [refused(503), URLError("reset")], [TimeoutError()] * 3):
+            with (
+                patch("duet_lab.sources.urlopen", side_effect=[*failures, reply]) as request,
+                patch("duet_lab.sources.time.sleep") as sleep,
+            ):
+                self.assertEqual(fetch("https://example.invalid/test"), b"source")
+                self.assertEqual(request.call_count, len(failures) + 1)
+                self.assertEqual(sleep.call_count, len(failures))
+        for error, tries, why in ((refused(404), 1, "HTTP 404"), (refused(503), 4, "HTTP 503")):
+            with (
+                patch("duet_lab.sources.urlopen", side_effect=error) as request,
+                patch("duet_lab.sources.time.sleep"),
+                self.assertRaisesRegex(LabError, why),
+            ):
+                fetch("https://example.invalid/test")
+            self.assertEqual(request.call_count, tries)
 
     def test_local_source_is_explicit_and_staged_even_if_path_has_spaces(self):
         with tempfile.TemporaryDirectory(prefix="lab source ") as d:

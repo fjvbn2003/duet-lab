@@ -2,12 +2,15 @@
 
 import hashlib
 import re
+import time
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 from .arena import LabError
 from .protocol import TOOLS, parse_json
+
+RETRY_AFTER = (1, 3, 9)  # seconds before the second, third and fourth try
 
 
 def check_files(record, local=False):
@@ -51,11 +54,19 @@ def read_pins(path):
 
 
 def fetch(url):
-    try:
-        with urlopen(url, timeout=30) as reply:
-            data = reply.read(1024 * 1024 + 1)
-    except (URLError, OSError) as exc:
-        raise LabError("Could not download the pinned source from GitHub.") from exc
+    """One download. A busy or unreachable server gets three more tries, a missing file does not."""
+    for wait in (*RETRY_AFTER, None):
+        try:
+            with urlopen(url, timeout=30) as reply:
+                data = reply.read(1024 * 1024 + 1)
+            break
+        except HTTPError as exc:
+            cause, why, again = exc, f"HTTP {exc.code}", exc.code == 429 or exc.code >= 500
+        except (URLError, OSError) as exc:
+            cause, why, again = exc, "no connection", True
+        if wait is None or not again:
+            raise LabError(f"Could not download the pinned source from GitHub ({why}).") from cause
+        time.sleep(wait)
     if len(data) > 1024 * 1024:
         raise LabError("Source exceeds the 1 MiB limit.")
     return data
