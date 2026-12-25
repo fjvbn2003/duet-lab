@@ -93,6 +93,8 @@ REASONS = {
         "unexpected_topology",
         "replication_id_mismatch",
         "lag_exceeded",
+        "persistence_error",
+        "memory_limit",
     },
     "clickduet": UNAVAILABLE
     | {
@@ -121,6 +123,7 @@ REASONS = {
         "invalid_roles",
         "leader_mismatch",
         "lag_exceeded",
+        "replication_stalled",
         "membership_mismatch",
         "membership_unavailable",
     },

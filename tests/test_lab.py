@@ -265,6 +265,22 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(LabError):
             observe("valkeyduet", 1, json.dumps(dict(report, reasons=["unexpected_topology_extra"])))
 
+    def test_unreleased_clients_can_report_their_new_faults(self):
+        for tool, role, codes in (
+            ("valkeyduet", "local_primary", ("persistence_error", "memory_limit")),
+            ("etcdduet", "local_lead", ("replication_stalled",)),
+        ):
+            for code in codes:
+                with self.subTest(tool=tool, code=code):
+                    row = sample(
+                        False,
+                        tool=tool,
+                        nodes={"local": True, "peer": True},
+                        reasons=[code],
+                        metrics={role: 1},
+                    )
+                    self.assertEqual(observe(tool, 1, json.dumps(row)), row)
+
     def test_local_only_replica_reports_degraded_even_when_both_nodes_answer(self):
         report = sample(
             False,
