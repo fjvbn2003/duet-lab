@@ -87,9 +87,16 @@ The [late commit](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-
 and compare with [the observations](../examples/approved_route/drain.json) using `handbook.drain`.
 Use orders seen from another connection in the drawing. The original transaction can already see its own insert.
 
+The [prepared order](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#prepared-en) compares separate trials.
+[Repeat both outcomes on each version](../examples/approved_route/README.md#a-transaction-with-no-app-session)
+and compare the [recording](../examples/approved_route/prepared.json) using `handbook.prepared`.
+After editing the [figure](prepared.py) or [motion](prepared.css), visit all three views using the keyboard.
+The differing order IDs must be clear with motion turned off.
+
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*route.py'
 python3 -B -m unittest discover -s tests -p 'test_drain*.py'
+python3 -B -m unittest discover -s tests -p 'test_prepared*.py'
 npm --prefix tests/browser test
 ```
 

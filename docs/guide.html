@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dkzx/JbmQ83Mrd8Cq/LQjUobW2B4BzFNYt0gnjpcbTU='; style-src 'sha256-FnL2opXgQmoQFPX4I/R5AVMrVoSF5bipbOPGcPb7PTc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="42f35a932de0d29104ff09d91359d379c01ebed4ab3084b5d6eb610a9dd5c8b2">
+<meta name="wiki-sha256" content="5afe3a50e4c895dd975e9a354665f29e2eeb0082e568c7b4198a3437f0c62c45">
 <meta name="projects-sha256" content="7dfb79e7370b4b0fc9f87e0d4a9be8347a0d9c68a3e2035047cd9a8eccc57ca8">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -1281,7 +1281,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 42f35a932de0d29104ff09d91359d379c01ebed4ab3084b5d6eb610a9dd5c8b2"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 42f35a932d</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 5afe3a50e4c895dd975e9a354665f29e2eeb0082e568c7b4198a3437f0c62c45"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 5afe3a50e4</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7dfb79e7370b4b0fc9f87e0d4a9be8347a0d9c68a3e2035047cd9a8eccc57ca8"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7dfb79e737</a>
 </div>
 </aside>
@@ -1883,6 +1883,11 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko">2번 주문을 입력해 둔 실험</a>에서 세 번째와 네 번째 줄을 비교하세요.
 앱이 다시 접속해도 권한 검사는 통과했습니다. 새 연결을 막고
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md">남은 세션과 준비된 거래</a>를 확인하세요. 점검에 통과해도 쓰기 경로는 운영자가 다시 검토합니다.</p>
+<h2>앱 연결이 없는데 검사에서 멈췄습니다</h2>
+<p><code>a_prepared_transactions</code>가 보이면 A에서 결정을 기다리는 거래를 확인하세요.
+<a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko">같은 주문을 확정한 경우와 취소한 경우</a>에서
+앱 연결은 모두 0개였습니다. 마지막에는 둘 다 검사를 통과했지만 한쪽 실험에만 2번 주문이 남았습니다.
+거래를 임의로 끝내지 마세요. 트랜잭션 관리자의 결정과 앱의 응답을 확인할 때까지 쓰기 전환을 보류합니다.</p>
 <h2>B에서 공간을 비웠는데도 파일을 쓸 수 없습니다</h2>
 <p>SeaweedFS 3.85에 150 MiB짜리 임시 디스크를 붙여 가득 채웠습니다. 시험 파일을 지우고 60초 뒤 남은 공간은 1,172 KiB였습니다. 서버를 다시 시작하고 60초를 더 기다려도 A는 200, B는 <code>503 no: writes_failed</code>였습니다. 이 시간은 그 시험에서 관찰한 값입니다.</p>
 <p>B로 요청을 보내지 말고 여유 공간이 다시 줄어드는지, 메타데이터 쓰기 오류가 있는지 확인하세요. B에만 남은 파일부터 별도 보관한 뒤 두 서버를 처음 쓴 파일 목록과 대조하세요. 실험에서는 비어 있는 디스크로 다시 시작했지만 운영 디스크를 지우면 B에만 있던 파일을 잃습니다.</p>
@@ -3300,6 +3305,12 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 Compare rows 3 and 4 of <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-en">the late commit experiment</a>.
 The grants check passed even after the app came back. Block reconnects and
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md">inspect sessions and prepared transactions</a> before reviewing the route.</p>
+<h2>The check stopped with no app sessions</h2>
+<p><code>a_prepared_transactions</code> means that a prepared transaction on A is waiting for a decision.
+<a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/route.html?lang=en#prepared-en">Compare a commit with a rollback</a>.
+Both trials ended with zero sessions and a passing check. Only one kept order 2.
+Never guess how to settle a transaction. Keep the route closed until you can check the transaction
+manager’s decision against the app’s receipts.</p>
 <h2>B still refuses writes after freeing disk space</h2>
 <p>We filled a disposable 150 MiB filesystem on SeaweedFS 3.85. Sixty seconds after removing the filler, only 1,172 KiB was free. We restarted B and watched for another minute. A returned 200. B still returned <code>503 no: writes_failed</code>. Those times describe one run.</p>
 <p>Keep B out of the route. Check whether the free space shrinks again and look for metadata write errors. Save anything unique to B separately and compare both servers with the original inventory. The test starts over on an empty disk. Wiping a working disk would lose any files found only on B.</p>

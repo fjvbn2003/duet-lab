@@ -182,7 +182,7 @@ test("Moving the complete docs folder keeps links offline. A standalone copy poi
         const links = await page.locator('#Operations a[href*="route.html?"]').evaluateAll(
           anchors => anchors.map(a => a.href),
         );
-        assert.deepEqual(links, ["route.html?lang=en&step=4", "route.html?lang=en#drain-en"]
+        assert.deepEqual(links, ["route.html?lang=en&step=4", "route.html?lang=en#drain-en", "route.html?lang=en#prepared-en"]
           .map(path => new URL(path, want).href));
       } else if (name === "recovery") {
         const kit = await page.locator("#kit").getAttribute("href");
@@ -226,6 +226,9 @@ test("offline kit connects the demos and preserves standalone report links", asy
   );
   const handoff = page.locator('#Operations-KO a[href$="route.html?lang=ko&step=4"]');
   const afterRevoke = page.locator('#Operations-KO a[href$="route.html?lang=ko#drain-ko"]');
+  const prepared = page.locator('#Operations-KO a[href$="route.html?lang=ko#prepared-ko"]');
+  assert.equal(await prepared.getAttribute("href"),
+    "https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko");
   assert.equal(await afterRevoke.getAttribute("href"),
     "https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko");
   assert.equal(await handoff.getAttribute("href"),
@@ -239,6 +242,14 @@ test("offline kit connects the demos and preserves standalone report links", asy
   await page.locator("#drain-ko summary").press("Enter");
   assert.equal(await page.locator("#drain-ko tbody tr").count(), 5);
   assert.equal(await page.locator("#drain-ko tbody").isVisible(), true);
+  await page.goBack();
+  await page.locator("#Operations-KO").waitFor();
+  assert.equal(await prepared.getAttribute("href"), "route.html?lang=ko#prepared-ko");
+  assert.equal(await prepared.getAttribute("target"), null);
+  await prepared.press("Enter");
+  await page.waitForURL("**/route.html?*#prepared-ko");
+  await page.locator("#prepared-ko .view-pending").press("ArrowRight");
+  assert.equal(await page.locator("#prepared-ko .entry:visible").getAttribute("data-outcome"), "commit");
   await page.goBack();
   await page.locator("#Operations-KO").waitFor();
   assert.equal(await handoff.getAttribute("href"), "route.html?lang=ko&step=4");

@@ -218,3 +218,32 @@ test("Read a late commit in a separate trial, with and without page scripts", as
     }
   }
 });
+
+test("With zero app sessions, compare both coordinator decisions without contacting a server", async t => {
+  for (const lang of ["ko", "en"]) {
+    for (const javaScriptEnabled of [true, false]) {
+      const page = await open(t, 320, "?lang=en#prepared-" + lang, { javaScriptEnabled, reducedMotion: "reduce" });
+      const panel = page.locator("#prepared-" + lang);
+      const states = panel.getByRole("radio");
+      assert.equal(await states.count(), 3);
+      if (javaScriptEnabled) assert.equal(await page.locator("html").getAttribute("lang"), lang);
+      const scene = panel.locator(".entry:visible");
+      for (const [n, branch, ids] of [[0, "pending", "1"], [1, "commit", "12"], [2, "rollback", "1"]]) {
+        const pick = states.nth(n);
+        if (n) await states.nth(n - 1).press("ArrowRight");
+        else await pick.focus();
+        assert.equal(await pick.isChecked(), true);
+        assert.equal(await scene.getAttribute("data-outcome"), branch);
+        assert.deepEqual(await scene.locator(".tickets").evaluateAll(lines => lines.map(el =>
+          Array.from(el.children, node => node.textContent.trim()).join(""))), [ids, ids]);
+        assert.match(await scene.innerText(), n ? /0\s*·\s*0/ : /1\s*·\s*0/);
+        assert.equal(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+        assert.deepEqual(await panel.evaluate(el => el.getAnimations({subtree:true}).map(a=>a.animationName)), []);
+      }
+      await states.last().press("ArrowLeft");
+      assert.equal(await scene.getAttribute("data-outcome"), "commit");
+      await page.setViewportSize({width: 1220, height: 920});
+      assert.equal(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+    }
+  }
+});

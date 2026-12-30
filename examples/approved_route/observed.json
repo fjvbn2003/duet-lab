@@ -5,7 +5,7 @@
   "sources": {
     "approval.lua": "567e439a2966afe48dc30358a87c5b510eb0655d84bcc94ab2ea41a03daf4318",
     "config.py": "c9adb4f0afeab7f222d710c81455b68902aa998724debb16d13fc5998ee1460e",
-    "postgres.py": "08d8c8293e8e6ea1ab5752c06b01a5c1aff0f9d343e1c3748f17f18ab346fe5d",
+    "postgres.py": "37cd4ad497c9a6cb1440c05d80ba6beb1b89d9abc4e58c83f35ccc122fca6989",
     "rehearse.py": "92d8da74055de3e9244eb42d3a60c200fe0d520a266840e106e1550de25f482b"
   },
   "driver": "3.3.11",

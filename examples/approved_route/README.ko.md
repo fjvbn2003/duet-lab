@@ -126,6 +126,47 @@ docker pull postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3
 
 **정리** — 실행마다 컨테이너 두 개(각 512 MiB 제한)와 전용 네트워크 하나를 만들고 종료할 때 지웁니다. 기존 DB 주소나 데이터 폴더를 지정하는 옵션은 없습니다. 강제 종료로 `PASS · cleaned`를 못 봤다면 첫 줄 `Scratch label` 뒤의 값을 통째로 `label` 변수에 넣고 `docker ps -a --filter "label=$label"`과 `docker network ls --filter "label=$label"`로 그 실행만 확인하세요. 보고서를 보관한 뒤 `printf '%s\n' "$work"`로 위치를 확인하고 이번에 만든 빌드 폴더만 지우면 됩니다. 내려받은 이미지는 남습니다.
 
+### 앱 연결 없이 남은 거래
+
+[두 결과를 번갈아 보세요](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko).
+앱이 주문 2번을 입력한 뒤 A에서 거래를 ‘준비됨’ 상태로 남기고 연결을 닫았습니다.
+관리자는 쓰기 권한을 거뒀습니다. 다른 연결에서 양쪽을 읽으면 여전히 1번만 보입니다.
+
+| 트랜잭션 관리자의 결정 | A의 앱 연결 | A의 준비된 거래 | 다른 연결에서 읽은 주문 번호 (A와 B) | `--check-drain` |
+| --- | ---: | ---: | --- | --- |
+| 결정 전 | 0 | 1 | 1 | `a_prepared_transactions` |
+| 확정하고 복제를 기다림 | 0 | 0 | 1, 2 | 통과 |
+| 별도 실험에서 취소 | 0 | 0 | 1 | 통과 |
+
+마지막 두 줄은 서로 다른 DB 두 쌍에서 나왔습니다. 처음부터 끝까지 B에 남은 앱 연결과 준비된 거래는
+매번 0개였습니다. 매번 권한 검사도 통과했고, 새로 3번을 넣으려 하자 A와 B 모두 `42501`로 거절했습니다.
+두 실험의 결말을 가르는 건 주문 번호입니다.
+
+위에서 준비한 `work`, `py`와 16.16 이미지를 사용합니다. [실습 코드](check_prepared.py)는
+새 컨테이너 두 대에서 첫 실험을 마치고 정리한 뒤 새로 두 대를 띄워 두 번째 실험을 합니다.
+`max_prepared_transactions=2`는 이 임시 컨테이너에만 적용합니다. 실습용 앱의 새 연결에서
+미리 정한 결정을 재현하며 외부 트랜잭션 관리자와 통신하지 않습니다.
+
+```sh
+"$py" -B examples/approved_route/check_prepared.py --pgduet "$work/pgduet" \
+  --major 16 --report "$work/prepared-16.json"
+```
+
+`commit` 뒤에는 `[1, 2]`, `rollback` 뒤에는 `[1]`이 나옵니다. 두 번 모두 `cleaned`가 나오는지 보세요.
+도중에 중단되면 **마지막으로 출력된** `Scratch label`로 위의 정리 절차를 따르세요.
+19.0 이미지도 받았다면 두 버전을 [그림에 쓴 기록](prepared.json)과 대조할 수 있습니다.
+
+```sh
+"$py" -B examples/approved_route/check_prepared.py --pgduet "$work/pgduet" \
+  --major 19 --report "$work/prepared-19.json"
+"$py" -B -m handbook.prepared "$work/prepared-16.json" "$work/prepared-19.json"
+```
+
+**운영 중이라면** [남은 거래를 조회](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)하고
+트랜잭션 관리자의 결정과 앱이 보낸 응답을 대조하세요. 확인할 수 없으면 전환을 멈춥니다.
+실습을 따라 운영 DB의 설정을 바꾸거나 거래를 임의로 끝내지 마세요.
+[PostgreSQL의 준비된 거래 설명](https://www.postgresql.org/docs/current/sql-prepare-transaction.html)도 참고하세요.
+
 ## 운영자가 직접 판단할 때
 
 [설정 생성기](config.py)는 아래처럼 실행하면 텍스트만 출력합니다. `192.0.2.11`과 `192.0.2.12`는 설명용 주소입니다. 설정을 설치하거나 실행 중인 프록시를 바꾸지 않습니다.

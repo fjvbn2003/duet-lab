@@ -4,7 +4,7 @@ import re
 from hashlib import sha256
 from html import escape as e
 
-from . import cases, drain, sources
+from . import cases, drain, prepared, sources
 from .sources import OWNER, ROOT, SITE, require
 
 HERE = ROOT / "handbook"
@@ -222,7 +222,7 @@ def diagram(run, lang, index):
 </g>{a}{b}</svg>'''
 
 
-def article(data, lang, stages):
+def article(data, lang, stages, decisions):
     t = pick(lang)
     run = data["runs"][0]
     lesson = t("A가 돌아오면 주문은 어디로 갈까?", "Where does the next order go when A returns?")
@@ -320,6 +320,7 @@ def article(data, lang, stages):
 <a href="{result}">{t("측정값 JSON", "Recorded JSON")} ↗</a>
 <a href="flow.html?tool=pgduet&amp;lang={lang}&amp;step=1">{t("주문 개수만 같다면?", "When counts agree but IDs differ")}</a></p></section>
 {drain.render(lang, stages, readme)}
+{prepared.render(lang, decisions, readme)}
 <p class="paper source"><a href="{SITE}route.html?lang={lang}">fjvbn2003.github.io/duet-lab/route.html?lang={lang}</a><b>2 / 2</b></p>
 </div></article>'''
 
@@ -328,7 +329,8 @@ def render():
     data = json.loads((EXAMPLE / "observed.json").read_bytes())
     validate(data)
     stages = drain.validate(data, json.loads((EXAMPLE / "drain.json").read_bytes()))
-    css = (HERE / "route.css").read_text(encoding="utf-8")
+    decisions = prepared.validate(data, json.loads((EXAMPLE / "prepared.json").read_bytes()))
+    css = "\n".join((HERE / name).read_text(encoding="utf-8") for name in ("route.css", "prepared.css"))
     js = (HERE / "route.js").read_text(encoding="utf-8")
     return f'''<!doctype html>
 <html lang="en">
@@ -353,7 +355,7 @@ def render():
 <meta name="twitter:card" content="summary_large_image">
 <style>{css}</style>
 </head>
-<body><main>{article(data, "en", stages)}{article(data, "ko", stages)}</main>
+<body><main>{article(data, "en", stages, decisions)}{article(data, "ko", stages, decisions)}</main>
 <script>{js}</script>
 </body></html>
 '''

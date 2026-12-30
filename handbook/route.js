@@ -2,7 +2,7 @@
   "use strict";
   const pages = Array.from(document.querySelectorAll("article"));
   const url = new URL(location.href);
-  const target = /^#(?:record|story|drain)-(en|ko)$/.exec(url.hash);
+  const target = /^#(?:record|story|drain|prepared)-(en|ko)$/.exec(url.hash);
   const lang = target ? target[1] : url.searchParams.get("lang");
   // Keep the kit's relative links. A single saved file has no sibling pages.
   if (url.protocol === "file:" && !url.pathname.endsWith("/docs/route.html")) {
@@ -93,6 +93,11 @@
         pause();
         update("#drain-" + page.lang);
       }
+    });
+    el(".decisions").addEventListener("change", () => {
+      if (article !== page) return;
+      pause();
+      update("#prepared-" + page.lang);
     });
     el(".jump").addEventListener("click", () => select(index));
     // Some browsers leave focus on the document after a pointer click.

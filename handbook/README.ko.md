@@ -88,9 +88,16 @@ node --test tests/browser/receipts.test.cjs
 `handbook.drain`으로 [조회 기록](../examples/approved_route/drain.json)과 비교하세요.
 그림의 주문 번호에는 새 연결에서 보인 값만 씁니다. 처음 입력한 연결이 보는 값은 다릅니다.
 
+[준비된 거래 그림](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko)에서 확정과 취소는
+서로 다른 시험입니다. [두 버전에서 각각 재현](../examples/approved_route/README.ko.md#앱-연결-없이-남은-거래)하고
+`handbook.prepared`로 [기록](../examples/approved_route/prepared.json)과 비교하세요.
+[표와 설명](prepared.py)이나 [움직임](prepared.css)을 수정하면 키보드만으로 세 상태를 차례로 확인하세요.
+애니메이션을 꺼도 두 결과의 주문 번호가 달라야 합니다.
+
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*route.py'
 python3 -B -m unittest discover -s tests -p 'test_drain*.py'
+python3 -B -m unittest discover -s tests -p 'test_prepared*.py'
 npm --prefix tests/browser test
 ```
 

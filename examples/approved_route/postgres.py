@@ -182,7 +182,7 @@ class Pair:
     def pg(self, *args):
         return self.execute(self.tool + list(args), timeout=150)
 
-    def create(self, local_tag=False):
+    def create(self, local_tag=False, *, prepared=False):
         # Look up a local image once. Use its immutable ID even if the tag moves mid-run.
         name = image_name(self.major, local_tag)
         try:
@@ -199,6 +199,7 @@ class Pair:
                 "-c", "wal_level=logical", "-c", "max_slot_wal_keep_size=1GB",
                 "-c", "wal_retrieve_retry_interval=1s", "-c", "wal_receiver_timeout=10s",
                 "-c", "wal_sender_timeout=10s", "-c", f"cluster_name={node}",
+                *(("-c", "max_prepared_transactions=2") if prepared else ()),
                 "-c", "max_connections=40", "-c", "reserved_connections=3",
                 env=dict(self.env, POSTGRES_PASSWORD=self.admin),
             )

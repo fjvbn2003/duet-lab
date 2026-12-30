@@ -19,6 +19,14 @@ Compare rows 3 and 4 of [the late commit experiment](https://fjvbn2003.github.io
 The grants check passed even after the app came back. Block reconnects and
 [inspect sessions and prepared transactions](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md) before reviewing the route.
 
+### The check stopped with no app sessions
+
+`a_prepared_transactions` means that a prepared transaction on A is waiting for a decision.
+[Compare a commit with a rollback](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#prepared-en).
+Both trials ended with zero sessions and a passing check. Only one kept order 2.
+Never guess how to settle a transaction. Keep the route closed until you can check the transaction
+manager’s decision against the app’s receipts.
+
 ### B still refuses writes after freeing disk space
 
 We filled a disposable 150 MiB filesystem on SeaweedFS 3.85. Sixty seconds after removing the filler, only 1,172 KiB was free. We restarted B and watched for another minute. A returned 200. B still returned `503 no: writes_failed`. Those times describe one run.

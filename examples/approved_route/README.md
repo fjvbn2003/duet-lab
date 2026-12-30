@@ -126,6 +126,48 @@ Save the 19.0 run as `drain-19.json` to compare both reports with the [recording
 
 **Cleanup.** Each run creates and removes two containers (512 MiB limit each) and one dedicated network. There is no option for an existing database address or data directory. If you interrupt a run before `PASS · cleaned`, set `label` to the complete value following `Scratch label` on the first line. Inspect that run with `docker ps -a --filter "label=$label"` and `docker network ls --filter "label=$label"`. Save your reports, check the path with `printf '%s\n' "$work"` and remove only the temporary build folder from this run. The downloaded images remain available.
 
+### A transaction with no app session
+
+[Compare the two outcomes](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#prepared-en).
+The app inserted order 2 on A, prepared the transaction, then disconnected. We revoked
+write access. Another session could still see only order 1 on either server.
+
+| Coordinator decision | App sessions on A | Prepared on A | Orders seen on both servers | `--check-drain` |
+| --- | ---: | ---: | --- | --- |
+| Waiting | 0 | 1 | 1 | `a_prepared_transactions` |
+| Commit, then wait for replication | 0 | 0 | 1, 2 | Pass |
+| Roll back on a fresh pair | 0 | 0 | 1 | Pass |
+
+The last two rows come from separate trials. B had no app sessions or prepared transactions
+at any reading. The grants check passed each time. A fresh attempt to insert order 3 failed
+on both nodes with `42501`. Read the order IDs to see which outcome occurred.
+
+Use `work`, `py` and the 16.16 image from the setup above. The [example](check_prepared.py)
+runs the first trial on two new containers, removes them, then creates a fresh pair.
+Only these disposable containers start with `max_prepared_transactions=2`.
+A second connection from the test app replays a fixed decision. No external transaction
+manager takes part.
+
+```sh
+"$py" -B examples/approved_route/check_prepared.py --pgduet "$work/pgduet" \
+  --major 16 --report "$work/prepared-16.json"
+```
+
+Look for `[1, 2]` after `commit` and `[1]` after `rollback`. Check for `cleaned` twice.
+If interrupted, use the **last** printed `Scratch label` in the cleanup steps above.
+After pulling the 19.0 image, compare both versions against the [recorded results](prepared.json).
+
+```sh
+"$py" -B examples/approved_route/check_prepared.py --pgduet "$work/pgduet" \
+  --major 19 --report "$work/prepared-19.json"
+"$py" -B -m handbook.prepared "$work/prepared-16.json" "$work/prepared-19.json"
+```
+
+**During an incident**, [check for outstanding transactions](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md)
+and reconcile the transaction manager’s decision with the app’s receipts. Keep the route closed
+if the outcome is unknown. Never change a live server’s settings or settle a transaction to match
+this demonstration. See [PostgreSQL on prepared transactions](https://www.postgresql.org/docs/current/sql-prepare-transaction.html).
+
 ## Making the call yourself
 
 The [configuration generator](config.py) prints text. It leaves running proxies and system files alone. These addresses are examples.

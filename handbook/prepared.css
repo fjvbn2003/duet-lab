@@ -1,0 +1,78 @@
+.pending {
+  display: grid;
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+  gap: 0 clamp(1.5rem, 4%, 3rem);
+}
+.pending h2 { line-height: 1.4; }\n.pending code { display: inline-block; max-width: 100%; font-family: var(--mono); font-size: .94em; }
+.pending .caveat { grid-column: 1/-1; border-left: 3px solid var(--line); padding-left: 1rem; margin-top: 1.4rem; }
+.pending .caveat p { max-width: 93ch; margin-top: 0; }
+.pending .caveat .links { margin-top: .6rem; }
+.decisions { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.decisions legend { font-weight: 700; font-size: 1.02rem; margin-bottom: .85em; padding: 0; }
+.view-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: relative; }
+.view-switch label {
+  min-height: 46px; padding: .5em .25em; color: var(--blue); text-align: center;
+  display: grid; place-items: center; line-height: 1.25; font-weight: 650;
+  border-bottom: 2px solid var(--blue); cursor: pointer; touch-action: manipulation;
+}
+.view-switch label:hover { background: #e7efff; }
+.view-switch input:checked + label { background: var(--blue); color: white; text-decoration: underline; text-underline-offset: .22em; }
+.view-switch input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 3px; position: relative; z-index: 1; }
+.outcomes { grid-column: 1/-1; background: white; border: 1px solid var(--line); border-top: 0; }
+.entry { display: none; }
+.view-pending:checked ~ .outcomes [data-outcome=pending],
+.view-commit:checked ~ .outcomes [data-outcome=commit],
+.view-rollback:checked ~ .outcomes [data-outcome=rollback] { display: block; }
+.order-line { display: grid; grid-template-columns: 1fr 1fr; padding: 1.3rem 0; }
+.ledger { display: flex; align-items: center; justify-content: center; gap: .68rem; }
+.ledger + .ledger { border-left: 1px solid var(--line); }
+.ledger b { font: 700 1.06rem/1 var(--mono); }
+.tickets { display: grid; grid-template-columns: repeat(2, 2.1rem); gap: .36rem; }
+.tickets span {
+  display: grid; place-items: center; height: 2.72rem; border: 1.5px solid currentColor;
+  font: bold 1.19rem/1 var(--mono); color: var(--slate); background: var(--paper);
+  box-shadow: 2px 2px 0 #d9e3ea; position: relative;
+}
+.tickets span::before, .tickets span::after {
+  content: ""; position: absolute; left: 17%; right: 17%; border-top: 1px dotted currentColor; top: 14%;
+}
+.tickets span::after { top: auto; bottom: 14%; }
+.tickets span + span { background: #d7f5ea; color: #005949; box-shadow: 2px 2px 0 #9ec7bd; }
+.reading {
+  display: grid; grid-template-columns: 1fr 1fr 1.05fr; align-items: stretch; text-align: center;
+  margin: 0; padding: .84em 0; border-block: 1px dashed var(--line); font-variant-numeric: tabular-nums;
+}
+.reading div { display: flex; flex-direction: column; justify-content: space-between; }
+.reading dt { color: var(--slate); font-size: .85rem; font-weight: 600; }
+.reading small { display: block; font: 600 .75rem/1.6 var(--mono); letter-spacing: .05em; }
+.reading dd { margin: .28rem 0 0; font-weight: bold; line-height: 1.48; }
+.reading div:last-child { border-left: 1px solid var(--line); color: var(--green); }
+[data-outcome=pending] .reading div:last-child { color: var(--rust); }
+.pending .entry p { font-size: .96rem; min-height: 4.9em; line-height: 1.45; margin: 0; padding: .95em 1em; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes received {
+    from { transform: translateY(-.75rem) rotate(-6deg); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .tickets span + span { animation: received .37s ease-out both; }
+  .ledger + .ledger .tickets span + span { animation-delay: .55s; }
+}
+@media (max-width: 850px) {
+  .pending { grid-template-columns: minmax(0, 1fr); max-width: 78ch; }
+  .decisions { margin-top: 1.4rem; }
+}
+@media (max-width: 570px) {
+  .ledger { gap: .45rem; }
+  .view-switch label { font-size: .9rem; }
+  .reading { grid-template-columns: 1fr 1fr; row-gap: .82em; }
+  .reading div:last-child {
+    grid-column: 1/-1; border: none; border-top: 1px dotted var(--line); padding: .67em .4em 0;
+    flex-direction: row; align-items: center; justify-content: center; gap: .85em;
+  }
+  .reading div:last-child dd { margin: 0; }
+  .pending .entry p { min-height: 6.3em; }
+}
+@media (max-width: 370px) {
+  .pending code { font-size: .9rem; }\n  .tickets { grid-template-columns: repeat(2, 1.7rem); }
+  .tickets span { height: 2.4rem; }
+}
