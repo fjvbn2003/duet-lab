@@ -371,7 +371,8 @@ def article(tool, engine, row, chapter, lang, page_number):
         )
         transcript.append(f'''<li class="frame" data-flow="{frame["flow"]}">
 <h3>{e(heading)}</h3>
-<p class="facts">A · <span class="left">{e(left)}</span> <b>{e(frame["a"])}</b> <span class="via">{e(route)}</span> B · <span class="right">{e(right)}</span> <b>{e(frame["b"])}</b></p>
+<p class="facts"><span class="reading">A · <span class="left">{e(left)}</span> <b>{e(frame["a"])}</b></span>
+<span class="via">{e(route)}</span> <span class="reading">B · <span class="right">{e(right)}</span> <b>{e(frame["b"])}</b></span></p>
 <p class="detail">{e(text)}</p></li>''')
     rack = diagram(tool, row, title, lang, standalone=False)
     scene_source = json.dumps([engine, lang, title, rack, transcript], ensure_ascii=False)

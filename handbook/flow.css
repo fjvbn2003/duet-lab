@@ -391,6 +391,14 @@ h3 {
   font-size: 0.9rem;
   margin-bottom: 0.29rem;
 }
+.facts .reading {
+  display: inline-block;
+  max-width: 100%;
+}
+.facts b,
+.pair b {
+  white-space: nowrap;
+}
 .facts .via {
   display: inline-block;
   font-weight: 650;

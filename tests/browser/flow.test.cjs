@@ -48,6 +48,31 @@ async function accessible(page) {
   assert.deepEqual(result, []);
 }
 
+test("Keep each value with its node in the narrow transcript, even without scripts", async (t) => {
+  const page = await open(t, 375, "?lang=ko", { javaScriptEnabled: false });
+  for (const width of [375, 320, 412]) {
+    await page.setViewportSize({ width, height: 800 });
+    const checked = await page.evaluate(() => {
+      const facts = [...document.querySelectorAll(".facts")];
+      const split = [];
+      for (const line of facts) {
+        const values = line.querySelectorAll("b");
+        for (const [i, label] of [".left", ".right"].entries()) {
+          const reading = document.createRange();
+          reading.setStartBefore(line.querySelector(label));
+          reading.setEndAfter(values[i]);
+          const height = reading.getBoundingClientRect().height;
+          if (height > parseFloat(getComputedStyle(line).lineHeight) * 1.5) {
+            split.push(line.closest("article").id + " " + values[i].textContent);
+          }
+        }
+      }
+      return { count: facts.length, split, overflow: document.documentElement.scrollWidth > innerWidth };
+    });
+    assert.deepEqual(checked, { count: 96, split: [], overflow: false }, "width " + width);
+  }
+});
+
 for (const [lang, width] of [
   ["en", 1240],
   ["ko", 320],

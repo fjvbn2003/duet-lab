@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-dUgvcFvp7U+GVdfXb7mRn+U1f0yZnygeT16kSubZyiw=';style-src 'sha256-ByC1o/BLzcYBp83LeOYEyIgFrh2D0GySxWkFVJefsi0=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'none';frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-dUgvcFvp7U+GVdfXb7mRn+U1f0yZnygeT16kSubZyiw=';style-src 'sha256-Zv5TEoGX3bo8fQrDtz1xZLpO+kvYg2IJCwY92V68yIU=';object-src 'none';base-uri 'none';form-action 'none';connect-src 'none';frame-src 'none'">
 <title>Recovery in four steps · 그림으로 보는 복구 판단 · Duet Lab</title>
 <meta name="description" content="Follow a write, compare the two copies and decide whether to recover. Illustrated, offline drills for twelve tools. 두 노드의 기록을 비교하고 복구 여부를 결정해 보세요.">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/flow.html">
@@ -408,6 +408,14 @@ h3 {
   font-size: 0.9rem;
   margin-bottom: 0.29rem;
 }
+.facts .reading {
+  display: inline-block;
+  max-width: 100%;
+}
+.facts b,
+.pair b {
+  white-space: nowrap;
+}
 .facts .via {
   display: inline-block;
   font-weight: 650;
@@ -811,7 +819,7 @@ h3 {
 <button type="button" class="print"><svg class="symbol sym-print" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1"/></svg>인쇄</button>
 </nav></div></header>
 <main class="wrap"><div id="contents"><section lang="en"><h2>Recovery in four steps</h2><ul><li><a href="#en-sqliteduet">SQLite</a></li><li><a href="#en-pgduet">PostgreSQL</a></li><li><a href="#en-mariaduet">MariaDB</a></li><li><a href="#en-valkeyduet">Valkey</a></li><li><a href="#en-clickduet">ClickHouse</a></li><li><a href="#en-etcdduet">etcd</a></li><li><a href="#en-weedduet">SeaweedFS</a></li><li><a href="#en-gitduet">Git</a></li><li><a href="#en-couchduet">CouchDB</a></li><li><a href="#en-natsduet">NATS JetStream</a></li><li><a href="#en-s3duet">S3</a></li><li><a href="#en-ociduet">OCI registry</a></li></ul></section><section lang="ko"><h2>그림으로 보는 복구 판단</h2><ul><li><a href="#ko-sqliteduet">SQLite</a></li><li><a href="#ko-pgduet">PostgreSQL</a></li><li><a href="#ko-mariaduet">MariaDB</a></li><li><a href="#ko-valkeyduet">Valkey</a></li><li><a href="#ko-clickduet">ClickHouse</a></li><li><a href="#ko-etcdduet">etcd</a></li><li><a href="#ko-weedduet">SeaweedFS</a></li><li><a href="#ko-gitduet">Git</a></li><li><a href="#ko-couchduet">CouchDB</a></li><li><a href="#ko-natsduet">NATS JetStream</a></li><li><a href="#ko-s3duet">S3</a></li><li><a href="#ko-ociduet">OCI registry</a></li></ul></section></div>
-<article lang="en" id="en-sqliteduet" data-story="26ab004c25abe2de63351e7bd31462a4673521352e6b0ebe1af2eeef2544da4d" data-tool="sqliteduet" data-focus="3">
+<article lang="en" id="en-sqliteduet" data-story="cf486f2822740c56e8291a74acd77e8069f89277094edd9cb898a0fba4847673" data-tool="sqliteduet" data-focus="3">
 <div class="context">
 <p><strong>SQLite</strong> <span aria-hidden="true">/</span> <code>sqliteduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 01 / 12</p>
@@ -887,16 +895,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="send">
 <h3>First snapshot</h3>
-<p class="facts">A · <span class="left">Live orders</span> <b>42</b> <span class="via">Snapshot 1</span> B · <span class="right">Restored IDs</span> <b>42</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Live orders</span> <b>42</b></span>
+<span class="via">Snapshot 1</span> <span class="reading">B · <span class="right">Restored IDs</span> <b>42</b></span></p>
 <p class="detail">Save order 42 and take a snapshot. A is the original database. B is a restore to a different path on the same machine.</p></li><li class="frame" data-flow="local">
 <h3>Order 43 arrives</h3>
-<p class="facts">A · <span class="left">Live orders</span> <b>42, 43</b> <span class="via">New order</span> B · <span class="right">Restored IDs</span> <b>42</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Live orders</span> <b>42, 43</b></span>
+<span class="via">New order</span> <span class="reading">B · <span class="right">Restored IDs</span> <b>42</b></span></p>
 <p class="detail">A commits order 43 after the backup finishes. The snapshot still contains one row.</p></li><li class="frame" data-flow="hold">
 <h3>Read the first restore</h3>
-<p class="facts">A · <span class="left">Live orders</span> <b>42, 43</b> <span class="via">43 missing</span> B · <span class="right">Restored IDs</span> <b>42</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Live orders</span> <b>42, 43</b></span>
+<span class="via">43 missing</span> <span class="reading">B · <span class="right">Restored IDs</span> <b>42</b></span></p>
 <p class="detail">PRAGMA integrity_check(1) returns ok on B. A query for the order IDs returns just 42.</p></li><li class="frame" data-flow="send">
 <h3>Restore a fresh copy</h3>
-<p class="facts">A · <span class="left">Live orders</span> <b>42, 43</b> <span class="via">Snapshot 2</span> B · <span class="right">Restored IDs</span> <b>42, 43</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Live orders</span> <b>42, 43</b></span>
+<span class="via">Snapshot 2</span> <span class="reading">B · <span class="right">Restored IDs</span> <b>42, 43</b></span></p>
 <p class="detail">The second request rejects the old backup. Restore the new one to a separate file. The query now returns both 42 and 43.</p></li></ol>
 </section>
 <section class="stop">
@@ -917,7 +929,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#First-restore">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-pgduet" data-story="930a788926559bb7ba7354208b9c0f30fe74b71ff2fd6b076e0beed11a2915c1" data-tool="pgduet" data-focus="3">
+</article><article lang="en" id="en-pgduet" data-story="a027714f2025d93414c90d1a08b08570f231cd7ecf3b420738ba0f6dc62e3798" data-tool="pgduet" data-focus="3">
 <div class="context">
 <p><strong>PostgreSQL</strong> <span aria-hidden="true">/</span> <code>pgduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 02 / 12</p>
@@ -993,16 +1005,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="send">
 <h3>One key on both hosts</h3>
-<p class="facts">A · <span class="left">Write on A</span> <b>v1</b> <span class="via">In sync</span> B · <span class="right">Read on B</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Write on A</span> <b>v1</b></span>
+<span class="via">In sync</span> <span class="reading">B · <span class="right">Read on B</span> <b>v1</b></span></p>
 <p class="detail">Both sites read v1. The pair uses bidirectional logical replication, but the application writes only to A in this trial.</p></li><li class="frame" data-flow="cut">
 <h3>Replication stops</h3>
-<p class="facts">A · <span class="left">Write on A</span> <b>v1</b> <span class="via">Link down</span> B · <span class="right">Read on B</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Write on A</span> <b>v1</b></span>
+<span class="via">Link down</span> <span class="reading">B · <span class="right">Read on B</span> <b>v1</b></span></p>
 <p class="detail">Cut the link between the databases. The test client still has a direct connection to each host.</p></li><li class="frame" data-flow="hold">
 <h3>Read after commit</h3>
-<p class="facts">A · <span class="left">Write on A</span> <b>v2</b> <span class="via">Row differs</span> B · <span class="right">Read on B</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Write on A</span> <b>v2</b></span>
+<span class="via">Row differs</span> <span class="reading">B · <span class="right">Read on B</span> <b>v1</b></span></p>
 <p class="detail">A commits v2. The next read goes to B and returns v1 for the same key.</p></li><li class="frame" data-flow="send">
 <h3>B catches up</h3>
-<p class="facts">A · <span class="left">Write on A</span> <b>v2</b> <span class="via">Both read v2</span> B · <span class="right">Read on B</span> <b>v2</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Write on A</span> <b>v2</b></span>
+<span class="via">Both read v2</span> <span class="reading">B · <span class="right">Read on B</span> <b>v2</b></span></p>
 <p class="detail">Once replication resumes, both reads return v2. That accounts for one key. Check the conflict log for rows edited at both sites.</p></li></ol>
 </section>
 <section class="stop">
@@ -1023,7 +1039,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=pgduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/45badc1db227a757ae23b9813bfb127422ad621e/examples/results.json">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-mariaduet" data-story="4b1c3ac1ffb47a74a2da9b5118d7afec1281f3ad9492bcd01ec88561dbc37d21" data-tool="mariaduet" data-focus="3">
+</article><article lang="en" id="en-mariaduet" data-story="652e2d6e6f7691006751ded784fce49a3e302addba8ca853ddaf47fc610d11ff" data-tool="mariaduet" data-focus="3">
 <div class="context">
 <p><strong>MariaDB</strong> <span aria-hidden="true">/</span> <code>mariaduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 03 / 12</p>
@@ -1099,16 +1115,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="send">
 <h3>Semi-sync enabled</h3>
-<p class="facts">A · <span class="left">Last write</span> <b>v1</b> <span class="via">1 receipt</span> B · <span class="right">Latest row</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Last write</span> <b>v1</b></span>
+<span class="via">1 receipt</span> <span class="reading">B · <span class="right">Latest row</span> <b>v1</b></span></p>
 <p class="detail">This MariaDB 11.8.10 trial explicitly enables semi-synchronous replication. Both tables contain v1 after the first transaction.</p></li><li class="frame" data-flow="local">
 <h3>SQL thread paused</h3>
-<p class="facts">A · <span class="left">Last write</span> <b>v1</b> <span class="via">Apply paused</span> B · <span class="right">Latest row</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Last write</span> <b>v1</b></span>
+<span class="via">Apply paused</span> <span class="reading">B · <span class="right">Latest row</span> <b>v1</b></span></p>
 <p class="detail">Stop just the thread applying changes on B. The receiver can still write to the relay log.</p></li><li class="frame" data-flow="receive">
 <h3>Second receipt</h3>
-<p class="facts">A · <span class="left">Last write</span> <b>v2</b> <span class="via">2 receipts</span> B · <span class="right">Latest row</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Last write</span> <b>v2</b></span>
+<span class="via">2 receipts</span> <span class="reading">B · <span class="right">Latest row</span> <b>v1</b></span></p>
 <p class="detail">B receives v2 and the acknowledgement counter reaches 2. The GTID wait returns -1. The latest row on B still reads v1.</p></li><li class="frame" data-flow="match">
 <h3>SQL thread resumed</h3>
-<p class="facts">A · <span class="left">Last write</span> <b>v2</b> <span class="via">Applied</span> B · <span class="right">Latest row</span> <b>v2</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Last write</span> <b>v2</b></span>
+<span class="via">Applied</span> <span class="reading">B · <span class="right">Latest row</span> <b>v2</b></span></p>
 <p class="detail">The wait for the same GTID now returns 0. Reading the table on B confirms that both v1 and v2 are present.</p></li></ol>
 </section>
 <section class="stop">
@@ -1129,7 +1149,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=mariaduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/confirmations.md">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-valkeyduet" data-story="a67bc71bfc4359d19db9efb195d0a2ea7a4c57cd3eb9228f237afff79d7aac27" data-tool="valkeyduet" data-focus="3">
+</article><article lang="en" id="en-valkeyduet" data-story="0aedc08ef0e00e23a61332194bb2a0aa67ab27f5d7b48e08e6c370e44095751b" data-tool="valkeyduet" data-focus="3">
 <div class="context">
 <p><strong>Valkey</strong> <span aria-hidden="true">/</span> <code>valkeyduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 04 / 12</p>
@@ -1205,16 +1225,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="send">
 <h3>First 64 keys</h3>
-<p class="facts">A · <span class="left">Saved keys</span> <b>64</b> <span class="via">First batch</span> B · <span class="right">Replica keys</span> <b>64</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Saved keys</span> <b>64</b></span>
+<span class="via">First batch</span> <span class="reading">B · <span class="right">Replica keys</span> <b>64</b></span></p>
 <p class="detail">With AOF enabled on both hosts, A returns OK for 64 SETs. WAIT returns 1 and WAITAOF returns [1, 1].</p></li><li class="frame" data-flow="cut">
 <h3>Another 64 during the cut</h3>
-<p class="facts">A · <span class="left">Saved keys</span> <b>128</b> <span class="via">Link down</span> B · <span class="right">Replica keys</span> <b>64</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Saved keys</span> <b>128</b></span>
+<span class="via">Link down</span> <span class="reading">B · <span class="right">Replica keys</span> <b>64</b></span></p>
 <p class="detail">A returns OK for the next 64 SETs too. This time WAIT returns 0 and WAITAOF returns [1, 0]. B has acknowledged none of this batch.</p></li><li class="frame" data-flow="hold">
 <h3>Inspect A offline</h3>
-<p class="facts">A · <span class="left">Saved keys</span> <b>128</b> <span class="via">64 missing</span> B · <span class="right">Replica keys</span> <b>64</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Saved keys</span> <b>128</b></span>
+<span class="via">64 missing</span> <span class="reading">B · <span class="right">Replica keys</span> <b>64</b></span></p>
 <p class="detail">After stopping A and blocking application traffic, the operator opens its saved copy without networking. All 128 keys are there. B has only the first 64.</p></li><li class="frame" data-flow="send">
 <h3>Restart the original A</h3>
-<p class="facts">A · <span class="left">Saved keys</span> <b>128</b> <span class="via">128 on both</span> B · <span class="right">Replica keys</span> <b>128</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Saved keys</span> <b>128</b></span>
+<span class="via">128 on both</span> <span class="reading">B · <span class="right">Replica keys</span> <b>128</b></span></p>
 <p class="detail">After checking both copies, the operator restores the link and starts the original A. Both sides now match all 128 keys. B remains a replica.</p></li></ol>
 </section>
 <section class="stop">
@@ -1235,7 +1259,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/confirmations.md">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-clickduet" data-story="81f0b96bc56edaf994f3b5a7a5cf037fa403c5b08a277763922300c505e84bc8" data-tool="clickduet" data-focus="3">
+</article><article lang="en" id="en-clickduet" data-story="1731f4af904e1da55ef321f745f4c3d783949124714b043bb0b86e12757c2498" data-tool="clickduet" data-focus="3">
 <div class="context">
 <p><strong>ClickHouse</strong> <span aria-hidden="true">/</span> <code>clickduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 05 / 12</p>
@@ -1311,16 +1335,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="send">
 <h3>Row 1 on both replicas</h3>
-<p class="facts">A · <span class="left">Row IDs</span> <b>1</b> <span class="via">Row 1</span> B · <span class="right">Row IDs</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Row IDs</span> <b>1</b></span>
+<span class="via">Row 1</span> <span class="reading">B · <span class="right">Row IDs</span> <b>1</b></span></p>
 <p class="detail">We set insert_quorum=2. ClickHouse waits for both replicas to confirm each insert.</p></li><li class="frame" data-flow="cut">
 <h3>One insert for row 2</h3>
-<p class="facts">A · <span class="left">Row IDs</span> <b>1</b> <span class="via">No reply</span> B · <span class="right">Row IDs</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Row IDs</span> <b>1</b></span>
+<span class="via">No reply</span> <span class="reading">B · <span class="right">Row IDs</span> <b>1</b></span></p>
 <p class="detail">With the replicas disconnected, the client sends row 2 to A once. B cannot confirm the write.</p></li><li class="frame" data-flow="hold">
 <h3>Error 319</h3>
-<p class="facts">A · <span class="left">Row IDs</span> <b>1, 2</b> <span class="via">2 on A only</span> B · <span class="right">Row IDs</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Row IDs</span> <b>1, 2</b></span>
+<span class="via">2 on A only</span> <span class="reading">B · <span class="right">Row IDs</span> <b>1</b></span></p>
 <p class="detail">The client gets UNKNOWN_STATUS_OF_INSERT. A already returns rows 1 and 2. B returns only row 1.</p></li><li class="frame" data-flow="send">
 <h3>Row 2 arrives on B</h3>
-<p class="facts">A · <span class="left">Row IDs</span> <b>1, 2</b> <span class="via">2 on both</span> B · <span class="right">Row IDs</span> <b>1, 2</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Row IDs</span> <b>1, 2</b></span>
+<span class="via">2 on both</span> <span class="reading">B · <span class="right">Row IDs</span> <b>1, 2</b></span></p>
 <p class="detail">As soon as the link recovers, B returns both rows. The client never retried the insert.</p></li></ol>
 </section>
 <section class="stop">
@@ -1341,7 +1369,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=clickduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/attempts.md">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-etcdduet" data-story="8769130a445216e503ff43a3421488fef20f79add61597131c7ae92a667570ce" data-tool="etcdduet" data-focus="3">
+</article><article lang="en" id="en-etcdduet" data-story="c9b7ac9089454c3d66d5489e9e6be2f63cb4921b2451d0c251574cdc89d754e3" data-tool="etcdduet" data-focus="3">
 <div class="context">
 <p><strong>etcd</strong> <span aria-hidden="true">/</span> <code>etcdduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 06 / 12</p>
@@ -1417,16 +1445,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="match">
 <h3>Only A has a vote</h3>
-<p class="facts">A · <span class="left">Votes</span> <b>1</b> <span class="via">One voter</span> B · <span class="right">Votes</span> <b>0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Votes</span> <b>1</b></span>
+<span class="via">One voter</span> <span class="reading">B · <span class="right">Votes</span> <b>0</b></span></p>
 <p class="detail">B is a learner. It receives updates but has no vote. A can still commit writes while B is down.</p></li><li class="frame" data-flow="cut">
 <h3>Two seconds before A stops</h3>
-<p class="facts">A · <span class="left">Receipts</span> <b>487</b> <span class="via">Link cut</span> B · <span class="right">Writes found</span> <b>?</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Receipts</span> <b>487</b></span>
+<span class="via">Link cut</span> <span class="reading">B · <span class="right">Writes found</span> <b>?</b></span></p>
 <p class="detail">In the Rocky Linux trial we cut replication, then stopped A two seconds later. The client logged 487 successful writes over the whole run.</p></li><li class="frame" data-flow="hold">
 <h3>259 writes found on B</h3>
-<p class="facts">A · <span class="left">Receipts</span> <b>487</b> <span class="via">228 missing</span> B · <span class="right">Writes found</span> <b>259</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Receipts</span> <b>487</b></span>
+<span class="via">228 missing</span> <span class="reading">B · <span class="right">Writes found</span> <b>259</b></span></p>
 <p class="detail">We checked each of the 487 receipts against B. Exactly 228 writes were missing. These are counts of writes. Check the etcd revision separately.</p></li><li class="frame" data-flow="hold">
 <h3>Writes stay on hold</h3>
-<p class="facts">A · <span class="left">Receipts</span> <b>487</b> <span class="via">On hold</span> B · <span class="right">Writes found</span> <b>259</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Receipts</span> <b>487</b></span>
+<span class="via">On hold</span> <span class="reading">B · <span class="right">Writes found</span> <b>259</b></span></p>
 <p class="detail">Preserve both data directories. Check the last known revision and verify a snapshot in isolation. The trial ended with the 228 writes still missing.</p></li></ol>
 </section>
 <section class="stop">
@@ -1447,7 +1479,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.md#etcdduet">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-weedduet" data-story="e1eebffba38d1644ec54352b20e33e414857d4dc289b5567d9c7e0451bf941d8" data-tool="weedduet" data-focus="3">
+</article><article lang="en" id="en-weedduet" data-story="c182442eae493e2a37a23b4630b90c28618855261ed27f3afb6ce2f129e6bb34" data-tool="weedduet" data-focus="3">
 <div class="context">
 <p><strong>SeaweedFS</strong> <span aria-hidden="true">/</span> <code>weedduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 07 / 12</p>
@@ -1523,16 +1555,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="return">
 <h3>B is the source</h3>
-<p class="facts">A · <span class="left">Files read</span> <b>72</b> <span class="via">B to A</span> B · <span class="right">Source files</span> <b>72</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Files read</span> <b>72</b></span>
+<span class="via">B to A</span> <span class="reading">B · <span class="right">Source files</span> <b>72</b></span></p>
 <p class="detail">We copied 72 files from B to A on SeaweedFS 3.85. We read each file back at both sites and compared the contents.</p></li><li class="frame" data-flow="cut">
 <h3>28 more files on B</h3>
-<p class="facts">A · <span class="left">Files read</span> <b>72</b> <span class="via">Bodies blocked</span> B · <span class="right">Source files</span> <b>100</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Files read</span> <b>72</b></span>
+<span class="via">Bodies blocked</span> <span class="reading">B · <span class="right">Source files</span> <b>100</b></span></p>
 <p class="detail">We uploaded 28 files to B. A could see the change notifications but could not fetch the file bodies.</p></li><li class="frame" data-flow="hold">
 <h3>A still has only 72 files</h3>
-<p class="facts">A · <span class="left">Files read</span> <b>72</b> <span class="via">28 missing</span> B · <span class="right">Source files</span> <b>100</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Files read</span> <b>72</b></span>
+<span class="via">28 missing</span> <span class="reading">B · <span class="right">Source files</span> <b>100</b></span></p>
 <p class="detail">Heartbeats resumed. A still lacked 28 files. We paused writes and sync, then previewed a repair that would copy 28 files from B to A.</p></li><li class="frame" data-flow="return">
 <h3>28 files, 84 bytes</h3>
-<p class="facts">A · <span class="left">Files read</span> <b>100</b> <span class="via">100 matched</span> B · <span class="right">Source files</span> <b>100</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Files read</span> <b>100</b></span>
+<span class="via">100 matched</span> <span class="reading">B · <span class="right">Source files</span> <b>100</b></span></p>
 <p class="detail">A limit of 27 stopped the repair before the first write. After approval for 28, all 100 files at each site matched hashes recorded independently.</p></li></ol>
 </section>
 <section class="stop">
@@ -1553,7 +1589,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/weedduet/blob/17c0801a7332d27d4a3fe12bf3453699bfd77932/test/results/partial-transfer.md">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-gitduet" data-story="840c14556601de6fe21406f747bf05eb7bc1c90a592a1c05528a5daacfe42bc1" data-tool="gitduet" data-focus="3">
+</article><article lang="en" id="en-gitduet" data-story="a7f0273b2e98171f2a89e12276c4d2fb49840cf35b3ec4c7cc4c15f6039679e3" data-tool="gitduet" data-focus="3">
 <div class="context">
 <p><strong>Git</strong> <span aria-hidden="true">/</span> <code>gitduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 08 / 12</p>
@@ -1629,16 +1665,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="send">
 <h3>The retired branch</h3>
-<p class="facts">A · <span class="left">Branch</span> <b>retired</b> <span class="via">Same branch</span> B · <span class="right">Branch</span> <b>retired</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Branch</span> <b>retired</b></span>
+<span class="via">Same branch</span> <span class="reading">B · <span class="right">Branch</span> <b>retired</b></span></p>
 <p class="detail">On both sides the retired branch and the stable tag point to the first commit. The diagram tracks the branch name.</p></li><li class="frame" data-flow="local">
 <h3>A deletes retired</h3>
-<p class="facts">A · <span class="left">Branch</span> <b>—</b> <span class="via">Deleted on A</span> B · <span class="right">Branch</span> <b>retired</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Branch</span> <b>—</b></span>
+<span class="via">Deleted on A</span> <span class="reading">B · <span class="right">Branch</span> <b>retired</b></span></p>
 <p class="detail">We deleted retired on A and added a commit to main. A dash means the branch name is gone. The commit may still be reachable by another name.</p></li><li class="frame" data-flow="hold">
 <h3>B keeps retired</h3>
-<p class="facts">A · <span class="left">Branch</span> <b>—</b> <span class="via">Branch kept</span> B · <span class="right">Branch</span> <b>retired</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Branch</span> <b>—</b></span>
+<span class="via">Branch kept</span> <span class="reading">B · <span class="right">Branch</span> <b>retired</b></span></p>
 <p class="detail">The approved gitduet update advanced main on B and kept retired. In a separate mirror test, the same change also deleted retired on B.</p></li><li class="frame" data-flow="hold">
 <h3>The stable tag moves</h3>
-<p class="facts">A · <span class="left">Branch</span> <b>—</b> <span class="via">Tag move held</span> B · <span class="right">Branch</span> <b>retired</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Branch</span> <b>—</b></span>
+<span class="via">Tag move held</span> <span class="reading">B · <span class="right">Branch</span> <b>retired</b></span></p>
 <p class="detail">We pointed stable at a different commit on A. gitduet stopped the next update. B kept both its original tag and the retired branch.</p></li></ol>
 </section>
 <section class="stop">
@@ -1659,7 +1699,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=gitduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.md#gitduet">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-couchduet" data-story="ae771a8085e9264a4e4eeb6d673539de682d53a5417ccef16a8cdf20d2a156d9" data-tool="couchduet" data-focus="3">
+</article><article lang="en" id="en-couchduet" data-story="2b265222466dea9dc900f393e91c1309d8059bab461aa27be08ef3a4e71e9ba3" data-tool="couchduet" data-focus="3">
 <div class="context">
 <p><strong>CouchDB</strong> <span aria-hidden="true">/</span> <code>couchduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 09 / 12</p>
@@ -1735,16 +1775,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="send">
 <h3>One invoice</h3>
-<p class="facts">A · <span class="left">Invoice</span> <b>1</b> <span class="via">One copy each</span> B · <span class="right">Invoice</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Invoice</span> <b>1</b></span>
+<span class="via">One copy each</span> <span class="reading">B · <span class="right">Invoice</span> <b>1</b></span></p>
 <p class="detail">Both CouchDB 3.5.3 databases contain the same invoice. A 1 means you can retrieve this invoice. A 0 means you cannot.</p></li><li class="frame" data-flow="local">
 <h3>Deletion on A</h3>
-<p class="facts">A · <span class="left">Invoice</span> <b>0</b> <span class="via">Tombstone</span> B · <span class="right">Invoice</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Invoice</span> <b>0</b></span>
+<span class="via">Tombstone</span> <span class="reading">B · <span class="right">Invoice</span> <b>1</b></span></p>
 <p class="detail">Deleting the invoice creates a revision marked as deleted on A. B can still serve its copy.</p></li><li class="frame" data-flow="hold">
 <h3>The invoice survives on B</h3>
-<p class="facts">A · <span class="left">Invoice</span> <b>0</b> <span class="via">Kept on B</span> B · <span class="right">Invoice</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Invoice</span> <b>0</b></span>
+<span class="via">Kept on B</span> <span class="reading">B · <span class="right">Invoice</span> <b>1</b></span></p>
 <p class="detail">After a couchduet run, we could still retrieve the invoice on B. In a separate run with native replication, the deletion reached B.</p></li><li class="frame" data-flow="hold">
 <h3>A different edit conflicts</h3>
-<p class="facts">A · <span class="left">Invoice</span> <b>0</b> <span class="via">Batch held</span> B · <span class="right">Invoice</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Invoice</span> <b>0</b></span>
+<span class="via">Batch held</span> <span class="reading">B · <span class="right">Invoice</span> <b>1</b></span></p>
 <p class="detail">We edited another document differently on each side. That conflict stopped the whole couchduet batch, including an unrelated new document.</p></li></ol>
 </section>
 <section class="stop">
@@ -1765,7 +1809,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=couchduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.md#couchduet">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-natsduet" data-story="7814646f0c972169f172cb701675b909547ae3db6e980a714918e06b934759bd" data-tool="natsduet" data-focus="3">
+</article><article lang="en" id="en-natsduet" data-story="9c3f75e5c043397adecd86f6d3371ec0b4f176a118aaf7458714b09752b53270" data-tool="natsduet" data-focus="3">
 <div class="context">
 <p><strong>NATS JetStream</strong> <span aria-hidden="true">/</span> <code>natsduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 10 / 12</p>
@@ -1841,16 +1885,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="send">
 <h3>Messages 1 to 3</h3>
-<p class="facts">A · <span class="left">Source IDs</span> <b>1 2 3</b> <span class="via">Copied 1 to 3</span> B · <span class="right">Target IDs</span> <b>1 2 3</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Source IDs</span> <b>1 2 3</b></span>
+<span class="via">Copied 1 to 3</span> <span class="reading">B · <span class="right">Target IDs</span> <b>1 2 3</b></span></p>
 <p class="detail">The JetStream mirror on B received the first three messages. A separate stream for the natsduet replay started with the same three.</p></li><li class="frame" data-flow="cut">
 <h3>While B was down</h3>
-<p class="facts">A · <span class="left">Source IDs</span> <b>1 3 5 6</b> <span class="via">Deleted 2, 4</span> B · <span class="right">Target IDs</span> <b>1 2 3</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Source IDs</span> <b>1 3 5 6</b></span>
+<span class="via">Deleted 2, 4</span> <span class="reading">B · <span class="right">Target IDs</span> <b>1 2 3</b></span></p>
 <p class="detail">A published 4 and 5, deleted 2 and 4, then published 6. B had already received 2. It never saw 4.</p></li><li class="frame" data-flow="send">
 <h3>Zero lag on both mirrors</h3>
-<p class="facts">A · <span class="left">Source IDs</span> <b>1 3 5 6</b> <span class="via">2 retained</span> B · <span class="right">Target IDs</span> <b>1 2 3 5 6</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Source IDs</span> <b>1 3 5 6</b></span>
+<span class="via">2 retained</span> <span class="reading">B · <span class="right">Target IDs</span> <b>1 2 3 5 6</b></span></p>
 <p class="detail">The original mirror caught up to 6 and kept 2. A fresh mirror had only 1, 3, 5 and 6. Both reported zero lag.</p></li><li class="frame" data-flow="hold">
 <h3>A separate replay stream</h3>
-<p class="facts">A · <span class="left">Source IDs</span> <b>1 3 5 6</b> <span class="via">Replay held</span> B · <span class="right">Target IDs</span> <b>1 2 3</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Source IDs</span> <b>1 3 5 6</b></span>
+<span class="via">Replay held</span> <span class="reading">B · <span class="right">Target IDs</span> <b>1 2 3</b></span></p>
 <p class="detail">B now shows the natsduet test stream. Gaps on A stopped the replay before it could append 5 or 6. The mirror in the previous step stayed intact.</p></li></ol>
 </section>
 <section class="stop">
@@ -1871,7 +1919,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=natsduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/mirrors.md">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-s3duet" data-story="63430a5ba02b7379ebac4297f7f55d5d2be8a6eacfd8ad2c2f6a77b73b8172ab" data-tool="s3duet" data-focus="3">
+</article><article lang="en" id="en-s3duet" data-story="19bc26bf82edd5096157bbf0f0b0171f38b9a21c33f5302017c4590fd040bd49" data-tool="s3duet" data-focus="3">
 <div class="context">
 <p><strong>S3</strong> <span aria-hidden="true">/</span> <code>s3duet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 11 / 12</p>
@@ -1947,16 +1995,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="local">
 <h3>The new key starts on A</h3>
-<p class="facts">A · <span class="left">New key</span> <b>1</b> <span class="via">New key</span> B · <span class="right">New key</span> <b>0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">New key</span> <b>1</b></span>
+<span class="via">New key</span> <span class="reading">B · <span class="right">New key</span> <b>0</b></span></p>
 <p class="detail">We tested three keys on RustFS. Only A has the new key. A different key exists only on B. The numbers track the new key alone. A 1 means it exists.</p></li><li class="frame" data-flow="hold">
 <h3>Same key, different bytes</h3>
-<p class="facts">A · <span class="left">New key</span> <b>1</b> <span class="via">Conflict</span> B · <span class="right">New key</span> <b>0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">New key</span> <b>1</b></span>
+<span class="via">Conflict</span> <span class="reading">B · <span class="right">New key</span> <b>0</b></span></p>
 <p class="detail">The third key exists in both buckets with different contents. We tried copying the new key without replacing the conflicting object.</p></li><li class="frame" data-flow="hold">
 <h3>The new key stays on A</h3>
-<p class="facts">A · <span class="left">New key</span> <b>1</b> <span class="via">Batch held</span> B · <span class="right">New key</span> <b>0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">New key</span> <b>1</b></span>
+<span class="via">Batch held</span> <span class="reading">B · <span class="right">New key</span> <b>0</b></span></p>
 <p class="detail">s3duet stopped before copying anything. In a separate run, rclone copy --immutable kept the conflicting object intact and still copied the new key to B.</p></li><li class="frame" data-flow="send">
 <h3>A new plan</h3>
-<p class="facts">A · <span class="left">New key</span> <b>1</b> <span class="via">Key copied</span> B · <span class="right">New key</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">New key</span> <b>1</b></span>
+<span class="via">Key copied</span> <span class="reading">B · <span class="right">New key</span> <b>1</b></span></p>
 <p class="detail">The operator resolved the conflict and approved a fresh plan. Only then did s3duet copy the new key to B.</p></li></ol>
 </section>
 <section class="stop">
@@ -1977,7 +2029,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=s3duet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.md#s3duet">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="en" id="en-ociduet" data-story="4562c256d123977e7a2b521fb098ec32cf201604c4799384bd540d9aa08a5333" data-tool="ociduet" data-focus="3">
+</article><article lang="en" id="en-ociduet" data-story="0ea10bc77fbc1079b75ab65cb194e910a45a4c3a44d44315618d7359d380d034" data-tool="ociduet" data-focus="3">
 <div class="context">
 <p><strong>OCI registry</strong> <span aria-hidden="true">/</span> <code>ociduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 12 / 12</p>
@@ -2053,16 +2105,20 @@ h3 {
 <h2>Experiment log</h2>
 <ol><li class="frame" data-flow="local">
 <h3>D1 was reviewed</h3>
-<p class="facts">A · <span class="left">Source tag</span> <b>D1</b> <span class="via">Reviewed D1</span> B · <span class="right">Target tag</span> <b>B0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Source tag</span> <b>D1</b></span>
+<span class="via">Reviewed D1</span> <span class="reading">B · <span class="right">Target tag</span> <b>B0</b></span></p>
 <p class="detail">The diagram tracks the digests that two tags point to. D1 stands for the reviewed image on A and B0 for the original image on B.</p></li><li class="frame" data-flow="local">
 <h3>The tag now points to D2</h3>
-<p class="facts">A · <span class="left">Source tag</span> <b>D2</b> <span class="via">A at D2</span> B · <span class="right">Target tag</span> <b>B0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Source tag</span> <b>D2</b></span>
+<span class="via">A at D2</span> <span class="reading">B · <span class="right">Target tag</span> <b>B0</b></span></p>
 <p class="detail">After review, the same tag on A moved to D2. In a separate Skopeo test, copying by tag also moved the destination tag to D2.</p></li><li class="frame" data-flow="hold">
 <h3>The old plan is rejected</h3>
-<p class="facts">A · <span class="left">Source tag</span> <b>D2</b> <span class="via">B stays at B0</span> B · <span class="right">Target tag</span> <b>B0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Source tag</span> <b>D2</b></span>
+<span class="via">B stays at B0</span> <span class="reading">B · <span class="right">Target tag</span> <b>B0</b></span></p>
 <p class="detail">ociduet detected that the source digest had changed and stopped the copy. The tag on B still pointed to B0.</p></li><li class="frame" data-flow="digest">
 <h3>D1 arrives by digest</h3>
-<p class="facts">A · <span class="left">Source tag</span> <b>D2</b> <span class="via">Copied D1</span> B · <span class="right">Target tag</span> <b>B0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">Source tag</span> <b>D2</b></span>
+<span class="via">Copied D1</span> <span class="reading">B · <span class="right">Target tag</span> <b>B0</b></span></p>
 <p class="detail">After fresh approval we copied D1 by digest. The tags still pointed to D2 on A and B0 on B. We could also fetch D1 directly from B.</p></li></ol>
 </section>
 <section class="stop">
@@ -2083,7 +2139,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=ociduet&amp;lang=en&amp;step=3">Try step 3 online</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.md#ociduet">Read the experiment</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-sqliteduet" data-story="f5674bd7cfabe7b1495ed98c6409cae00434e2cb32fe06a2b152a04663372c62" data-tool="sqliteduet" data-focus="3">
+</article><article lang="ko" id="ko-sqliteduet" data-story="0360e9dd99adf62ee114cfa98ab217ab80134f2f68403ffdf738cc312710e0a9" data-tool="sqliteduet" data-focus="3">
 <div class="context">
 <p><strong>SQLite</strong> <span aria-hidden="true">/</span> <code>sqliteduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 01 / 12</p>
@@ -2159,16 +2215,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="send">
 <h3>첫 백업</h3>
-<p class="facts">A · <span class="left">주문 원본</span> <b>42</b> <span class="via">첫 백업</span> B · <span class="right">복원한 주문</span> <b>42</b></p>
+<p class="facts"><span class="reading">A · <span class="left">주문 원본</span> <b>42</b></span>
+<span class="via">첫 백업</span> <span class="reading">B · <span class="right">복원한 주문</span> <b>42</b></span></p>
 <p class="detail">주문 42번을 저장하고 백업을 떴습니다. A는 원본 DB, B는 같은 컴퓨터의 다른 경로에 복원한 파일입니다.</p></li><li class="frame" data-flow="local">
 <h3>43번 주문 접수</h3>
-<p class="facts">A · <span class="left">주문 원본</span> <b>42, 43</b> <span class="via">43번 추가</span> B · <span class="right">복원한 주문</span> <b>42</b></p>
+<p class="facts"><span class="reading">A · <span class="left">주문 원본</span> <b>42, 43</b></span>
+<span class="via">43번 추가</span> <span class="reading">B · <span class="right">복원한 주문</span> <b>42</b></span></p>
 <p class="detail">그 뒤에 43번 주문이 들어왔습니다. 원본에는 주문이 두 건이고, 앞서 뜬 백업에는 한 건만 있습니다.</p></li><li class="frame" data-flow="hold">
 <h3>첫 복원 결과</h3>
-<p class="facts">A · <span class="left">주문 원본</span> <b>42, 43</b> <span class="via">43번 누락</span> B · <span class="right">복원한 주문</span> <b>42</b></p>
+<p class="facts"><span class="reading">A · <span class="left">주문 원본</span> <b>42, 43</b></span>
+<span class="via">43번 누락</span> <span class="reading">B · <span class="right">복원한 주문</span> <b>42</b></span></p>
 <p class="detail">B에서 PRAGMA integrity_check(1)을 실행하니 ok가 나왔습니다. 주문 번호를 조회하니 42번만 있었습니다.</p></li><li class="frame" data-flow="send">
 <h3>새 백업 복원</h3>
-<p class="facts">A · <span class="left">주문 원본</span> <b>42, 43</b> <span class="via">새 백업</span> B · <span class="right">복원한 주문</span> <b>42, 43</b></p>
+<p class="facts"><span class="reading">A · <span class="left">주문 원본</span> <b>42, 43</b></span>
+<span class="via">새 백업</span> <span class="reading">B · <span class="right">복원한 주문</span> <b>42, 43</b></span></p>
 <p class="detail">두 번째 요청에 첫 백업을 넣어 보니 거부됐습니다. 새 백업을 다른 파일에 복원하자 42번과 43번이 모두 나왔습니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -2189,7 +2249,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#First-restore-KO">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-pgduet" data-story="bb22acc62eab6ccc2a144f1f60a77631536ecd2da6bd1c5d36182c910c269b1d" data-tool="pgduet" data-focus="3">
+</article><article lang="ko" id="ko-pgduet" data-story="4ec805f4714e39330a460ae2b7de74a26a5a2c6c7ec1737bd432a081dbbb349e" data-tool="pgduet" data-focus="3">
 <div class="context">
 <p><strong>PostgreSQL</strong> <span aria-hidden="true">/</span> <code>pgduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 02 / 12</p>
@@ -2265,16 +2325,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="send">
 <h3>같은 키, 같은 값</h3>
-<p class="facts">A · <span class="left">쓰기 노드</span> <b>v1</b> <span class="via">복제 정상</span> B · <span class="right">조회 노드</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">쓰기 노드</span> <b>v1</b></span>
+<span class="via">복제 정상</span> <span class="reading">B · <span class="right">조회 노드</span> <b>v1</b></span></p>
 <p class="detail">pgduet의 양방향 논리 복제 실험입니다. 앱은 A에만 씁니다. 같은 키를 조회하면 양쪽 모두 v1을 돌려줍니다.</p></li><li class="frame" data-flow="cut">
 <h3>복제 연결 단절</h3>
-<p class="facts">A · <span class="left">쓰기 노드</span> <b>v1</b> <span class="via">연결 끊김</span> B · <span class="right">조회 노드</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">쓰기 노드</span> <b>v1</b></span>
+<span class="via">연결 끊김</span> <span class="reading">B · <span class="right">조회 노드</span> <b>v1</b></span></p>
 <p class="detail">A와 B 사이의 복제 연결만 끊었습니다. 테스트 클라이언트에서는 여전히 두 서버에 각각 접속할 수 있습니다.</p></li><li class="frame" data-flow="hold">
 <h3>커밋 직후 조회</h3>
-<p class="facts">A · <span class="left">쓰기 노드</span> <b>v2</b> <span class="via">값 불일치</span> B · <span class="right">조회 노드</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">쓰기 노드</span> <b>v2</b></span>
+<span class="via">값 불일치</span> <span class="reading">B · <span class="right">조회 노드</span> <b>v1</b></span></p>
 <p class="detail">A에 v2를 쓰고 커밋 성공을 확인했습니다. 바로 B에서 같은 키를 읽으니 v1이 나왔습니다.</p></li><li class="frame" data-flow="send">
 <h3>다시 연결한 뒤</h3>
-<p class="facts">A · <span class="left">쓰기 노드</span> <b>v2</b> <span class="via">양쪽 v2</span> B · <span class="right">조회 노드</span> <b>v2</b></p>
+<p class="facts"><span class="reading">A · <span class="left">쓰기 노드</span> <b>v2</b></span>
+<span class="via">양쪽 v2</span> <span class="reading">B · <span class="right">조회 노드</span> <b>v2</b></span></p>
 <p class="detail">B에서도 v2가 보입니다. 이 결과로 확인한 범위는 키 하나입니다. 양쪽에서 수정한 행은 충돌 기록도 확인해야 합니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -2295,7 +2359,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=pgduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/45badc1db227a757ae23b9813bfb127422ad621e/examples/results.json">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-mariaduet" data-story="39a16abb05972facfea0751684bda162bae5b743b5aaf72a5a3a1d55ca4c9e81" data-tool="mariaduet" data-focus="3">
+</article><article lang="ko" id="ko-mariaduet" data-story="a9912455502b49375bde92c8b839f05fd06a7b15179292d45b187cc9060720f6" data-tool="mariaduet" data-focus="3">
 <div class="context">
 <p><strong>MariaDB</strong> <span aria-hidden="true">/</span> <code>mariaduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 03 / 12</p>
@@ -2371,16 +2435,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="send">
 <h3>반동기 복제</h3>
-<p class="facts">A · <span class="left">마지막 쓰기</span> <b>v1</b> <span class="via">수신 1건</span> B · <span class="right">마지막 조회값</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">마지막 쓰기</span> <b>v1</b></span>
+<span class="via">수신 1건</span> <span class="reading">B · <span class="right">마지막 조회값</span> <b>v1</b></span></p>
 <p class="detail">MariaDB 11.8.10에서 반동기 복제를 따로 켰습니다. 첫 트랜잭션의 값 v1은 양쪽에서 조회됩니다.</p></li><li class="frame" data-flow="local">
 <h3>SQL 스레드 정지</h3>
-<p class="facts">A · <span class="left">마지막 쓰기</span> <b>v1</b> <span class="via">적용 중지</span> B · <span class="right">마지막 조회값</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">마지막 쓰기</span> <b>v1</b></span>
+<span class="via">적용 중지</span> <span class="reading">B · <span class="right">마지막 조회값</span> <b>v1</b></span></p>
 <p class="detail">B에서 변경을 테이블에 적용하는 SQL 스레드만 멈췄습니다. 릴레이 로그에는 계속 쓸 수 있습니다.</p></li><li class="frame" data-flow="receive">
 <h3>두 번째 수신 확인</h3>
-<p class="facts">A · <span class="left">마지막 쓰기</span> <b>v2</b> <span class="via">수신 2건</span> B · <span class="right">마지막 조회값</span> <b>v1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">마지막 쓰기</span> <b>v2</b></span>
+<span class="via">수신 2건</span> <span class="reading">B · <span class="right">마지막 조회값</span> <b>v1</b></span></p>
 <p class="detail">B가 v2를 받으면서 수신 확인 횟수가 2가 됐습니다. GTID 대기는 -1을 반환했고, 테이블에서 읽은 마지막 값은 v1이었습니다.</p></li><li class="frame" data-flow="match">
 <h3>SQL 스레드 재개</h3>
-<p class="facts">A · <span class="left">마지막 쓰기</span> <b>v2</b> <span class="via">적용 완료</span> B · <span class="right">마지막 조회값</span> <b>v2</b></p>
+<p class="facts"><span class="reading">A · <span class="left">마지막 쓰기</span> <b>v2</b></span>
+<span class="via">적용 완료</span> <span class="reading">B · <span class="right">마지막 조회값</span> <b>v2</b></span></p>
 <p class="detail">같은 GTID로 다시 기다리자 0이 나왔습니다. B에서 두 행을 읽어 v1과 v2가 모두 있는지 확인했습니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -2401,7 +2469,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=mariaduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/confirmations.ko.md">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-valkeyduet" data-story="336a9221dad8df2c7e608e1f9451cdf7ad5c1dd6f355fb45370cac22d1560734" data-tool="valkeyduet" data-focus="3">
+</article><article lang="ko" id="ko-valkeyduet" data-story="7a969e2dd1f567b0b16e9094adb2c2ae01f7bdd0dd628f79cac94767c0752ba6" data-tool="valkeyduet" data-focus="3">
 <div class="context">
 <p><strong>Valkey</strong> <span aria-hidden="true">/</span> <code>valkeyduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 04 / 12</p>
@@ -2477,16 +2545,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="send">
 <h3>처음 64건</h3>
-<p class="facts">A · <span class="left">보존한 키 수</span> <b>64</b> <span class="via">첫 묶음</span> B · <span class="right">복제된 키 수</span> <b>64</b></p>
+<p class="facts"><span class="reading">A · <span class="left">보존한 키 수</span> <b>64</b></span>
+<span class="via">첫 묶음</span> <span class="reading">B · <span class="right">복제된 키 수</span> <b>64</b></span></p>
 <p class="detail">두 서버에서 AOF를 켰습니다. 처음 64건의 SET은 모두 성공했습니다. WAIT 결과는 1, WAITAOF 결과는 [1, 1]입니다.</p></li><li class="frame" data-flow="cut">
 <h3>연결이 끊긴 뒤</h3>
-<p class="facts">A · <span class="left">보존한 키 수</span> <b>128</b> <span class="via">연결 끊김</span> B · <span class="right">복제된 키 수</span> <b>64</b></p>
+<p class="facts"><span class="reading">A · <span class="left">보존한 키 수</span> <b>128</b></span>
+<span class="via">연결 끊김</span> <span class="reading">B · <span class="right">복제된 키 수</span> <b>64</b></span></p>
 <p class="detail">다음 64건에도 A는 OK를 반환했습니다. 이번에는 WAIT가 0, WAITAOF가 [1, 0]입니다. B에서는 확인이 오지 않았습니다.</p></li><li class="frame" data-flow="hold">
 <h3>A를 멈춘 뒤 키 대조</h3>
-<p class="facts">A · <span class="left">보존한 키 수</span> <b>128</b> <span class="via">64개 누락</span> B · <span class="right">복제된 키 수</span> <b>64</b></p>
+<p class="facts"><span class="reading">A · <span class="left">보존한 키 수</span> <b>128</b></span>
+<span class="via">64개 누락</span> <span class="reading">B · <span class="right">복제된 키 수</span> <b>64</b></span></p>
 <p class="detail">앱의 접근을 막고 네트워크에서 격리한 A의 사본을 열었습니다. 키 128개가 모두 있었습니다. B에는 처음 쓴 64개만 남았습니다.</p></li><li class="frame" data-flow="send">
 <h3>원래 A로 복구</h3>
-<p class="facts">A · <span class="left">보존한 키 수</span> <b>128</b> <span class="via">128개 일치</span> B · <span class="right">복제된 키 수</span> <b>128</b></p>
+<p class="facts"><span class="reading">A · <span class="left">보존한 키 수</span> <b>128</b></span>
+<span class="via">128개 일치</span> <span class="reading">B · <span class="right">복제된 키 수</span> <b>128</b></span></p>
 <p class="detail">운영자가 양쪽 사본을 검토한 뒤 연결을 복구하고 원래 A를 다시 띄웠습니다. 두 곳에서 128개가 모두 일치했습니다. B는 그대로 복제본입니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -2507,7 +2579,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/confirmations.ko.md">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-clickduet" data-story="9c175bec31038d2d0998dd6214e8d5f379cb1267b0585cf25300da25728ba2ef" data-tool="clickduet" data-focus="3">
+</article><article lang="ko" id="ko-clickduet" data-story="3d8733f0f735f997c8f4e4e9c586ad130636b31a4a380af4a2bd973560c64576" data-tool="clickduet" data-focus="3">
 <div class="context">
 <p><strong>ClickHouse</strong> <span aria-hidden="true">/</span> <code>clickduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 05 / 12</p>
@@ -2583,16 +2655,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="send">
 <h3>첫 행 확인</h3>
-<p class="facts">A · <span class="left">행 번호</span> <b>1</b> <span class="via">1번 저장</span> B · <span class="right">행 번호</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">행 번호</span> <b>1</b></span>
+<span class="via">1번 저장</span> <span class="reading">B · <span class="right">행 번호</span> <b>1</b></span></p>
 <p class="detail">양쪽에서 1번 행이 보입니다. 이번 실험은 insert_quorum=2로 설정해 두 복제본의 확인을 기다립니다.</p></li><li class="frame" data-flow="cut">
 <h3>2번 삽입 요청</h3>
-<p class="facts">A · <span class="left">행 번호</span> <b>1</b> <span class="via">확인 불가</span> B · <span class="right">행 번호</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">행 번호</span> <b>1</b></span>
+<span class="via">확인 불가</span> <span class="reading">B · <span class="right">행 번호</span> <b>1</b></span></p>
 <p class="detail">복제 연결을 끊고 A에 2번을 한 번 보냈습니다. A가 B의 확인을 받지 못합니다.</p></li><li class="frame" data-flow="hold">
 <h3>오류 319</h3>
-<p class="facts">A · <span class="left">행 번호</span> <b>1, 2</b> <span class="via">2번은 A에만</span> B · <span class="right">행 번호</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">행 번호</span> <b>1, 2</b></span>
+<span class="via">2번은 A에만</span> <span class="reading">B · <span class="right">행 번호</span> <b>1</b></span></p>
 <p class="detail">클라이언트는 UNKNOWN_STATUS_OF_INSERT를 받았습니다. A를 조회하면 1번과 2번이, B를 조회하면 1번만 나옵니다.</p></li><li class="frame" data-flow="send">
 <h3>재시도 없이 양쪽에 2번</h3>
-<p class="facts">A · <span class="left">행 번호</span> <b>1, 2</b> <span class="via">B에도 2번</span> B · <span class="right">행 번호</span> <b>1, 2</b></p>
+<p class="facts"><span class="reading">A · <span class="left">행 번호</span> <b>1, 2</b></span>
+<span class="via">B에도 2번</span> <span class="reading">B · <span class="right">행 번호</span> <b>1, 2</b></span></p>
 <p class="detail">연결을 복구하자 B에서도 2번이 보였습니다. 클라이언트가 보낸 2번 삽입 요청은 처음 한 번이 전부입니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -2613,7 +2689,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=clickduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/attempts.ko.md">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-etcdduet" data-story="81508b6dff9b55fd8baf240236817a4e8334ac1f6f9e7a7438a2d2afdeaf10f9" data-tool="etcdduet" data-focus="3">
+</article><article lang="ko" id="ko-etcdduet" data-story="bad7c41410450b6ab3f8b67a323f57c4b03eac2e2f10bc55976bba5804f25418" data-tool="etcdduet" data-focus="3">
 <div class="context">
 <p><strong>etcd</strong> <span aria-hidden="true">/</span> <code>etcdduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 06 / 12</p>
@@ -2689,16 +2765,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="match">
 <h3>투표권은 A에만</h3>
-<p class="facts">A · <span class="left">투표권</span> <b>1</b> <span class="via">학습자 구성</span> B · <span class="right">투표권</span> <b>0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">투표권</span> <b>1</b></span>
+<span class="via">학습자 구성</span> <span class="reading">B · <span class="right">투표권</span> <b>0</b></span></p>
 <p class="detail">A만 투표하고 B는 변경 내역을 받아 두는 학습자입니다. B가 끊겨도 A는 혼자서 쓰기를 받을 수 있습니다.</p></li><li class="frame" data-flow="cut">
 <h3>A를 끄기 2초 전</h3>
-<p class="facts">A · <span class="left">성공 응답 수</span> <b>487</b> <span class="via">복제 중단</span> B · <span class="right">확인한 쓰기 수</span> <b>?</b></p>
+<p class="facts"><span class="reading">A · <span class="left">성공 응답 수</span> <b>487</b></span>
+<span class="via">복제 중단</span> <span class="reading">B · <span class="right">확인한 쓰기 수</span> <b>?</b></span></p>
 <p class="detail">Rocky Linux에서 복제 연결을 끊고 2초 뒤 A를 멈췄습니다. 실험을 시작한 뒤 클라이언트가 성공 응답을 받은 쓰기는 모두 487건입니다.</p></li><li class="frame" data-flow="hold">
 <h3>B에서 찾은 259건</h3>
-<p class="facts">A · <span class="left">성공 응답 수</span> <b>487</b> <span class="via">228건 누락</span> B · <span class="right">확인한 쓰기 수</span> <b>259</b></p>
+<p class="facts"><span class="reading">A · <span class="left">성공 응답 수</span> <b>487</b></span>
+<span class="via">228건 누락</span> <span class="reading">B · <span class="right">확인한 쓰기 수</span> <b>259</b></span></p>
 <p class="detail">487건을 하나씩 대조해 보니 228건이 B에 없습니다. 그림 속 숫자는 쓰기 건수입니다. etcd 리비전은 따로 확인해야 합니다.</p></li><li class="frame" data-flow="hold">
 <h3>쓰기 재개 보류</h3>
-<p class="facts">A · <span class="left">성공 응답 수</span> <b>487</b> <span class="via">보류</span> B · <span class="right">확인한 쓰기 수</span> <b>259</b></p>
+<p class="facts"><span class="reading">A · <span class="left">성공 응답 수</span> <b>487</b></span>
+<span class="via">보류</span> <span class="reading">B · <span class="right">확인한 쓰기 수</span> <b>259</b></span></p>
 <p class="detail">양쪽 데이터 디렉터리를 보존하고 마지막으로 확인한 리비전과 격리해 둔 스냅샷을 점검합니다. 이 실험에서는 빠진 228건을 복구하지 못했습니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -2719,7 +2799,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.ko.md#etcdduet">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-weedduet" data-story="58531a7876cb4b2e1ece176154935d07dc388fd20ba01b641fc6684f527c25d2" data-tool="weedduet" data-focus="3">
+</article><article lang="ko" id="ko-weedduet" data-story="66ba123ea25162d2b2aaa7fdb84716644763f04524cea7130d292ed8f74e6c6c" data-tool="weedduet" data-focus="3">
 <div class="context">
 <p><strong>SeaweedFS</strong> <span aria-hidden="true">/</span> <code>weedduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 07 / 12</p>
@@ -2795,16 +2875,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="return">
 <h3>원본은 B</h3>
-<p class="facts">A · <span class="left">읽은 파일 수</span> <b>72</b> <span class="via">B에서 A로</span> B · <span class="right">원본 파일 수</span> <b>72</b></p>
+<p class="facts"><span class="reading">A · <span class="left">읽은 파일 수</span> <b>72</b></span>
+<span class="via">B에서 A로</span> <span class="reading">B · <span class="right">원본 파일 수</span> <b>72</b></span></p>
 <p class="detail">SeaweedFS 3.85에서 B의 파일을 A로 보냈습니다. 먼저 양쪽의 파일 72개를 하나씩 읽어 내용이 같은지 확인했습니다.</p></li><li class="frame" data-flow="cut">
 <h3>B에 28개 추가</h3>
-<p class="facts">A · <span class="left">읽은 파일 수</span> <b>72</b> <span class="via">본문 차단</span> B · <span class="right">원본 파일 수</span> <b>100</b></p>
+<p class="facts"><span class="reading">A · <span class="left">읽은 파일 수</span> <b>72</b></span>
+<span class="via">본문 차단</span> <span class="reading">B · <span class="right">원본 파일 수</span> <b>100</b></span></p>
 <p class="detail">B에 파일을 28개 더 올렸습니다. A가 변경 알림을 받되 파일 본문을 가져올 수 없도록 전송을 막았습니다.</p></li><li class="frame" data-flow="hold">
 <h3>하트비트 정상, 파일은 72개</h3>
-<p class="facts">A · <span class="left">읽은 파일 수</span> <b>72</b> <span class="via">28개 누락</span> B · <span class="right">원본 파일 수</span> <b>100</b></p>
+<p class="facts"><span class="reading">A · <span class="left">읽은 파일 수</span> <b>72</b></span>
+<span class="via">28개 누락</span> <span class="reading">B · <span class="right">원본 파일 수</span> <b>100</b></span></p>
 <p class="detail">동기화가 다시 돌아도 A에서 읽히는 파일은 72개뿐입니다. 쓰기와 동기화를 멈추고 복구 계획을 보니 B에서 A로 보낼 파일이 28개입니다.</p></li><li class="frame" data-flow="return">
 <h3>28개, 총 84바이트</h3>
-<p class="facts">A · <span class="left">읽은 파일 수</span> <b>100</b> <span class="via">100개 일치</span> B · <span class="right">원본 파일 수</span> <b>100</b></p>
+<p class="facts"><span class="reading">A · <span class="left">읽은 파일 수</span> <b>100</b></span>
+<span class="via">100개 일치</span> <span class="reading">B · <span class="right">원본 파일 수</span> <b>100</b></span></p>
 <p class="detail">한도를 27개로 두자 쓰기 전에 멈췄습니다. 운영자가 28개를 승인한 뒤 양쪽의 100개 파일을 독립적으로 기록한 해시와 대조했습니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -2825,7 +2909,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/weedduet/blob/17c0801a7332d27d4a3fe12bf3453699bfd77932/test/results/partial-transfer.md">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-gitduet" data-story="a1ac14e642aa37d607082aa3d61722a052da80894347c66bf03ed1533a98b9aa" data-tool="gitduet" data-focus="3">
+</article><article lang="ko" id="ko-gitduet" data-story="ddc528e03f7901610f65928b7d3fe71d103d078078569a291d3cc84c06d3807b" data-tool="gitduet" data-focus="3">
 <div class="context">
 <p><strong>Git</strong> <span aria-hidden="true">/</span> <code>gitduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 08 / 12</p>
@@ -2901,16 +2985,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="send">
 <h3>양쪽에 있는 retired</h3>
-<p class="facts">A · <span class="left">브랜치</span> <b>retired</b> <span class="via">같은 브랜치</span> B · <span class="right">브랜치</span> <b>retired</b></p>
+<p class="facts"><span class="reading">A · <span class="left">브랜치</span> <b>retired</b></span>
+<span class="via">같은 브랜치</span> <span class="reading">B · <span class="right">브랜치</span> <b>retired</b></span></p>
 <p class="detail">처음에는 양쪽 모두 retired 브랜치와 stable 태그가 첫 커밋을 가리킵니다. 그림에서는 retired만 추적합니다.</p></li><li class="frame" data-flow="local">
 <h3>A에서 브랜치 삭제</h3>
-<p class="facts">A · <span class="left">브랜치</span> <b>—</b> <span class="via">A에서 삭제</span> B · <span class="right">브랜치</span> <b>retired</b></p>
+<p class="facts"><span class="reading">A · <span class="left">브랜치</span> <b>—</b></span>
+<span class="via">A에서 삭제</span> <span class="reading">B · <span class="right">브랜치</span> <b>retired</b></span></p>
 <p class="detail">A에서 retired를 지우고 main에 새 커밋을 추가했습니다. 대시(—)는 그 이름의 브랜치가 없다는 뜻입니다.</p></li><li class="frame" data-flow="hold">
 <h3>B에 남은 retired</h3>
-<p class="facts">A · <span class="left">브랜치</span> <b>—</b> <span class="via">브랜치 보존</span> B · <span class="right">브랜치</span> <b>retired</b></p>
+<p class="facts"><span class="reading">A · <span class="left">브랜치</span> <b>—</b></span>
+<span class="via">브랜치 보존</span> <span class="reading">B · <span class="right">브랜치</span> <b>retired</b></span></p>
 <p class="detail">승인한 gitduet 작업으로 B의 main은 바뀌었지만 retired는 남았습니다. 같은 변경을 미러 방식으로 보내니 B에서도 retired가 사라졌습니다.</p></li><li class="frame" data-flow="hold">
 <h3>stable 태그 이동</h3>
-<p class="facts">A · <span class="left">브랜치</span> <b>—</b> <span class="via">태그 변경 보류</span> B · <span class="right">브랜치</span> <b>retired</b></p>
+<p class="facts"><span class="reading">A · <span class="left">브랜치</span> <b>—</b></span>
+<span class="via">태그 변경 보류</span> <span class="reading">B · <span class="right">브랜치</span> <b>retired</b></span></p>
 <p class="detail">이번에는 A가 stable을 다른 커밋으로 옮겼습니다. gitduet는 다음 갱신을 멈췄습니다. B에는 원래 태그와 retired가 남았습니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -2931,7 +3019,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=gitduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.ko.md#gitduet">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-couchduet" data-story="6ded016f0c7fcbf3defac25450a786339d91643d1366d6e4afb0eff2e7a793e1" data-tool="couchduet" data-focus="3">
+</article><article lang="ko" id="ko-couchduet" data-story="4eb3dcb17e718b1ea05230f0d386ba9103817344acc2177195b7d5ca76af0de8" data-tool="couchduet" data-focus="3">
 <div class="context">
 <p><strong>CouchDB</strong> <span aria-hidden="true">/</span> <code>couchduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 09 / 12</p>
@@ -3007,16 +3095,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="send">
 <h3>같은 청구서 한 건</h3>
-<p class="facts">A · <span class="left">청구서</span> <b>1</b> <span class="via">청구서 복사</span> B · <span class="right">청구서</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">청구서</span> <b>1</b></span>
+<span class="via">청구서 복사</span> <span class="reading">B · <span class="right">청구서</span> <b>1</b></span></p>
 <p class="detail">CouchDB 3.5.3에서 두 DB에 같은 청구서를 넣었습니다. 1은 이 청구서를 조회할 수 있다는 뜻이고, 0은 조회할 수 없다는 뜻입니다.</p></li><li class="frame" data-flow="local">
 <h3>A에서 삭제</h3>
-<p class="facts">A · <span class="left">청구서</span> <b>0</b> <span class="via">삭제 기록</span> B · <span class="right">청구서</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">청구서</span> <b>0</b></span>
+<span class="via">삭제 기록</span> <span class="reading">B · <span class="right">청구서</span> <b>1</b></span></p>
 <p class="detail">A에서 청구서를 지우면 삭제 표시가 붙은 리비전이 생깁니다. B에는 아직 이전 청구서가 보입니다.</p></li><li class="frame" data-flow="hold">
 <h3>B에 남은 청구서</h3>
-<p class="facts">A · <span class="left">청구서</span> <b>0</b> <span class="via">B에 보존</span> B · <span class="right">청구서</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">청구서</span> <b>0</b></span>
+<span class="via">B에 보존</span> <span class="reading">B · <span class="right">청구서</span> <b>1</b></span></p>
 <p class="detail">couchduet를 실행한 뒤에도 B에서 청구서를 읽을 수 있었습니다. 같은 조건에서 내장 복제를 쓰면 B에도 삭제가 반영됐습니다.</p></li><li class="frame" data-flow="hold">
 <h3>다른 문서의 충돌</h3>
-<p class="facts">A · <span class="left">청구서</span> <b>0</b> <span class="via">일괄 보류</span> B · <span class="right">청구서</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">청구서</span> <b>0</b></span>
+<span class="via">일괄 보류</span> <span class="reading">B · <span class="right">청구서</span> <b>1</b></span></p>
 <p class="detail">다른 문서 하나를 양쪽에서 서로 다르게 수정했습니다. couchduet는 그 문서와 같은 작업에 포함된 새 문서까지 쓰지 않고 멈췄습니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -3037,7 +3129,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=couchduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.ko.md#couchduet">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-natsduet" data-story="d103f75a81cfbb4fc3ed78d408d1532a1c7bfc4cfd85ad66838c6f88743cb52c" data-tool="natsduet" data-focus="3">
+</article><article lang="ko" id="ko-natsduet" data-story="6b1d3fd2b0f8f43bc5e560596bc71a54ec5179e05145f53dbee93dd5a9204a3c" data-tool="natsduet" data-focus="3">
 <div class="context">
 <p><strong>NATS JetStream</strong> <span aria-hidden="true">/</span> <code>natsduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 10 / 12</p>
@@ -3113,16 +3205,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="send">
 <h3>처음 세 메시지</h3>
-<p class="facts">A · <span class="left">원본 순번</span> <b>1 2 3</b> <span class="via">1~3번 복제</span> B · <span class="right">대상 순번</span> <b>1 2 3</b></p>
+<p class="facts"><span class="reading">A · <span class="left">원본 순번</span> <b>1 2 3</b></span>
+<span class="via">1~3번 복제</span> <span class="reading">B · <span class="right">대상 순번</span> <b>1 2 3</b></span></p>
 <p class="detail">JetStream 미러 B가 1·2·3번을 받았습니다. natsduet로 재전송을 시험할 별도 스트림에도 같은 세 건을 넣었습니다.</p></li><li class="frame" data-flow="cut">
 <h3>B가 멈춘 사이</h3>
-<p class="facts">A · <span class="left">원본 순번</span> <b>1 3 5 6</b> <span class="via">2·4번 삭제</span> B · <span class="right">대상 순번</span> <b>1 2 3</b></p>
+<p class="facts"><span class="reading">A · <span class="left">원본 순번</span> <b>1 3 5 6</b></span>
+<span class="via">2·4번 삭제</span> <span class="reading">B · <span class="right">대상 순번</span> <b>1 2 3</b></span></p>
 <p class="detail">A에서 4·5번을 발행하고 2·4번을 지운 다음 6번을 발행했습니다. B는 중단 전에 2번을 받았고 4번은 받지 못했습니다.</p></li><li class="frame" data-flow="send">
 <h3>지연이 0인 기존 미러</h3>
-<p class="facts">A · <span class="left">원본 순번</span> <b>1 3 5 6</b> <span class="via">2번 보존</span> B · <span class="right">대상 순번</span> <b>1 2 3 5 6</b></p>
+<p class="facts"><span class="reading">A · <span class="left">원본 순번</span> <b>1 3 5 6</b></span>
+<span class="via">2번 보존</span> <span class="reading">B · <span class="right">대상 순번</span> <b>1 2 3 5 6</b></span></p>
 <p class="detail">기존 미러가 6번까지 따라잡았습니다. 2번은 그대로 남았습니다. 이때 새로 만든 미러에는 1·3·5·6번만 있습니다. 둘 다 지연은 0입니다.</p></li><li class="frame" data-flow="hold">
 <h3>별도 스트림의 재전송 결과</h3>
-<p class="facts">A · <span class="left">원본 순번</span> <b>1 3 5 6</b> <span class="via">재전송 보류</span> B · <span class="right">대상 순번</span> <b>1 2 3</b></p>
+<p class="facts"><span class="reading">A · <span class="left">원본 순번</span> <b>1 3 5 6</b></span>
+<span class="via">재전송 보류</span> <span class="reading">B · <span class="right">대상 순번</span> <b>1 2 3</b></span></p>
 <p class="detail">이 장면의 B는 natsduet용 스트림입니다. A에서 순번이 빠져 있어 5·6번을 추가하지 않았습니다. 앞 장면의 미러는 그대로입니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -3143,7 +3239,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=natsduet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/mirrors.ko.md">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-s3duet" data-story="f20dbb70f5d22fc6c968dc382acd553f7047f55958447b388745dedc3b211f0e" data-tool="s3duet" data-focus="3">
+</article><article lang="ko" id="ko-s3duet" data-story="c014a0027158e803ee3cc5f2e1bbf56fdefcd9fbab6e323dca386f27a108e985" data-tool="s3duet" data-focus="3">
 <div class="context">
 <p><strong>S3</strong> <span aria-hidden="true">/</span> <code>s3duet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 11 / 12</p>
@@ -3219,16 +3315,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="local">
 <h3>새 키는 A에만</h3>
-<p class="facts">A · <span class="left">새 키</span> <b>1</b> <span class="via">새 키 확인</span> B · <span class="right">새 키</span> <b>0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">새 키</span> <b>1</b></span>
+<span class="via">새 키 확인</span> <span class="reading">B · <span class="right">새 키</span> <b>0</b></span></p>
 <p class="detail">RustFS에서 객체 키 세 개로 실험했습니다. 새 키는 A에만 있고, 다른 하나는 B에만 있습니다. 그림에서는 새 키가 있으면 1, 없으면 0으로 표시합니다.</p></li><li class="frame" data-flow="hold">
 <h3>세 번째 키의 충돌</h3>
-<p class="facts">A · <span class="left">새 키</span> <b>1</b> <span class="via">본문 불일치</span> B · <span class="right">새 키</span> <b>0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">새 키</span> <b>1</b></span>
+<span class="via">본문 불일치</span> <span class="reading">B · <span class="right">새 키</span> <b>0</b></span></p>
 <p class="detail">세 번째는 양쪽에서 이름이 같은데 내용이 다릅니다. B의 기존 객체를 덮어쓰지 않고 나머지 키를 복사할 수 있는지 확인했습니다.</p></li><li class="frame" data-flow="hold">
 <h3>새 키까지 보류</h3>
-<p class="facts">A · <span class="left">새 키</span> <b>1</b> <span class="via">묶음 보류</span> B · <span class="right">새 키</span> <b>0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">새 키</span> <b>1</b></span>
+<span class="via">묶음 보류</span> <span class="reading">B · <span class="right">새 키</span> <b>0</b></span></p>
 <p class="detail">s3duet는 복사를 시작하기 전에 멈췄습니다. 같은 조건에서 rclone copy --immutable은 충돌한 객체를 그대로 두고 새 키를 B에 복사했습니다.</p></li><li class="frame" data-flow="send">
 <h3>새 계획으로 복사</h3>
-<p class="facts">A · <span class="left">새 키</span> <b>1</b> <span class="via">B에도 새 키</span> B · <span class="right">새 키</span> <b>1</b></p>
+<p class="facts"><span class="reading">A · <span class="left">새 키</span> <b>1</b></span>
+<span class="via">B에도 새 키</span> <span class="reading">B · <span class="right">새 키</span> <b>1</b></span></p>
 <p class="detail">운영자가 충돌을 해결하고 다시 검토한 계획을 승인했습니다. 이때 s3duet가 B에 새 키를 복사했습니다.</p></li></ol>
 </section>
 <section class="stop">
@@ -3249,7 +3349,7 @@ h3 {
 <div class="paper"><a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=s3duet&amp;lang=ko&amp;step=3">3단계 그림으로 실습하기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/cdf1a56dbfc2272e77f3027e79156b3836201cdf/docs/compare.ko.md#s3duet">실험 기록 읽기</a>
 <span>fjvbn2003.github.io/duet-lab</span></div>
-</article><article lang="ko" id="ko-ociduet" data-story="5306c1efe9616b29b2a96ca5593c53ca50ebae87b8bea0a02e289f59590f09ac" data-tool="ociduet" data-focus="3">
+</article><article lang="ko" id="ko-ociduet" data-story="b9a34dafd92883cc13db8a990b95eed417620a785b966f375a2ca2200e34cf89" data-tool="ociduet" data-focus="3">
 <div class="context">
 <p><strong>OCI registry</strong> <span aria-hidden="true">/</span> <code>ociduet</code></p>
 <p class="imprint"><strong>Duet Lab</strong> 12 / 12</p>
@@ -3325,16 +3425,20 @@ h3 {
 <h2>실험 순서</h2>
 <ol><li class="frame" data-flow="local">
 <h3>검토한 이미지는 D1</h3>
-<p class="facts">A · <span class="left">원본 태그</span> <b>D1</b> <span class="via">D1 검토</span> B · <span class="right">대상 태그</span> <b>B0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">원본 태그</span> <b>D1</b></span>
+<span class="via">D1 검토</span> <span class="reading">B · <span class="right">대상 태그</span> <b>B0</b></span></p>
 <p class="detail">A의 태그가 가리키는 이미지의 다이제스트를 D1, B의 기존 다이제스트를 B0으로 줄여 썼습니다. 그림에는 각 태그가 가리키는 값이 나옵니다.</p></li><li class="frame" data-flow="local">
 <h3>같은 이름, 다른 이미지</h3>
-<p class="facts">A · <span class="left">원본 태그</span> <b>D2</b> <span class="via">A는 D2</span> B · <span class="right">대상 태그</span> <b>B0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">원본 태그</span> <b>D2</b></span>
+<span class="via">A는 D2</span> <span class="reading">B · <span class="right">대상 태그</span> <b>B0</b></span></p>
 <p class="detail">검토가 끝난 뒤 A의 태그가 D2로 바뀌었습니다. 별도 실험에서 Skopeo에 태그 이름으로 복사를 요청하자 B의 태그까지 D2로 바뀌었습니다.</p></li><li class="frame" data-flow="hold">
 <h3>이전 계획 거부</h3>
-<p class="facts">A · <span class="left">원본 태그</span> <b>D2</b> <span class="via">B는 B0 유지</span> B · <span class="right">대상 태그</span> <b>B0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">원본 태그</span> <b>D2</b></span>
+<span class="via">B는 B0 유지</span> <span class="reading">B · <span class="right">대상 태그</span> <b>B0</b></span></p>
 <p class="detail">ociduet는 A의 다이제스트가 달라진 것을 확인하고 전송을 멈췄습니다. B의 태그는 여전히 B0을 가리킵니다.</p></li><li class="frame" data-flow="digest">
 <h3>태그를 유지한 채 D1 복사</h3>
-<p class="facts">A · <span class="left">원본 태그</span> <b>D2</b> <span class="via">D1 전송</span> B · <span class="right">대상 태그</span> <b>B0</b></p>
+<p class="facts"><span class="reading">A · <span class="left">원본 태그</span> <b>D2</b></span>
+<span class="via">D1 전송</span> <span class="reading">B · <span class="right">대상 태그</span> <b>B0</b></span></p>
 <p class="detail">D1을 다시 승인해 다이제스트로 복사했습니다. 태그는 A에서 D2, B에서 B0입니다. B에서 D1을 직접 지정하면 복사한 이미지도 읽을 수 있습니다.</p></li></ol>
 </section>
 <section class="stop">
