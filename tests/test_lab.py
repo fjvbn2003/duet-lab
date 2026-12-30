@@ -2,6 +2,7 @@
 
 import errno
 import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -88,6 +89,29 @@ class Assets(unittest.TestCase):
             ):
                 fetch("https://example.invalid/test")
             self.assertEqual(request.call_count, tries)
+
+    def test_error_responses_close_before_sleep_or_returning_to_the_caller(self):
+        url = "https://example.invalid/test"
+        for status, attempts in [(404, 1), (429, 4), (503, 4)]:
+            streams = [io.BytesIO(b"details") for _ in range(attempts)]
+            errors = [HTTPError(url, status, "", None, stream) for stream in streams]
+            for error in errors:
+                self.addCleanup(error.close)
+            closed_before_wait = []
+
+            def check_wait(_delay, seen=closed_before_wait, replies=streams):
+                seen.append(replies[len(seen)].closed)
+
+            with (
+                self.subTest(status=status),
+                patch("duet_lab.sources.urlopen", side_effect=errors),
+                patch("duet_lab.sources.time.sleep", side_effect=check_wait),
+            ):
+                with self.assertRaisesRegex(LabError, f"HTTP {status}") as raised:
+                    fetch(url)
+                self.assertIs(raised.exception.__cause__, errors[-1])
+                self.assertEqual(closed_before_wait, [True] * (attempts - 1))
+                self.assertTrue(streams[-1].closed)
 
     def test_local_source_is_explicit_and_staged_even_if_path_has_spaces(self):
         with tempfile.TemporaryDirectory(prefix="lab source ") as d:

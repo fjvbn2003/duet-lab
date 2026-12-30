@@ -61,6 +61,9 @@ def fetch(url):
                 data = reply.read(1024 * 1024 + 1)
             break
         except HTTPError as exc:
+            # urlopen raised before entering the context. Some errors have no response.
+            if exc.fp is not None:
+                exc.close()
             cause, why, again = exc, f"HTTP {exc.code}", exc.code == 429 or exc.code >= 500
         except (URLError, OSError) as exc:
             cause, why, again = exc, "no connection", True
