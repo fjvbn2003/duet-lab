@@ -26,7 +26,7 @@ download() {
 
 download https://www.lua.org/ftp/lua-5.4.9.tar.gz lua-5.4.9.tar.gz
 download https://www.haproxy.org/download/3.2/src/haproxy-3.2.31.tar.gz haproxy-3.2.31.tar.gz
-revision=37f1683c0bf5362870ae40542f33aeabfe23f32d
+revision=7c43941ca9c91937f35e6e56a7ef3ead306cbf7b
 mkdir -p pgduet/{bin,lib,sql}
 for path in bin/pgduet lib/serve.py sql/pgduet.sql; do
     download "https://raw.githubusercontent.com/fjvbn2003/pgduet/$revision/$path" "pgduet/$path"
@@ -34,7 +34,7 @@ done
 "${check[@]}" >&2 <<'SUMS'
 74779f18382b71097b422342cdf336bffc31a306a8934049706ba4090a17f83d  haproxy-3.2.31.tar.gz
 2335b6c582a52654f94612bf10d2f4672805d05329aa6568b1d8cd9e5c6fb8e6  lua-5.4.9.tar.gz
-5dbc8316dc5a6442ea3d156e1707e99312acd66eb48c4b6f3fb71bae198be0c3  pgduet/bin/pgduet
+7ce84c87ff8ab8b910a2c2ec1729cc55e31e2a0ac8b23033f162c4b6acfeed69  pgduet/bin/pgduet
 120012270435c855321389bc08c58f158d5894cc7dbe6d4adb497df228f57a49  pgduet/lib/serve.py
 eb9f9a2ee9c37203776c5f6e57d8443bfe5b10d4c29b6003025885cfbc4cba08  pgduet/sql/pgduet.sql
 SUMS

@@ -40,7 +40,7 @@ haproxy -vv
 python3 -B examples/approved_route/rehearse.py pgduet A
 ```
 
-Run as a regular user. The [build script](prepare.sh) downloads HAProxy 3.2.31, Lua 5.4.9 and three files from [this pgduet revision](https://github.com/fjvbn2003/pgduet/tree/37f1683c0bf5362870ae40542f33aeabfe23f32d). It checks the hashes and builds in a new temporary directory. Stop if a download or the build fails. Look for `Built with Lua version` and `Lua 5.4.9` in `haproxy -vv`.
+Run as a regular user. The [build script](prepare.sh) downloads HAProxy 3.2.31, Lua 5.4.9 and three files from [this pgduet revision](https://github.com/fjvbn2003/pgduet/tree/7c43941ca9c91937f35e6e56a7ef3ead306cbf7b). It checks the hashes and builds in a new temporary directory. Stop if a download or the build fails. Look for `Built with Lua version` and `Lua 5.4.9` in `haproxy -vv`.
 
 If you already have that build of HAProxy, just run the last command for the simulation. [rehearse.py](rehearse.py) runs the real proxy with local stand-ins for the probes and a one-byte echo service. It needs neither Docker nor a database. It cancels a review, opens a connection and checks what happens to that session when the peer goes away and comes back.
 

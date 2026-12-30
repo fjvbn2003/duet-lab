@@ -40,7 +40,7 @@ haproxy -vv
 python3 -B examples/approved_route/rehearse.py pgduet A --lang ko
 ```
 
-[준비 스크립트](prepare.sh)는 HAProxy 3.2.31, Lua 5.4.9와 [pgduet의 고정 버전](https://github.com/fjvbn2003/pgduet/tree/37f1683c0bf5362870ae40542f33aeabfe23f32d)에서 쓰는 파일 세 개를 받아 해시를 검사합니다. 일반 사용자로 실행하세요. 빌드와 설정은 새 임시 폴더 안에만 만듭니다. 다운로드나 빌드에 실패하면 여기서 멈추세요. `haproxy -vv`에 `Built with Lua version`과 `Lua 5.4.9`가 나와야 합니다.
+[준비 스크립트](prepare.sh)는 HAProxy 3.2.31, Lua 5.4.9와 [pgduet의 고정 버전](https://github.com/fjvbn2003/pgduet/tree/7c43941ca9c91937f35e6e56a7ef3ead306cbf7b)에서 쓰는 파일 세 개를 받아 해시를 검사합니다. 일반 사용자로 실행하세요. 빌드와 설정은 새 임시 폴더 안에만 만듭니다. 다운로드나 빌드에 실패하면 여기서 멈추세요. `haproxy -vv`에 `Built with Lua version`과 `Lua 5.4.9`가 나와야 합니다.
 
 이미 같은 HAProxy가 있다면 모의 실습은 마지막 한 줄로 충분합니다. [rehearse.py](rehearse.py)는 로컬에서 상태 응답과 서버의 한 글자 답신을 흉내 냅니다. Docker나 실제 DB가 필요 없습니다. 승인을 취소하고 다시 연결한 뒤, 상대 서버가 사라졌다 돌아오는 동안 열어 둔 연결이 끊기는지도 봅니다.
 

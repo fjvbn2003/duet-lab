@@ -300,6 +300,12 @@ class Evidence(unittest.TestCase):
             "a_unsafe_role",
             "b_unexpected_writer",
             "a_writer_missing",
+            "a_app_sessions",
+            "b_app_sessions",
+            "a_prepared_transactions",
+            "b_prepared_transactions",
+            "a_drain_check",
+            "b_drain_check",
             "managed_tables_mismatch",
         ):
             row = sample(False, nodes={"a": True, "b": True}, tool="pgduet", reasons=[code])

@@ -67,7 +67,8 @@ REASONS = {
     },
     "pgduet": {"lag_exceeded", "managed_tables_mismatch"}
     | per_node("a b", "unavailable unconfigured node_identity subscription publication triggers slot")
-    | per_node("a b", "role_unavailable grant_check unsafe_role unexpected_writer writer_missing"),
+    | per_node("a b", "role_unavailable grant_check unsafe_role unexpected_writer writer_missing")
+    | per_node("a b", "app_sessions prepared_transactions drain_check"),
     "weedduet": {
         "a_unavailable",
         "b_unavailable",

@@ -18,11 +18,11 @@ from pathlib import Path
 
 from rehearse import HERE, LOOPBACK, Exercise, require, wait
 
-# Only these files from fjvbn2003/pgduet@37f1683c0bf5362870ae40542f33aeabfe23f32d
+# Only these files from fjvbn2003/pgduet@7c43941ca9c91937f35e6e56a7ef3ead306cbf7b
 # enter the scratch directory. Do not pick up a local pgduet.conf or its DSNs.
-REVISION = "37f1683c0bf5362870ae40542f33aeabfe23f32d"
+REVISION = "7c43941ca9c91937f35e6e56a7ef3ead306cbf7b"
 PINNED = {
-    "bin/pgduet": "5dbc8316dc5a6442ea3d156e1707e99312acd66eb48c4b6f3fb71bae198be0c3",
+    "bin/pgduet": "7ce84c87ff8ab8b910a2c2ec1729cc55e31e2a0ac8b23033f162c4b6acfeed69",
     "lib/serve.py": "120012270435c855321389bc08c58f158d5894cc7dbe6d4adb497df228f57a49",
     "sql/pgduet.sql": "eb9f9a2ee9c37203776c5f6e57d8443bfe5b10d4c29b6003025885cfbc4cba08",
 }

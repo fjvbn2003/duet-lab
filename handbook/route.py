@@ -39,7 +39,7 @@ def compare(data, reports):
 def validate(data):
     runs = data["runs"]
     require([r["version"] for r in runs] == ["16.16", "19.0"], "Review the two PostgreSQL versions.")
-    require(data["pgduet"] == "37f1683c0bf5362870ae40542f33aeabfe23f32d", "Check the pgduet revision.")
+    require(data["pgduet"] == "7c43941ca9c91937f35e6e56a7ef3ead306cbf7b", "Check the pgduet revision.")
     require((data["haproxy"], data["lua"]) == ("3.2.31", "5.4.9"), "Check the proxy and Lua versions.")
     check_images(data["images"])
     require(data["driver"] == "3.3.11", "Check the Psycopg version.")
