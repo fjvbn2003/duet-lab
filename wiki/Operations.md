@@ -2,6 +2,16 @@
 
 ## Monitor and assess readiness
 
+### A is healthy, but the app cannot connect
+
+[Watch A return with order 2](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4). `HELD · A` means the proxy refuses new connections. A successful probe tells you what A can do. It does not record an operator’s approval.
+
+1. Compare the last destination with the privileges of the application login.
+2. Check that clients bypassing the proxy have also stopped. Look up every order without a receipt on both nodes by ID.
+3. Keep the route closed until the checks are complete. Before changing servers, confirm that the previous proxy has exited.
+
+[Repeat the exercise and review its limits](https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.md). This example was added after RC2.
+
 ### Which signal is missing?
 
 The [collector](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md) writes a Prometheus textfile from an installed client's read-only `check --json`. Review the [ten alerts](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml) alongside their [tests](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml). Use alerts to page an operator. Keep promotion, restart and DNS changes out of the alert handler.

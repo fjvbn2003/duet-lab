@@ -163,12 +163,39 @@ test("save the exact guide for later use", async (t) => {
   assert.deepEqual(readFileSync(await file.path()), html);
 });
 
+test("Moving the complete docs folder keeps links offline. A standalone copy points back to the site", async (t) => {
+  const site = mkdtempSync(resolve(tmpdir(), "Orders 주문 "));
+  t.after(() => rmSync(site, { recursive: true, force: true }));
+  const guide = "https://fjvbn2003.github.io/duet-lab/";
+  for (const [dir, local] of [["Duet/docs", true], ["작업 폴더/docs", true], ["Duet", false]]) {
+    const folder = resolve(site, dir);
+    mkdirSync(folder, { recursive: true });
+    for (const name of ["index", "recovery", "guide", "route"]) {
+      const file = resolve(folder, name + ".html");
+      copyFileSync(resolve(root, "docs", name + ".html"), file);
+      const page = await open(t, file, "en", 980);
+      const want = local ? pathToFileURL(file).href : guide;
+      if (name === "guide") {
+        const link = await page.locator('#Operations a[href*="route.html?"]').getAttribute("href");
+        assert.equal(new URL(link, page.url()).href, new URL("route.html?lang=en&step=4", want).href);
+      } else if (name === "recovery") {
+        const kit = await page.locator("#kit").getAttribute("href");
+        const path = local ? "guide.html?lang=en#First-restore" : "download.html?lang=en";
+        assert.equal(new URL(kit, page.url()).href, new URL(path, want).href);
+      } else {
+        const link = await page.locator(name === "route" ? "article:visible .guide" : "#handbook").getAttribute("href");
+        assert.equal(new URL(link, page.url()).href, new URL("guide.html?lang=en", want).href);
+      }
+    }
+  }
+});
+
 test("offline kit connects the demos and preserves standalone report links", async (t) => {
   const site = mkdtempSync(resolve(tmpdir(), "Duet 검토 "));
   t.after(() => rmSync(site, { recursive: true, force: true }));
   const folder = resolve(site, "Duet", "duet-lab", "docs");
   mkdirSync(folder, { recursive: true });
-  for (const file of ["index", "recovery", "manual", "orders", "compare", "tools", "guide", "flow", "pilot"]) {
+  for (const file of ["index", "recovery", "manual", "orders", "compare", "tools", "guide", "flow", "pilot", "route"]) {
     copyFileSync(resolve(root, "docs", file + ".html"), resolve(folder, file + ".html"));
   }
   mkdirSync(resolve(folder, "cases/ko"), { recursive: true });
@@ -191,6 +218,20 @@ test("offline kit connects the demos and preserves standalone report links", asy
     await page.getAttribute("#valkeyduet-KO .online a", "href"),
     "https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html",
   );
+  const handoff = page.locator('#Operations-KO a[href*="route.html?"]');
+  assert.equal(await handoff.getAttribute("href"),
+    "https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=4");
+  await page.goto(pathToFileURL(resolve(folder, "guide.html")).href + "#Operations-KO");
+  await page.locator("#Operations-KO").waitFor();
+  assert.equal(await handoff.getAttribute("href"), "route.html?lang=ko&step=4");
+  assert.equal(await handoff.getAttribute("target"), null);
+  await handoff.press("Enter");
+  await page.waitForURL("**/route.html?*");
+  assert.equal(await page.locator(".stage:visible").getAttribute("id"), "step-ko-4");
+  await page.locator("article:visible .next").click();
+  assert.equal(await page.locator(".stage:visible").getAttribute("id"), "step-ko-5");
+  await page.goBack();
+  await page.locator("#Operations-KO").waitFor();
   const home = pathToFileURL(resolve(folder, "index.html")).href;
   await page.goto(home + "?engine=valkey&lang=ko");
   const target = async (selector) => new URL(await page.getAttribute(selector, "href"), page.url());
@@ -299,7 +340,7 @@ for (const [lang, width] of layouts) {
       await checkWidth(page);
       const entry = page.locator("#" + current + " .online a");
       const route = "cases/" + (suffix ? "ko/" : "") + tool + ".html";
-      const builtIn = new URL(page.url()).pathname.endsWith("/duet-lab/docs/guide.html");
+      const builtIn = new URL(page.url()).pathname.endsWith("/docs/guide.html");
       const expected = new URL(route, builtIn ? page.url() : "https://fjvbn2003.github.io/duet-lab/");
       assert.equal(new URL(await entry.getAttribute("href"), page.url()).href, expected.href);
       assert.equal(await entry.getAttribute("target"), builtIn ? null : "_blank");
@@ -365,6 +406,9 @@ for (const [lang, width] of layouts) {
       ["Pilot", "RTO/RPO", "RPO / RTO"],
       ["Contributing", "브랜치 전략", "branch strategy"],
       ["Operations", "node_exporter가 멈추면 경보가 오나요", "missing node_exporter alert"],
+      ["Operations", "정상인데 연결이 끊겨요", "healthy but disconnected"],
+      ["Operations", "HAProxy 승인", "HAProxy approval"],
+      ["Visual-drills", "주문 2번과 3번", "orders 2 and 3"],
       ["Operations", "DuetObservationGap", "DuetObservationGap"],
       ["Operations", "node_textfile_scrape_error", "node_textfile_scrape_error"],
       ["Verify-data", "결제 내역과 영수증 비교", "payment receipts"],
@@ -553,7 +597,7 @@ for (const [lang, width] of layouts) {
     const restore = await open(t, "recovery.html", lang, width);
     for (const page of [replay, restore]) {
       const kit = new URL(await page.getAttribute("#kit", "href"));
-      const inside = new URL(page.url()).pathname.includes("/duet-lab/docs/");
+      const inside = new URL(page.url()).pathname.includes("/docs/");
       assert.equal(kit.protocol, inside ? "file:" : "https:");
       assert.ok(kit.pathname.endsWith(inside ? "/guide.html" : "/download.html"));
       assert.equal(kit.searchParams.get("lang"), lang);

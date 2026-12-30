@@ -1,0 +1,116 @@
+{
+  "pgduet": "37f1683c0bf5362870ae40542f33aeabfe23f32d",
+  "haproxy": "3.2.31",
+  "lua": "5.4.9",
+  "sources": {
+    "approval.lua": "567e439a2966afe48dc30358a87c5b510eb0655d84bcc94ab2ea41a03daf4318",
+    "config.py": "c9adb4f0afeab7f222d710c81455b68902aa998724debb16d13fc5998ee1460e",
+    "postgres.py": "906138fdb6a5c263139a1a49d5aad1b5a689a0fa70739cb63061f45d9cd5b1e0",
+    "rehearse.py": "92d8da74055de3e9244eb42d3a60c200fe0d520a266840e106e1550de25f482b"
+  },
+  "driver": "3.3.11",
+  "date": "2026-12-30",
+  "environment": "Docker Desktop · linux/arm64",
+  "runs": [
+    {
+      "closed": [
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "direct_rejections": [
+        "42501",
+        "42501",
+        "42501",
+        "42501",
+        "42501"
+      ],
+      "direct_rollbacks": [
+        "A",
+        "B"
+      ],
+      "foreign_keys_ok": true,
+      "moves_a": 0,
+      "moves_b": 0,
+      "orders_a": [
+        1,
+        2,
+        3
+      ],
+      "orders_b": [
+        1,
+        2,
+        3
+      ],
+      "states": [
+        "HELD",
+        "OPEN",
+        "HELD",
+        "HELD",
+        "HELD",
+        "HELD",
+        "OPEN",
+        "HELD"
+      ],
+      "version": "16.16",
+      "writers": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "closed": [
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "direct_rejections": [
+        "42501",
+        "42501",
+        "42501",
+        "42501",
+        "42501"
+      ],
+      "direct_rollbacks": [
+        "A",
+        "B"
+      ],
+      "foreign_keys_ok": true,
+      "moves_a": 0,
+      "moves_b": 0,
+      "orders_a": [
+        1,
+        2,
+        3
+      ],
+      "orders_b": [
+        1,
+        2,
+        3
+      ],
+      "states": [
+        "HELD",
+        "OPEN",
+        "HELD",
+        "HELD",
+        "HELD",
+        "HELD",
+        "OPEN",
+        "HELD"
+      ],
+      "version": "19.0",
+      "writers": [
+        "A",
+        "B"
+      ]
+    }
+  ],
+  "images": [
+    "sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084",
+    "sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8"
+  ]
+}

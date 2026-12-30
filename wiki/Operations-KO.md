@@ -2,6 +2,16 @@
 
 ## 관측과 운영 도입 기준
 
+### A가 정상인데 앱 연결이 끊깁니다
+
+[주문 2번을 저장한 A가 돌아오는 장면](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=4)을 보세요. `HELD · A`는 새 연결을 받지 않는다는 뜻입니다. A가 요청을 받을 수 있다는 상태 응답과 운영자가 프록시를 열었다는 기록은 서로 다릅니다.
+
+1. 프록시가 마지막으로 연결했던 서버와 현재 앱 계정의 권한을 대조합니다.
+2. 직접 연결한 세션까지 멈췄는지 확인합니다. 응답을 받지 못한 주문은 양쪽에서 번호로 찾습니다.
+3. 확인이 끝날 때까지 연결을 닫아 둡니다. 다른 서버로 바꿀 때는 이전 프록시가 완전히 종료됐는지도 확인합니다.
+
+[실습 방법과 한계](https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.ko.md)에서 두 서버를 직접 시험할 수 있습니다. 이 예제는 RC2 배포 뒤에 추가했습니다.
+
 ### 어떤 신호가 빠졌나요?
 
 [수집기](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md)는 설치한 도구의 읽기 전용 `check --json` 결과를 Prometheus용 파일에 기록합니다. [알림 규칙 10개](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml)와 [규칙 시험](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml)을 함께 검토하세요. 알림은 운영자를 호출하는 용도로 사용합니다. 자동 승격, 재시작, DNS 변경을 연결하지 마세요.

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import cases, download, flow, pilot, sources
+from . import cases, download, flow, pilot, route, sources
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -250,6 +250,7 @@ def main():
         files = cases.render(pages, markdown.renderInline)
         case_count = len(files) - 1
         files.update(flow.render())
+        files["route.html"] = route.render()
         files["pilot.html"] = pilot.render(pages)
         files["download.html"] = download.render()
         sources.require(

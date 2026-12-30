@@ -43,6 +43,12 @@ Arrows show the direction of a copy. A cross marks a blocked transfer, a questio
 
 Next, [restore both backups](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) and fill in the [team worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en). Keep real request IDs and data in internal records. If you cannot demonstrate that the old write path is closed, [hold writes](https://github.com/fjvbn2003/duet-lab/wiki/Recovery-decisions).
 
+### Order 2 goes to A and order 3 goes to B
+
+[Replay a manual PostgreSQL handoff in eight steps](https://fjvbn2003.github.io/duet-lab/route.html?lang=en). In step five, compare the server with the write grant to the one selected by the proxy. Where does a new connection go?
+
+The numbers in the picture are order IDs. The five batches of 35 connection attempts used a separate table. [Recorded results](https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/observed.json) include both order lists for each version.
+
 ### Offline reading and printing
 
 - The drawings reconstruct public experiments. Playback never contacts your servers or changes routing. Your answer stays in memory and is never submitted.

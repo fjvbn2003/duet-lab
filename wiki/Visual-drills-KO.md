@@ -43,6 +43,12 @@ A와 B는 비교할 두 사본입니다. SQLite에서는 같은 컴퓨터에 둔
 
 직접 [두 백업을 복원](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)한 뒤 [팀 훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)에 결과를 남기세요. 실제 요청 번호와 데이터는 사내 기록에만 보관하세요. 기존 쓰기 경로의 차단을 입증할 수 없으면 [쓰기를 보류](https://github.com/fjvbn2003/duet-lab/wiki/Recovery-decisions-KO)합니다.
 
+### 주문 2번은 A에, 3번은 B에
+
+[PostgreSQL의 수동 전환을 여덟 장면으로 보기](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko). 다섯 번째 장면에서 B의 쓰기 권한과 프록시가 가리키는 서버를 비교하세요. 권한만 바꾸면 주문은 어디로 갈까요?
+
+그림의 숫자는 주문 번호입니다. 35번씩 시도한 연결 시험에는 별도의 테이블을 썼습니다. [시험 기록](https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/observed.json)에는 버전별로 두 서버에서 읽은 주문 목록이 남아 있습니다.
+
 ### 오프라인과 인쇄
 
 - 그림은 공개 실험을 재구성했습니다. 재생 중 실제 서버에 접근하거나 쓰기 경로를 변경하지 않습니다. 선택한 답은 전송하거나 저장하지 않습니다.

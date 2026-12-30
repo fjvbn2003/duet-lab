@@ -151,6 +151,10 @@ Compare the partition recordings from [macOS](examples/results.json) and
 
 ## When can B take writes?
 
+**[Where does the next order go when A returns?](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4)**
+A still has order 2 and the app still has its write grant. All 35 connection attempts close.
+[Repeat the test with two PostgreSQL nodes](examples/approved_route/README.md)
+
 [Try the four-decision exercise](https://fjvbn2003.github.io/duet-lab/manual.html).
 A stopped answering. Does B have the last acknowledged order? What will
 stop A from accepting another? Practice losing a Valkey, etcd or ClickHouse

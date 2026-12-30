@@ -255,7 +255,7 @@ const engines = {
     "A는 PUT을 처리했습니다. 학습자에서 직렬화 가능 읽기를 실행하면 여전히 v1이 나옵니다. 학습자는 선형화 가능한 읽기를 보장할 수 없습니다."]
 };
 // A standalone report can be saved anywhere. Use adjacent demos only in the extracted kit.
-const inKit = location.protocol === "file:" && location.pathname.endsWith("/duet-lab/docs/index.html");
+const inKit = location.protocol === "file:" && location.pathname.endsWith("/docs/index.html");
 const pages = inKit ? new URL(".", location.href).href : "https://fjvbn2003.github.io/duet-lab/";
 const selected = new URLSearchParams(location.search);
 let ko = location.hash === "#ko" || selected.get("lang") === "ko";

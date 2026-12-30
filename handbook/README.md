@@ -40,6 +40,21 @@ Review the diff. The temporary directory contains the environment and can be dis
 
 If a chapter is hard to find, try a reader’s question in both languages. Add alternative questions to `questions` in [the guide script](handbook.js) only when the chapter answers them. They can appear in results. In the [browser test](../tests/browser/pages.test.cjs), phrase the question differently and check which article Enter opens. Read it to confirm that it answers the question. Use fictional addresses, accounts and orders.
 
+## Update the handoff between orders 2 and 3
+
+At [step four](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4) A accepts a direct write from the app. The proxy closes the connection. Keep both observations visible. B acknowledges order 3, and A's copy stays unconfirmed until the final read.
+
+- Edit both captions and the drawings in [route.py](route.py), the controls in [route.js](route.js) and the screen and print styles in [route.css](route.css). Regenerate `docs/route.html` with the build commands above.
+- After changing the [exercise](../examples/approved_route/README.md), run both versions in isolation. Compare both `--report` files with the [recorded observations](../examples/approved_route/observed.json). Explain each change in the PR. Updating hashes alone leaves the results unverified.
+- When the picture changes, install the browser test dependencies and run `node tests/browser/route-preview.cjs` to refresh both previews. Check links in the saved HTML file and the extracted guide separately. Print on A4 and check steps 1–4 on the front and 5–8 on the back.
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_*route.py'
+npm --prefix tests/browser test
+```
+
+PRs check the recording and the browser. On `main` we also simulate both directions for all five profiles with HAProxy, then run a real PostgreSQL pair on 16.16 and again on 19.0. A mismatch stops the offline bundle build.
+
 ## Update a four-step recovery drill
 
 Start with [order 43](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=1). Select **Play**, then compare both copies when playback stops. Read the [handoff exercise](../wiki/Visual-drills.md) for the teaching goal. The current site and new local builds include the diagrams. The existing RC2 archive has its original guide.

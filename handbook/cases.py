@@ -14,6 +14,7 @@ HERE = ROOT / "handbook"
 DEMOS = (
     "",
     "flow.html",
+    "route.html",
     "manual.html",
     "pilot.html",
     "download.html",

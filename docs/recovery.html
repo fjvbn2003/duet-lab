@@ -241,7 +241,7 @@ const engines={
 };
 const base="https://github.com/fjvbn2003/";
 // The kit has sibling demos. A standalone restore report links to the public exercises.
-const inKit=location.protocol==="file:" && location.pathname.endsWith("/duet-lab/docs/recovery.html");
+const inKit=location.protocol==="file:" && location.pathname.endsWith("/docs/recovery.html");
 const pages=inKit?new URL(".",location.href).href:"https://fjvbn2003.github.io/duet-lab/";
 const replay=pages+(inKit?"index.html":"");
 const params=new URLSearchParams(location.search);

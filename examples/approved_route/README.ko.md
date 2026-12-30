@@ -1,0 +1,131 @@
+# A를 다시 켰다. 주문을 받아도 될까?
+
+[English](README.md) · [처음부터 재생](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=1) · [측정값](observed.json) · [Duet Lab](../../README.ko.md)
+
+A에 주문 2번을 저장하고 B에도 도착한 걸 확인한 뒤 A를 껐습니다. A를 다시 켜자 두 서버 모두 상태 검사를 통과했습니다. 같은 앱 계정으로 두 가지를 해 봤습니다.
+
+- **프록시를 거쳐 A에 연결** — 35번 모두 연결이 끊겼습니다.
+- **A에 직접 연결** — `INSERT`가 됐습니다. 방금 쓴 행은 바로 롤백했습니다.
+
+[![A와 B에 주문 1·2번이 있다. A에는 쓰기 권한이 남아 있고 프록시는 HELD 상태다.](../../docs/route-postgres.ko.png)](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=4)
+
+`HELD`는 이 프록시를 거치는 연결만 막습니다. 앱에 DB 주소가 따로 설정돼 있거나 오래된 작업 프로세스가 DB에 붙어 있다면 그 경로도 확인해야 합니다. 끊긴 순간에 처리하던 주문은 **먼저 번호로 조회하세요**. 응답을 받지 못한 주문도 이미 저장됐을 수 있습니다.
+
+## 내 컴퓨터에서 확인하기
+
+그림만 보려면 [여덟 장면](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=1)을 열고 **재생**을 누르세요. **저장**으로 받은 HTML 한 파일에 한국어와 영어가 모두 들어 있습니다.
+
+직접 실행할 때는 Duet Lab의 `main`을 사용합니다. 이 예제는 RC2를 배포한 뒤에 추가했습니다. 아래 명령은 전부 저장소 최상위 폴더에서 같은 터미널로 실행합니다.
+
+### 먼저 프록시만 돌려 보기
+
+macOS 또는 glibc 기반 Linux, Bash, Python 3.9 이상, C 컴파일러, make, curl, tar와 SHA-256 검사 도구가 필요합니다. macOS에서는 Xcode 명령줄 도구를 사용했습니다.
+
+```sh
+git clone https://github.com/fjvbn2003/duet-lab.git
+cd duet-lab
+work="$(bash examples/approved_route/prepare.sh)" && export PATH="$work/bin:$PATH"
+haproxy -vv
+python3 -B examples/approved_route/rehearse.py pgduet A --lang ko
+```
+
+[준비 스크립트](prepare.sh)는 HAProxy 3.2.31, Lua 5.4.9와 [pgduet의 고정 버전](https://github.com/fjvbn2003/pgduet/tree/37f1683c0bf5362870ae40542f33aeabfe23f32d)에서 쓰는 파일 세 개를 받아 해시를 검사합니다. 일반 사용자로 실행하세요. 빌드와 설정은 새 임시 폴더 안에만 만듭니다. 다운로드나 빌드에 실패하면 여기서 멈추세요. `haproxy -vv`에 `Built with Lua version`과 `Lua 5.4.9`가 나와야 합니다.
+
+이미 같은 HAProxy가 있다면 모의 실습은 마지막 한 줄로 충분합니다. [rehearse.py](rehearse.py)는 로컬에서 상태 응답과 서버의 한 글자 답신을 흉내 냅니다. Docker나 실제 DB가 필요 없습니다. 승인을 취소하고 다시 연결한 뒤, 상대 서버가 사라졌다 돌아오는 동안 열어 둔 연결이 끊기는지도 봅니다.
+
+```text
+HELD   양쪽 검사 통과. 아직 연결할 수 없습니다.
+OPEN   A 승인 후 클라이언트가 A의 응답을 받았습니다.
+HELD   상대 서버가 돌아왔습니다. 기존 연결이 끊겼고 새 연결도 막혀 있습니다.
+```
+
+마지막 줄은 `PASS`로 시작합니다. `--expiry`를 붙이면 61초를 더 기다려 오래된 승인 번호가 거부되는지 확인합니다. 다섯 도구에서 A와 B를 한 번씩 선택해 보려면 `python3 -B tests/check_route.py`를 실행하세요.
+
+### PostgreSQL 두 대에서 주문 넣기
+
+여기부터는 위의 `work` 폴더, CPython 3.12와 로컬 Docker가 필요합니다. 아래 설치 명령은 macOS와 glibc Linux의 x86-64·arm64용 패키지 해시를 확인합니다. Docker에 연결할 수 있는 일반 사용자로, 테스트용 컴퓨터에서만 실행하세요. 실습은 `DOCKER_HOST`와 `DOCKER_CONTEXT` 환경 변수가 설정돼 있거나 현재 Docker 연결이 로컬 Unix 소켓이 아니면 중단됩니다.
+
+```sh
+python3.12 -m venv "$work/env"
+py="$work/env/bin/python"
+"$py" -I -m pip install --only-binary=:all: --require-hashes --no-deps -r examples/approved_route/requirements.txt
+docker pull postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+"$py" -B examples/approved_route/postgres.py --pgduet "$work/pgduet" \
+  --major 16 --lang ko --report "$work/16.json"
+```
+
+이 명령은 PostgreSQL 16.16 이미지의 다이제스트를 지정합니다. 사용 중인 `postgres:16` 태그는 그대로 둡니다. [postgres.py](postgres.py)는 이미지를 직접 받지 않습니다. `--local-tag`를 붙이면 로컬의 `postgres:16` 또는 `postgres:19`로도 실습할 수 있습니다. 그때는 실제 버전이 기록과 다를 수 있습니다.
+
+실습에서는 승인 동작까지 코드로 재현합니다. 이 코드를 실제 서비스의 자동 복구 작업에 연결하지 마세요.
+
+| 장면 | 확인한 사실 |
+| --- | --- |
+| 1. 처음 시작 | A에 미리 넣은 주문 1번이 B에도 있습니다. A에 쓰기 권한이 있어도 프록시는 닫혀 있습니다. |
+| 2. A 승인 | 앱이 주문 2번을 저장한 서버 이름 `A`를 돌려받았습니다. B에서도 같은 주문을 읽었습니다. |
+| 3. A 중단 | 프록시가 장애를 감지했습니다. B에 직접 쓴 시험 행은 권한 오류 `42501`로 거절됐습니다. |
+| 4. A 복귀 | 상태 검사가 다시 통과해도 프록시는 닫혀 있습니다. A에 직접 쓴 시험 행은 롤백했습니다. |
+| 5. 권한 이동 | A를 다시 승인했다가 닫았습니다. 양쪽에서 쓰기가 거부되는지 확인하고 주문을 대조한 뒤 B에만 권한을 줬습니다. 프록시는 아직 A를 가리킵니다. |
+| 6. B 선택 | A용 프록시를 종료하고 B용을 시작했습니다. 새 프록시는 닫혀 있습니다. B에 직접 쓴 시험 행도 롤백했습니다. |
+| 7. B 승인 | 주문 3번을 저장한 서버는 `B`였습니다. |
+| 8. 대조 | 프록시를 닫고 B의 권한을 거뒀습니다. 두 서버에서 주문 번호와 외래 키를 확인했습니다. |
+
+```text
+A = B · orders [1, 2, 3] · moves 0 · FK OK
+PASS · cleaned
+```
+
+1·3·4·5·6번 장면마다 연결을 35번씩 시도했습니다. 한 버전에서 끊긴 연결은 총 175건입니다. 앱이 새로 저장했다고 확인한 주문은 2번과 3번 두 건입니다. 차단 여부를 시험한 `moves` 테이블은 양쪽 다 비어 있었습니다.
+
+19.0에서도 실행한 뒤 두 결과를 그림에 사용한 [기록](observed.json)과 대조할 수 있습니다.
+
+```sh
+docker pull postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+"$py" -B examples/approved_route/postgres.py --pgduet "$work/pgduet" \
+  --major 19 --lang ko --report "$work/19.json"
+"$py" -B -m handbook.route "$work/16.json" "$work/19.json"
+```
+
+`--report`는 정리가 끝난 뒤 새 파일에만 씁니다. 다시 실행할 때는 다른 이름을 쓰세요. 비교할 때는 플랫폼에 따라 달라질 수 있는 이미지 ID를 따로 두고 실제 서버 버전, 도구와 코드 해시, 여덟 단계의 결과를 확인합니다.
+
+**정리** — 실행마다 컨테이너 두 개(각 512 MiB 제한)와 전용 네트워크 하나를 만들고 종료할 때 지웁니다. 기존 DB 주소나 데이터 폴더를 지정하는 옵션은 없습니다. 강제 종료로 `PASS · cleaned`를 못 봤다면 첫 줄 `Scratch label` 뒤의 값을 통째로 `label` 변수에 넣고 `docker ps -a --filter "label=$label"`과 `docker network ls --filter "label=$label"`로 그 실행만 확인하세요. 보고서를 보관한 뒤 `printf '%s\n' "$work"`로 위치를 확인하고 이번에 만든 빌드 폴더만 지우면 됩니다. 내려받은 이미지는 남습니다.
+
+## 운영자가 직접 판단할 때
+
+[설정 생성기](config.py)는 아래처럼 실행하면 텍스트만 출력합니다. `192.0.2.11`과 `192.0.2.12`는 설명용 주소입니다. 설정을 설치하거나 실행 중인 프록시를 바꾸지 않습니다.
+
+```sh
+python3 -B examples/approved_route/config.py pgduet A --a 192.0.2.11 --b 192.0.2.12
+```
+
+출력에는 목적지가 하나뿐입니다. A에 연결할 수 없어도 B로 바꾸지 않습니다. 이 실습에서는 양쪽의 아래 검사를 모두 통과해야 승인할 수 있습니다. 한쪽이 사라지면 정상인 서버로 가는 길도 닫힙니다. 이 중단을 감당할 수 있는지 먼저 정하세요.
+
+| 도구 | 앱 → 대상 · 검사 포트 | 선택한 서버 | 상대 서버 |
+| --- | --- | --- | --- |
+| [pgduet](https://github.com/fjvbn2003/pgduet/blob/main/docs/routing.ko.md) | 16432 → 5432 · 8432 | `/health`와 `/writer` 성공 | `/health` 성공, `/writer`는 `writer_missing` |
+| [mariaduet](https://github.com/fjvbn2003/mariaduet/blob/main/docs/routing.ko.md) | 13307 → 3306 · 8306 | `/health`와 `/writer` 성공 | `/health` 성공, `/writer`는 `not_selected read_only` |
+| [valkeyduet](https://github.com/fjvbn2003/valkeyduet/blob/main/docs/routing.ko.md) | 16379 → 6379 · 8009 | `/health`와 `/primary` 성공 | `/health`와 `/replica` 성공 |
+| [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/docs/routing.ko.md) | 18123 → 8123 · 8124 | `/read`와 `/lead` 성공 | `/read` 성공, `/lead`는 `not_lead` |
+| [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/docs/routing.ko.md) | 18888 → 8888 · 8889 | `/health`와 `/filer` 성공 | `/health`와 `/filer` 성공 |
+
+성공 응답은 HTTP 200과 `yes`입니다. 거부 응답은 503과 `no: 사유`입니다. 본문 끝의 줄바꿈과 길이도 검사합니다. 서버가 응답하지 않거나 예상 밖의 사유로 503을 보냈다면 승인을 보류합니다.
+
+- PostgreSQL에서는 양쪽 `serve`에 같은 `--app-role`을 지정합니다. `writer_missing`은 관리 대상 중 적어도 한 테이블에 권한이 부족하다는 뜻입니다. 모든 테이블의 쓰기를 막았는지 따로 확인해야 합니다.
+- MariaDB에서는 두 `serve`에 같은 `--writer 1` 또는 `--writer 2`를 지정하고 상대 서버의 읽기 전용 상태를 확인합니다. 이 기능은 RC2에 없습니다.
+- SeaweedFS의 두 filer는 모두 쓰기를 받을 수 있습니다. 앱의 직접 접근을 따로 막아야 합니다. 다른 도구도 백그라운드 작업, 관리자 연결, 별도 프록시를 점검하세요.
+
+### 승인 번호는 60초 동안 한 번만 쓴다
+
+포트는 `127.0.0.1`에만 엽니다. 도구마다 별도 프로세스 하나를 사용합니다. [approval.lua](approval.lua)는 `/etc/duet-route/approval.lua`에 두고 `lua-load`로 한 번만 읽어야 합니다. 관리 소켓과 모든 스레드가 같은 상태를 봐야 합니다. `/run/duet-route`는 전용 계정만 접근하도록 `0700`으로, 관리 소켓은 `0600`으로 제한합니다. 이 소켓에는 HAProxy 관리자 권한이 있습니다. 네트워크에 노출하거나 앱과 공유하지 마세요.
+
+아래는 격리된 시험 환경에서 해당 도구의 [HAProxy 관리 소켓](https://docs.haproxy.org/3.2/management.html)에 한 줄씩 보낼 명령입니다. 승인 번호는 접속 인증 수단이 아닙니다.
+
+1. `duet hold`로 새 연결을 막고 연결 중인 세션을 끊습니다. 직접 연결과 대기 중인 재시도도 멈춥니다.
+2. `duet status`의 예시 응답은 `HELD pgduet A 192.0.2.11:5432 healthy`입니다. `unavailable`이면 여기서 멈춥니다. `healthy`여도 앱이 받은 응답과 두 서버의 데이터를 주문 번호로 맞춰 봅니다.
+3. 다른 서버의 쓰기 경로가 막혔는지, 선택한 서버의 주소와 앱 권한이 맞는지 확인한 뒤 `duet review`를 입력합니다. `REVIEW` 다음의 도구, 노드, 주소를 다시 읽습니다.
+4. 그 대상이 맞을 때만 `duet approve pgduet A <방금 받은 번호>`를 입력합니다. `OPEN pgduet A`가 돌아오면 시험 주문 하나를 넣어 양쪽에서 번호를 확인합니다. 결과가 다르면 `duet hold`로 닫습니다.
+
+새 검토 요청, 잘못된 승인 시도, 시간 만료, `hold`, 감지한 장애, 프로세스 재시작은 대기 중인 번호를 무효로 만듭니다. 60초 제한은 승인 번호에 적용됩니다. 이미 열린 경로가 60초 뒤 저절로 닫히지는 않습니다.
+
+B로 바꾸려면 이전 프록시와 그 세션이 모두 종료됐는지 확인한 뒤 B를 지정한 프로세스 하나만 시작합니다. 이전 프로세스가 남는 무중단 재시작은 이 실습에서 다루지 않습니다. 어느 쪽이 마지막 주문을 받았는지 불분명하면 경로를 닫아 둡니다.
+
+상태 검사는 주기적으로 실행됩니다. 검사 사이에 생겼다 사라진 장애, 응답을 받기 전에 끊긴 거래, 프록시를 거치지 않은 쓰기는 그림만으로 판정할 수 없습니다. 이 예제에는 TLS 설정, 독립적인 쓰기 차단 장치, 부하 시험 결과가 없습니다. 실제 서비스에서는 [복구 점검표](../../docs/manual.ko.md)를 기준으로 별도 훈련을 진행하세요.

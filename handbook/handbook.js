@@ -22,9 +22,9 @@
   }
   // A saved single guide keeps the public drill links. Inside the ZIP the
   // recorded demos are siblings. Map only known demo pages, never arbitrary paths.
-  if (location.protocol === "file:" && location.pathname.endsWith("/duet-lab/docs/guide.html")) {
+  if (location.protocol === "file:" && location.pathname.endsWith("/docs/guide.html")) {
     const root = "https://fjvbn2003.github.io/duet-lab/";
-    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html"];
+    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html", "route.html"];
     for (const a of all("article[data-source][lang=en]")) {
       demos.push("animations/" + a.id + ".gif", "animations/" + a.id + ".ko.gif");
     }
@@ -54,6 +54,7 @@
   // Keep the actual answers, commands and version numbers in the articles.
   const questions = {
     "Visual-drills": [
+      ["주문 2번과 3번을 어느 서버가 받았나요?", "Which servers accepted orders 2 and 3?"],
       ["그림이나 애니메이션으로 복구를 연습하고 싶어요.", "Can I see a diagram or an animation of the failure?"],
       ["두 사람이 역할을 나누고 사례를 인쇄할 수 있나요?", "How do we print the cases and rehearse with a partner?"],
     ],
@@ -188,6 +189,8 @@
       ],
     ],
     Operations: [
+      ["서버가 정상인데 연결이 끊겨요.", "Why does the server look healthy but disconnected from the app?"],
+      ["서버가 돌아오면 HAProxy 승인이 다시 필요한가요?", "Do I need fresh HAProxy approval after a restart?"],
       ["서버 상태와 함께 어떤 데이터를 모니터링해야 하나요?", "What should I monitor beyond server health?"],
       [
         "Prometheus 지표와 복제 알림을 어떻게 확인하나요?",

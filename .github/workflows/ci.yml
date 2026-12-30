@@ -120,10 +120,40 @@ jobs:
           ./duet-lab restore "$ENGINE" --json "$RUNNER_TEMP/restores.json" --report "$RUNNER_TEMP/recovered.html"
           ./duet-lab replay "$RUNNER_TEMP/restores.json" --report "$RUNNER_TEMP/review.html"
           cmp "$RUNNER_TEMP/recovered.html" "$RUNNER_TEMP/review.html"
+  approved_route:
+    name: Manual approval on PostgreSQL 16.16 and 19.0
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'fjvbn2003/duet-lab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build a private copy of HAProxy and Lua from checked archives
+        run: |
+          work="$(bash examples/approved_route/prepare.sh)"
+          echo "$work/bin" >> "$GITHUB_PATH"
+          echo "EXERCISE=$work" >> "$GITHUB_ENV"
+      - name: Check A and B for all five profiles using loopback services
+        run: python3.12 -B tests/check_route.py
+      - name: Compare the two-node results with the illustrated orders
+        env:
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
+        run: |
+          python3.12 -m venv "$EXERCISE/env"
+          py="$EXERCISE/env/bin/python"
+          "$py" -I -m pip install --require-hashes --only-binary=:all: --no-deps -r examples/approved_route/requirements.txt
+          docker pull postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+          docker pull postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+          for version in 16 19; do
+            "$py" -B examples/approved_route/postgres.py --pgduet "$EXERCISE/pgduet" \
+              --major "$version" --report "$EXERCISE/$version.json"
+          done
+          "$py" -B -m handbook.route "$EXERCISE/16.json" "$EXERCISE/19.json"
   bundle:
     name: Verified offline tools
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'fjvbn2003/duet-lab'
-    needs: [offline, browser, partition]
+    needs: [offline, browser, partition, approved_route]
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     outputs:

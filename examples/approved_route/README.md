@@ -1,0 +1,131 @@
+# A is back. Can it take the next order?
+
+[한국어](README.ko.md) · [Play from the start](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=1) · [Measurements](observed.json) · [Duet Lab](../../README.md)
+
+We saved order 2 on A, read it back on B and stopped A. When A came back, both servers passed their health checks. We tried two routes with the same app login.
+
+- **Through HAProxy**, all 35 connection attempts ended before the app could write.
+- **Directly on A**, an `INSERT` succeeded. We rolled it back immediately.
+
+[![A and B have orders 1 and 2. A still allows writes. The proxy is HELD.](../../docs/route-postgres.en.png)](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4)
+
+`HELD` covers connections through this proxy. Check any separate database addresses in the app and any workers with open sessions. **Look up an order by ID before retrying it.** The server might have saved it just before the connection closed.
+
+## Try it locally
+
+To follow the [eight steps](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=1) in a browser, choose **Play**. **Save** gives you one HTML file with both languages.
+
+The terminal exercise was added to Duet Lab's `main` after RC2. Run the commands below in the same shell, from the repository root.
+
+### Try the proxy first
+
+Use macOS or glibc Linux, Bash, Python 3.9 or newer, a C compiler, make, curl, tar and the system SHA-256 utility. We used Xcode Command Line Tools on macOS.
+
+```sh
+git clone https://github.com/fjvbn2003/duet-lab.git
+cd duet-lab
+work="$(bash examples/approved_route/prepare.sh)" && export PATH="$work/bin:$PATH"
+haproxy -vv
+python3 -B examples/approved_route/rehearse.py pgduet A
+```
+
+Run as a regular user. The [build script](prepare.sh) downloads HAProxy 3.2.31, Lua 5.4.9 and three files from [this pgduet revision](https://github.com/fjvbn2003/pgduet/tree/37f1683c0bf5362870ae40542f33aeabfe23f32d). It checks the hashes and builds in a new temporary directory. Stop if a download or the build fails. Look for `Built with Lua version` and `Lua 5.4.9` in `haproxy -vv`.
+
+If you already have that build of HAProxy, just run the last command for the simulation. [rehearse.py](rehearse.py) runs the real proxy with local stand-ins for the probes and a one-byte echo service. It needs neither Docker nor a database. It cancels a review, opens a connection and checks what happens to that session when the peer goes away and comes back.
+
+```text
+HELD   Both checks pass. New connections are still closed.
+OPEN   Approved A. The client received A.
+HELD   The peer returned. The old session is gone and new ones are blocked.
+```
+
+The last line starts with `PASS`. Add `--expiry` to wait another 61 seconds and try an expired reference. Run `python3 -B tests/check_route.py` to exercise A and B for all five tools.
+
+### Place orders on two PostgreSQL servers
+
+Use the `work` directory from the build step, CPython 3.12 and local Docker on a test machine. The requirements file includes hashes for x86-64 and arm64 wheels on macOS and glibc Linux. Run as a regular user with Docker access. The exercise stops if `DOCKER_HOST` or `DOCKER_CONTEXT` overrides are set or the current Docker endpoint is not a local Unix socket.
+
+```sh
+python3.12 -m venv "$work/env"
+py="$work/env/bin/python"
+"$py" -I -m pip install --only-binary=:all: --require-hashes --no-deps -r examples/approved_route/requirements.txt
+docker pull postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+"$py" -B examples/approved_route/postgres.py --pgduet "$work/pgduet" \
+  --major 16 --report "$work/16.json"
+```
+
+The pull names the PostgreSQL 16.16 image by digest and leaves your `postgres:16` tag alone. [postgres.py](postgres.py) never pulls images. You can add `--local-tag` to try an existing `postgres:16` or `postgres:19` image. Its version may differ from the recording.
+
+The test plays the operator's part, including approvals. Keep this script out of automatic recovery jobs.
+
+| Step | Observation |
+| --- | --- |
+| 1. Start | Order 1, seeded on A, is also on B. The app can write on A. The proxy starts closed. |
+| 2. Approve A | The app gets `A` back from the insert for order 2. B has the same order. |
+| 3. Stop A | The proxy detects the outage. A direct insert on B fails with privilege error `42501`. |
+| 4. Restart A | Health checks pass. The proxy stays closed. We roll back a successful direct insert on A. |
+| 5. Move the grant | We briefly approve A again, close the route, revoke writes and check that both servers reject inserts. After comparing orders we grant writes on B alone. The proxy still points to A. |
+| 6. Select B | We terminate the proxy for A and start a new one for B. It stays closed. We roll back a direct insert on B. |
+| 7. Approve B | The server that accepts order 3 identifies itself as `B`. |
+| 8. Compare | We close the route, revoke writes on B and check order IDs and foreign keys on both servers. |
+
+```text
+A = B · orders [1, 2, 3] · moves 0 · FK OK
+PASS · cleaned
+```
+
+Steps 1, 3, 4, 5 and 6 each include 35 connection attempts. That makes 175 closed connections per version. The app got two new orders confirmed, 2 and 3. The separate `moves` table used for connection tests stayed empty on both sides.
+
+Repeat on 19.0 and compare both reports with the [observations behind the drawings](observed.json).
+
+```sh
+docker pull postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8
+"$py" -B examples/approved_route/postgres.py --pgduet "$work/pgduet" \
+  --major 19 --report "$work/19.json"
+"$py" -B -m handbook.route "$work/16.json" "$work/19.json"
+```
+
+`--report` writes a new file after cleanup. Pick fresh names for a second run. The comparison checks server versions, tools, source hashes and all eight results. It allows different local image IDs across platforms.
+
+**Cleanup.** Each run creates and removes two containers (512 MiB limit each) and one dedicated network. There is no option for an existing database address or data directory. If you interrupt a run before `PASS · cleaned`, set `label` to the complete value following `Scratch label` on the first line. Inspect that run with `docker ps -a --filter "label=$label"` and `docker network ls --filter "label=$label"`. Save your reports, check the path with `printf '%s\n' "$work"` and remove only the temporary build folder from this run. The downloaded images remain available.
+
+## Making the call yourself
+
+The [configuration generator](config.py) prints text. It leaves running proxies and system files alone. These addresses are examples.
+
+```sh
+python3 -B examples/approved_route/config.py pgduet A --a 192.0.2.11 --b 192.0.2.12
+```
+
+The output names just one destination. If A becomes unreachable, the proxy never tries B. This exercise requires the checks on **both** servers to pass before approval. Losing either side closes the path to the healthy server too. Decide whether the service can tolerate that interruption.
+
+| Tool | App → server · probe port | Selected server | Peer |
+| --- | --- | --- | --- |
+| [pgduet](https://github.com/fjvbn2003/pgduet/blob/main/docs/routing.md) | 16432 → 5432 · 8432 | `/health` and `/writer` pass | `/health` passes, `/writer` returns `writer_missing` |
+| [mariaduet](https://github.com/fjvbn2003/mariaduet/blob/main/docs/routing.md) | 13307 → 3306 · 8306 | `/health` and `/writer` pass | `/health` passes, `/writer` returns `not_selected read_only` |
+| [valkeyduet](https://github.com/fjvbn2003/valkeyduet/blob/main/docs/routing.md) | 16379 → 6379 · 8009 | `/health` and `/primary` pass | `/health` and `/replica` pass |
+| [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/docs/routing.md) | 18123 → 8123 · 8124 | `/read` and `/lead` pass | `/read` passes, `/lead` returns `not_lead` |
+| [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/docs/routing.md) | 18888 → 8888 · 8889 | `/health` and `/filer` pass | `/health` and `/filer` pass |
+
+A pass is HTTP 200 with `yes`. An expected refusal is HTTP 503 with `no: reason`. The check includes the trailing newline and content length. A missing probe or a different reason for a 503 prevents approval.
+
+- For PostgreSQL, pass the same `--app-role` to both `serve` processes. `writer_missing` means the role lacks a grant on at least one managed table. Check the rest before concluding that all writes are blocked.
+- For MariaDB, select the same `--writer 1` or `--writer 2` in both probes and confirm that the peer is read-only. RC2 predates this feature.
+- Both SeaweedFS filers can accept writes. Block direct clients separately. Check for workers, admin sessions and additional proxies with all five tools.
+
+### A review reference lasts 60 seconds and works once
+
+Use one dedicated process per tool, bound to `127.0.0.1`. Load [approval.lua](approval.lua) from `/etc/duet-route/approval.lua` once with `lua-load`. The admin socket and all threads must share state. Restrict `/run/duet-route` to the dedicated account with mode `0700`. Keep the admin socket at `0600`. Anyone with access to it has HAProxy admin privileges. Keep it off the network and away from the app.
+
+In an isolated lab, send these commands one at a time to that tool's [HAProxy admin socket](https://docs.haproxy.org/3.2/management.html). A reference provides no authentication.
+
+1. Use `duet hold` to reject new connections and end existing sessions. Stop direct clients and pending retries too.
+2. Read `duet status`. An example reply is `HELD pgduet A 192.0.2.11:5432 healthy`. Stop on `unavailable`. Even with `healthy`, compare receipts from the app against both servers by order ID.
+3. Check that the other server's write paths are blocked and the selected address and app grants are correct. Enter `duet review`. Read the tool, node and address that follow `REVIEW`.
+4. Only if they match, enter `duet approve pgduet A <fresh-reference>`. After `OPEN pgduet A`, send one test order and find its ID on both servers. Close the route with `duet hold` on any discrepancy.
+
+A new review, an invalid approval attempt, expiry, a hold, a detected outage or a process restart invalidates a pending reference. The 60-second deadline applies to the reference. An open route stays open past that deadline.
+
+To switch to B, confirm that the previous process and its sessions have ended, then start a single process for B. This exercise excludes graceful reloads that leave old processes running. If you cannot tell where the last order landed, leave the route closed.
+
+The checks run periodically. An outage between probes, a lost reply or a write that bypassed the proxy needs separate investigation. This example supplies no TLS setup, independent fencing or load-test results. Use the [recovery worksheet](../../docs/manual.md) to plan a separate exercise for your service.

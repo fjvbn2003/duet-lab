@@ -40,6 +40,21 @@ git diff --check
 
 검색이 어렵다면 사용자가 실제로 쓸 질문을 두 언어로 적어 보세요. [검색 코드](handbook.js)의 `questions`에는 해당 문서에서 답을 찾을 수 있는 질문만 넣습니다. 검색 결과에 그대로 표시될 수 있습니다. [브라우저 테스트](../tests/browser/pages.test.cjs)에는 질문을 다른 표현으로 입력하고 Enter로 연 문서가 기대한 답을 주는지 확인하는 예시를 추가하세요. 실제 주소·계정·주문 정보는 예시에서 빼세요.
 
+## 주문 2번에서 3번까지의 기록 수정하기
+
+[넷째 장면](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=4)에서 A는 앱 계정의 쓰기를 허용합니다. 프록시는 연결을 끊습니다. 그림을 바꿀 때는 두 상태를 따로 읽을 수 있는지 확인하세요. 주문 3번의 성공 응답은 B에서 옵니다. A에서 다시 읽기 전까지는 확인 전으로 표시합니다.
+
+- 문구와 그림은 [route.py](route.py), 동작은 [route.js](route.js), 화면과 인쇄 규칙은 [route.css](route.css)에서 수정합니다. `docs/route.html`은 위의 빌드 명령으로 다시 만듭니다.
+- [재현 코드](../examples/approved_route/README.ko.md)를 바꿨다면 격리된 환경에서 두 버전을 모두 실행하세요. `--report`로 생성한 두 파일과 [기존 기록](../examples/approved_route/observed.json)을 대조합니다. 달라진 값과 이유를 PR에 적어 주세요. 기존 기록에서 해시만 고치면 실험 결과를 확인할 수 없습니다.
+- 그림이 달라졌다면 브라우저 의존성을 설치한 뒤 `node tests/browser/route-preview.cjs`로 한·영 미리보기를 다시 만듭니다. 저장한 HTML 한 파일과 압축을 푼 안내서에서 각각 링크를 열고, A4 첫 장에 1~4번, 뒷장에 5~8번이 나오는지 봅니다.
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_*route.py'
+npm --prefix tests/browser test
+```
+
+PR에서는 기록과 화면을 검사합니다. `main`에서는 HAProxy로 다섯 도구의 두 방향을 모의 시험하고 실제 PostgreSQL 한 쌍으로 16.16과 19.0을 차례로 시험합니다. 결과가 그림과 달라지면 오프라인 배포 묶음을 만들기 전에 멈춥니다.
+
 ## 네 장면으로 구성된 복구 실습 수정하기
 
 [주문 43번](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=ko&step=1)에서 **재생**을 누르고 화면이 멈추면 두 사본을 비교합니다. [두 사람이 연습하는 방법](../wiki/Visual-drills-KO.md)에서 실습 목표를 확인하세요. 현재 웹사이트와 새로 만든 묶음에는 그림이 포함됩니다. 이미 배포한 RC2에는 당시 안내서가 들어 있습니다.

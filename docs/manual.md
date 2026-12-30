@@ -17,6 +17,11 @@ See [the interrupted writer drill](isolated-writer.md) for the case where
 the former writer actually stops before an application handover. All three
 survivors lacked ten requests despite responding to reads.
 
+[When A returned](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4), A still had
+the app grant. All 35 attempts to connect through the proxy closed.
+[This HAProxy example](../examples/approved_route/README.md) keeps the route closed after a detected failure.
+You must stop direct database sessions separately.
+
 ## Before the incident
 
 1. Name the service owner, the operator with independent access to each
