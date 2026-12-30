@@ -9,7 +9,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import cases, download, flow, pilot, receipts, rollouts, route, sources
+from . import cases, download, flow, pilot, receipts, rollouts, route, shift, sources
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -302,6 +302,7 @@ def main():
             files[f"receipts.{lang}.svg"] = receipts.diagram(lang)
         files["route.html"] = route.render()
         files["receipts.html"] = receipts.render()
+        files["shift.html"] = shift.render()
         files["pilot.html"] = pilot.render(pages)
         files["download.html"] = download.render()
         sources.require(
@@ -316,7 +317,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two receipt diagrams, the walkthroughs, the download page, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two receipt diagrams, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

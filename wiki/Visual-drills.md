@@ -4,6 +4,12 @@
 
 [Play the first restore](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=1). At step 3, the source has two orders and the restored file has one. The integrity check returned `ok`.
 
+### Practise handing over a shift
+
+A runs RC2. B has the new tools. Did someone just update B or roll back A? Open [Shift notes](https://fjvbn2003.github.io/duet-lab/shift.html?lang=en). Write down the next step before choosing **Read the change log**. If you picked different steps, find the two entries that led you there.
+
+Continue with order 43, a connection that bypassed the proxy, file 28 and a payment receipt. Open **Test conditions and data** for the measurements behind each drawing. Save the workbook for offline use or print the questions and answers on separate sheets.
+
 ### What happened to order 43
 
 The exercise runs `SELECT id FROM orders ORDER BY id`. The sample table stores only order IDs.

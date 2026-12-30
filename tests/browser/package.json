@@ -5,7 +5,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test pages.test.cjs flow.test.cjs route.test.cjs receipts.test.cjs site.test.cjs"
+    "test": "node --test pages.test.cjs flow.test.cjs route.test.cjs receipts.test.cjs shift.test.cjs site.test.cjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

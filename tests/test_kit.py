@@ -129,7 +129,7 @@ class Kit(unittest.TestCase):
                 make.encode({key: (0o644, b"xx") for key in names})
 
     def test_index_for_each_language_only_uses_present_local_files(self):
-        docs = {"index", "tools", "compare", "manual", "recovery", "orders", "guide", "pilot", "flow", "route", "receipts"}
+        docs = {"index", "tools", "compare", "manual", "recovery", "orders", "guide", "pilot", "flow", "route", "receipts", "shift"}
         paths = [
             "duet_lab/comparison.html",
             "examples/approved-copies.json",
@@ -151,6 +151,7 @@ class Kit(unittest.TestCase):
             self.assertIn('href="duet-lab/docs/flow.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/route.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/receipts.html?lang=' + lang + '"', page)
+            self.assertIn('href="duet-lab/docs/shift.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/guide.html?lang=' + lang + '"', page)
             rollout = "#Client-rollout-KO" if suffix else "#Client-rollout"
             self.assertIn(f'href="duet-lab/docs/guide.html?lang={lang}{rollout}"', page)

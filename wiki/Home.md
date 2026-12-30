@@ -4,11 +4,15 @@
 
 [두 백업 비교](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=ko&step=1) · [여섯 엔진의 복제 실험](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [주문 재시도 실험](https://fjvbn2003.github.io/duet-lab/orders.html?lang=ko)
 
+[두 사람이 교대할 때 확인할 다섯 가지 기록](https://fjvbn2003.github.io/duet-lab/shift.html?lang=ko) · 문제와 해설을 한 장씩 인쇄할 수 있습니다.
+
 ## A valid backup without order 43
 
 We backed up order 42 and then accepted order 43. The first restore passed its integrity check. It contained just order 42.
 
 [Compare snapshots](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=1) · [Replay a partition on six engines](https://fjvbn2003.github.io/duet-lab/) · [Retry an order](https://fjvbn2003.github.io/duet-lab/orders.html)
+
+[Five records to check at handover](https://fjvbn2003.github.io/duet-lab/shift.html?lang=en) · Print one sheet of questions and a second with answers.
 
 [ZIP 받기와 확인](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko) · [Download and verify](https://fjvbn2003.github.io/duet-lab/download.html?lang=en) · [v0.1.0-rc.2 · 평가판 / Evaluation](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip)
 

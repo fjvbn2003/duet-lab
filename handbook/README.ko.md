@@ -12,6 +12,10 @@
 
 **어느 파일을 받을까요?** [RC2 ZIP](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)에는 검색 안내서와 실습 여섯 개가 들어 있습니다. 전체 압축을 풀고 `duet-lab/docs/` 폴더를 그대로 둔 채 `START.html`을 여세요. RC1에서는 안내서를 따로 저장하세요. 브라우저 실습은 기록과 예시를 사용하며 실제 서비스에 접속하지 않습니다.
 
+[교대 수첩](https://fjvbn2003.github.io/duet-lab/shift.html?lang=ko)은 RC2 이후에 만든 실습입니다. 브라우저에서 **이 수첩 저장**을 누르면 HTML 파일 하나로 읽을 수 있습니다. `main`에서 만든 설치 묶음에서는 `START.html`의 **교대 수첩과 인쇄용 해설**을 선택하세요.
+
+수첩의 그림은 [설치 시험](../examples/upgrade-rc2.json), [프록시 시험](../examples/approved_route/observed.json), [이름으로 연결한 파일 전송 시험](../examples/weedduet/partition-rejoin.json), [영수증 예제](../examples/acknowledgements.py)에서 왔습니다. [두 언어의 설명](shift/scenes.py)을 수정할 때는 [그림에 쓰는 값](shift/evidence.py)도 대조하세요. 실측값이 달라졌다면 설명을 검토하고 원본을 남겨 주세요.
+
 ## PR로 수정 제안하기
 
 1. [포크](../BRANCHING.md)의 최신 `main`에서 작업용 브랜치를 만드세요. Wiki 저장소에 쓸 권한은 필요 없습니다.

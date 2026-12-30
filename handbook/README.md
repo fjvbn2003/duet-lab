@@ -12,6 +12,10 @@ For a longer question, include the engine and the symptom. Try `SQLite backup pa
 
 **Which download?** The [RC2 ZIP](https://fjvbn2003.github.io/duet-lab/download.html?lang=en) includes the searchable guide and six exercises. Extract the full folder, keep `duet-lab/docs/` together and open `START.en.html`. Save the guide separately for RC1. Browser exercises use recordings and examples and never contact your services.
 
+[Shift notes](https://fjvbn2003.github.io/duet-lab/shift.html?lang=en) was added after RC2. Choose **Save this workbook** to keep a single HTML file. In a kit built from `main`, open `START.en.html` and choose **Shift notes and printable answers**.
+
+The diagrams use the [installation trial](../examples/upgrade-rc2.json), [proxy trial](../examples/approved_route/observed.json), [file transfer with hostnames](../examples/weedduet/partition-rejoin.json) and [receipt example](../examples/acknowledgements.py). When editing the [two translations](shift/scenes.py), check the [inputs to the diagrams](shift/evidence.py). If a measurement changes, keep the original record and review the explanation.
+
 ## Correct a page in a pull request
 
 1. Create a short branch from the current `main` in your [fork](../BRANCHING.md). No access to the Wiki repository is required.
