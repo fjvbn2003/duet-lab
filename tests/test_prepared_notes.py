@@ -57,3 +57,19 @@ class PreparedNotes(unittest.TestCase):
         self.assertIn("examples/approved_route/check_prepared.py", approved)
         self.assertIn('-B -m handbook.prepared "$EXERCISE/prepared-16.json" "$EXERCISE/prepared-19.json"',
                       approved)
+
+    def test_the_zip_recipe_uses_only_the_bundled_project_and_the_reviewed_image(self):
+        import re
+
+        blocks = []
+        for doc in ("README.md", "README.ko.md"):
+            commands = re.findall(r"```sh\n(.*?)\n```", (route.EXAMPLE / doc).read_text(), re.S)
+            recipe, = (cmd for cmd in commands if "--pgduet ../pgduet" in cmd)
+            blocks.append(recipe)
+        self.assertEqual(blocks[0], blocks[1])
+        cmd = blocks[0]
+        self.assertIn('image=postgres@' + self.proxy["images"][0] + '\n', cmd)
+        self.assertIn("--only-binary=:all: --require-hashes --no-deps", cmd)
+        self.assertIn("check_prepared.py --pgduet ../pgduet", cmd)
+        self.assertIn('--major 16 --report "$work/prepared-16.json"', cmd)
+        self.assertNotIn("prepare.sh", cmd)

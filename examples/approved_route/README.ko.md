@@ -13,6 +13,8 @@ A에 주문 2번을 저장하고 B에도 도착한 걸 확인한 뒤 A를 껐습
 
 ## 내 컴퓨터에서 확인하기
 
+설치 묶음이 있다면 [주문 2번만 따라 해 보기](#설치-zip에서-2번-주문만-따라-해-보기)부터 시작하세요.
+
 그림만 보려면 [여덟 장면](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=1)을 열고 **재생**을 누르세요. **저장**으로 받은 HTML 한 파일에 한국어와 영어가 모두 들어 있습니다.
 
 직접 실행할 때는 Duet Lab의 `main`을 사용합니다. 이 예제는 RC2를 배포한 뒤에 추가했습니다. 아래 명령은 전부 저장소 최상위 폴더에서 같은 터미널로 실행합니다.
@@ -27,6 +29,43 @@ A에 주문 2번을 저장하고 B에도 도착한 걸 확인한 뒤 A를 껐습
 [묶음 검사](../../duet_lab/kit.py)는 `approval.lua`와 `config.py`, 두 저장소의
 `examples/routing/haproxy.cfg`를 검토한 버전과 바이트 단위로 대조합니다.
 서버에 이미 설치된 설정은 이 검사로 바뀌지 않습니다.
+
+### 설치 ZIP에서 2번 주문만 따라 해 보기
+
+`Duet-offline.zip`을 [출처와 해시를 확인하고](../../docs/deployment.ko.md) 풀었다면
+`Duet/duet-lab`에서 실행하세요. 바로 옆의 `pgduet`을 사용합니다. 이 실험은 프록시를
+쓰지 않으므로 HAProxy나 Lua를 빌드할 필요가 없습니다. `check_prepared.py`가 없는
+RC2나 그림 자료집에서는 [저장된 결과](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko)를 보세요.
+
+테스트용 Mac 또는 glibc 기반 Linux에서 일반 사용자로 실행하세요. 로컬 Docker와
+CPython 3.12(x86-64 또는 arm64)가 필요합니다. Python 패키지와 PostgreSQL 16.16
+이미지가 없으면 인터넷에서 받습니다. 원격 Docker 환경에서는 실행하지 마세요.
+
+```sh
+(
+  set -eu
+  test -f ../pgduet/bin/pgduet
+  test -f examples/approved_route/check_prepared.py
+  work=$(mktemp -d /tmp/duet-orders.XXXXXXXX)
+  printf '%s\n' "$work"
+  python3.12 -m venv "$work/env"
+  py="$work/env/bin/python"
+  "$py" -I -m pip install --only-binary=:all: --require-hashes --no-deps \
+    -r examples/approved_route/requirements.txt
+  image=postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+  docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
+  "$py" -B examples/approved_route/check_prepared.py --pgduet ../pgduet \
+    --major 16 --report "$work/prepared-16.json"
+)
+```
+
+`commit`에는 `[1, 2]`가, `rollback`에는 `[1]`이 보여야 합니다. 한 번에 DB 두 대만 켭니다.
+첫 번째 쌍을 지운 뒤 다음 쌍을 만들므로 `cleaned`가 두 번 나옵니다.
+첫 줄에 출력된 임시 폴더에 가상 환경과 `prepared-16.json`이 남습니다.
+필요한 보고서를 따로 보관한 뒤 그 임시 폴더만 지우세요.
+
+여기서 실습을 마쳐도 됩니다. [왜 두 결과가 다른지](#앱-연결-없이-남은-거래) 읽어 보세요.
+다음 절부터는 프록시까지 직접 실행하는 별도 실습입니다.
 
 ### 먼저 프록시만 돌려 보기
 

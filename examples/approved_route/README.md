@@ -13,6 +13,8 @@ We saved order 2 on A, read it back on B and stopped A. When A came back, both s
 
 ## Try it locally
 
+Already have the installation kit? [Follow order 2 without a proxy](#follow-order-2-from-the-installation-zip).
+
 To follow the [eight steps](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=1) in a browser, choose **Play**. **Save** gives you one HTML file with both languages.
 
 The terminal exercise was added to Duet Lab's `main` after RC2. Run the commands below in the same shell, from the repository root.
@@ -27,6 +29,43 @@ Check the paths in the [deployment notes](../../docs/deployment.md). When you
 build the full ZIP, the [kit check](../../duet_lab/kit.py) compares `approval.lua`,
 `config.py` and both projects’ `examples/routing/haproxy.cfg` against the reviewed
 digests. This check leaves previously installed configurations alone.
+
+### Follow order 2 from the installation ZIP
+
+[Verify the download](../../docs/deployment.md) and extract `Duet-offline.zip`.
+Run this inside `Duet/duet-lab`. It uses the adjacent `pgduet` directory. This trial
+bypasses the proxy, so you can skip the HAProxy and Lua builds. If you have RC2 or
+the illustrated guide without `check_prepared.py`, [compare the recorded outcomes](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#prepared-en).
+
+Use a test Mac or glibc Linux host as a regular user with CPython 3.12 (x86-64 or arm64)
+and local Docker. Missing Python packages and the PostgreSQL 16.16 image need a network
+connection. Do not use a remote Docker context.
+
+```sh
+(
+  set -eu
+  test -f ../pgduet/bin/pgduet
+  test -f examples/approved_route/check_prepared.py
+  work=$(mktemp -d /tmp/duet-orders.XXXXXXXX)
+  printf '%s\n' "$work"
+  python3.12 -m venv "$work/env"
+  py="$work/env/bin/python"
+  "$py" -I -m pip install --only-binary=:all: --require-hashes --no-deps \
+    -r examples/approved_route/requirements.txt
+  image=postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084
+  docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
+  "$py" -B examples/approved_route/check_prepared.py --pgduet ../pgduet \
+    --major 16 --report "$work/prepared-16.json"
+)
+```
+
+Look for `[1, 2]` after `commit` and `[1]` after `rollback`. Only two databases run
+at once. The example removes the first pair before starting the second, so you should see
+`cleaned` twice. The temporary directory on the first line holds the virtual environment
+and `prepared-16.json`. Save any report you need, then remove just that directory.
+
+You can stop here and [read why the orders differ](#a-transaction-with-no-app-session).
+The next section starts a separate exercise with a proxy.
 
 ### Try the proxy first
 
