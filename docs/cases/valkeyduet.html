@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Valkey · 128 successful SETs, 64 keys on the replica | Duet Lab</title>
 <meta name="description" content="Keys after A stopped. A · isolated copy 128 · B · replica 64.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Valkey · 128 successful SETs, 64 keys on the replica | Duet Lab · Keys after A stopped. A · isolated copy 128 · B · replica 64.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="0d5d490b82071a6bcb581f7f513820781f8eb9a0d6e0e6edfdf6af73ded0d376">
+<meta name="preview-sha256" content="c4c8d258177f22b999a5fbde4fce60a211ea9298918dadd2562c570974c1f7f9">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {
@@ -662,7 +680,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>With append-only files enabled, A replied OK to 128 SETs. The second batch of 64 ran during a replication outage. A then stopped. B held 64 keys and an isolated copy of A held all 128. After the original link and roles were restored, both held all 128.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
 <a href="../flow.html?tool=valkeyduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If the old writer is unreachable, preserve both disks and keep B read-only. Check each acknowledged key and value. Record requests with unknown outcomes separately. A recent heartbeat cannot bound the number of missing writes.</p>
@@ -677,6 +696,19 @@ html[data-preview] .lead > div > h1 + p {
 </dl>
 <p><strong>Trade-off</strong> Clients must reconnect to the right writer. Even within the lag limit, the last write can still be missing. Plan to rebuild caches or reconcile from a separate log.</p>
 <a href="../compare.html?tool=valkeyduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
+</section>
+<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<div>
+<p class="kicker">Separate trial · Two Ubuntu VMs</p>
+<h2 id="ubuntu-title">B was back. Valkey was still stopped.</h2>
+<p>We disabled automatic startup for this trial. We started B as the replica, read v2 from both servers and wrote v3. After rebooting A we started it in its original role.</p>
+<p class="note">Check the previous value on both hosts before the next write.</p>
+</div>
+<div>
+<svg width="100%" viewBox="0 0 336 160" role="img" aria-label="Values checked on both hosts. Reboot / Before / After. B / v2 / v3. A / v3 / v4" font-weight="600"><rect width="336" height="160" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">Values checked on both hosts</text><path d="M14 75h308" stroke="#a6b8cf"/><text x="63" y="64" fill="#184cb4" font-size="16" text-anchor="middle">Reboot</text><text x="168" y="64" fill="#184cb4" font-size="16" text-anchor="middle">Before</text><text x="273" y="64" fill="#184cb4" font-size="16" text-anchor="middle">After</text><text x="63" y="100" fill="#102644" font-size="17" text-anchor="middle">B</text><text x="168" y="100" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="273" y="100" fill="#102644" font-size="17" text-anchor="middle">v3</text><text x="63" y="136" fill="#102644" font-size="17" text-anchor="middle">A</text><text x="168" y="136" fill="#102644" font-size="17" text-anchor="middle">v3</text><text x="273" y="136" fill="#102644" font-size="17" text-anchor="middle">v4</text></svg>
+<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/valkeyduet/blob/4e1273248bc2781d99d10d8b2e5e5848d5ef4c20/test/results/ubuntu/rolling-reboot.json">Reboots ↗</a><a href="https://github.com/fjvbn2003/valkeyduet/blob/4e1273248bc2781d99d10d8b2e5e5848d5ef4c20/test/results/ubuntu/two-guest.json">Network cut ↗</a></div>
+</div>
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/valkeyduet/blob/main/README.md">Start locally</a>

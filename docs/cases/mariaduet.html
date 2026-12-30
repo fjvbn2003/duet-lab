@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>MariaDB · B has v2 in the relay log and v1 in the table | Duet Lab</title>
 <meta name="description" content="B with the SQL thread paused. Received v2 · Readable v1.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="MariaDB · B has v2 in the relay log and v1 in the table | Duet Lab · B with the SQL thread paused. Received v2 · Readable v1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="a3c2e186c3bbb4a3256cc376cd1587621fc14d3a50538fe6dbea858b78c855bb">
+<meta name="preview-sha256" content="00b448eb965dc0549bc7c7d38ae574382bbaddeaac516f20d17bacbb1e4d0dcc">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {
@@ -662,7 +680,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>In a MariaDB 11.8.10 lab we enabled <a href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication">semi-synchronous replication</a> and paused only the SQL thread on B. B acknowledged receipt of <code>v2</code> after flushing it to the relay log. The receipt count rose from 1 to 2. Waiting for its GTID returned <code>-1</code> and the query still showed <code>v1</code>. After applying the transaction, B also showed <code>v2</code>.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
 <a href="../flow.html?tool=mariaduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>Keep reads off B until it has applied the required GTID. Capture the ID on the connection that made the write and check the actual row on B. Isolate the old writer before changing roles.</p>
@@ -677,6 +696,19 @@ html[data-preview] .lead > div > h1 + p {
 </dl>
 <p><strong>Trade-off</strong> Privileged clients can bypass read-only mode. Without the gate both sides may accept conflicting updates. Save both versions before repair. A discarded row will not be merged or archived for you.</p>
 <a href="../compare.html?tool=mariaduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
+</section>
+<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<div>
+<p class="kicker">Separate trial · Two Ubuntu VMs</p>
+<h2 id="ubuntu-title">The gap in the lag graph</h2>
+<p>Lag was zero just before we cut the link. During the cut the lag_seconds field disappeared. A had the new value and B still held the previous one.</p>
+<p class="note">Filling gaps with zero hides this interval. Alert on a missing sample too.</p>
+</div>
+<div>
+<svg width="100%" viewBox="0 0 336 196" role="img" aria-label="Values read and lag reported. Link / A / B / Lag. Up / v1 / v1 / 0 s. Down / v2 / v1 / Absent. Back / v2 / v2 / 0 s" font-weight="600"><rect width="336" height="196" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">Values read and lag reported</text><path d="M14 75h308" stroke="#a6b8cf"/><text x="50" y="64" fill="#184cb4" font-size="16" text-anchor="middle">Link</text><text x="128" y="64" fill="#184cb4" font-size="16" text-anchor="middle">A</text><text x="208" y="64" fill="#184cb4" font-size="16" text-anchor="middle">B</text><text x="286" y="64" fill="#184cb4" font-size="16" text-anchor="middle">Lag</text><text x="50" y="100" fill="#102644" font-size="17" text-anchor="middle">Up</text><text x="128" y="100" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="208" y="100" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="286" y="100" fill="#102644" font-size="17" text-anchor="middle">0 s</text><text x="50" y="136" fill="#102644" font-size="17" text-anchor="middle">Down</text><text x="128" y="136" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="208" y="136" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="286" y="136" fill="#102644" font-size="17" text-anchor="middle">Absent</text><text x="50" y="172" fill="#102644" font-size="17" text-anchor="middle">Back</text><text x="128" y="172" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="208" y="172" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="286" y="172" fill="#102644" font-size="17" text-anchor="middle">0 s</text></svg>
+<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/mariaduet/blob/f16013a82bfe04e96fec5a3fe7edeedb3c3f7442/test/results/ubuntu/two-guest.json">Network cut ↗</a><a href="https://github.com/fjvbn2003/mariaduet/blob/f16013a82bfe04e96fec5a3fe7edeedb3c3f7442/test/results/ubuntu/rolling-reboot.json">Reboots ↗</a></div>
+</div>
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/mariaduet/blob/main/README.md">Start locally</a>

@@ -114,10 +114,15 @@ The [case library](https://fjvbn2003.github.io/duet-lab/cases/) works with scrip
 - Take both [values for the figure](observations.json) from the same experiment. Identify the units and when the reads were made. Check both languages against the source. The SQLite figure uses orders 42 and 43 from the first restore exercise.
 - Update the [alternative and trade-offs](../duet_lab/alternatives.json) together with the comparison guide. A reviewer should be able to reproduce the conditions, inspect the result on each node and tell which operations must stay blocked.
 
+The second illustration uses [notes from the Ubuntu trials](fieldnotes.json). The two-order SQLite exercise and the live transfer of 1,505 rows are separate tests. Find the tool in [the client lock](../clients.lock.json) and match `report` and `report_sha256` to an entry under `reports`. When that file changes, verify both translations, the units, the order of operations and the values before updating the digest. Keep rows in the same order in both languages. Link the pinned fixture when a value such as the fourth NATS payload only appears in the test code.
+
+SeaweedFS has two later records. The [one-VM run](../examples/weedduet/partition-rejoin.json) compares missing paths with lookup errors. The [two-VM run](../examples/weedduet/partition-pair.json) changes one byte in a separate offline copy. Both files come from the commit in `WEED_RESULTS` in the [illustration source](fieldnotes.py). Check each file against that revision before updating its digest. Keep the original failed run when a later trial passes.
+
 The build above produces `docs/guide.html`, both editions under `docs/cases/` and `docs/sitemap.xml`. Run the case check after rebuilding. Editing a paragraph below the figure keeps its existing preview.
 
 ```sh
 python3 -B -m unittest discover -s tests -p test_case_pages.py
+python3 -B -m unittest discover -s tests -p test_ubuntu_cases.py
 ```
 
 If the visible preview changes, including the title, result values or style, use Node.js 20+ and Chrome in a disposable checkout. Set `CHROME_BIN` to select a specific executable. Inspect the refreshed 1280×640 PNGs for missing Korean glyphs or clipped text.

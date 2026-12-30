@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>etcd · etcd 학습자에 남지 않은 쓰기 228건 | Duet Lab</title>
 <meta name="description" content="Rocky Linux · A가 멈춘 뒤. A에서 쓰기 성공 487건 · B에 없는 요청 228건.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="etcd · etcd 학습자에 남지 않은 쓰기 228건 | Duet Lab · Rocky Linux · A가 멈춘 뒤. A에서 쓰기 성공 487건 · B에 없는 요청 228건.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="e759b12751509f7fe1d24d520a2f43e17f9e0123a2d5e1288b72ceb526a764e4">
+<meta name="preview-sha256" content="9615f4bf87eefdc37ff27424f227ffaa01f7570b2e88715955662951ac58f78c">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {
@@ -662,7 +680,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>실험에서 확인한 것</h2>
 <p>투표자 두 대로 시험했을 때는 한 대만 멈춰도 쓰기가 중단됐습니다. 투표자 A와 학습자 B를 둔 경우에는 B가 멈춰도 A가 계속 쓸 수 있었습니다. 별도 Rocky Linux 시험에서 복제를 끊고 A를 중단하자 성공한 쓰기 487건 중 228건이 B에 없었습니다.</p>
-<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p>
+<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
 <a href="../../flow.html?tool=etcdduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>A를 격리할 수 없거나 필요한 리비전이 B에 없다면 쓰기를 재개하지 마세요. 두 데이터 디렉터리를 보존하고 격리된 환경에서 스냅샷을 확인하세요. 앱을 다시 연결하기 전에는 리스(lease), 변경 구독(watch), 캐시도 점검하세요.</p>
@@ -677,6 +696,19 @@ html[data-preview] .lead > div > h1 + p {
 </dl>
 <p><strong>고려할 제약</strong> B는 뒤처질 수 있고 스스로 리더가 되지 못합니다. B에서 복구하면 이미 승인된 쓰기가 빠질 수 있습니다. 세 투표자처럼 어느 한 대의 장애든 견디는 구조는 아닙니다.</p>
 <a href="../../compare.html?tool=etcdduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
+</section>
+<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<div>
+<p class="kicker">별도 시험 · Ubuntu VM 2대</p>
+<h2 id="ubuntu-title">학습 노드에 남아 있던 값</h2>
+<p>이 구성에서 투표권은 A에만 있습니다. 연결을 끊자 B의 로컬 읽기는 성공했지만 A가 받은 v2는 아직 보이지 않았습니다. 역할을 유지하고 연결을 복구한 뒤 두 곳에서 v2를 읽었습니다.</p>
+<p class="note">A에 접근할 수 없을 때는 B의 응답만 보고 바로 쓰기를 열지 마세요.</p>
+</div>
+<div>
+<svg width="100%" viewBox="0 0 336 196" role="img" aria-label="연결 상태에 따른 읽기 결과. 연결 / 투표자 A / 학습 노드 B. 정상 / v1 / v1. 단절 / v2 / v1. 복구 / v2 / v2" font-weight="600"><rect width="336" height="196" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">연결 상태에 따른 읽기 결과</text><path d="M14 75h308" stroke="#a6b8cf"/><text x="63" y="64" fill="#184cb4" font-size="16" text-anchor="middle">연결</text><text x="168" y="64" fill="#184cb4" font-size="16" text-anchor="middle">투표자 A</text><text x="273" y="64" fill="#184cb4" font-size="16" text-anchor="middle">학습 노드 B</text><text x="63" y="100" fill="#102644" font-size="17" text-anchor="middle">정상</text><text x="168" y="100" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="273" y="100" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="63" y="136" fill="#102644" font-size="17" text-anchor="middle">단절</text><text x="168" y="136" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="273" y="136" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="63" y="172" fill="#102644" font-size="17" text-anchor="middle">복구</text><text x="168" y="172" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="273" y="172" fill="#102644" font-size="17" text-anchor="middle">v2</text></svg>
+<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/etcdduet/blob/693e27fb33589801b848777d74f9d3bab0697571/test/results/ubuntu/two-guest.json">통신 단절 ↗</a><a href="https://github.com/fjvbn2003/etcdduet/blob/693e27fb33589801b848777d74f9d3bab0697571/test/results/ubuntu/rolling-reboot.json">순차 재부팅 ↗</a></div>
+</div>
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/etcdduet/blob/main/README.ko.md">로컬에서 시작하기</a>

@@ -422,3 +422,38 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 1
+
+  # Replay the two results from examples/weedduet/partition-pair.json.
+  # The elapsed minutes are simulated. There was no live alert delivery.
+  - name: Same file count and size, different approved digest
+    interval: 1m
+    input_series:
+      - series: 'duet_sample_timestamp_seconds{tool="weedduet",pair="receipts"}'
+        values: "0+60x4"
+      - series: 'duet_collector_success{tool="weedduet",pair="receipts"}'
+        values: "1x4"
+      - series: 'duet_healthy{tool="weedduet",pair="receipts"}'
+        values: "0 0 0 1 1"
+      - series: 'duet_weedduet_tree_verified{tool="weedduet",pair="receipts"}'
+        values: "0 0 0 1 1"
+      - series: 'duet_fault{tool="weedduet",pair="receipts",reason="tree_mismatch"}'
+        values: "1 1 1 stale _"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DuetReplicationDegraded
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: DuetReplicationDegraded
+        exp_alerts:
+          - exp_labels:
+              tool: weedduet
+              pair: receipts
+              severity: warning
+            exp_annotations:
+              summary: "weedduet on receipts reports degraded replication"
+      - eval_time: 2m
+        alertname: DuetCollectorFailed
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetReplicationDegraded
+        exp_alerts: []

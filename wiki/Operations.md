@@ -25,6 +25,12 @@ The [collector](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/READM
 
 [Audit a signed window](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md) · [Check a SeaweedFS tree](https://github.com/fjvbn2003/duet-lab/blob/main/docs/seaweed.md)
 
+### Three checks that need a closer look
+
+- [MariaDB stopped reporting replication lag.](https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html#ubuntu) During the cut, B still held the old value. Leave the gap in the graph instead of filling it with zero.
+- [NATS had four messages on each server.](https://fjvbn2003.github.io/duet-lab/cases/natsduet.html#ubuntu) The pending count was zero. The fourth messages had different bodies. Check publisher and consumer records before overwriting either one.
+- [SeaweedFS returned file 32.](https://fjvbn2003.github.io/duet-lab/cases/weedduet.html#rejoin) File 28 was missing. Recheck the original list of accepted writes, one path at a time. [Even when all files are present](https://fjvbn2003.github.io/duet-lab/cases/weedduet.html#one-byte), check where the reference came from.
+
 ### Will a missing node_exporter trigger an alert?
 
 Only if the monitoring system still knows which nodes to expect. `DuetSampleMissing` compares a sample to a local inventory. If both vanish with the exporter, this rule can go quiet.

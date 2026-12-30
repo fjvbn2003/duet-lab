@@ -25,6 +25,12 @@
 
 [승인한 구간 검사](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md) · [SeaweedFS 파일 전수 검사](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/tree.ko.md)
 
+### 지표 하나로 판단하기 어려운 세 가지 경우
+
+- [MariaDB의 복제 지연이 사라졌습니다.](https://fjvbn2003.github.io/duet-lab/cases/ko/mariaduet.html#ubuntu) 연결을 끊자 지연 시간이 비었고 B에는 이전 값이 남았습니다. 빈칸을 0초로 채우지 마세요.
+- [NATS 메시지가 양쪽에 네 건씩 있었습니다.](https://fjvbn2003.github.io/duet-lab/cases/ko/natsduet.html#ubuntu) 대기 건수는 0이었지만 네 번째 본문이 달랐습니다. 덮어쓰기 전에 생산자와 소비자의 기록을 확인하세요.
+- [SeaweedFS에서 32번 파일을 읽었습니다.](https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html#rejoin) 그보다 앞선 28번은 빠졌습니다. 처음에 성공 응답을 받은 경로를 하나씩 대조하세요. [파일이 모두 있을 때](https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html#one-byte)에도 대조 목록의 출처를 확인하세요.
+
 ### node_exporter가 멈추면 경보가 오나요?
 
 감시 대상 목록을 어디에 두었는지에 따라 다릅니다. `DuetSampleMissing`은 수집한 시료를 같은 서버의 목록과 비교합니다. 서버에 접근할 수 없는 상태에서 두 지표가 함께 사라지면 경보도 사라질 수 있습니다.

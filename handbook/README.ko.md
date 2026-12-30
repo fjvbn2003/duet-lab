@@ -114,10 +114,15 @@ node tests/browser/story.cjs "$scratch/review"
 - [비교 그림의 두 값](observations.json)은 같은 실험에서 가져오고 단위와 읽은 시점을 적습니다. 언어별 숫자를 대조합니다. 두 값이 서로 다른 실험에서 나왔다면 한 그림에 넣지 마세요. SQLite의 주문 번호 42·43은 첫 복원 실습에서 확인합니다.
 - [기존 방식과 장단점](../duet_lab/alternatives.json)은 비교표와 함께 갱신합니다. 근거 링크의 측정 조건, 두 노드에서 실제로 본 결과와 실패 후 중단할 작업을 검토자가 재현할 수 있어야 합니다.
 
+두 번째 그림은 [Ubuntu 실측 기록](fieldnotes.json)을 씁니다. 예를 들어 주문 42번과 43번을 비교한 첫 복원 실습과, 쓰기를 계속하며 1,505행을 복원한 실험은 별개입니다. [파일별 해시](../clients.lock.json)에서 해당 도구의 `reports`를 찾아 `report`와 `report_sha256`에 맞는 JSON을 여세요. 시험 기록이 바뀌면 기존 그림의 숫자, 단위, 검사 순서와 두 언어의 문장을 새 결과에 맞춰 검토한 뒤 해시를 갱신하세요. 그림의 행 순서는 두 언어에서 같아야 합니다. NATS의 네 번째 메시지처럼 실험 코드에만 값이 있는 경우 해당 커밋의 코드도 연결합니다.
+
+SeaweedFS에는 뒤에 따로 진행한 두 시험이 있습니다. [한 VM의 누락 기록](../examples/weedduet/partition-rejoin.json)은 빠진 경로와 이름 조회 오류를 비교합니다. [두 VM의 대조 기록](../examples/weedduet/partition-pair.json)은 별도로 보관한 사본 한 바이트만 바꾼 시험입니다. 두 JSON은 [그림 원본](fieldnotes.py)의 `WEED_RESULTS`가 가리키는 커밋에서 가져옵니다. 같은 파일을 다시 내려받아 해시를 확인한 뒤에만 바꾸세요. 새 시험의 결과로 과거의 누락 기록을 덮어쓰지 마세요.
+
 위 빌드가 `docs/guide.html`, `docs/cases/`의 한국어·영어 HTML과 `docs/sitemap.xml`을 만듭니다. 빌드한 뒤 다음 명령으로 사례를 검사하세요. 본문만 고쳤다면 미리보기는 그대로 써도 됩니다.
 
 ```sh
 python3 -B -m unittest discover -s tests -p test_case_pages.py
+python3 -B -m unittest discover -s tests -p test_ubuntu_cases.py
 ```
 
 제목, 두 값, 스타일 등 미리보기에 보이는 부분을 바꿨다면 Node.js 20 이상과 Chrome이 설치된 일회용 작업 폴더에서 아래 명령을 실행하세요. Chrome 실행 파일을 직접 지정할 때는 `CHROME_BIN`을 사용합니다. 한글이 깨지거나 잘리지 않았는지 1280×640 PNG를 열어 확인합니다.

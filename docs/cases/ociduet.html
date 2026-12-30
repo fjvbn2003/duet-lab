@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>OCI registry · The image tag moved after approval | Duet Lab</title>
 <meta name="description" content="Tag on B after a Skopeo copy. Copy by tag Moved · Copy by digest Kept.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="OCI registry · The image tag moved after approval | Duet Lab · Tag on B after a Skopeo copy. Copy by tag Moved · Copy by digest Kept.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="db302a552783ca3483b2924f620acd0503c9aeb5690465cc7b404c5c4fd5e9c1">
+<meta name="preview-sha256" content="d0cf41a302703b49705901942eacf8ceb7548735dced0c2ba32cf955b3574ed9">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {
@@ -662,7 +680,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>In the registry trial, Skopeo using tag names copied the newly tagged image over the tag on B. Using digests at both ends preserved that tag and copied the reviewed image. ociduet rejected the old plan and required a new approval.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
 <a href="../flow.html?tool=ociduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If the tag points elsewhere, keep the original digest. Check each platform manifest, configuration and layer from B. A working image on one CPU architecture leaves the others unverified.</p>
@@ -677,6 +696,19 @@ html[data-preview] .lead > div > h1 + p {
 </dl>
 <p><strong>Trade-off</strong> Only supported SHA-256 image graphs are included. Referrers, attestations and signatures require a separate workflow. A digest cannot establish the identity of the builder. Protect untagged content from garbage collection.</p>
 <a href="../compare.html?tool=ociduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
+</section>
+<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<div>
+<p class="kicker">Separate trial · Two Ubuntu VMs</p>
+<h2 id="ubuntu-title">Where the extra 8,651 bytes came from</h2>
+<p>With A stopped, we read three manifests and three blobs from B. The six objects totalled 11,829 bytes. Including the index and padding, the tar file occupied 20,480 bytes.</p>
+<p class="note">Compare the contents. We reopened the tar and verified all six objects.</p>
+</div>
+<div>
+<svg width="100%" viewBox="0 0 336 145" role="img" aria-label="Object and archive size · bytes. Data / 11,829. tar / 20,480" font-weight="600"><rect width="336" height="145" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">Object and archive size · bytes</text><text x="18" y="72" fill="#102644" font-size="17" text-anchor="start">Data</text><rect x="77" y="56" width="168" height="20" fill="#dce5f0"/><rect x="77" y="56" width="97.03" height="20" fill="#184cb4"/><text x="320" y="72" fill="#184cb4" font-size="17" text-anchor="end">11,829</text><text x="18" y="120" fill="#102644" font-size="17" text-anchor="start">tar</text><rect x="77" y="104" width="168" height="20" fill="#dce5f0"/><rect x="77" y="104" width="168.00" height="20" fill="#156051"/><text x="320" y="120" fill="#156051" font-size="17" text-anchor="end">20,480</text></svg>
+<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/ociduet/blob/dac20fff4d717e5a701b7e5f9b2884b7949a4a8b/tests/ubuntu/two-guest.json">Two-guest log ↗</a></div>
+</div>
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/ociduet/blob/main/README.md">Start locally</a>

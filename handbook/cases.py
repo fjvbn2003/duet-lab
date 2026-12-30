@@ -7,7 +7,7 @@ from html import unescape
 
 from duet_lab import catalog, comparison
 
-from . import sources
+from . import fieldnotes, sources
 from .sources import OWNER, ROOT, SITE, WIKI, require
 
 HERE = ROOT / "handbook"
@@ -149,7 +149,7 @@ class Edition:
         digest = sources.preview_digest(page)
         return page.replace("<style>", f'<meta name="preview-sha256" content="{digest}">\n<style>')
 
-    def detail(self, name, row, chapter, record, source):
+    def detail(self, name, row, chapter, record, source, ubuntu):
         t = self.t
         engine = e(row["engine"])
         question, body = chapter
@@ -186,6 +186,15 @@ class Edition:
         compare = self.root + "compare.html?tool=" + name + "&amp;lang=" + self.lang
         alt = row[self.lang]
         native = e(row["alternative"])
+        rejoin = byte = ""
+        more = ""
+        if name == "weedduet":
+            rejoin = fieldnotes.rejoin(self.lang)
+            byte = fieldnotes.one_byte(self.lang)
+            more = (
+                '<p class="note"><a href="#rejoin">' + t("파일 50개를 다시 읽은 결과", "Check all 50 reads")
+                + ' ↓</a> · <a href="#one-byte">' + t("한 바이트 차이", "A one-byte change") + ' ↓</a></p>'
+            )
         article = f'''
 <div class="lead">
 <div>
@@ -202,7 +211,8 @@ class Edition:
 <div class="story">
 <section><h2>{t("실험에서 확인한 것", "What happened")}</h2>
 <p>{self.inline(what)}</p>
-<p class="note">{t("합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.", "This is one observation with test data. Results and recovery times can vary.")}</p>
+<p class="note">{t("합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.", "This is one observation with test data. Results and recovery times can vary.")}
+<a href="#ubuntu">{t("두 VM에서 따로 한 시험 보기", "See the separate trial on two VMs")} ↓</a></p>{more}
 <a href="{self.root}flow.html?tool={name}&amp;lang={self.lang}">{t("그림으로 네 단계 따라가기", "Walk through the four illustrated steps")} {ARROW}</a></section>
 <section class="stop"><h2>{t("중단할 때", "When to stop")}</h2>
 <p>{self.inline(stop)}</p>
@@ -218,6 +228,7 @@ class Edition:
 <p><strong>{t("고려할 제약", "Trade-off")}</strong> {e(alt["cost"])}</p>
 <a href="{compare}">{t("기존 방식과 실험 결과 비교", "Compare the alternatives and test results")} {ARROW}</a>
 </section>
+{rejoin}{byte}{ubuntu}
 <div class="refs">
 <a href="{base}/blob/main/{t("README.ko.md", "README.md")}">{t("로컬에서 시작하기", "Start locally")}</a>
 <a href="{self.guide(name)}">{t("검색 안내서", "Searchable guide")}</a>
@@ -271,6 +282,7 @@ class Edition:
 def render(pages, render_inline):
     homes = sources.projects()
     chapters = sources.project_chapters(homes, pages)
+    notes, pins, trials = fieldnotes.load()
     cards = parse_cards((HERE / "observations.json").read_text(encoding="utf-8"))
     rows = comparison.compile_rows(
         json.loads(comparison.SOURCE.read_bytes()), json.loads(catalog.TRIALS.read_bytes())
@@ -281,7 +293,8 @@ def render(pages, render_inline):
         files[route(lang)] = edition.index(rows, chapters, homes)
         for name, row in rows.items():
             files[route(lang, name)] = edition.detail(
-                name, row, chapters[name + edition.suffix], cards[name][lang], homes[name]
+                name, row, chapters[name + edition.suffix], cards[name][lang], homes[name],
+                fieldnotes.render(name, lang, notes[name], pins[name], trials[name]),
             )
     urls = sorted({SITE + n for n in DEMOS} | {SITE + p.removesuffix("index.html") for p in files})
     files["sitemap.xml"] = (

@@ -1,0 +1,520 @@
+{
+  "clickduet": {
+    "report": "first-start.json",
+    "report_sha256": "7aad361cdfb742283e0a68912ee020d11a2efd357b636c5593b63cc3e57bb178",
+    "form": "branches",
+    "ko": {
+      "title": "빈 호스트에서 Keeper를 찾지 못한 이유",
+      "finding": "두 VM 모두 Podman에서 CNI를 썼습니다. dnsname 플러그인이 빠져 새 네트워크에서 Keeper 이름을 찾을 수 없었습니다. 이제 이 경우 컨테이너와 볼륨을 만들기 전에 멈춥니다.",
+      "action": "플러그인을 설치하고 두 VM 모두에서 새 네트워크로 다시 확인했습니다. 기존 네트워크라면 그 안에서도 이름이 풀리는지 살펴보세요.",
+      "caption": "새 CNI 네트워크의 DNS 검사",
+      "rows": [
+        [
+          "설치 전",
+          "DNS 꺼짐"
+        ],
+        [
+          "설치 후",
+          "DNS 켜짐"
+        ]
+      ]
+    },
+    "en": {
+      "title": "Why the first start could not find Keeper",
+      "finding": "Podman used CNI on both VMs. Without the dnsname plugin the new network had no DNS for Keeper. The first start now stops before creating containers or volumes in this case.",
+      "action": "We installed the plugin and checked fresh networks on both VMs. Check name resolution separately on an existing network.",
+      "caption": "DNS on new CNI networks",
+      "rows": [
+        [
+          "Before install",
+          "DNS off"
+        ],
+        [
+          "After install",
+          "DNS on"
+        ]
+      ]
+    }
+  },
+  "couchduet": {
+    "report": "two-guest.json",
+    "report_sha256": "0f13ba158d58b430804a6808f5dcfb4c162bb0707bf69d82f0a29da0c2dcfdf7",
+    "form": "bars",
+    "ko": {
+      "title": "첨부 파일이 네 개에서 두 개로 줄어든 이유",
+      "finding": "check는 양쪽 데이터베이스의 첨부 파일을 합쳐 셌습니다. A를 멈춘 뒤 audit으로 검사한 것은 B에 따로 보관한 사본 하나였습니다.",
+      "action": "두 검사가 세는 범위부터 확인하세요. 보관본에서 문서를 하나 지우자 다음 검사는 실패했습니다.",
+      "caption": "검사 범위에 따른 첨부 파일 수",
+      "rows": [
+        [
+          "A + B",
+          "4"
+        ],
+        [
+          "B",
+          "2"
+        ]
+      ]
+    },
+    "en": {
+      "title": "Why the attachment count fell from four to two",
+      "finding": "The first check counted attachments across both databases. After stopping A we audited just the archive copy on B.",
+      "action": "Make sure you are counting the same copies. Removing a document from the archive caused the next audit to fail.",
+      "caption": "Attachments counted by each check",
+      "rows": [
+        [
+          "A + B",
+          "4"
+        ],
+        [
+          "B",
+          "2"
+        ]
+      ]
+    }
+  },
+  "etcdduet": {
+    "report": "two-guest.json",
+    "report_sha256": "62daf2bb9814d99f39c3ea563011b9e6bdb3f4fe51d62e46f0dd99e5db45e2de",
+    "form": "matrix",
+    "ko": {
+      "title": "학습 노드에 남아 있던 값",
+      "finding": "이 구성에서 투표권은 A에만 있습니다. 연결을 끊자 B의 로컬 읽기는 성공했지만 A가 받은 v2는 아직 보이지 않았습니다. 역할을 유지하고 연결을 복구한 뒤 두 곳에서 v2를 읽었습니다.",
+      "action": "A에 접근할 수 없을 때는 B의 응답만 보고 바로 쓰기를 열지 마세요.",
+      "caption": "연결 상태에 따른 읽기 결과",
+      "rows": [
+        [
+          "연결",
+          "투표자 A",
+          "학습 노드 B"
+        ],
+        [
+          "정상",
+          "v1",
+          "v1"
+        ],
+        [
+          "단절",
+          "v2",
+          "v1"
+        ],
+        [
+          "복구",
+          "v2",
+          "v2"
+        ]
+      ]
+    },
+    "en": {
+      "title": "The learner could still return a value",
+      "finding": "Only A had a vote. While the link was down, a local read on B succeeded but missed v2 on A. We restored the link without changing roles and read v2 on both.",
+      "action": "If A is unreachable, a successful read on B is insufficient grounds to resume writes.",
+      "caption": "Read results as the link changed",
+      "rows": [
+        [
+          "Link",
+          "Voter A",
+          "Learner B"
+        ],
+        [
+          "Up",
+          "v1",
+          "v1"
+        ],
+        [
+          "Down",
+          "v2",
+          "v1"
+        ],
+        [
+          "Back",
+          "v2",
+          "v2"
+        ]
+      ]
+    }
+  },
+  "gitduet": {
+    "report": "two-guest.json",
+    "report_sha256": "bcbca8527c6afb28bf9053e8e7ddba20304cba8ea0924d85e5b6c8dbaed6558b",
+    "form": "branches",
+    "ko": {
+      "title": "태그를 옮기면서 브랜치를 만들면?",
+      "finding": "기존 태그를 다른 커밋으로 옮기고 브랜치를 만드는 요청을 한 번에 보냈습니다. B가 태그 변경을 거부하자 새 브랜치도 생기지 않았습니다. SHA-1과 SHA-256 저장소에서 각각 확인했습니다.",
+      "action": "명령이 실패했더라도 B의 태그와 브랜치를 모두 확인하세요.",
+      "caption": "두 변경을 함께 요청한 결과",
+      "rows": [
+        [
+          "기존 태그",
+          "그대로 유지"
+        ],
+        [
+          "새 브랜치",
+          "생성 안 됨"
+        ]
+      ]
+    },
+    "en": {
+      "title": "What happened to the new branch?",
+      "finding": "We tried to move an existing tag and create a branch in the same update. When B rejected the tag move, the new branch stayed absent. We checked both SHA-1 and SHA-256 repositories.",
+      "action": "After a failed update, inspect both refs on B.",
+      "caption": "One update with two changes",
+      "rows": [
+        [
+          "Existing tag",
+          "Unchanged"
+        ],
+        [
+          "New branch",
+          "Absent"
+        ]
+      ]
+    }
+  },
+  "mariaduet": {
+    "report": "two-guest.json",
+    "report_sha256": "9170e9ab68ac51363c7f1cb74203657f68be3e70fe5b77bd0bf812ddacabf028",
+    "form": "matrix",
+    "ko": {
+      "title": "지연이 0초였다가 빈칸이 된 이유",
+      "finding": "연결을 끊기 직전 지연은 0초였습니다. 끊고 나서 보니 lag_seconds 항목이 사라졌습니다. 이때 A에는 새 값이 들어갔고 B에는 이전 값이 남았습니다.",
+      "action": "그래프의 빈칸을 0으로 채우면 이 순간을 놓칩니다. 수집이 끊겼는지도 확인하세요.",
+      "caption": "각 노드에서 읽은 값과 지연 시간",
+      "rows": [
+        [
+          "연결",
+          "A",
+          "B",
+          "지연"
+        ],
+        [
+          "정상",
+          "v1",
+          "v1",
+          "0초"
+        ],
+        [
+          "단절",
+          "v2",
+          "v1",
+          "없음"
+        ],
+        [
+          "복구",
+          "v2",
+          "v2",
+          "0초"
+        ]
+      ]
+    },
+    "en": {
+      "title": "The gap in the lag graph",
+      "finding": "Lag was zero just before we cut the link. During the cut the lag_seconds field disappeared. A had the new value and B still held the previous one.",
+      "action": "Filling gaps with zero hides this interval. Alert on a missing sample too.",
+      "caption": "Values read and lag reported",
+      "rows": [
+        [
+          "Link",
+          "A",
+          "B",
+          "Lag"
+        ],
+        [
+          "Up",
+          "v1",
+          "v1",
+          "0 s"
+        ],
+        [
+          "Down",
+          "v2",
+          "v1",
+          "Absent"
+        ],
+        [
+          "Back",
+          "v2",
+          "v2",
+          "0 s"
+        ]
+      ]
+    }
+  },
+  "natsduet": {
+    "report": "two-guest.json",
+    "report_sha256": "7ae39b76f4110dec0011a4c219b105a7537d1833541b2e96b8108a1381f89429",
+    "form": "messages",
+    "ko": {
+      "title": "네 번째 메시지만 달랐다",
+      "finding": "먼저 세 건을 복사했습니다. 이어 양쪽에 네 번째 메시지를 따로 넣었습니다. pending_messages는 0이었지만 메시지를 하나씩 대조하자 divergent_messages가 나왔습니다.",
+      "action": "네 번째 메시지를 덮어쓰기 전에 생산자 기록과 소비자의 처리 내역을 확인하세요.",
+      "caption": "4번 메시지의 본문",
+      "rows": [
+        [
+          "A",
+          "different"
+        ],
+        [
+          "B",
+          "preserve"
+        ]
+      ]
+    },
+    "en": {
+      "title": "The fourth message was different",
+      "finding": "We copied three messages, then published a fourth independently on each server. The pending_messages counter read zero. Comparing the messages returned divergent_messages.",
+      "action": "Check what the producer sent and what the consumer processed before replacing either copy.",
+      "caption": "Different bodies at sequence 4",
+      "rows": [
+        [
+          "A",
+          "different"
+        ],
+        [
+          "B",
+          "preserve"
+        ]
+      ]
+    }
+  },
+  "ociduet": {
+    "report": "two-guest.json",
+    "report_sha256": "c83bc613f14aef5b642af36c7ae9f11fabb62dbf61df890eef5126e8197cd2a9",
+    "form": "bars",
+    "ko": {
+      "title": "tar 파일에 더 들어간 8,651바이트",
+      "finding": "A를 멈춘 채 B에서 매니페스트 세 개와 블롭 세 개를 읽었습니다. 여섯 객체의 합은 11,829바이트였습니다. 인덱스와 패딩까지 담은 tar는 20,480바이트였습니다.",
+      "action": "파일 크기만 비교하면 차이가 납니다. tar를 다시 열어 안에 든 여섯 객체를 대조했습니다.",
+      "caption": "객체 합계와 tar 크기 · 바이트",
+      "rows": [
+        [
+          "객체",
+          "11,829"
+        ],
+        [
+          "tar",
+          "20,480"
+        ]
+      ]
+    },
+    "en": {
+      "title": "Where the extra 8,651 bytes came from",
+      "finding": "With A stopped, we read three manifests and three blobs from B. The six objects totalled 11,829 bytes. Including the index and padding, the tar file occupied 20,480 bytes.",
+      "action": "Compare the contents. We reopened the tar and verified all six objects.",
+      "caption": "Object and archive size · bytes",
+      "rows": [
+        [
+          "Data",
+          "11,829"
+        ],
+        [
+          "tar",
+          "20,480"
+        ]
+      ]
+    }
+  },
+  "pgduet": {
+    "report": "approved-route.json",
+    "report_sha256": "68624a7ca8d424aa0d85cb6b7f8001fdd567de0a92731a98cad6acd696c7e26b",
+    "form": "branches",
+    "ko": {
+      "title": "프록시를 닫았는데 주문이 들어왔다",
+      "finding": "PostgreSQL 16.16과 19.0에서 쓰기 경로를 닫고 버전별로 새 연결을 175번 시도했습니다. HAProxy는 전부 거절했습니다. 같은 계정으로 쓰기 권한이 남은 DB에 직접 접속하자 행이 들어갔습니다.",
+      "action": "직접 넣은 행은 롤백했습니다. 실제 전환 전에는 이미 열린 세션과 배치 작업도 확인하세요.",
+      "caption": "프록시를 닫은 동안",
+      "rows": [
+        [
+          "프록시 경유",
+          "175건 거절"
+        ],
+        [
+          "DB 직접 접속",
+          "쓰기 후 롤백"
+        ]
+      ]
+    },
+    "en": {
+      "title": "An order got through after we closed the proxy",
+      "finding": "We held the write route on PostgreSQL 16.16 and again on 19.0. HAProxy rejected all 175 new connections on each version. The same login could still insert a row by connecting directly to the database that allowed writes.",
+      "action": "We rolled back the insert. Before a real switch, check existing sessions and batch jobs too.",
+      "caption": "While the route was on hold",
+      "rows": [
+        [
+          "Via HAProxy",
+          "175 refused"
+        ],
+        [
+          "Direct to DB",
+          "Rolled back"
+        ]
+      ]
+    }
+  },
+  "s3duet": {
+    "report": "two-guest.json",
+    "report_sha256": "9cfae1151b0b6d2dad86a27cf4e854f9e784553d4668e18097965490d283e996",
+    "form": "matrix",
+    "ko": {
+      "title": "다섯 개씩 있는데 빠진 키가 있었다",
+      "finding": "두 버킷에서 객체가 다섯 개씩 보였습니다. 키별로 대조하니 같은 키에 내용이 다른 객체가 하나, 아직 B에 복사하지 않은 객체가 하나, B에만 남은 객체가 하나 있었습니다.",
+      "action": "충돌한 키와 한쪽에만 있는 키를 따로 검토하세요. 덮어쓰거나 지우기 전에 보존할 사본을 정합니다.",
+      "caption": "A와 B의 객체를 키별로 비교",
+      "rows": [
+        [
+          "같은 키 충돌",
+          "A에만",
+          "B에만"
+        ],
+        [
+          "1",
+          "1",
+          "1"
+        ]
+      ]
+    },
+    "en": {
+      "title": "Five objects on each side, one missing from B",
+      "finding": "Both buckets listed five objects. We found one conflict, one key waiting to be copied from A and one key retained only on B.",
+      "action": "Review the conflict and the two unmatched keys separately. Decide which copies to keep before deleting or overwriting anything.",
+      "caption": "Comparing keys in A and B",
+      "rows": [
+        [
+          "Conflict",
+          "A only",
+          "B only"
+        ],
+        [
+          "1",
+          "1",
+          "1"
+        ]
+      ]
+    }
+  },
+  "sqliteduet": {
+    "report": "two-guest.json",
+    "report_sha256": "eb6b8bac61c3575bfa0bdca35be486a1336f6a0fc5e1ca26ebbf9ebd6382bc9b",
+    "form": "bars",
+    "ko": {
+      "title": "사본에는 마지막 329행이 없었다",
+      "finding": "여기서는 주문 두 건 대신 전송 중에도 새 행을 계속 썼습니다. B가 복원한 마지막 행은 1,505번이었고 A에서 쓰기를 멈췄을 때는 1,834번까지 있었습니다.",
+      "action": "뒤에 들어온 329건 중 몇 건에 성공 응답을 보냈는지는 앱 기록에서 확인하세요.",
+      "caption": "마지막으로 읽은 행 번호",
+      "rows": [
+        [
+          "A",
+          "1,834"
+        ],
+        [
+          "B",
+          "1,505"
+        ]
+      ]
+    },
+    "en": {
+      "title": "The last 329 rows were missing from the copy",
+      "finding": "In this separate test we kept writing to A during the transfer. The copy restored on B ended at row 1,505. When we stopped the writer, A had reached 1,834.",
+      "action": "Check the application log to see which of the next 329 requests received a success response.",
+      "caption": "Last row ID read",
+      "rows": [
+        [
+          "A",
+          "1,834"
+        ],
+        [
+          "B",
+          "1,505"
+        ]
+      ]
+    }
+  },
+  "valkeyduet": {
+    "report": "rolling-reboot.json",
+    "report_sha256": "33a26187658c6cae9678936fefe1be43bfa895ae61fe7b935cfecfdf9c669bde",
+    "form": "matrix",
+    "ko": {
+      "title": "B가 켜졌는데 Valkey는 멈춰 있었다",
+      "finding": "이 시험에서는 자동 시작을 껐습니다. B가 돌아온 뒤 복제본으로 직접 띄우고, 양쪽에서 v2를 확인한 다음 v3를 썼습니다. A도 같은 순서로 원래 역할을 확인하고 시작했습니다.",
+      "action": "각 호스트를 재부팅할 때마다 새 값을 쓰기 전에 이전 값이 양쪽에 있는지 확인하세요.",
+      "caption": "재부팅 뒤 두 서버에서 대조한 값",
+      "rows": [
+        [
+          "재부팅",
+          "기존 값",
+          "쓴 뒤"
+        ],
+        [
+          "B",
+          "v2",
+          "v3"
+        ],
+        [
+          "A",
+          "v3",
+          "v4"
+        ]
+      ]
+    },
+    "en": {
+      "title": "B was back. Valkey was still stopped.",
+      "finding": "We disabled automatic startup for this trial. We started B as the replica, read v2 from both servers and wrote v3. After rebooting A we started it in its original role.",
+      "action": "Check the previous value on both hosts before the next write.",
+      "caption": "Values checked on both hosts",
+      "rows": [
+        [
+          "Reboot",
+          "Before",
+          "After"
+        ],
+        [
+          "B",
+          "v2",
+          "v3"
+        ],
+        [
+          "A",
+          "v3",
+          "v4"
+        ]
+      ]
+    }
+  },
+  "weedduet": {
+    "report": "quadlet-start.json",
+    "report_sha256": "814d74e27c0bb192327405a516b76765eab43cbe6835f43210fbaabc208d3cc3",
+    "form": "bars",
+    "ko": {
+      "title": "중지 명령은 0, 서버는 137",
+      "finding": "systemctl은 성공을 알렸지만 Podman은 10초 뒤 두 서버를 강제로 종료했습니다. 제한 시간을 60초로 늘려 재부팅 시험을 반복했습니다. 동기화를 켠 채 다시 멈추자 두 서버 모두 종료 코드가 0이었습니다.",
+      "action": "재시작 전에는 서비스의 Result와 ExecMainStatus를 확인하세요. 쓰기를 다시 받기 전에는 두 서버의 파일을 요청 기록과 대조하세요. 그래프는 한 번의 측정값입니다.",
+      "caption": "변경 뒤 중지 명령에 걸린 시간 · 초",
+      "rows": [
+        [
+          "A",
+          "10.6"
+        ],
+        [
+          "B",
+          "47.4"
+        ]
+      ]
+    },
+    "en": {
+      "title": "The command returned 0. The server exited 137.",
+      "finding": "systemctl reported success, but Podman killed both servers after ten seconds. We raised the limit to 60 seconds and rebooted the guests in turn. With sync enabled, we stopped the servers again. Both exited with code 0.",
+      "action": "Read Result and ExecMainStatus before restarting. Before accepting writes, check the files on both servers against client receipts. The chart shows one run.",
+      "caption": "Stop time after the change · seconds",
+      "rows": [
+        [
+          "A",
+          "10.6"
+        ],
+        [
+          "B",
+          "47.4"
+        ]
+      ]
+    }
+  }
+}

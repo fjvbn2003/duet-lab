@@ -153,6 +153,14 @@ before executing. Use a fresh output name, or opt into replacement with `--repla
 Compare the partition recordings from [macOS](examples/results.json) and
 [Ubuntu](examples/results.linux.json). Both used the same source and image pins.
 
+### What we nearly missed on two VMs
+
+- **[The fourth NATS message differed.](https://fjvbn2003.github.io/duet-lab/cases/natsduet.html#ubuntu)** Both streams showed four messages and the pending count was zero.
+- **[The SeaweedFS stop command succeeded.](https://fjvbn2003.github.io/duet-lab/cases/weedduet.html#ubuntu)** The server exited with code 137.
+- **[The SQLite copy ended at row 1,505.](https://fjvbn2003.github.io/duet-lab/cases/sqliteduet.html#ubuntu)** The writer reached 1,834 before we stopped it.
+
+Each of the [12 cases](https://fjvbn2003.github.io/duet-lab/cases/) links its second illustration to the trial logs.
+
 ## When can B take writes?
 
 **[Where does the next order go when A returns?](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4)**

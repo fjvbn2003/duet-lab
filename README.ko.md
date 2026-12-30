@@ -146,6 +146,14 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 같은 소스와 이미지 버전으로 실행한 [macOS](examples/results.json)와
 [Ubuntu](examples/results.linux.json) 단절 기록을 비교해 보세요.
 
+### VM 두 대에서 놓치기 쉬웠던 장면
+
+- **[NATS에서 네 번째 메시지가 달랐습니다.](https://fjvbn2003.github.io/duet-lab/cases/ko/natsduet.html#ubuntu)** 양쪽 모두 네 건, 대기 수는 0이었습니다.
+- **[SeaweedFS 중지 명령은 성공했습니다.](https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html#ubuntu)** 서버의 종료 코드는 137이었습니다.
+- **[SQLite 사본은 1,505번에서 끝났습니다.](https://fjvbn2003.github.io/duet-lab/cases/ko/sqliteduet.html#ubuntu)** 쓰기를 멈췄을 때 원본에는 1,834번까지 있었습니다.
+
+[12개 사례](https://fjvbn2003.github.io/duet-lab/cases/ko/)에서 두 VM의 시험 기록을 열면 그림에 쓰인 값을 대조할 수 있습니다.
+
 ## B로 쓰기를 넘겨도 될까요?
 
 **[A가 돌아오면 주문은 어디로 갈까?](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=4)**

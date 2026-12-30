@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>두 노드의 복구 사례 12개 | Duet Lab</title>
 <meta name="description" content="쓰기 성공부터 백업 복원까지, 두 노드에 실제로 남은 데이터를 대조하세요. 실험 결과와 중단 조건을 도구별로 확인할 수 있습니다.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="두 노드의 복구 사례 12개 | Duet Lab · 쓰기 성공부터 백업 복원까지, 두 노드에 실제로 남은 데이터를 대조하세요. 실험 결과와 중단 조건을 도구별로 확인할 수 있습니다.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="6c47e7438bdaab4b4a26937a25e879bda2d90d0222d64221d6c012b9ec1c81ef">
+<meta name="preview-sha256" content="634d8824d72722b8c5f4fa15c56e5542f237fc24aa2b723e8162db652ac26d4f">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {

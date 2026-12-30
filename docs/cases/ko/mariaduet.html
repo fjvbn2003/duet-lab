@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>MariaDB · 릴레이 로그에는 v2, SELECT 결과는 v1 | Duet Lab</title>
 <meta name="description" content="B의 SQL 스레드를 멈춘 동안. 수신 확인 v2 · 조회 결과 v1.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="MariaDB · 릴레이 로그에는 v2, SELECT 결과는 v1 | Duet Lab · B의 SQL 스레드를 멈춘 동안. 수신 확인 v2 · 조회 결과 v1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="8d2b8031b875a052475ad1bfb5501efd77d94a08be023641d3516cedb600129c">
+<meta name="preview-sha256" content="70236971f3b7ed7f1a6a6ce8bdd122f3b9f33b136f30529d7d6f07a12a32a3b1">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {
@@ -662,7 +680,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>실험에서 확인한 것</h2>
 <p>MariaDB 11.8.10에서 <a href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication">반동기 복제</a>를 별도로 켜고 B의 SQL 스레드만 멈췄습니다. B가 <code>v2</code>를 릴레이 로그에 쓰고 디스크에 반영하자 수신 확인 횟수가 1에서 2로 늘었습니다. 그때 GTID 대기 결과는 <code>-1</code>이었고 조회 결과에는 <code>v1</code>만 있었습니다. SQL 스레드를 다시 시작한 뒤 B에서도 <code>v2</code>가 읽혔습니다.</p>
-<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p>
+<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
 <a href="../../flow.html?tool=mariaduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>B에 필요한 GTID가 반영되기 전에는 조회를 넘기지 마세요. 쓰기에 사용한 연결에서 GTID를 얻고 B에서 실제 행도 조회하세요. 쓰기 서버를 바꿀 때는 기존 서버를 먼저 격리하세요.</p>
@@ -677,6 +696,19 @@ html[data-preview] .lead > div > h1 + p {
 </dl>
 <p><strong>고려할 제약</strong> 관리자 권한이 있으면 읽기 전용 제한을 우회할 수 있습니다. 제한이 없으면 양쪽에 충돌이 생길 수 있습니다. 수리 전에 두 버전을 보관하세요. 버려진 버전은 자동으로 병합되거나 보존되지 않습니다.</p>
 <a href="../../compare.html?tool=mariaduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
+</section>
+<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<div>
+<p class="kicker">별도 시험 · Ubuntu VM 2대</p>
+<h2 id="ubuntu-title">지연이 0초였다가 빈칸이 된 이유</h2>
+<p>연결을 끊기 직전 지연은 0초였습니다. 끊고 나서 보니 lag_seconds 항목이 사라졌습니다. 이때 A에는 새 값이 들어갔고 B에는 이전 값이 남았습니다.</p>
+<p class="note">그래프의 빈칸을 0으로 채우면 이 순간을 놓칩니다. 수집이 끊겼는지도 확인하세요.</p>
+</div>
+<div>
+<svg width="100%" viewBox="0 0 336 196" role="img" aria-label="각 노드에서 읽은 값과 지연 시간. 연결 / A / B / 지연. 정상 / v1 / v1 / 0초. 단절 / v2 / v1 / 없음. 복구 / v2 / v2 / 0초" font-weight="600"><rect width="336" height="196" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">각 노드에서 읽은 값과 지연 시간</text><path d="M14 75h308" stroke="#a6b8cf"/><text x="50" y="64" fill="#184cb4" font-size="16" text-anchor="middle">연결</text><text x="128" y="64" fill="#184cb4" font-size="16" text-anchor="middle">A</text><text x="208" y="64" fill="#184cb4" font-size="16" text-anchor="middle">B</text><text x="286" y="64" fill="#184cb4" font-size="16" text-anchor="middle">지연</text><text x="50" y="100" fill="#102644" font-size="17" text-anchor="middle">정상</text><text x="128" y="100" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="208" y="100" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="286" y="100" fill="#102644" font-size="17" text-anchor="middle">0초</text><text x="50" y="136" fill="#102644" font-size="17" text-anchor="middle">단절</text><text x="128" y="136" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="208" y="136" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="286" y="136" fill="#102644" font-size="17" text-anchor="middle">없음</text><text x="50" y="172" fill="#102644" font-size="17" text-anchor="middle">복구</text><text x="128" y="172" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="208" y="172" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="286" y="172" fill="#102644" font-size="17" text-anchor="middle">0초</text></svg>
+<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/mariaduet/blob/f16013a82bfe04e96fec5a3fe7edeedb3c3f7442/test/results/ubuntu/two-guest.json">통신 단절 ↗</a><a href="https://github.com/fjvbn2003/mariaduet/blob/f16013a82bfe04e96fec5a3fe7edeedb3c3f7442/test/results/ubuntu/rolling-reboot.json">순차 재부팅 ↗</a></div>
+</div>
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/mariaduet/blob/main/README.ko.md">로컬에서 시작하기</a>

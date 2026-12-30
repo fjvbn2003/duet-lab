@@ -308,6 +308,45 @@ for (const [lang, width] of layouts) {
       await page.locator(".stop").waitFor();
       assert.equal(await page.locator("main h1").count(), 1);
       assert.equal(await page.locator(".pair dd").count(), 2);
+      const figure = page.locator('#ubuntu svg[role="img"]');
+      assert.equal(await figure.count(), 1, tool);
+      assert.ok(await figure.isVisible(), tool);
+      assert.ok(await figure.getAttribute("aria-label"), tool);
+      const outside = await figure.evaluate((svg) => {
+        const { width, height } = svg.viewBox.baseVal;
+        return Array.from(svg.querySelectorAll("text")).filter((node) => {
+          const box = node.getBBox();
+          return box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height;
+        }).map((node) => node.textContent);
+      });
+      assert.deepEqual(outside, [], tool);
+      if (tool === "weedduet") {
+        await page.locator('a[href="#rejoin"]').press("Enter");
+        const trial = page.locator("#rejoin");
+        const summary = trial.locator("summary");
+        const finding = trial.locator("details p").first();
+        assert.equal(await trial.locator("svg g").count(), 50);
+        assert.equal(await trial.locator("svg g path").count(), 19);
+        assert.equal(await finding.isVisible(), false);
+        await summary.press("Enter");
+        assert.equal(await finding.isVisible(), true);
+        assert.match(await finding.textContent(), /19/);
+        await checkWidth(page);
+        await summary.press("Space");
+        assert.equal(await finding.isVisible(), false);
+
+        await page.locator('a[href="#one-byte"]').press("Enter");
+        const comparison = page.locator("#one-byte");
+        const metrics = comparison.locator("details p").nth(1);
+        assert.equal(await metrics.isVisible(), false);
+        await comparison.locator("summary").press("Enter");
+        assert.match(await metrics.innerText(), /duet_collector_success=1.*tree_mismatch/s);
+        assert.equal(await metrics.isVisible(), true);
+        assert.equal(await comparison.locator("svg rect").count(), 4);
+        await checkWidth(page);
+        await comparison.locator("summary").press("Space");
+        assert.equal(await metrics.isVisible(), false);
+      }
       for (const selector of [".primary", ".choice > a"]) {
         const url = new URL(await page.getAttribute(selector, "href"), page.url());
         assert.equal(url.protocol, "file:");

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>NATS JetStream · Two mirrors at zero lag disagree on message 2 | Duet Lab</title>
 <meta name="description" content="Message 2 when both lags were zero. Existing mirror Present · New mirror Absent.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="NATS JetStream · Two mirrors at zero lag disagree on message 2 | Duet Lab · Message 2 when both lags were zero. Existing mirror Present · New mirror Absent.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="d7653da1a0c166ad9352e952d4c9a18f0bf63d3d52add1f442bee2fc1d6a170a">
+<meta name="preview-sha256" content="aa92e739d88026793ed8b5b9632c664930bd94db6580df1e7da6465301ca8987">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {
@@ -662,7 +680,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>In the JetStream trial the existing mirror returned 1, 2, 3, 5, 6. The new mirror returned 1, 3, 5, 6. Both reported zero lag. Message 4 arrived and was deleted while B was down. In a separate stream natsduet detected gaps on A and kept only the first three messages.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
 <a href="../flow.html?tool=natsduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If the source has gaps, stop replay. Compare the sequence numbers and bodies of the existing messages, then check how far each consumer has processed the stream.</p>
@@ -677,6 +696,19 @@ html[data-preview] .lead > div > h1 + p {
 </dl>
 <p><strong>Trade-off</strong> The entire prefix must be contiguous from sequence 1. Gaps, purges and consumers block the replay. Consumer positions, timestamps, policies and exactly-once processing are outside this copy.</p>
 <a href="../compare.html?tool=natsduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
+</section>
+<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<div>
+<p class="kicker">Separate trial · Two Ubuntu VMs</p>
+<h2 id="ubuntu-title">The fourth message was different</h2>
+<p>We copied three messages, then published a fourth independently on each server. The pending_messages counter read zero. Comparing the messages returned divergent_messages.</p>
+<p class="note">Check what the producer sent and what the consumer processed before replacing either copy.</p>
+</div>
+<div>
+<svg width="100%" viewBox="0 0 336 145" role="img" aria-label="Different bodies at sequence 4. A / different. B / preserve" font-weight="600"><rect width="336" height="145" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">Different bodies at sequence 4</text><text x="22" y="72" fill="#102644" font-size="17" text-anchor="middle">A</text><rect x="42" y="49" rx="4" width="40" height="34" fill="#dee8f5"/><text x="62" y="72" fill="#102644" font-size="17" text-anchor="middle">1</text><rect x="89" y="49" rx="4" width="40" height="34" fill="#dee8f5"/><text x="109" y="72" fill="#102644" font-size="17" text-anchor="middle">2</text><rect x="136" y="49" rx="4" width="40" height="34" fill="#dee8f5"/><text x="156" y="72" fill="#102644" font-size="17" text-anchor="middle">3</text><rect x="183" y="49" rx="4" width="137" height="34" fill="#184cb4"/><text x="251" y="72" fill="#ffffff" font-size="17" text-anchor="middle">4 · different</text><text x="22" y="120" fill="#102644" font-size="17" text-anchor="middle">B</text><rect x="42" y="97" rx="4" width="40" height="34" fill="#dee8f5"/><text x="62" y="120" fill="#102644" font-size="17" text-anchor="middle">1</text><rect x="89" y="97" rx="4" width="40" height="34" fill="#dee8f5"/><text x="109" y="120" fill="#102644" font-size="17" text-anchor="middle">2</text><rect x="136" y="97" rx="4" width="40" height="34" fill="#dee8f5"/><text x="156" y="120" fill="#102644" font-size="17" text-anchor="middle">3</text><rect x="183" y="97" rx="4" width="137" height="34" fill="#156051"/><text x="251" y="120" fill="#ffffff" font-size="17" text-anchor="middle">4 · preserve</text></svg>
+<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/natsduet/blob/7f86c71a764cf08984b93e9aa63d6a788e6e6138/tests/ubuntu/two-guest.json">Two-guest log ↗</a><a href="https://github.com/fjvbn2003/natsduet/blob/7f86c71a764cf08984b93e9aa63d6a788e6e6138/tests/integration.py#L100-L108">Message bodies ↗</a></div>
+</div>
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/natsduet/blob/main/README.md">Start locally</a>

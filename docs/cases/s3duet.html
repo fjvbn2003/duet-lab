@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>S3 · One conflict stopped a second key from copying | Duet Lab</title>
 <meta name="description" content="New key alongside a conflict. rclone · immutable Added · s3duet Held.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="S3 · One conflict stopped a second key from copying | Duet Lab · New key alongside a conflict. rclone · immutable Added · s3duet Held.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="afc84a3d976ef75b4ef631d05e0443daea2d715b44522dafbecdddf36c68b458">
+<meta name="preview-sha256" content="99ad869a3be8e15525f5580f0777dfd7573092b379f00bda5e45c77f78b0bb12">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {
@@ -662,7 +680,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>In a three-key RustFS test, rclone copy with <code>--immutable</code> refused to replace the conflicting object but added the new key. s3duet held back the new key as well. The operator had to resolve the conflict and review a fresh plan.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
 <a href="../flow.html?tool=s3duet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>On a disposable bucket, try to create the same key twice with a conditional write. If the second write succeeds or the first body changes, stop. Compare bytes, metadata and zero-length objects in the approved prefix.</p>
@@ -677,6 +696,19 @@ html[data-preview] .lead > div > h1 + p {
 </dl>
 <p><strong>Trade-off</strong> Both stores must support the required request conditions. Full reads can be expensive. Past versions, delete markers, object lock, tags and ACLs are outside the copy. A retained key still counts as drift.</p>
 <a href="../compare.html?tool=s3duet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
+</section>
+<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<div>
+<p class="kicker">Separate trial · Two Ubuntu VMs</p>
+<h2 id="ubuntu-title">Five objects on each side, one missing from B</h2>
+<p>Both buckets listed five objects. We found one conflict, one key waiting to be copied from A and one key retained only on B.</p>
+<p class="note">Review the conflict and the two unmatched keys separately. Decide which copies to keep before deleting or overwriting anything.</p>
+</div>
+<div>
+<svg width="100%" viewBox="0 0 336 124" role="img" aria-label="Comparing keys in A and B. Conflict / A only / B only. 1 / 1 / 1" font-weight="600"><rect width="336" height="124" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">Comparing keys in A and B</text><path d="M14 75h308" stroke="#a6b8cf"/><text x="63" y="64" fill="#184cb4" font-size="16" text-anchor="middle">Conflict</text><text x="168" y="64" fill="#184cb4" font-size="16" text-anchor="middle">A only</text><text x="273" y="64" fill="#184cb4" font-size="16" text-anchor="middle">B only</text><text x="63" y="100" fill="#102644" font-size="17" text-anchor="middle">1</text><text x="168" y="100" fill="#102644" font-size="17" text-anchor="middle">1</text><text x="273" y="100" fill="#102644" font-size="17" text-anchor="middle">1</text></svg>
+<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/s3duet/blob/fddda981fa0efa4d12b8313c67fde7d4b2e0311c/tests/ubuntu/two-guest.json">Two-guest log ↗</a></div>
+</div>
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/s3duet/blob/main/README.md">Start locally</a>

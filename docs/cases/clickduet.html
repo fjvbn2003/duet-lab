@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>ClickHouse · ClickHouse returned error 319 after writing row 2 | Duet Lab</title>
 <meta name="description" content="IDs visible after error 319. A returned 1, 2 · B returned 1.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="ClickHouse · ClickHouse returned error 319 after writing row 2 | Duet Lab · IDs visible after error 319. A returned 1, 2 · B returned 1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="2d962613fdf11af118317b91cfdf6d776f4eaa1da265962a28c39f956d04c0c4">
+<meta name="preview-sha256" content="5f0c39b88ceaaeaa701bf01b532e5c8167c88bbb51af67a92e0ed8ae54bf0ba0">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -301,6 +301,23 @@ figcaption {
   margin-top: 12px;
   padding: 4px 0;
 }
+.story details {
+  margin-top: 18px;
+}
+.story summary {
+  color: var(--blue);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 2px;
+  border-block: 1px solid var(--line);
+}
+.story summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.story details[open] summary {
+  margin-bottom: 12px;
+}
 .story .note {
   font-size: 0.9rem;
   color: var(--dim);
@@ -572,6 +589,7 @@ footer .refs {
     padding: 15px;
   }
   .lead,
+  .story svg,
   .story section,
   .trade,
   .group li {
@@ -662,7 +680,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>The application requested two replicas for an insert. ClickHouse reported <code>UNKNOWN_STATUS_OF_INSERT</code>. A already held IDs 1 and 2. B held only ID 1. After the link recovered, B also held both IDs without a retry.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
 <a href="../flow.html?tool=clickduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>On error 319, pause automatic retries and keep the original request ID. Check how many rows on each replica have that ID and compare the values. If they differ, preserve both copies until you can explain the discrepancy.</p>
@@ -677,6 +696,19 @@ html[data-preview] .lead > div > h1 + p {
 </dl>
 <p><strong>Trade-off</strong> A learner cannot replace a lost vote automatically. With default inserts, acknowledged rows can be absent at promotion. If the only disk holding them is lost, rejoining will not recover them.</p>
 <a href="../compare.html?tool=clickduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
+</section>
+<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<div>
+<p class="kicker">Separate trial · Two Ubuntu VMs</p>
+<h2 id="ubuntu-title">Why the first start could not find Keeper</h2>
+<p>Podman used CNI on both VMs. Without the dnsname plugin the new network had no DNS for Keeper. The first start now stops before creating containers or volumes in this case.</p>
+<p class="note">We installed the plugin and checked fresh networks on both VMs. Check name resolution separately on an existing network.</p>
+</div>
+<div>
+<svg width="100%" viewBox="0 0 336 145" role="img" aria-label="DNS on new CNI networks. Before install / DNS off. After install / DNS on" font-weight="600"><rect width="336" height="145" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">DNS on new CNI networks</text><text x="18" y="72" fill="#102644" font-size="17" text-anchor="start">Before install</text><path d="M146 66h30m-7 -7 7 7-7 7" fill="none" stroke="#5d7893" stroke-width="2"/><text x="320" y="72" fill="#184cb4" font-size="17" text-anchor="end">DNS off</text><text x="18" y="120" fill="#102644" font-size="17" text-anchor="start">After install</text><path d="M146 114h30m-7 -7 7 7-7 7" fill="none" stroke="#5d7893" stroke-width="2"/><text x="320" y="120" fill="#156051" font-size="17" text-anchor="end">DNS on</text></svg>
+<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/clickduet/blob/305a82c8c6c3d9492ca133a477e0d22ccce7ce46/test/results/ubuntu/first-start.json">DNS check ↗</a><a href="https://github.com/fjvbn2003/clickduet/blob/305a82c8c6c3d9492ca133a477e0d22ccce7ce46/test/results/ubuntu/rolling-reboot.json">Reboots ↗</a><a href="https://github.com/fjvbn2003/clickduet/blob/305a82c8c6c3d9492ca133a477e0d22ccce7ce46/test/results/ubuntu/two-guest.json">Network cut ↗</a></div>
+</div>
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/clickduet/blob/main/README.md">Start locally</a>

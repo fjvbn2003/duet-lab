@@ -49,6 +49,20 @@ duet_expected{tool="weedduet",pair="closed",check="tree"} 1
 이 검사는 경로, 디렉터리, 길이와 파일 내용을 비교합니다. ACL, S3 메타데이터, 과거 버전과 업무상 일관성은 별도로 검증해야 합니다.
 검사 중에도 변경이 일어나면 일관된 결과를 보장할 수 없습니다. 새 기록 구간이 닫힐 때마다 원본을 다시 승인하세요. 경보를 없애려고 기준을 자동 갱신하거나 쓰기를 재개하면 안 됩니다.
 
+## 수집은 성공했는데 내용이 다를 때
+
+[두 VM에서 읽은 파일](https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html#one-byte)은 양쪽 모두 100개, 282바이트였습니다. 별도로 둔 사본의 `a-1.txt`에서 `a1`을 `x1`로 바꾸고 대조 목록을 새로 만들었습니다. 그 목록으로 검사했을 때 다음 세 값이 함께 나왔습니다. 아래에서는 공통 라벨을 생략했습니다.
+
+```text
+duet_collector_success 1
+duet_weedduet_tree_verified 0
+duet_fault{reason="tree_mismatch"} 1
+```
+
+양쪽 파일은 그대로였습니다. [처음 쓴 내용으로 만든 목록](../examples/weedduet/partition-pair.json)으로 검사하자 양쪽 모두 통과했습니다. 실제 장애에서는 원본과 대조 목록 중 무엇이 달라졌는지 이 지표만으로 알 수 없습니다. 두 사본을 보존하고 변경을 승인한 기록과 대조하세요.
+
+[규칙 시험](rules.test.yml)에서는 이 상태가 2분간 이어지면 `DuetReplicationDegraded`가 발생합니다. `DuetCollectorFailed`는 발생하지 않습니다. 두 VM에서 관측한 값으로 시간을 모의했습니다.
+
 ## 서명을 필수로 설정하기
 
 [마감 구간 서명 절차](../docs/signed-window.ko.md)에 따라 원본 JSON, 노드 쌍,

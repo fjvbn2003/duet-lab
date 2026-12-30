@@ -196,6 +196,20 @@ metadata, deleted versions and application consistency need separate tests.
 A read can race mutations. Keep the original independent and approve a new
 record for each new window. Never refresh automatically to silence an alert.
 
+### Collection succeeded but the contents did not match
+
+[Both VMs](https://fjvbn2003.github.io/duet-lab/cases/weedduet.html#one-byte) held 100 files and 282 bytes each. We changed `a1` to `x1` in `a-1.txt` in a separate offline copy and built a second reference. With that reference, both observers reported these values. Common labels are omitted.
+
+```text
+duet_collector_success 1
+duet_weedduet_tree_verified 0
+duet_fault{reason="tree_mismatch"} 1
+```
+
+The live files stayed untouched. Both checks passed with the [original reference](../examples/weedduet/partition-pair.json). During a real incident, these metrics alone cannot tell you whether the fault is in the data or the reference. Preserve both copies and check the approval record.
+
+In the [rule test](rules.test.yml), `DuetReplicationDegraded` fires after two minutes in this state. `DuetCollectorFailed` stays inactive. We replayed the observed values with simulated time.
+
 ### Require a reviewer signature
 
 Follow the [signed-window procedure](../docs/signed-window.md) to check
