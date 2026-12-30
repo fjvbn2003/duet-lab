@@ -15,6 +15,7 @@ DEMOS = (
     "",
     "flow.html",
     "route.html",
+    "xa.html",
     "receipts.html",
     "shift.html",
     "manual.html",
@@ -69,6 +70,14 @@ def parse_cards(text):
     return rows
 
 
+def story(name, body):
+    """Both the flow and the case use the same stop condition and evidence."""
+    items = body.strip().split("\n\n")
+    require(len(items) >= 6, f"Check case paragraphs for {name}.")
+    _, what, stop, fit, *notes, links, _ = items
+    return what, stop, fit, notes, links
+
+
 class Edition:
     def __init__(self, lang, render_inline):
         self.render_inline = render_inline
@@ -89,7 +98,9 @@ class Edition:
         def anchor(m):
             url = unescape(m[1])
             sources.link(url)
-            if url.startswith(WIKI + "/"):
+            if url == SITE + "xa.html?lang=" + self.lang:
+                url = self.root + "xa.html?lang=" + self.lang
+            elif url.startswith(WIKI + "/"):
                 url = self.root + "guide.html?lang=" + self.lang + "#" + url[len(WIKI) + 1 :]
             return f'<a href="{e(url)}">'
 
@@ -151,13 +162,30 @@ class Edition:
         digest = sources.preview_digest(page)
         return page.replace("<style>", f'<meta name="preview-sha256" content="{digest}">\n<style>')
 
+    def questions(self, blocks, name):
+        """Keep the Wiki's follow-up questions with the original stop condition."""
+        error = f"Review the question and answer paragraphs for {name}."
+        groups = []
+        for text in blocks:
+            if text.startswith("#"):
+                match = re.fullmatch(r"### (.+)", text)
+                require(match and match[1].strip(), error)
+                groups.append((e(match[1]), []))
+            else:
+                require(groups and text.strip(), error)
+                groups[-1][1].append(f"<p>{self.inline(text)}</p>")
+        require(all(paragraphs for _, paragraphs in groups), error)
+        return "".join(
+            f"<details><summary>{title}</summary>{''.join(parts)}</details>"
+            for title, parts in groups
+        )
+
     def detail(self, name, row, chapter, record, source, ubuntu):
         t = self.t
         engine = e(row["engine"])
         question, body = chapter
-        items = body.strip().split("\n\n")
-        require(len(items) == 6, f"Check case paragraphs for {name}.")
-        _, what, stop, fit, links, _ = items
+        what, stop, fit, notes, links = story(name, body)
+        questions = self.questions(notes, name)
         prefix = t("**중단할 때**", "**When to stop**")
         require(stop.startswith(prefix), f"Include the stop condition for {name}.")
         stop = stop.removeprefix(prefix).strip()
@@ -194,6 +222,10 @@ class Edition:
             link = f"{self.root}route.html?lang={self.lang}#drain-{self.lang}"
             label = t("쓰기 권한을 회수한 뒤에 커밋하면?", "Can the app commit after we revoke writes?")
             more = f'<p class="note"><a href="{link}">{label} →</a></p>'
+        elif name == "mariaduet":
+            link = f"{self.root}xa.html?lang={self.lang}"
+            label = t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")
+            more = f'<p class="note"><a href="{link}">{label} →</a></p>'
         elif name == "weedduet":
             rejoin = fieldnotes.rejoin(self.lang)
             byte = fieldnotes.one_byte(self.lang)
@@ -222,7 +254,7 @@ class Edition:
 <a href="{self.root}flow.html?tool={name}&amp;lang={self.lang}">{t("그림으로 네 단계 따라가기", "Walk through the four illustrated steps")} {ARROW}</a></section>
 <section class="stop"><h2>{t("중단할 때", "When to stop")}</h2>
 <p>{self.inline(stop)}</p>
-<a href="{self.guide("Recovery-decisions")}">{t("복구 전 확인 순서", "Review the recovery checks")} {ARROW}</a></section>
+<a href="{self.guide("Recovery-decisions")}">{t("복구 전 확인 순서", "Review the recovery checks")} {ARROW}</a>{questions}</section>
 </div>
 <section class="choice">
 <h2>{t("어떤 방식이 맞을까요?", "Which approach fits?")}</h2>

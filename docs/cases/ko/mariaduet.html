@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>MariaDB · 릴레이 로그에는 v2, SELECT 결과는 v1 | Duet Lab</title>
 <meta name="description" content="B의 SQL 스레드를 멈춘 동안. 수신 확인 v2 · 조회 결과 v1.">
-<meta name="source-sha256" content="d32a7668203d077243fb39cd7e2140032e47dc818070cb9cb4f078d502ac9e97">
+<meta name="source-sha256" content="bda7fe6f8889276a219bac6ff6a5c9ed383329948bcd90fbd91968715c087ad0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ko/mariaduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html">
@@ -681,11 +681,11 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>실험에서 확인한 것</h2>
 <p>MariaDB 11.8.10에서 <a href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication">반동기 복제</a>를 별도로 켜고 B의 SQL 스레드만 멈췄습니다. B가 <code>v2</code>를 릴레이 로그에 쓰고 디스크에 반영하자 수신 확인 횟수가 1에서 2로 늘었습니다. 그때 GTID 대기 결과는 <code>-1</code>이었고 조회 결과에는 <code>v1</code>만 있었습니다. SQL 스레드를 다시 시작한 뒤 B에서도 <code>v2</code>가 읽혔습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
-<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="../../xa.html?lang=ko">주문 2번이 두 번 들어갔나요? →</a></p>
 <a href="../../flow.html?tool=mariaduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>B에 필요한 GTID가 반영되기 전에는 조회를 넘기지 마세요. 쓰기에 사용한 연결에서 GTID를 얻고 B에서 실제 행도 조회하세요. 쓰기 서버를 바꿀 때는 기존 서버를 먼저 격리하세요.</p>
-<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
+<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a><details><summary>B가 열렸는데 왜 503일까요?</summary><p>A에서 주문 1번을 받은 뒤 B를 열었습니다. 양쪽 <code>serve</code>에는 아직 A의 번호가 남아 있습니다. <a href="https://github.com/fjvbn2003/mariaduet/blob/91bedd4dd9e0bf916d30250ec70de12c4f19aee3/docs/routing.ko.md#%EC%9A%B4%EC%98%81%EC%9E%90%EA%B0%80-%EC%A0%95%ED%95%9C-%EC%84%9C%EB%B2%84%EC%97%90%EB%A7%8C-%EC%97%B0%EA%B2%B0%ED%95%98%EA%B8%B0">그림의 세 번째 줄</a>에서 두 서버의 응답을 확인하세요.</p><p><a href="https://github.com/fjvbn2003/mariaduet/blob/91bedd4dd9e0bf916d30250ec70de12c4f19aee3/docs/operations.ko.md#%EC%9A%B4%EC%98%81%EC%9E%90-%EC%8A%B9%EC%9D%B8%EA%B3%BC-%EC%A0%84%ED%99%98">주문과 기존 연결을 확인하고</a> 운영자가 전환을 승인한 뒤에만 양쪽을 <code>--writer 2</code>로 바꿉니다. <code>serve</code>는 DB에 직접 연결한 앱을 막을 수 없습니다. Duet Lab RC2에 든 mariaduet에는 이 명령이 없습니다.</p></details><details><summary>주문 2번이 두 번 들어갔나요?</summary><p>별도 시험에서 주문 2번을 A에 한 번 보냈습니다. 두 서버에 모두 준비된 거래가 한 건씩 있었는데, 식별자를 대조하니 같은 거래였습니다. <a href="../../xa.html?lang=ko">취소와 확정 뒤의 주문 목록</a>을 비교해 보세요. 대기 건수는 두 번 다 0이 됐습니다.</p><p>거래 관리자의 결정과 주문 내역, 앱의 응답이 맞는지 확인할 때까지 쓰기를 열지 마세요. <a href="https://github.com/fjvbn2003/mariaduet/blob/4c70ee63013a94ded590ecb40508100d574ea7a8/docs/xa.ko.md">두 호스트에서 <code>--check-xa</code>로 확인하는 방법</a>을 참고하세요. 이 옵션은 RC2 이후에 추가했습니다.</p></details></section>
 </div>
 <section class="choice">
 <h2>어떤 방식이 맞을까요?</h2>
@@ -707,7 +707,7 @@ html[data-preview] .lead > div > h1 + p {
 <div>
 <svg width="100%" viewBox="0 0 336 196" role="img" aria-label="각 노드에서 읽은 값과 지연 시간. 연결 / A / B / 지연. 정상 / v1 / v1 / 0초. 단절 / v2 / v1 / 없음. 복구 / v2 / v2 / 0초" font-weight="600"><rect width="336" height="196" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">각 노드에서 읽은 값과 지연 시간</text><path d="M14 75h308" stroke="#a6b8cf"/><text x="50" y="64" fill="#184cb4" font-size="16" text-anchor="middle">연결</text><text x="128" y="64" fill="#184cb4" font-size="16" text-anchor="middle">A</text><text x="208" y="64" fill="#184cb4" font-size="16" text-anchor="middle">B</text><text x="286" y="64" fill="#184cb4" font-size="16" text-anchor="middle">지연</text><text x="50" y="100" fill="#102644" font-size="17" text-anchor="middle">정상</text><text x="128" y="100" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="208" y="100" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="286" y="100" fill="#102644" font-size="17" text-anchor="middle">0초</text><text x="50" y="136" fill="#102644" font-size="17" text-anchor="middle">단절</text><text x="128" y="136" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="208" y="136" fill="#102644" font-size="17" text-anchor="middle">v1</text><text x="286" y="136" fill="#102644" font-size="17" text-anchor="middle">없음</text><text x="50" y="172" fill="#102644" font-size="17" text-anchor="middle">복구</text><text x="128" y="172" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="208" y="172" fill="#102644" font-size="17" text-anchor="middle">v2</text><text x="286" y="172" fill="#102644" font-size="17" text-anchor="middle">0초</text></svg>
 <p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
-<div class="actions"><a href="https://github.com/fjvbn2003/mariaduet/blob/85722c532454845c17a23a3e2058e37da06ae7b8/test/results/ubuntu/two-guest.json">통신 단절 ↗</a><a href="https://github.com/fjvbn2003/mariaduet/blob/85722c532454845c17a23a3e2058e37da06ae7b8/test/results/ubuntu/rolling-reboot.json">순차 재부팅 ↗</a></div>
+<div class="actions"><a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/test/results/ubuntu/two-guest.json">통신 단절 ↗</a><a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/test/results/ubuntu/prepared-xa.json">대기 거래 ↗</a><a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/test/results/ubuntu/rolling-reboot.json">순차 재부팅 ↗</a></div>
 </div>
 </section>
 <div class="refs">

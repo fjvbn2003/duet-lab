@@ -17,6 +17,18 @@ class ProjectGuides(unittest.TestCase):
         cls.tools = set(json.loads((ROOT / "examples/fieldwork.json").read_bytes()))
         cls.html = (ROOT / "docs/guide.html").read_text(encoding="utf-8")
 
+    def test_korean_heading_keeps_the_original_destination(self):
+        base = "https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.ko.md"
+        escaped = base + "#%EC%95%B1-%EC%8A%B9%EC%9D%B8"
+        self.assertEqual(sources.local_target(base + "#앱-승인", "-KO"), escaped)
+        self.assertEqual(sources.local_target(escaped, "-KO"), escaped)
+        self.assertEqual(sources.local_target(base + "#앱-%2F", "-KO"), base + "#%EC%95%B1-%2F")
+        self.assertNotEqual(sources.local_target(base + "#앱", "-KO"), base + "#%EC%95%B0")
+        self.assertEqual(sources.local_target(base + "#a/b?c", ""), base + "#a/b?c")
+        for phrase in ("Which order is missing?", "빠진 주문은 몇 번일까요?",
+                       "B is open. Why does it still return 503?", "B가 열렸는데 왜 503일까요?"):
+            self.assertIn(phrase, self.html)
+
     def test_index_reaches_each_tool_in_both_languages(self):
         for tool in self.tools:
             link = "https://github.com/fjvbn2003/" + tool + "/wiki"

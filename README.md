@@ -172,6 +172,12 @@ Each of the [12 cases](https://fjvbn2003.github.io/duet-lab/cases/) links its se
 A still has order 2 and the app still has its write grant. All 35 connection attempts close.
 [Repeat the test with two PostgreSQL nodes](examples/approved_route/README.md)
 
+**[Did order 2 go through twice?](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en)**
+Both MariaDB servers showed one pending transaction. Compare the two outcomes.
+The count fell to zero in both trials. Where did order 2 end up?
+
+[![Both servers listed order 1 after rollback and orders 1 and 2 after commit.](docs/xa-mariadb.en.png)](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en)
+
 [Try the four-decision exercise](https://fjvbn2003.github.io/duet-lab/manual.html).
 A stopped answering. Does B have the last acknowledged order? What will
 stop A from accepting another? Practice losing a Valkey, etcd or ClickHouse

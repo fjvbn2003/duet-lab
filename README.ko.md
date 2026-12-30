@@ -165,6 +165,12 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 A에는 주문 2번이 있고 앱의 쓰기 권한도 그대로입니다. 그런데 연결 시도 35번이 모두 끊겼습니다.
 [PostgreSQL 두 대에서 직접 확인하기](examples/approved_route/README.ko.md)
 
+**[주문 2번이 두 번 들어갔나요?](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko)**
+MariaDB 두 대에서 같은 주문을 봤습니다. 취소와 확정 기록을 번갈아 열어 보세요.
+대기 건수는 둘 다 0이 됐습니다. 어느 쪽에 2번이 남았을까요?
+
+[![취소 뒤에는 양쪽 모두 1번, 확정 뒤에는 양쪽 모두 1번과 2번을 읽었습니다.](docs/xa-mariadb.ko.png)](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko)
+
 [네 가지 결정을 직접 내려 보세요](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko).
 A가 응답하지 않습니다. 마지막 주문이 B에 도착했을까요? A에서 새 주문을
 받지 못하게 하려면 무엇을 확인해야 할까요? Valkey, etcd, ClickHouse의

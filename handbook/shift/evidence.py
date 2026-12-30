@@ -9,7 +9,7 @@ from ..sources import ROOT, require
 
 KST = timezone(timedelta(hours=9))
 ARCHIVE = ROOT / "examples/upgrade-rc2.json"
-TRIAL_SHA256 = "4a6cf0fdb5f31c04460c956b875a08daebf4e85025a9aa49e4ebdfb50247f379"
+TRIAL_SHA256 = "c1e1469930c643443c6e52cdec76301b8dfa0729daf0b1887767b6b330f1b3d1"
 
 
 def installation(pair):
@@ -26,12 +26,13 @@ def installation(pair):
         == [before, during, ["candidate", "candidate"], during, before],
         "Review the client selections before updating the two handover notes.",
     )
-    times = [datetime.fromisoformat(entry["checked"]).astimezone(KST) for entry in stages]
+    observed = [datetime.fromisoformat(entry["checked"]) for entry in stages]
+    require(all(t.utcoffset() is not None for t in observed), "Missing time zone in the change log.")
+    times = [t.astimezone(KST) for t in observed]
     require(
-        all(t.date().isoformat() == "2026-12-31" for t in times)
-        and times[1].strftime("%H:%M:%S") == "03:55:24"
-        and times[3] - times[1] == timedelta(seconds=12),
-        "Check the timestamps against both translations of the change log.",
+        all(t.date().isoformat() == "2026-12-31" and not t.microsecond for t in times)
+        and all(a < b for a, b in zip(times, times[1:])),
+        "Check the day and ordering of the five handover readings.",
     )
     versions = {
         "client": "pgduet " + pair["pgduet_version_both"],

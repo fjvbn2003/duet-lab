@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>PostgreSQL · A에 커밋한 v2가 B에서는 아직 v1로 보인다 | Duet Lab</title>
 <meta name="description" content="같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
-<meta name="source-sha256" content="18fabb1275e1a0b6a9653e842bf012b3974e1bd18d91408de2d73896efd5ac32">
+<meta name="source-sha256" content="e0b9904da1b95610a258263079d964e51d216ab70b80e7ab719adb59bc40fd0e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/pgduet.html">
@@ -685,7 +685,7 @@ html[data-preview] .lead > div > h1 + p {
 <a href="../../flow.html?tool=pgduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>양쪽에서 같은 행을 고칠 수 있는 상태라면 앱의 쓰기를 멈추세요. 각 DB의 행과 충돌 기록을 보존하고, 앱이 처리한 요청을 모두 대조한 뒤 쓰기 경로를 정하세요.</p>
-<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
+<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a><details><summary>빠진 주문은 몇 번일까요?</summary><p>앱이 성공을 알린 주문은 1번과 3번입니다. B에는 1번과 2번이 있습니다. 두 건씩이라는 합계만 보면 놓치기 쉽습니다. <a href="https://github.com/fjvbn2003/pgduet/blob/37f1683c0bf5362870ae40542f33aeabfe23f32d/docs/routing.ko.md#%EA%B0%99%EC%9D%80-%EB%91%90-%EA%B1%B4%EC%9D%B8%EB%8D%B0-%EC%99%9C-%ED%95%9C-%EA%B1%B4%EC%9D%B4-%EB%B9%A0%EC%A1%8C%EC%9D%84%EA%B9%8C">주문 번호를 나란히 놓고 보세요.</a></p><p><a href="https://github.com/fjvbn2003/pgduet/blob/37f1683c0bf5362870ae40542f33aeabfe23f32d/README.ko.md#%EB%85%B8%EB%93%9C-%EB%8B%A4%EC%8B%9C-%EB%A7%8C%EB%93%A4%EA%B8%B0">B를 다시 만들기 전에</a> <code>bin/pgduet teardown --purge --dry-run</code>으로 작업할 두 노드를 확인하세요. Duet Lab RC2에는 이 옵션이 없습니다. 옵션을 모른다는 오류가 나면 여기서 멈추세요.</p></details></section>
 </div>
 <section class="choice">
 <h2>어떤 방식이 맞을까요?</h2>

@@ -44,15 +44,15 @@
     "source_sha256": "802859a887a87ecca4ad0d8abc51ff3026d30ee70608900009a61b6d180450a3"
   },
   "mariaduet": {
-    "commit": "85722c532454845c17a23a3e2058e37da06ae7b8",
+    "commit": "8534a249c645dde252d31802004ed7fd710a5365",
     "facts": {
       "reboots": 2,
-      "rejoined_ms": 12468,
-      "split_ms": 9698
+      "rejoined_ms": 15681,
+      "split_ms": 10030
     },
     "guests": 2,
-    "observed_at": "2026-12-30T11:26:42+00:00",
-    "source_sha256": "a300501ba1ab002cb7acc3cb4367969a6a433d02c6ab89afa32475506cb202ef"
+    "observed_at": "2026-12-30T21:53:22+00:00",
+    "source_sha256": "27e6d695fbb872a1a87239893e405af530f34505199f56e488876137d0d33428"
   },
   "natsduet": {
     "commit": "fb651efacc91407455549143e8b7146a25a71470",

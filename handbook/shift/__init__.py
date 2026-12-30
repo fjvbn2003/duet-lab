@@ -28,6 +28,10 @@ brand = """<svg class="brand" width="42" height="40" viewBox="0 0 44 40" fill="n
 
 def sheet(lang, chapters, records):
     ko = lang == "ko"
+    # The timeline, print sheet and both translations share the same two readings.
+    times = records[0]["selected_kst_2026_12_31"]
+    why = chapters[0]["why"].format(up=times[1][0], down=times[3][0])
+    chapters = [dict(chapters[0], why=why), *chapters[1:]]
 
     def t(a, b):
         return a if ko else b

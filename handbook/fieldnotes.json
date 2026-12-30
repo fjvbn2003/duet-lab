@@ -173,7 +173,7 @@
   },
   "mariaduet": {
     "report": "two-guest.json",
-    "report_sha256": "9170e9ab68ac51363c7f1cb74203657f68be3e70fe5b77bd0bf812ddacabf028",
+    "report_sha256": "37690d0a5fd50b202a7d468fdc7d610629fe66a4b969badb5a2c76f4aa5553b3",
     "form": "matrix",
     "ko": {
       "title": "지연이 0초였다가 빈칸이 된 이유",

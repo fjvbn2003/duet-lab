@@ -55,6 +55,10 @@ tar와 다르면 경로를 출력하지 않고 실패합니다. 그때는 작업
 RC2에는 이 옵션이 없습니다. 양쪽의 연결을 직접 세는 방법은
 [권한을 회수한 뒤 확정된 주문](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)에 있습니다.
 
+MariaDB를 쓴다면 `bin/mariaduet check --help`에서 `--check-xa`도 확인하세요.
+이 옵션도 RC2에는 없습니다. [두 서버에서 같은 주문을 본 사례](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko)와
+[결과를 읽는 방법](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md)을 함께 보세요.
+
 ### 한 대씩 검증하기
 
 **RC2에서 `pgduet serve`가 들어 있는 묶음으로 옮기고 있나요?** 업데이트와

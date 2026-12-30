@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/+iQldzR6dye9OiupDYQdsjoe7vLGUUeSr/+KItWdFg='; style-src 'sha256-mmtOVwOhaiCCAFj7tT00wjMwUvTYWGZS2oawixAPXYU='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xn5tq9t3mp78ZrCmdYoFcG9LlGznOq1BHBKZEQQ+WIs='; style-src 'sha256-mmtOVwOhaiCCAFj7tT00wjMwUvTYWGZS2oawixAPXYU='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Where does the next order go? · A가 돌아오면 주문은 어디로 갈까? · Duet Lab</title>
@@ -963,6 +963,7 @@ The <code>--check-drain</code> option reported <code>a_prepared_transactions</co
 <p class="links">
 <button type="button" class="print-orders" hidden>Print all three readings</button>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.md#follow-order-2-from-the-installation-zip">Run it from the ZIP ↗</a>
+<a class="xa" href="xa.html?lang=en">Why MariaDB showed one on each server →</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/prepared.json">Both results · JSON ↗</a>
 <a href="https://www.postgresql.org/docs/current/sql-prepare-transaction.html">PostgreSQL · PREPARE TRANSACTION ↗</a></p></div>
 <div class="print-question">
@@ -1493,6 +1494,7 @@ The <code>--check-drain</code> option reported <code>a_prepared_transactions</co
 <p class="links">
 <button type="button" class="print-orders" hidden>세 결과를 한 장에 인쇄</button>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.ko.md#설치-zip에서-2번-주문만-따라-해-보기">실습 명령 ↗</a>
+<a class="xa" href="xa.html?lang=ko">MariaDB에서는 양쪽에 1건씩 보였습니다 →</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/prepared.json">두 번의 측정값 · JSON ↗</a>
 <a href="https://www.postgresql.org/docs/current/sql-prepare-transaction.html">PostgreSQL · PREPARE TRANSACTION ↗</a></p></div>
 <div class="print-question">
@@ -1519,7 +1521,7 @@ The <code>--check-drain</code> option reported <code>a_prepared_transactions</co
     const home = new URL(".", document.querySelector("link[rel=canonical]").href);
     for (const a of document.querySelectorAll("a[href]")) {
       const href = a.getAttribute("href");
-      if (/^(index|guide|flow)\.html\?/.test(href)) a.href = new URL(href, home).href;
+      if (/^(index|guide|flow|xa)\.html\?/.test(href)) a.href = new URL(href, home).href;
     }
   }
   const step = url.searchParams.get("step");
@@ -1581,7 +1583,13 @@ The <code>--check-drain</code> option reported <code>a_prepared_transactions</co
   function showOutcome(value) {
     for (const article of pages) {
       const inputs = Array.from(article.querySelectorAll(".decisions input"));
-      (inputs.find(input => input.value === value) || inputs[0]).checked = true;
+      const selected = inputs.find(input => input.value === value) || inputs[0];
+      selected.checked = true;
+      const other = article.querySelector(".xa");
+      const href = new URL(other.href);
+      if (selected.value === "pending") href.searchParams.delete("outcome");
+      else href.searchParams.set("outcome", selected.value);
+      other.href = href.href;
     }
   }
   function activate(article, hash = "") {

@@ -142,6 +142,10 @@ look for `--check-drain` in `bin/pgduet --config /dev/null check --help`.
 RC2 predates this option. See [the late order](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md) for a query to count
 sessions on each side.
 
+For MariaDB, look for `--check-xa` in `bin/mariaduet check --help`.
+RC2 also predates this option. [Follow one order on two servers](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en)
+and [read the check results](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md).
+
 ### Updating an existing installation
 
 [![A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel.](rollout.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)

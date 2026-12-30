@@ -27,6 +27,13 @@ Both trials ended with zero sessions and a passing check. Only one kept order 2.
 Never guess how to settle a transaction. Keep the route closed until you can check the transaction
 manager’s decision against the app’s receipts.
 
+### Both MariaDB servers show one pending transaction
+
+[Order 2 appeared on both servers](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en). We checked that the transaction IDs matched.
+Counts alone cannot tell you that. Keep writes closed and [check both hosts with `--check-xa`](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md).
+Treat a missing count as unknown. Before approval, reconcile the coordinator’s record,
+the order list and the reply sent to the customer.
+
 ### B still refuses writes after freeing disk space
 
 We filled a disposable 150 MiB filesystem on SeaweedFS 3.85. Sixty seconds after removing the filler, only 1,172 KiB was free. We restarted B and watched for another minute. A returned 200. B still returned `503 no: writes_failed`. Those times describe one run.

@@ -105,6 +105,28 @@ npm --prefix tests/browser test
 
 PRs check the recording and the browser. On `main` we also simulate both directions for all five profiles with HAProxy, then run a real PostgreSQL pair on 16.16 and again on 19.0. A mismatch stops the offline bundle build.
 
+## Read order 2 in both ledgers
+
+Open [the MariaDB trial](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en), choose **Committed** and
+follow the link to PostgreSQL. Choose **Rolled back**, then return to MariaDB.
+Both ledgers should show order 1 alone. Before the decision, the two MariaDB servers each
+reported one prepared transaction. Only A reported it in our PostgreSQL setup.
+
+- Edit both translations in [xa.py](xa.py). Keep the [recording](xa.json) byte-for-byte identical
+  to the pinned MariaDB `test/results/ubuntu/prepared-xa.json`. Leave out transaction IDs.
+- When the tables change, regenerate both previews in the order below. Use the Wiki build
+  environment for the first command and install the browser dependencies as above.
+- Open a file from **Save this page** and then `START.en.html` from the installation ZIP.
+  The saved file links to the public site for the other exercise. The ZIP lets you switch
+  between exercises without an Internet connection.
+
+```sh
+python3 -B -m handbook.build --write
+node tests/browser/xa-preview.cjs
+python3 -B -m unittest discover -s tests -p 'test_xa*.py'
+node --test tests/browser/xa.test.cjs tests/browser/route.test.cjs
+```
+
 ## Update a four-step recovery drill
 
 Start with [order 43](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=1). Select **Play**, then compare both copies when playback stops. Read the [handoff exercise](../wiki/Visual-drills.md) for the teaching goal. The current site and new local builds include the diagrams. The existing RC2 archive has its original guide.

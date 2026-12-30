@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>PostgreSQL · A committed v2. B still reads v1. | Duet Lab</title>
 <meta name="description" content="One row during the outage. A accepted v2 · B returned v1.">
-<meta name="source-sha256" content="18fabb1275e1a0b6a9653e842bf012b3974e1bd18d91408de2d73896efd5ac32">
+<meta name="source-sha256" content="e0b9904da1b95610a258263079d964e51d216ab70b80e7ab719adb59bc40fd0e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/pgduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/pgduet.html">
@@ -685,7 +685,7 @@ html[data-preview] .lead > div > h1 + p {
 <a href="../flow.html?tool=pgduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If both sites can still edit the same row, pause application writes. Save both versions and the conflict log. Reconcile each accepted request before choosing a writer.</p>
-<a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
+<a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a><details><summary>Which order is missing?</summary><p>The app confirmed orders 1 and 3. B has 1 and 2. Both counts are two. <a href="https://github.com/fjvbn2003/pgduet/blob/37f1683c0bf5362870ae40542f33aeabfe23f32d/docs/routing.md#two-successes-two-rows-which-order-is-missing">Compare the receipts</a> before choosing the copy to keep.</p><p><a href="https://github.com/fjvbn2003/pgduet/blob/37f1683c0bf5362870ae40542f33aeabfe23f32d/README.md#rebuilding-a-node">Preview the rebuild</a> with <code>bin/pgduet teardown --purge --dry-run</code>. Duet Lab RC2 predates this option. If your copy rejects it, stop there.</p></details></section>
 </div>
 <section class="choice">
 <h2>Which approach fits?</h2>

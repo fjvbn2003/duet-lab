@@ -32,7 +32,7 @@ class ShiftNotes(unittest.TestCase):
         for control in re.findall(r'aria-controls="([^"]+)"', text):
             self.assertIn(control, names)
         self.assertIn("r-003", text)
-        for phrase in ("교대 수첩", "Shift notes", "28번", "File 28", "03:55:24"):
+        for phrase in ("교대 수첩", "Shift notes", "28번", "File 28", "07:55:57", "07:56:11"):
             self.assertIn(phrase, text)
 
     def test_each_expanded_record_uses_the_checked_input(self):
@@ -47,6 +47,20 @@ class ShiftNotes(unittest.TestCase):
         self.assertEqual([r["connections_closed"] for r in pg], [35, 35])
         self.assertEqual(files["a_get_404_for_b"], [28, *range(33, 51)])
         self.assertEqual(receipts_reading["rows"][0], ["r-003", "ack", "missing", "missing", "equal"])
+
+    def test_read_both_times_from_the_record_and_reject_out_of_order_readings(self):
+        pair = json.loads(evidence.ARCHIVE.read_bytes())
+        stages = pair["selections"]
+        for entry, second in zip(stages, (0, 2, 10, 19, 23)):
+            entry["checked"] = f"2026-12-30T22:03:{second:02d}+00:00"
+        with patch.object(evidence, "records", return_value=(*evidence.installation(pair), *evidence.records()[2:])):
+            page = render()
+            self.assertIn("07:03:02에는 B", page)
+            self.assertIn("At 07:03:19, A", page)
+        for stamp in (stages[1]["checked"], "2026-12-30T22:03:18", stages[4]["checked"]):
+            stages[3]["checked"] = stamp
+            with self.assertRaises(ValueError):
+                evidence.installation(pair)
 
     def test_rejects_a_reversed_rollout_or_missing_order_on_rollback(self):
         pair = json.loads((ROOT / "examples/upgrade-rc2.json").read_bytes())

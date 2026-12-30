@@ -6,7 +6,7 @@ import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from duet_lab import portable
 
@@ -139,7 +139,12 @@ def local_target(url, suffix):
     if section:
         return "#" + section[1]
     project = TOOL_WIKI.fullmatch(url)
-    return "#" + project[1] + suffix if project else url
+    if project:
+        return "#" + project[1] + suffix
+    # The Markdown renderer writes Korean heading fragments in percent-encoded
+    # UTF-8. Keep the origin, path, query and existing escapes byte-for-byte.
+    base, marker, fragment = url.partition("#")
+    return base + marker + re.sub(r"[^\x00-\x7f]+", lambda part: quote(part[0]), fragment)
 
 
 def identity(pages):

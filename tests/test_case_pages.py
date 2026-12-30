@@ -27,6 +27,7 @@ DEMOS = (
     "guide.html",
     "flow.html",
     "route.html",
+    "xa.html",
     "receipts.html",
     "shift.html",
     "manual.html",
@@ -97,6 +98,32 @@ class CasePages(unittest.TestCase):
             self.assertNotEqual(original, data)
             with self.assertRaises(ValueError):
                 cases.parse_cards(json.dumps(data))
+
+    def test_reader_questions_between_the_story_and_the_evidence(self):
+        edition = cases.Edition("en", lambda text: text)
+        self.assertEqual(edition.questions([], "pgduet"), "")
+        sample = edition.questions(
+            ["### First?", "One", "Two", "### And then?", "Three"], "pgduet"
+        )
+        self.assertIn("<details><summary>First?</summary><p>One</p><p>Two</p></details>", sample)
+        self.assertIn("<summary>And then?</summary><p>Three</p>", sample)
+        for entries in (["### Empty"], ["### A", "### B", "b"], ["no question"],
+                        ["### A", "answer", "## Title"], ["### ", "answer"]):
+            with self.assertRaises(ValueError):
+                edition.questions(entries, "pgduet")
+
+    def test_repository_wiki_followups_are_also_in_the_offline_cases(self):
+        for lang, folder in LOCALES.items():
+            for name, count in (("pgduet", 1), ("mariaduet", 2)):
+                page = (DOCS / folder / (name + ".html")).read_text(encoding="utf-8")
+                suffix = "-KO" if lang == "ko" else ""
+                headings = re.findall(r"^### (.+)$", self.cases[name + suffix][1], re.M)
+                self.assertEqual(len(headings), count)
+                for heading in headings:
+                    self.assertIn(f"<summary>{heading}</summary>", page)
+                if name == "mariaduet":
+                    self.assertIn("xa.html?lang=" + lang, page)
+                    self.assertNotIn(SITE + "xa.html", page)
 
     def test_publication_rejects_linked_directories_and_stale_output(self):
         with (

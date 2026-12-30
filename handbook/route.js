@@ -12,7 +12,7 @@
     const home = new URL(".", document.querySelector("link[rel=canonical]").href);
     for (const a of document.querySelectorAll("a[href]")) {
       const href = a.getAttribute("href");
-      if (/^(index|guide|flow)\.html\?/.test(href)) a.href = new URL(href, home).href;
+      if (/^(index|guide|flow|xa)\.html\?/.test(href)) a.href = new URL(href, home).href;
     }
   }
   const step = url.searchParams.get("step");
@@ -74,7 +74,13 @@
   function showOutcome(value) {
     for (const article of pages) {
       const inputs = Array.from(article.querySelectorAll(".decisions input"));
-      (inputs.find(input => input.value === value) || inputs[0]).checked = true;
+      const selected = inputs.find(input => input.value === value) || inputs[0];
+      selected.checked = true;
+      const other = article.querySelector(".xa");
+      const href = new URL(other.href);
+      if (selected.value === "pending") href.searchParams.delete("outcome");
+      else href.searchParams.set("outcome", selected.value);
+      other.href = href.href;
     }
   }
   function activate(article, hash = "") {

@@ -120,6 +120,7 @@ def render(lang, decisions, readme):
 <p class="links">
 <button type="button" class="print-orders" hidden>{t("세 결과를 한 장에 인쇄", "Print all three readings")}</button>
 <a href="{readme}#{t("설치-zip에서-2번-주문만-따라-해-보기", "follow-order-2-from-the-installation-zip")}">{t("실습 명령", "Run it from the ZIP")} ↗</a>
+<a class="xa" href="xa.html?lang={lang}">{t("MariaDB에서는 양쪽에 1건씩 보였습니다", "Why MariaDB showed one on each server")} →</a>
 <a href="{RECORDS}prepared.json">{t("두 번의 측정값", "Both results")} · JSON ↗</a>
 <a href="https://www.postgresql.org/docs/current/sql-prepare-transaction.html">PostgreSQL · PREPARE TRANSACTION ↗</a></p></div>
 <div class="print-question">

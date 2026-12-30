@@ -338,7 +338,7 @@ def article(tool, engine, row, chapter, lang, page_number):
 
     suffix = t("-KO", "")
     title, body = chapter
-    _, _, stop, _, links, _ = body.strip().split("\n\n")
+    _, stop, _, _, links = cases.story(tool, body)
     prefix = t("**중단할 때**", "**When to stop**")
     require(
         stop.startswith(prefix) and not re.search(r"[*\x60\[\]]", stop[len(prefix) :]),

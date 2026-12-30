@@ -9,7 +9,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import cases, download, flow, pilot, receipts, rollouts, route, shift, sources
+from . import cases, download, flow, pilot, receipts, rollouts, route, shift, sources, xa
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -301,6 +301,7 @@ def main():
             files[f"rollout.{lang}.svg"] = rollouts.diagram(lang)
             files[f"receipts.{lang}.svg"] = receipts.diagram(lang)
         files["route.html"] = route.render()
+        files["xa.html"] = xa.render()
         files["receipts.html"] = receipts.render()
         files["shift.html"] = shift.render()
         files["pilot.html"] = pilot.render(pages)

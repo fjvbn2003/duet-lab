@@ -181,7 +181,7 @@ test("One downloaded file keeps both languages and eight steps, with links back 
   assert.equal(await article.locator(".stage:visible").getAttribute("id"), "step-ko-4");
   assert.equal(new URL(page.url()).pathname, new URL(pathToFileURL(saved)).pathname);
   const links = await article.locator(".brand, .guide, .links a").evaluateAll(as => as.map(a => a.href));
-  for (const target of ["index.html?lang=ko", "guide.html?lang=ko", "flow.html?tool=pgduet&lang=ko&step=1"]) {
+  for (const target of ["index.html?lang=ko", "guide.html?lang=ko", "xa.html?lang=ko", "flow.html?tool=pgduet&lang=ko&step=1"]) {
     assert.ok(links.includes("https://fjvbn2003.github.io/duet-lab/" + target));
   }
   assert.ok(links.every(href => href.startsWith("https://")));

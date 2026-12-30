@@ -106,6 +106,27 @@ npm --prefix tests/browser test
 
 PR에서는 기록과 화면을 검사합니다. `main`에서는 HAProxy로 다섯 도구의 두 방향을 모의 시험하고 실제 PostgreSQL 한 쌍으로 16.16과 19.0을 차례로 시험합니다. 결과가 그림과 달라지면 오프라인 배포 묶음을 만들기 전에 멈춥니다.
 
+## 두 장부에서 주문 2번 확인하기
+
+[MariaDB 실습](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko)에서 **확정한 기록**을 열고
+PostgreSQL로 건너가세요. **취소한 경우**를 고르고 다시 MariaDB로 돌아오면
+두 서버에 1번만 있어야 합니다. 두 엔진의 결정 전 건수는 달라도 됩니다.
+시험에서 MariaDB는 각각 한 건, PostgreSQL은 A에만 한 건을 보고했습니다.
+
+- 문구는 [xa.py](xa.py)에서 두 언어를 함께 고칩니다. [측정 기록](xa.json)은 MariaDB의
+  `test/results/ubuntu/prepared-xa.json`과 바이트 단위로 같아야 합니다. 식별자는 넣지 마세요.
+- 그림이 바뀌면 아래 순서로 두 언어의 미리보기를 만드세요.
+  첫 줄은 위키 빌드용 가상 환경에서 실행합니다. 브라우저 의존성도 위에서 설치한 것을 씁니다.
+- 화면에서 **이 페이지 저장**으로 받은 파일과 설치 ZIP의 `START.html`을 각각 열어 보세요.
+  한 파일만 저장하면 다른 실습은 공개 사이트에서 열립니다. ZIP에서는 인터넷을 끊고도 두 실습을 오갈 수 있습니다.
+
+```sh
+python3 -B -m handbook.build --write
+node tests/browser/xa-preview.cjs
+python3 -B -m unittest discover -s tests -p 'test_xa*.py'
+node --test tests/browser/xa.test.cjs tests/browser/route.test.cjs
+```
+
 ## 네 장면으로 구성된 복구 실습 수정하기
 
 [주문 43번](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=ko&step=1)에서 **재생**을 누르고 화면이 멈추면 두 사본을 비교합니다. [두 사람이 연습하는 방법](../wiki/Visual-drills-KO.md)에서 실습 목표를 확인하세요. 현재 웹사이트와 새로 만든 묶음에는 그림이 포함됩니다. 이미 배포한 RC2에는 당시 안내서가 들어 있습니다.

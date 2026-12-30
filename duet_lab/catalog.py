@@ -193,6 +193,7 @@ def report_paths(tool, *, current):
     if current:
         names.extend({
             "pgduet": ["approved-route.json"],
+            "mariaduet": ["prepared-xa.json"],
             "clickduet": ["first-start.json"],
             "weedduet": ["quadlet-start.json"],
             "gitduet": ["sha1.json", "sha256.json"],
@@ -220,6 +221,66 @@ def check_reboot(trial, reboot):
     if trial["engine"] == "valkey":
         for row in rows[1:]:
             require(row["automatic_start"] is False and row["manual_unit_start"] is True)
+
+
+def check_xa_order(trial, report):
+    """The same XA branch was visible on both servers before each decision."""
+    require(set(report) == {
+        "engine", "server_version", "guests", "os", "architecture", "runtime", "transport",
+        "image", "source", "source_sha256", "writer_check_source", "writer_check_sha256",
+        "collector_source", "collector_sha256", "fixture", "trials",
+    })
+    for field in ("engine", "server_version", "source", "source_sha256", "os", "runtime", "architecture"):
+        require(report[field] == trial[field])
+    require(report["image"] == trial["pinned"] and report["transport"] == "WireGuard")
+    require(type(report["guests"]) is int and report["guests"] == 2)
+    check_revision("mariaduet", report["writer_check_source"])
+    require(re.fullmatch("[a-f0-9]{40}", report["collector_source"]))
+    require(set(report["collector_sha256"]) == {"duet_lab/collect.py", "duet_lab/protocol.py"})
+    for digest in [report["writer_check_sha256"], *report["collector_sha256"].values()]:
+        require(re.fullmatch("[a-f0-9]{64}", digest))
+
+    def exact(actual, expected):
+        # Distinguish booleans, counts and floats. Reject extra fields such as raw IDs.
+        require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True))
+
+    def both(value):
+        return {"A": value, "B": value}
+
+    times = []
+
+    def stamp(value):
+        require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+00:00", value))
+        times.append(datetime.fromisoformat(value))
+        return value
+
+    def reading(row, pending, orders):
+        probe = dict(
+            healthy=not pending,
+            reasons=["local_xa_pending", "peer_xa_pending"] if pending else [],
+            metrics=dict(lag_seconds=0, local_prepared_xa=pending, peer_prepared_xa=pending),
+            collector_exit=pending, collector_success=1, identifier_withheld=True,
+        )
+        return dict(
+            observed_at=stamp(row["observed_at"]), checked_at=stamp(row["checked_at"]),
+            read_only=both(True), app_sessions=both(0), orders=both(orders), order_3_error=both(1290),
+            prepared=both(pending), writer_none_healthy=both(True), checks=both(probe),
+        )
+
+    exact(report["fixture"], dict(
+        writer="A", initial_orders=[1], prepared_order=2, attempted_order=3, app_grants=["SELECT", "INSERT"],
+    ))
+    runs = report["trials"]
+    require(isinstance(runs, list) and len(runs) == 2)
+    for run, decision in zip(runs, ("ROLLBACK", "COMMIT")):
+        orders = [1] if decision == "ROLLBACK" else [1, 2]
+        exact(run, dict(
+            pending=reading(run["pending"], 1, [1]),
+            same_xa_record=True, logical_orders_waiting=1,
+            decision=decision, decided_on="A", decided_at=stamp(run["decided_at"]),
+            settled=reading(run["settled"], 0, orders),
+        ))
+    require(all(left < right for left, right in zip(times, times[1:])))
 
 
 def check_order_route(source, revision, recording):
@@ -342,6 +403,8 @@ def evidence(tool, commit, read, *, current=False):
             if tool == "pgduet":
                 require(reboot["sql_sha256"] == source["sql/pgduet.sql"])
                 check_order_route(source, trial["source"], report(paths[2]))
+            elif tool == "mariaduet":
+                check_xa_order(trial, report(paths[2]))
             elif tool == "clickduet":
                 dns = report(paths[2])
                 require(dns["source"] == trial["source"])

@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DWOqXHGBSZAZ6Wof+7Q/oM5qZry/pEzvcH4r3Al17N0='; style-src 'sha256-vTUCO0ZMf9MCHEMKE6eJDtPJMEs62lUldxUrQzb4GNM='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Did order 2 go through twice? · 주문 2번이 두 번 들어갔나요? · Duet Lab</title>
+<meta name="description" content="Read the same prepared order on two nodes. MariaDB와 PostgreSQL에서 주문 2번을 따라갑니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/xa.html">
+<meta property="og:title" content="Did order 2 go through twice? · Duet Lab">
+<meta property="og:description" content="One order, two servers. Read the ledgers before and after the decision on MariaDB, then compare PostgreSQL.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/xa.html">
+<meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/xa-mariadb.en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Both servers list only order 1 after rollback. Both list orders 1 and 2 after commit.">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root {
+  --ink: #142e44;
+  --text: #263f51;
+  --dim: #4d6270;
+  --line: #b0bfbd;
+  --paper: #faf8f2;
+  --stock: #fffefa;
+  --rust: #974219;
+  --teal: #006255;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font: 17px/1.6 "Avenir Next", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+  color: var(--text);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+article {
+  width: min(100% - 48px, 1060px);
+  margin: 0 auto;
+  padding-bottom: 44px;
+  overflow-wrap: anywhere;
+}
+article:lang(ko) { word-break: keep-all; }
+article + article:not([hidden]) { break-before: page; }
+a { color: #005f68; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+button, summary { cursor: pointer; color: var(--ink); font: inherit; }
+button { background: var(--stock); border: 1px solid var(--ink); padding: 6px 12px; min-height: 44px; }
+button:hover { background: #e1efea; }
+:focus-visible { outline: 3px solid #1c5bbe; outline-offset: 4px; }
+header, footer, .choices:not([hidden]) { display: flex; align-items: center; }
+header { border-bottom: 2px solid var(--ink); gap: 24px; padding: 12px 0; }
+header a:first-child { font-size: 1.2em; font-weight: 750; color: var(--ink); text-decoration: none; }
+header span { font: .87rem/1.5 var(--mono); }
+header .language { margin-left: auto; }
+h1, h2, h3 { color: var(--ink); line-height: 1.32; text-wrap: balance; }
+h1 { font: 700 clamp(2rem, 4vw, 3.15rem)/1.13 Georgia, "Apple SD Gothic Neo", "Malgun Gothic", serif;
+  letter-spacing: -.036em; margin: .72em 0 .3em; }
+h1:lang(ko) { letter-spacing: -.055em; line-height: 1.24; }
+h2 { font-size: 1.29rem; letter-spacing: -.023em; }
+h3 { font-size: 1.13rem; }
+.lead { max-width: 48rem; font-size: 1.13rem; line-height: 1.55; text-wrap: pretty; }
+.bench { margin: 30px 0 32px; display: grid; grid-template-columns: 1.65fr 1fr; gap: clamp(28px, 4vw, 56px); }
+.record { min-width: 0; }
+.record > h2 { margin-bottom: 14px; }
+.choices { margin: 0 0 14px; }
+.choices button { flex: 1 1 0; font-size: .94rem; padding: .52em .15em; font-weight: 650; align-self: stretch; }
+.choices button + button { border-left: 0; }
+.choices [aria-pressed=true] { background: var(--ink); color: white; text-decoration: underline; text-underline-offset: 5px; }
+.interactive .state { display: none; }
+.state { margin: 1rem 0 .5rem; }
+[data-step] { --accent: var(--rust); --tint: #fff1d9; background: var(--stock); }
+[data-step=commit] { --accent: var(--teal); --tint: #d9efe7; }
+[data-step=rollback] { --accent: #535e67; --tint: #eef0ed; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; line-height: 1.32; }
+.ledger { border-top: 2px solid var(--ink); }
+.ledger th:first-child { width: 17%; }
+.ledger thead th:last-child { width: 29%; }
+th, td { padding: 12px 4px; }
+thead th { font-size: .86em; border-bottom: 1px solid var(--line); color: var(--dim); }
+.ledger tbody { color: var(--ink); font-weight: 700; font-size: 1.4rem; }
+.ledger tr + tr > * { border-top: 1px solid var(--line); }
+.ledger tbody td { border-left: 1px dashed var(--line); }
+.slips { display: flex; gap: 8%; justify-content: flex-start; padding-left: 18%; }
+.ticket { width: clamp(54px, 6.8vw, 74px); position: relative; line-height: 1; display: block; color: var(--ink); }
+.ticket svg { display: block; width: 100%; stroke: currentColor; }
+.ticket path:first-child { fill: var(--stock); }
+.ticket b { font: 800 1.1em/1 var(--mono); display: grid; place-items: center; position: absolute; inset: 0 25% 0 0; }
+.kept, .stamp { color: var(--accent); }
+.kept svg path:first-child, .stamp path:first-child { fill: var(--tint); }
+[data-step=pending] .waiting { color: var(--rust); }
+.result {
+  display: grid; grid-template-columns: minmax(100px, 22%) 1fr; gap: 14px;
+  align-items: center; border-top: 2px dashed var(--line);
+  border-bottom: 2px solid var(--ink); padding: 20px 22px 20px 6px;
+}
+.stamp { text-align: center; font-weight: 700; }
+.stamp .ticket { color: inherit; margin: 0 auto 6px; transform: rotate(-6deg); font-size: 1.4rem; }
+.stamp > b { display: block; font-size: .9rem; }
+[data-step=rollback] .stamp .ticket::after {
+  content: ""; position: absolute; inset: 48% 1%; border-top: 3px solid; transform: rotate(-22deg);
+}
+.result h3 { color: var(--accent); }
+.result p { font-size: .96rem; margin-top: .38em; }
+.caption, .small { font-size: .88rem; color: var(--dim); }
+.caption { margin-top: 12px; }
+aside p, .evidence p { margin: .65em 0; }
+aside h2:not(:first-child) { border-top: 1px solid var(--line); margin-top: 1.15em; padding-top: .9em; }
+code { display: block; padding: .6em 1em; color: var(--ink); background: #eaece8;
+  font: 600 .85em/1.65 var(--mono); word-break: normal; }
+.evidence, details, footer { border-top: 1px solid var(--line); padding: 22px 0; }
+.evidence { border-top: 2px solid var(--ink); }
+.evidence p { max-width: 45rem; }
+.pair, .times { max-width: 42rem; font-variant-numeric: tabular-nums; }
+.pair th:first-child { width: 56%; text-align: left; }
+.pair td { font: bold 1.1em/1 var(--mono); }
+.pair tbody tr + tr { border-top: 1px dashed var(--line); }
+summary { font-weight: 650; }
+details p { margin: 12px 0; max-width: 48rem; }
+details code { width: fit-content; max-width: 100%; }
+details summary { min-height: 32px; }
+.times td { font: .93em/1.4 var(--mono); }
+details a, .pg { display: inline-block; margin: 10px 20px 0 0; }
+footer { flex-wrap: wrap; gap: 14px 26px; }
+footer button { margin-left: auto; }
+.paper { display: none; }
+@media (max-width: 880px) {
+  article { max-width: 650px; }
+  .bench { display: block; margin: 22px 0; }
+  aside { margin-top: 24px; }
+  .slips { padding-left: 21%; }
+}
+@media (max-width: 530px) {
+  :root { font-size: 16px; }
+  article { width: calc(100% - 32px); }
+  header { gap: 10px; flex-wrap: wrap; }
+  header span { font-size: .76rem; }
+  header a:first-child { font-size: 1rem; }
+  .language { font-size: .92rem; }
+  h1 { font-size: clamp(1.55rem, 7vw, 2.1rem); margin-top: .82em; }
+  .lead { font-size: 1rem; }
+  h2 { font-size: 1.15rem; }
+  .record > h2 { margin-bottom: 10px; }
+  .choices button { font-size: .85rem; }
+  .choices { margin-bottom: 8px; }
+  .slips { padding-left: 10%; gap: 6%; }
+  .ticket { width: clamp(44px, 14vw, 60px); font-size: 1.1rem; }
+  .ledger tbody { font-size: 1.19rem; }
+  .result { padding: 15px 12px 15px 2px; gap: 8px; grid-template-columns: max(26%, 80px) 1fr; }
+  .result h3 { font-size: 1rem; }
+  .result p { line-height: 1.5; font-size: .91rem; }
+  .stamp > b { font-size: .77rem; line-height: 1.35; }
+  .stamp .ticket { font-size: 1.1rem; }
+  footer button { margin-left: 0; }
+  .times, .pair { font-size: .88rem; }
+  .times td { font-size: .86em; }
+  .times td, .times th { padding: 9px 0; }
+}
+@media (forced-colors: active) {
+  .choices [aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -5px; }
+  .ticket svg { stroke: CanvasText; }
+  .ticket path:first-child { fill: Canvas; }
+}
+@page { margin: 13mm; }
+@media print {
+  :root { font-size: 10pt; color: black; background: white; }
+  article { width: 100%; max-width: none; padding: 0; }
+  header { padding: 0 0 6pt; }
+  header a { text-decoration: none; color: inherit; }
+  .language, .choices:not([hidden]), footer, details, .pg, .stamp, .caption { display: none; }
+  h1 { margin: 14pt 0 6pt; font-size: 22pt; }
+  .lead { font-size: 11pt; }
+  .bench { margin: 14pt 0 10pt; display: block; }
+  .record > h2 { margin-bottom: 0; }
+  .sheets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9pt; }
+  .sheets [data-step], .interactive .state, .paper { display: block; }
+  .sheets [data-step] { background: transparent; }
+  .state { margin: 8pt 0 4pt; font-size: 11pt; }
+  .ledger tbody { font-size: 12pt; }
+  .ledger thead th { font-size: 8.25pt; }
+  th, td { padding: 5pt 0; }
+  .ticket { width: 28pt; font-size: 11pt; }
+  .slips { padding-left: 12%; }
+  .result { display: block; padding: 7pt 0 0; border-top-width: 1px; border-bottom: 0; }
+  .result h3 { font-size: 10pt; }
+  .result p { font-size: 9.5pt; line-height: 1.45; }
+  aside { margin-top: 11pt; border-top: 1pt solid; padding-top: 9pt; }
+  aside h2:not(:first-child) { margin-top: 8pt; border: 0; padding: 0; }
+  h2 { font-size: 12pt; }
+  aside p, .evidence p { margin: 4pt 0; }
+  code { padding: 3pt 0; font-size: 9.5pt; }
+  .small { font-size: 9.5pt; }
+  .evidence { padding: 8pt 0; }
+  .pair { max-width: 100%; }
+  .paper { font: 9pt var(--mono); }
+}
+</style>
+</head><body><main><article id="read-en" lang="en">
+<header><a href="index.html?lang=en">Duet Lab</a>
+<span>MariaDB 11.8.10</span>
+<a class="language" lang="ko" hreflang="ko" href="#read-ko">한국어</a></header>
+<h1>Did order 2 go through twice?</h1>
+<p class="lead">We sent order 2 to A once. While we waited for the payment decision, the order list showed only order 1. Yet A and B each reported one transaction awaiting a decision.</p>
+<div class="bench">
+<div class="record">
+<h2>Readings from both servers</h2>
+<div class="choices" role="group" aria-label="Choose a recording" hidden><button type="button" data-outcome="pending" aria-controls="pending-en">Before</button><button type="button" data-outcome="rollback" aria-controls="rollback-en">Rolled back</button><button type="button" data-outcome="commit" aria-controls="commit-en">Committed</button></div>
+<div class="sheets" aria-live="polite" aria-atomic="true"><section id="pending-en" data-step="pending">
+<h3 class="state">Before</h3>
+<table class="ledger" aria-label="Before">
+<thead><tr><th scope="col">Node</th>
+<th scope="col">Visible orders</th>
+<th scope="col">Prepared</th></tr></thead>
+<tbody><tr><th scope="row" aria-label="Server A">A</th>
+<td data-orders="1"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span></div></td>
+<td class="waiting" data-count="1">1</td></tr><tr><th scope="row" aria-label="Server B">B</th>
+<td data-orders="1"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span></div></td>
+<td class="waiting" data-count="1">1</td></tr></tbody></table>
+<div class="result"><div class="stamp" aria-hidden="true"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span><b>Waiting</b></div>
+<div><h3>Both servers saw the same transaction.</h3><p>We compared the transaction IDs on A and B. They matched. Adding the two counts would count this order twice.</p></div></div>
+</section><section id="rollback-en" data-step="rollback">
+<h3 class="state">Rolled back</h3>
+<table class="ledger" aria-label="Rolled back">
+<thead><tr><th scope="col">Node</th>
+<th scope="col">Visible orders</th>
+<th scope="col">Prepared</th></tr></thead>
+<tbody><tr><th scope="row" aria-label="Server A">A</th>
+<td data-orders="1"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span></div></td>
+<td class="waiting" data-count="0">0</td></tr><tr><th scope="row" aria-label="Server B">B</th>
+<td data-orders="1"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span></div></td>
+<td class="waiting" data-count="0">0</td></tr></tbody></table>
+<div class="result"><div class="stamp" aria-hidden="true"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span><b>Rolled back</b></div>
+<div><h3>Only order 1 remained.</h3><p>We rolled back order 2 on A. Once B caught up, both servers still listed just order 1.</p></div></div>
+</section><section id="commit-en" data-step="commit">
+<h3 class="state">Committed</h3>
+<table class="ledger" aria-label="Committed">
+<thead><tr><th scope="col">Node</th>
+<th scope="col">Visible orders</th>
+<th scope="col">Prepared</th></tr></thead>
+<tbody><tr><th scope="row" aria-label="Server A">A</th>
+<td data-orders="1,2"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span><span class="ticket kept">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span></div></td>
+<td class="waiting" data-count="0">0</td></tr><tr><th scope="row" aria-label="Server B">B</th>
+<td data-orders="1,2"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span><span class="ticket kept">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span></div></td>
+<td class="waiting" data-count="0">0</td></tr></tbody></table>
+<div class="result"><div class="stamp" aria-hidden="true"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span><b>Committed</b></div>
+<div><h3>Order 2 appeared beside order 1.</h3><p>In a separate run we committed order 2 on A. Once B caught up, we could read order 2 on both servers.</p></div></div>
+</section></div>
+<p class="caption">Two independent trials. Choosing a reading only changes this page.</p>
+</div>
+<aside>
+<h2>What can we tell the customer?</h2>
+<p>Both trials ended with zero prepared transactions on A and B. The difference was order 2 in the list.</p>
+<p>Check the payment record and the reply the app sent. If they disagree or either is missing, keep writes closed and hold off on retries.</p>
+<h2>The app had already disconnected</h2>
+<p>The app left order 2 ready to commit or roll back once payment was settled. It then disconnected. Both servers refused order 3 and reported zero lag. Order 2 was still waiting.</p>
+<code>bin/mariaduet check --writer none --check-xa --json</code>
+<p class="small">For the default installation, check from each host. A missing count is unknown. This option was added on main after RC2.</p>
+</aside>
+</div>
+<section class="evidence">
+<h2>Did PostgreSQL also report it twice?</h2>
+<p>In a separate PostgreSQL trial only A reported a prepared transaction. These counts describe the two test setups.</p>
+<table class="pair"><thead><tr><th scope="col">Before the decision</th>
+<th scope="col">A pending</th><th scope="col">B pending</th></tr></thead>
+<tbody><tr><th scope="row">MariaDB 11.8.10</th><td>1</td><td>1</td></tr>
+<tr><th scope="row">PostgreSQL 16.16 · 19.0</th><td>1</td><td>0</td></tr></tbody></table>
+<a class="pg" href="route.html?lang=en#prepared-en">Follow order 2 on PostgreSQL →</a>
+</section>
+<details>
+<summary>The command returned exit code 1</summary>
+<p>Selected reasons and counts from A before the decision.</p>
+<code>local_xa_pending, peer_xa_pending<br>local_prepared_xa=1, peer_prepared_xa=1</code>
+<p>The writer policy passed without --check-xa. Blocking writes can leave prepared work outstanding. A reason ending in _xa_unknown means the check could not establish a count. Keep the route closed until you can verify both servers.</p>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/docs/xa.md">Interpret other results ↗</a>
+</details>
+<details>
+<summary>MariaDB timestamps and source records</summary>
+<p>2026-12-30 · UTC · Two Ubuntu VMs</p>
+<table class="times"><thead><tr><th scope="col">Trial</th>
+<th scope="col">First read</th><th scope="col">Decision on A</th>
+<th scope="col">Read again</th></tr></thead>
+<tbody><tr><th scope="row">Rolled back</th>
+<td><time datetime="2026-12-30T21:31:18+00:00">21:31:18</time></td>
+<td><time datetime="2026-12-30T21:34:56+00:00">21:34:56</time></td>
+<td><time datetime="2026-12-30T21:35:11+00:00">21:35:11</time></td></tr><tr><th scope="row">Committed</th>
+<td><time datetime="2026-12-30T21:36:56+00:00">21:36:56</time></td>
+<td><time datetime="2026-12-30T21:38:07+00:00">21:38:07</time></td>
+<td><time datetime="2026-12-30T21:38:20+00:00">21:38:20</time></td></tr></tbody></table>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/test/results/ubuntu/prepared-xa.json">MariaDB readings · JSON ↗</a>
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/prepared.json">PostgreSQL readings · JSON ↗</a>
+</details>
+<footer>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/docs/xa.md">Check a MariaDB pair ↗</a>
+<a href="cases/mariaduet.html">Reboot both nodes in turn →</a>
+<a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>Save this page</a>
+<button class="print" type="button" hidden>Print all three readings</button>
+</footer>
+<p class="paper"><a href="https://fjvbn2003.github.io/duet-lab/xa.html?lang=en">fjvbn2003.github.io/duet-lab/xa.html?lang=en</a></p>
+</article><article id="read-ko" lang="ko">
+<header><a href="index.html?lang=ko">Duet Lab</a>
+<span>MariaDB 11.8.10</span>
+<a class="language" lang="en" hreflang="en" href="#read-en">English</a></header>
+<h1>주문 2번이 두 번 들어갔나요?</h1>
+<p class="lead">주문 2번은 A에 딱 한 번 보냈습니다. 결제를 기다리는 동안 목록엔 1번만 보였죠. 그런데 두 서버에 똑같이 ‘대기 1건’이 찍혔습니다.</p>
+<div class="bench">
+<div class="record">
+<h2>두 서버에서 읽은 값</h2>
+<div class="choices" role="group" aria-label="시험 기록 선택" hidden><button type="button" data-outcome="pending" aria-controls="pending-ko">결정 전</button><button type="button" data-outcome="rollback" aria-controls="rollback-ko">취소한 기록</button><button type="button" data-outcome="commit" aria-controls="commit-ko">확정한 기록</button></div>
+<div class="sheets" aria-live="polite" aria-atomic="true"><section id="pending-ko" data-step="pending">
+<h3 class="state">결정 전</h3>
+<table class="ledger" aria-label="결정 전">
+<thead><tr><th scope="col">서버</th>
+<th scope="col">조회한 주문 번호</th>
+<th scope="col">결정 대기</th></tr></thead>
+<tbody><tr><th scope="row" aria-label="A 서버">A</th>
+<td data-orders="1"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span></div></td>
+<td class="waiting" data-count="1">1건</td></tr><tr><th scope="row" aria-label="B 서버">B</th>
+<td data-orders="1"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span></div></td>
+<td class="waiting" data-count="1">1건</td></tr></tbody></table>
+<div class="result"><div class="stamp" aria-hidden="true"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span><b>결정 대기</b></div>
+<div><h3>주문은 한 건이었습니다.</h3><p>A와 B에서 읽은 거래 식별자가 같았습니다. 두 수치를 더하면 2번을 두 번 세게 됩니다.</p></div></div>
+</section><section id="rollback-ko" data-step="rollback">
+<h3 class="state">취소한 기록</h3>
+<table class="ledger" aria-label="취소한 기록">
+<thead><tr><th scope="col">서버</th>
+<th scope="col">조회한 주문 번호</th>
+<th scope="col">결정 대기</th></tr></thead>
+<tbody><tr><th scope="row" aria-label="A 서버">A</th>
+<td data-orders="1"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span></div></td>
+<td class="waiting" data-count="0">0건</td></tr><tr><th scope="row" aria-label="B 서버">B</th>
+<td data-orders="1"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span></div></td>
+<td class="waiting" data-count="0">0건</td></tr></tbody></table>
+<div class="result"><div class="stamp" aria-hidden="true"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span><b>취소</b></div>
+<div><h3>1번만 남았습니다.</h3><p>A에서 2번을 취소했습니다. 복제가 끝난 뒤에도 목록은 처음과 같았습니다. A에도 B에도 1번뿐입니다.</p></div></div>
+</section><section id="commit-ko" data-step="commit">
+<h3 class="state">확정한 기록</h3>
+<table class="ledger" aria-label="확정한 기록">
+<thead><tr><th scope="col">서버</th>
+<th scope="col">조회한 주문 번호</th>
+<th scope="col">결정 대기</th></tr></thead>
+<tbody><tr><th scope="row" aria-label="A 서버">A</th>
+<td data-orders="1,2"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span><span class="ticket kept">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span></div></td>
+<td class="waiting" data-count="0">0건</td></tr><tr><th scope="row" aria-label="B 서버">B</th>
+<td data-orders="1,2"><div class="slips"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>1</b></span><span class="ticket kept">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span></div></td>
+<td class="waiting" data-count="0">0건</td></tr></tbody></table>
+<div class="result"><div class="stamp" aria-hidden="true"><span class="ticket ">
+<svg aria-hidden="true" viewBox="0 0 74 50" fill="none">
+<path d="M2 2H72V18a7 7 0 0 0 0 14V48H2V32a7 7 0 0 0 0-14Z" stroke-width="2"/>
+<path d="M53 4V46" stroke-dasharray="3 3"/>
+<path d="M59 12h6m-6 3h6m-6 2h6m-6 5h6m-6 4h6m-6 2h6m-6 5h6m-6 3h6"/>
+</svg><b>2</b></span><b>확정</b></div>
+<div><h3>1번 옆에 2번이 생겼습니다.</h3><p>이번에는 A에서 2번을 확정했습니다. 복제가 끝난 뒤 B에서도 2번이 보였습니다.</p></div></div>
+</section></div>
+<p class="caption">취소와 확정은 같은 조건에서 따로 시험했습니다. 버튼을 누르면 그때 읽은 값이 보입니다.</p>
+</div>
+<aside>
+<h2>그럼 고객에게 뭐라고 답할까요?</h2>
+<p>확정 뒤에도 취소 뒤에도 대기 건수는 양쪽 모두 0이었습니다. 두 결과를 가른 건 주문 목록의 2번이었습니다.</p>
+<p>결제 기록과 앱이 보낸 응답까지 맞춰 보세요. 결과가 불분명하면 재주문을 권하거나 쓰기를 다시 열지 마세요.</p>
+<h2>앱 연결은 이미 0개였습니다</h2>
+<p>앱은 결제 결과에 따라 2번을 확정하거나 취소할 수 있게 준비한 뒤 연결을 끊었습니다. 양쪽 다 새 주문을 거절했고 복제 지연도 0초였지만 2번은 남아 있었습니다.</p>
+<code>bin/mariaduet check --writer none --check-xa --json</code>
+<p class="small">기본 이름으로 설치했다면 두 호스트에서 각각 확인하세요. 조회에 실패하면 건수를 알 수 없습니다. 이 옵션은 RC2 이후 main에 추가됐습니다.</p>
+</aside>
+</div>
+<section class="evidence">
+<h2>PostgreSQL에서도 두 곳에 보였을까요?</h2>
+<p>별도로 진행한 PostgreSQL 시험에서는 A에만 준비된 거래가 보였습니다. 아래 숫자는 두 실험에서 직접 읽은 값입니다.</p>
+<table class="pair"><thead><tr><th scope="col">결정 전</th>
+<th scope="col">A 대기</th><th scope="col">B 대기</th></tr></thead>
+<tbody><tr><th scope="row">MariaDB 11.8.10</th><td>1</td><td>1</td></tr>
+<tr><th scope="row">PostgreSQL 16.16 · 19.0</th><td>1</td><td>0</td></tr></tbody></table>
+<a class="pg" href="route.html?lang=ko#prepared-ko">PostgreSQL에서 2번 따라가기 →</a>
+</section>
+<details>
+<summary>명령을 실행했더니 종료 코드가 1입니다</summary>
+<p>결정 전에 A에서 읽은 값입니다. 오류 원인과 수치만 발췌했습니다.</p>
+<code>local_xa_pending, peer_xa_pending<br>local_prepared_xa=1, peer_prepared_xa=1</code>
+<p>이때 --writer none만 지정한 검사는 통과했습니다. 쓰기를 닫아도 준비된 거래는 남을 수 있습니다. _xa_unknown으로 끝나는 항목이 있다면 그쪽은 확인하지 못했습니다. 두 서버에 다시 접속해 확인할 때까지 전환을 보류하세요.</p>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/docs/xa.ko.md">다른 결과를 읽는 방법 ↗</a>
+</details>
+<details>
+<summary>MariaDB 두 실험의 시각과 원본</summary>
+<p>2026-12-30 · UTC · Ubuntu VM 두 대</p>
+<table class="times"><thead><tr><th scope="col">실험</th>
+<th scope="col">처음 조회</th><th scope="col">A에서 결정</th>
+<th scope="col">다시 조회</th></tr></thead>
+<tbody><tr><th scope="row">취소한 기록</th>
+<td><time datetime="2026-12-30T21:31:18+00:00">21:31:18</time></td>
+<td><time datetime="2026-12-30T21:34:56+00:00">21:34:56</time></td>
+<td><time datetime="2026-12-30T21:35:11+00:00">21:35:11</time></td></tr><tr><th scope="row">확정한 기록</th>
+<td><time datetime="2026-12-30T21:36:56+00:00">21:36:56</time></td>
+<td><time datetime="2026-12-30T21:38:07+00:00">21:38:07</time></td>
+<td><time datetime="2026-12-30T21:38:20+00:00">21:38:20</time></td></tr></tbody></table>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/test/results/ubuntu/prepared-xa.json">두 서버의 측정 기록 · JSON ↗</a>
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/prepared.json">PostgreSQL 측정 기록 · JSON ↗</a>
+</details>
+<footer>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/docs/xa.ko.md">MariaDB에서 확인하는 순서 ↗</a>
+<a href="cases/ko/mariaduet.html">두 노드 재시작 기록 →</a>
+<a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>이 페이지 저장</a>
+<button class="print" type="button" hidden>세 장면을 한 장에 인쇄</button>
+</footer>
+<p class="paper"><a href="https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko">fjvbn2003.github.io/duet-lab/xa.html?lang=ko</a></p>
+</article></main>
+<script>(() => {
+  "use strict";
+  const pages = Array.from(document.querySelectorAll("article"));
+  const src = new URL(location.href);
+  const separate = src.protocol === "file:" && !src.pathname.endsWith("/docs/xa.html");
+  const folder = separate ? new URL(".", document.querySelector("link[rel=canonical]").href).href : "";
+  if (separate) {
+    for (const link of document.querySelectorAll('a[href^="index.html?"], a[href^="cases/"]')) {
+      link.href = folder + link.getAttribute("href");
+    }
+  }
+  const saved = /^#read-(ko|en)(?:-(pending|commit|rollback))?$/.exec(src.hash);
+  const one = (name) => {
+    const values = src.searchParams.getAll(name);
+    return values.length === 1 ? values[0] : null;
+  };
+  const lang = saved ? saved[1] : one("lang");
+  const state = (saved && saved[2]) || one("outcome");
+  let page = pages[Number(lang === "ko" || (lang !== "en" && /^ko\b/i.test(navigator.language)))];
+  let result = ["rollback", "commit"].includes(state) ? state : "pending";
+
+  function address() {
+    const url = new URL(location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("lang", page.lang);
+    if (result !== "pending") url.searchParams.set("outcome", result);
+    // Some browsers only let a file: document change its fragment.
+    if (url.protocol === "file:") {
+      url.search = location.search;
+      url.hash = "read-" + page.lang + "-" + result;
+    }
+    try { history.replaceState(null, "", url); } catch { /* An embedded viewer can block history. */ }
+  }
+
+  function stopMotion() {
+    for (const sheet of document.querySelectorAll(".sheets")) {
+      if (sheet.getAnimations) sheet.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    }
+  }
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (reduced.addEventListener) reduced.addEventListener("change", stopMotion);
+  window.addEventListener("beforeprint", stopMotion);
+
+  function show() {
+    stopMotion();
+    document.documentElement.lang = page.lang;
+    document.title = page.querySelector("h1").textContent + " · Duet Lab";
+    for (const article of pages) {
+      article.hidden = page !== article;
+      for (const frame of article.querySelectorAll("[data-step]")) {
+        frame.hidden = frame.dataset.step !== result;
+      }
+      for (const button of article.querySelectorAll("[data-outcome]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.outcome === result));
+      }
+    }
+    const other = pages.find((item) => item !== page);
+    page.querySelector(".language").href = "#read-" + other.lang + "-" + result;
+    const target = result === "pending" ? "" : "&outcome=" + result;
+    page.querySelector(".pg").href = folder + "route.html?lang=" + page.lang + target + "#prepared-" + page.lang;
+  }
+
+  function select(next) {
+    if (result === next) return;
+    const stamp = page.querySelector("[data-step]:not([hidden]) .stamp .ticket");
+    const from = stamp.getBoundingClientRect();
+    const wasPending = result === "pending";
+    result = next;
+    show();
+    address();
+    // The completed runs are independent. Never animate one decision turning into the other.
+    if (!wasPending || !stamp.animate || reduced.matches) return;
+    const view = page.querySelector("[data-step]:not([hidden])");
+    if (result === "commit") {
+      for (const slip of view.querySelectorAll(".kept")) {
+        const to = slip.getBoundingClientRect();
+        const start = "translate(" + (from.x - to.x) + "px, " + (from.y - to.y) + "px) rotate(-6deg)";
+        slip.animate([{ transform: start }, { transform: "none" }], { duration: 510, easing: "ease-out" });
+      }
+    } else {
+      view.querySelector(".stamp b").animate([
+        { transform: "scale(1.4) rotate(-11deg)", opacity: 0 },
+        { transform: "scale(1) rotate(0deg)", opacity: 1 },
+      ], { duration: 330, easing: "ease-out" });
+    }
+  }
+
+  for (const article of pages) {
+    article.querySelector(".choices").hidden = false;
+    for (const button of article.querySelectorAll("[data-outcome]")) {
+      button.addEventListener("click", () => select(button.dataset.outcome));
+    }
+    article.querySelector(".language").addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      const details = page.querySelectorAll("details");
+      page = pages.find((item) => item !== article);
+      page.querySelectorAll("details").forEach((item, i) => { item.open = details[i].open; });
+      show();
+      address();
+      page.querySelector(".language").focus({ preventScroll: true });
+    });
+    article.querySelector(".save").hidden = !/^https?:$/.test(src.protocol);
+    const print = article.querySelector(".print");
+    print.hidden = typeof window.print !== "function";
+    print.addEventListener("click", () => window.print());
+  }
+  document.body.classList.add("interactive");
+  show();
+})();
+</script></body></html>

@@ -420,6 +420,7 @@ def render(payload, lang, rev):
         rows.append("<tr>" + cells + "</tr>")
     checks = [
         (url("route.html"), t("주문 2번에서 3번까지", "From order 2 to order 3")),
+        (url("xa.html"), t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")),
         (url("receipts.html"), t("결제 r-003 찾기", "Find payment r-003")),
         (url("shift.html"), t("교대 수첩과 인쇄용 해설", "Shift notes and printable answers")),
         (url("flow.html"), t("그림으로 보는 복구 판단", "Illustrated recovery decisions")),

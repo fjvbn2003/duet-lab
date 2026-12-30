@@ -55,6 +55,10 @@ look for `--check-drain` in `bin/pgduet --config /dev/null check --help`.
 RC2 predates this option. See [the late order](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md) for a query to count
 sessions on each side.
 
+For MariaDB, look for `--check-xa` in `bin/mariaduet check --help`.
+RC2 also predates this option. [Follow one order on two servers](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en)
+and [read the check results](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md).
+
 ### One host at a time
 
 **Moving from RC2 to a newer build with `pgduet serve`?** Use the newer
