@@ -1,6 +1,6 @@
 {
   "clickduet": {
-    "commit": "305a82c8c6c3d9492ca133a477e0d22ccce7ce46",
+    "commit": "d377e6fe7bc7bea9a2e6d7aa778a2f450437dd1b",
     "files": {
       "bin/clickduet": "1da96daf4b3da0799a5b84b6530b9e970210631bbe4f501b82d770c448a92bab"
     },
@@ -11,7 +11,7 @@
     }
   },
   "couchduet": {
-    "commit": "e42ec4d8a19feb70f5084ff344fe67b61459bd6d",
+    "commit": "a0831928ea9fc3ebbfaf2637f09ceccd201fb92f",
     "files": {
       "bin/couchduet": "2759c4de083c5e14a76ca27edfebab0ff075aef4a63381839ed5c8913ccc9b4e"
     },
@@ -20,7 +20,7 @@
     }
   },
   "etcdduet": {
-    "commit": "693e27fb33589801b848777d74f9d3bab0697571",
+    "commit": "a309e3eb4487e40358a6f93e44db85520b344d37",
     "files": {
       "bin/etcdduet": "6f36d7d139fb5945f33add83452292b151a7ad547295dc02cbe5bcdd696caf87"
     },
@@ -30,7 +30,7 @@
     }
   },
   "gitduet": {
-    "commit": "7d390d760d91d95b2e95b8d20ed1a1b7a9489772",
+    "commit": "48f1fc61d0552785aeada036b3e7057fc8414ffb",
     "files": {
       "bin/gitduet": "802859a887a87ecca4ad0d8abc51ff3026d30ee70608900009a61b6d180450a3"
     },
@@ -41,7 +41,7 @@
     }
   },
   "mariaduet": {
-    "commit": "f16013a82bfe04e96fec5a3fe7edeedb3c3f7442",
+    "commit": "85722c532454845c17a23a3e2058e37da06ae7b8",
     "files": {
       "bin/mariaduet": "a300501ba1ab002cb7acc3cb4367969a6a433d02c6ab89afa32475506cb202ef"
     },
@@ -51,7 +51,7 @@
     }
   },
   "natsduet": {
-    "commit": "7f86c71a764cf08984b93e9aa63d6a788e6e6138",
+    "commit": "fb651efacc91407455549143e8b7146a25a71470",
     "files": {
       "bin/natsduet": "80b9206c108ce0cbac4cd9743b91a998dc1a5e430fbb2d8b4a58960611b84ebc"
     },
@@ -60,7 +60,7 @@
     }
   },
   "ociduet": {
-    "commit": "dac20fff4d717e5a701b7e5f9b2884b7949a4a8b",
+    "commit": "f8956587b5c3b90fb5a27286ea7d0980a84f4ba8",
     "files": {
       "bin/ociduet": "1d617ae41cf57861430bacbb412904f19d60680b3b4dd39a1a6f7dfe2a28ea52"
     },
@@ -69,7 +69,7 @@
     }
   },
   "pgduet": {
-    "commit": "b3167a7d6362b7fdaf32e9daef9bfb99a57dda48",
+    "commit": "f4aebd04291595232844bcf40f0be729141bb0bf",
     "files": {
       "bin/pgduet": "5dbc8316dc5a6442ea3d156e1707e99312acd66eb48c4b6f3fb71bae198be0c3",
       "lib/serve.py": "120012270435c855321389bc08c58f158d5894cc7dbe6d4adb497df228f57a49",
@@ -82,7 +82,7 @@
     }
   },
   "s3duet": {
-    "commit": "fddda981fa0efa4d12b8313c67fde7d4b2e0311c",
+    "commit": "50b551e12ef62e37d4e3db0ba2613749425f6944",
     "files": {
       "bin/s3duet": "c31583142727725ca7ba8e7d90409c07296ef1a24604f8223433349d3a2fc205"
     },
@@ -91,7 +91,7 @@
     }
   },
   "sqliteduet": {
-    "commit": "5e3757fadf351b9f8b8200043d0163d6fa92062e",
+    "commit": "036f662c57b1c823d8b05003934a3af8f4c56cd5",
     "files": {
       "bin/sqliteduet": "3ca61cd8d65fb3ae589310d8717ed7b7fb73a57a8b5ac8d02deeffcd460a4509"
     },
@@ -100,7 +100,7 @@
     }
   },
   "valkeyduet": {
-    "commit": "4e1273248bc2781d99d10d8b2e5e5848d5ef4c20",
+    "commit": "cec3ed2231343a2acc4c172723ea958e1e811055",
     "files": {
       "bin/valkeyduet": "95019bab84e58cc722ff8c1ffeb882c4d91ca51e29f0c603eb7e067f78f2d542"
     },
@@ -110,7 +110,7 @@
     }
   },
   "weedduet": {
-    "commit": "747bd786fc6e648b7a646ddaa58ad0ef5e67e244",
+    "commit": "fc6d9f2ef903f86824772c31bb54a74d53c48905",
     "files": {
       "bin/weedduet": "3ed3ebf7b9a7f02b1489d5579677b7b52024f9772149dea30f4d432eab585b07"
     },

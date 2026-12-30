@@ -2,6 +2,10 @@
 
 [English](reconciliation.md) · [실행 예제](../examples/acknowledgements.py) · [Duet Lab](../README.ko.md)
 
+[결제 r-003은 어디에 있을까?](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=ko) 두 서버의 거래 내역 위에 고객 영수증을 겹쳐 보세요.
+
+![고객은 r-003 영수증을 받았지만 서버 A와 B에 모두 기록이 없습니다. 두 빈칸을 비교한 결과는 equal입니다.](receipts.ko.svg)
+
 같은 백업으로 두 노드를 복원하면 백업 이후 승인된 결제가 양쪽 모두에서 사라질
 수 있습니다. 처리가 끝난 한 구간을 정하고 **클라이언트의 성공 응답 기록과
 A, B의 실제 데이터**를 대조하세요. 이 명령은 파이썬 표준 라이브러리만 사용합니다.

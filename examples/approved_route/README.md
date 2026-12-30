@@ -17,6 +17,17 @@ To follow the [eight steps](https://fjvbn2003.github.io/duet-lab/route.html?lang
 
 The terminal exercise was added to Duet Lab's `main` after RC2. Run the commands below in the same shell, from the repository root.
 
+### If you already have an HAProxy configuration
+
+Earlier samples for `pgduet` and `weedduet` have a `backup` line that can send
+requests to B before an operator reviews the incident. The new examples
+start closed and have one application destination. They probe B separately.
+
+Check the paths in the [deployment notes](../../docs/deployment.md). When you
+build the full ZIP, the [kit check](../../duet_lab/kit.py) compares `approval.lua`,
+`config.py` and both projects’ `examples/routing/haproxy.cfg` against the reviewed
+digests. This check leaves previously installed configurations alone.
+
 ### Try the proxy first
 
 Use macOS or glibc Linux, Bash, Python 3.9 or newer, a C compiler, make, curl, tar and the system SHA-256 utility. We used Xcode Command Line Tools on macOS.

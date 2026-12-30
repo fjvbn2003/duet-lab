@@ -15,6 +15,7 @@ test("Every published HTML page loads without a secondary request or a blocked r
       responses.set("/duet-lab/" + dir + entry.name, readFileSync(resolve(root, dir, entry.name)));
     }
   }
+  assert.ok(responses.has("/duet-lab/receipts.html"));
   assert.ok(responses.has("/duet-lab/route.html") && responses.has("/duet-lab/cases/ko/index.html"));
   const errors = [];
   const server = createServer((req, res) => {

@@ -4,6 +4,8 @@
 
 After reconnection both copies can agree and still miss the same order. In the [six-copy exercise](https://github.com/fjvbn2003/duet-lab/blob/main/docs/copies.md), all six matched their reviewed points. Six later writes were absent.
 
+[Look for one payment](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en). Start with A and B, then choose **Add the receipts**. Watch `r-003` appear. The last column still says `equal` because the two servers lack the same entry.
+
 ### Compare payment receipts with a restored backup
 
 Pick a closed time window. For each accepted payment, match the original request ID, amount and currency to the restored record and the external provider's receipt. If the provider charged a customer but the backup has no row, hold the retry and investigate with that ID. Rehearse with synthetic receipts and keep customer data out of public reports.

@@ -55,6 +55,9 @@ RC1으로 두 호스트를 시험한다면 [Python 버전, ClickHouse 정지 순
 조직에서 반입을 검토한다면 [서명된 빌드 출처와 두 SBOM](docs/release.ko.md)을 확인하세요.
 ZIP용과 도구용 목록에 소스 커밋, 선언한 라이선스, 파일별 해시가 들어 있습니다.
 
+**기존 HAProxy 설정을 쓰고 있다면** [목적지와 승인 조건](docs/deployment.ko.md#haproxy-설정은-따로-확인하세요)을 확인하세요.
+`deploy`를 실행해도 프록시 설정은 바뀌지 않습니다.
+
 ## 내장 기능만으로 충분할까요?
 
 [조건별 비교 화면](https://fjvbn2003.github.io/duet-lab/compare.html?lang=ko)과
@@ -220,6 +223,8 @@ B가 멈추기 전에 도착한 메시지와 멈춘 동안에 발행된 메시�
 [가이드 검증 방법](docs/validation.ko.md#도구별-기록)도 공개했습니다.
 
 ## 두 노드에서 함께 사라진 요청 찾기
+
+[결제 r-003은 어디에 있을까?](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=ko) 두 서버의 거래 내역 위에 고객 영수증을 겹쳐 보세요.
 
 노드끼리 일치해도 클라이언트의 성공 응답 기록과 다를 수 있습니다.
 [처리가 끝난 구간을 세 자료로 대조](docs/reconciliation.ko.md)하세요.

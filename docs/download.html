@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0dY20z8RI6rXDgyy+b927Um0XLNj4F8erfAYRtefDpQ='; style-src 'sha256-CZQtcVIulOx56RRVTBOseuuLyU8Y3HhtuL0XtUVsLFg='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0dY20z8RI6rXDgyy+b927Um0XLNj4F8erfAYRtefDpQ='; style-src 'sha256-pcJHBqnHhzWDpy86ygwW5ZPU0UPtjMaVTvuqrZ62IXc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -76,6 +76,19 @@ html:lang(ko) h1 { font-size: clamp(2.05rem, 4vw, 3rem); line-height: 1.23; }
 .line b { justify-self: center; background: #dff7ef; color: var(--good); width: 1.7rem; height: 1.7rem; border-radius: 50%; font-size: 1.08rem; }
 .line .missing { background: #ffebdb; color: var(--bad); }
 .legend { margin-top: .44rem; padding-top: .8rem; border-top: 1px dashed #b5c8df; line-height: 1.42; font-size: .91rem; }
+.routes {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .5rem 1.4rem;
+  padding: .85rem 1rem;
+  margin: 0 0 1.5rem;
+  background: #f1f6fc;
+  border-left: 3px solid var(--blue);
+  font-size: .95rem;
+}
+.routes > span { flex: 1 1 34rem; }
+.routes a { padding-block: .35rem; }
 .stage { display: grid; grid-template-columns: 2.8rem 1fr 1.23fr; gap: 3%; padding: 2.4rem 0; border-top: 1px solid var(--rule); }
 .number { font-size: 1rem; padding-top: .31rem; }
 .number::before { display: block; margin-top: -2.81rem; margin-bottom: 2.55rem; height: .26rem; content: ""; background: var(--blue); }
@@ -187,6 +200,11 @@ footer a { flex-shrink: 0; }
       </div>
     </aside>
   </header>
+  <aside class="routes">
+    <span lang="en"><strong>RC2 has no HAProxy configuration.</strong> For a route that waits for approval after a failure, use the example in <code>main</code>.</span>
+    <span lang="ko"><strong>RC2에는 HAProxy 설정이 없습니다.</strong> 장애 후 운영자 승인을 기다리는 예제는 <code>main</code>에 있습니다.</span>
+    <a href="route.html" data-local><span lang="en">Follow order 2</span><span lang="ko">주문 2번 따라가기</span> →</a>
+  </aside>
   <section class="stage" aria-labelledby="verify">
     <div class="number" aria-hidden="true">01</div>
     <div class="step">

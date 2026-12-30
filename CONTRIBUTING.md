@@ -2,10 +2,41 @@
 
 [한국어](CONTRIBUTING.ko.md) · [Branches and releases](BRANCHING.md) · [Security](SECURITY.md)
 
-A useful first contribution can be a failing test, clearer example,
-translation or a brief account of a restore drill. Add a collector fixture for one fault code or a keyboard test for one step in the replay.
+## A payment missing from both servers
 
-**Improve a page.** Edit the [Wiki sources](wiki/) in a fork. [Rebuild the searchable guide](handbook/README.md) and open a PR. No Wiki write access is required. For a short report use [Try a restore](https://github.com/fjvbn2003/duet-lab/issues/new?template=tryout.yml) and include only the public example.
+A customer has a receipt. Neither A nor B has the charge. The last column
+says `equal`. Before reporting a bug, find the two things it compared.
+
+[Add the receipts to the ledger](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en). Then run these commands in the Lab
+root with Python 3.9 or later on Linux or macOS. They use synthetic payments
+and need no server.
+
+```sh
+python3 -B examples/acknowledgements.py
+python3 -B -m unittest discover -s tests -p test_ledger.py -k identical_losses -v
+```
+
+Find this line in the first command’s output.
+
+```text
+id	client	a	b	nodes
+r-003	ack	missing	missing	equal
+```
+
+The second command runs [one test with six exceptions](tests/test_ledger.py).
+Its equivalent case is `r4`. Only five IDs differ between servers. Find where
+[the merge loop](duet_lab/ledger.py) counts `nodes_disagree` and `exceptions`.
+
+For a small extension, give both servers the **same wrong amount** for an
+acknowledged ID. Check that both columns say `changed` while the number of
+cases to review increases by one. Keep real transactions out of the fixture.
+
+## Editing a page
+
+Edit the [Wiki sources](wiki/) in your fork and [rebuild the searchable guide](handbook/README.md).
+You can send a pull request without Wiki access. If the drill went differently,
+use [Try a restore](https://github.com/fjvbn2003/duet-lab/issues/new?template=tryout.yml)
+to identify the first step that differed in the public example.
 
 ## Start with a small reproduction
 

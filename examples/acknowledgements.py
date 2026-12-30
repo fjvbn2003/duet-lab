@@ -295,17 +295,19 @@ def example(root, million, signed=False, uncertain=False):
             raise SystemExit("The planted differences were misclassified.")
         return
 
+    charges = incident()
+    compare("incident", charges, 3)
+    compare("clean", {source: charges["client"] for source in ("client", "a", "b")}, 0)
+
+
+def incident():
+    """The synthetic exports shown in the receipt walkthrough."""
     receipts = [(f"r-{i:03d}", f"charge-{i}".encode()) for i in range(1, 5)]
-    compare(
-        "incident",
-        {
-            "client": (4, receipts),
-            "a": (4, [*receipts[:2], receipts[3], ("r-005", b"unknown")]),
-            "b": (3, [*receipts[:2], ("r-004", b"other")]),
-        },
-        3,
-    )
-    compare("clean", {source: (4, receipts) for source in ("client", "a", "b")}, 0)
+    return {
+        "client": (4, receipts),
+        "a": (4, [*receipts[:2], receipts[3], ("r-005", b"unknown")]),
+        "b": (3, [*receipts[:2], ("r-004", b"other")]),
+    }
 
 
 if __name__ == "__main__":

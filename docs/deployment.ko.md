@@ -9,6 +9,21 @@
 아래 업데이트 예제는 [검토한 main 커밋으로 만든 ZIP](bundle.ko.md#전체-zip-만들기)을 사용합니다.
 각 ZIP과 그 안에 들어 있는 Lab, 승인 기록을 함께 보관하세요.
 
+## HAProxy 설정은 따로 확인하세요
+
+RC2 ZIP에는 HAProxy 설정 파일이 없습니다. `main` 소스를 묶은 ZIP에서
+`examples/routing/haproxy.cfg`를 찾았다면 먼저 앱을 어디로 보내는지 확인하세요.
+
+| 설정에서 보이는 항목 | A를 쓸 수 없을 때 |
+| --- | --- |
+| `server` 두 줄 중 하나가 `backup` | B가 정상으로 보이면 별도 승인 없이 요청이 넘어갈 수 있습니다. |
+| 목적지 한 곳과 `approval.lua`, `lua.duet-approved` | 프록시가 장애를 감지하면 경로를 닫습니다. 양쪽이 다시 정상이어도 새 승인을 기다립니다. |
+
+새 묶음의 `test/routing-automatic.cfg`는 이전 동작을 재현하는 시험에만 씁니다.
+`deploy`로 도구를 업데이트하거나 롤백해도 실행 중인 프록시와 DB 권한은 바뀌지 않습니다.
+[PostgreSQL](https://github.com/fjvbn2003/pgduet/blob/main/docs/routing.ko.md#haproxy)와 [SeaweedFS](https://github.com/fjvbn2003/weedduet/blob/main/docs/routing.ko.md#haproxy)의 포트와 승인 조건을 확인한 뒤
+[모의 실습](../examples/approved_route/README.ko.md)을 해 보세요. 앱이 프록시를 거치지 않고 직접 쓸 수 있는 경로도 조사하세요.
+
 ## 처음 내려받았다면
 
 1. [다운로드 안내](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)에서 `Duet-offline.zip`을 선택합니다. GitHub가 생성한 소스 압축 파일에는 다른 저장소 12개와 `duet-tools.tar`가 없습니다. [검증 절차](release.ko.md)를 따라 출처와 해시를 확인한 뒤 새 디렉터리에 푸세요.

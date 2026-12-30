@@ -2,6 +2,25 @@
 
 ## 첫 기여와 브랜치 전략
 
+### 도구별로 시험 한 가지 고르기
+
+아래 링크는 각 저장소의 기여 안내로 연결됩니다. 재현 명령은 **그 도구를 받은 폴더**에서 실행하세요. Duet Lab에서 실행하는 명령은 다음 절에 있습니다.
+
+| 저장소 | 직접 확인할 내용 |
+| --- | --- |
+| [pgduet](https://github.com/fjvbn2003/pgduet/blob/main/CONTRIBUTING.ko.md) | 복제가 끊겼는데 `/writer`만 200입니다. 그럴 수 있나요? |
+| [mariaduet](https://github.com/fjvbn2003/mariaduet/blob/main/CONTRIBUTING.ko.md) | B가 응답하지 않고 A는 쓰기를 허용합니다. 두 오류가 모두 남나요? |
+| [valkeyduet](https://github.com/fjvbn2003/valkeyduet/blob/main/CONTRIBUTING.ko.md) | 접속 거절 직전에 `AUTH failed`가 찍혔습니다. 어느 오류가 먼저인가요? |
+| [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/CONTRIBUTING.ko.md) | 서버를 멈추다 137이 나왔습니다. Keeper까지 멈췄을까요? |
+| [etcdduet](https://github.com/fjvbn2003/etcdduet/blob/main/CONTRIBUTING.ko.md) | 같은 내용으로 복구를 다시 미리 봤습니다. 첫 승인 번호가 통할까요? |
+| [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/CONTRIBUTING.ko.md) | 두 서버에 똑같은 파일이 빠졌습니다. 기준 목록은 어디서 구하나요? |
+| [sqliteduet](https://github.com/fjvbn2003/sqliteduet/blob/main/CONTRIBUTING.ko.md) | 복사 중에 커밋한 행이 백업에도 있어야 할까요? |
+| [couchduet](https://github.com/fjvbn2003/couchduet/blob/main/CONTRIBUTING.ko.md) | `invoice` 한 건의 충돌 때문에 다른 문서까지 멈췄나요? |
+| [natsduet](https://github.com/fjvbn2003/natsduet/blob/main/CONTRIBUTING.ko.md) | 메시지 수는 같은데 네 번째 본문이 다릅니다. 어디서부터 다시 보낼까요? |
+| [s3duet](https://github.com/fjvbn2003/s3duet/blob/main/CONTRIBUTING.ko.md) | 이름과 크기가 같은데 본문이 다릅니다. 새 키부터 옮겨도 될까요? |
+| [ociduet](https://github.com/fjvbn2003/ociduet/blob/main/CONTRIBUTING.ko.md) | 태그가 옮겨간 뒤 이미 보낸 레이어는 어떻게 세나요? |
+| [gitduet](https://github.com/fjvbn2003/gitduet/blob/main/CONTRIBUTING.ko.md) | 태그 하나가 바뀌었습니다. `main`은 그대로인가요? |
+
 ### 위키 번역으로 시작하기
 
 첫 복원 안내의 [한국어](https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore-KO.md)와 [영어](https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore.md)를 열어 보세요. 처음 읽는 사람이 두 번역에서 같은 결과를 얻는지 확인합니다. 한글 설명에서 오타를 발견하면 포크에서 원본을 고치고 수정 제안을 `main`으로 보내세요. Wiki 편집 권한은 필요 없습니다.

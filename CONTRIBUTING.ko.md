@@ -2,10 +2,43 @@
 
 [English](CONTRIBUTING.md) · [브랜치와 릴리스](BRANCHING.md) · [비공개 제보](SECURITY.md)
 
-첫 기여로 실패하는 테스트, 재현 가능한 예제, 번역이나 복구 실습 기록을 환영합니다.
-장애 코드 하나에 대한 수집기 테스트나 재생 화면의 키보드 조작 테스트를 추가해 보세요.
+## 두 서버가 같은 결제를 놓쳤을 때
 
-**문서부터 기여해 보세요.** 포크에서 [Wiki 원본](wiki/)을 수정하고 [검색용 안내서를 생성](handbook/README.ko.md)해 PR을 엽니다. Wiki 쓰기 권한은 필요 없습니다. 짧은 의견은 공개 예시만 사용해 [복원 실습 후기](https://github.com/fjvbn2003/duet-lab/issues/new?template=tryout.yml)에 남기세요.
+고객은 결제에 성공했다는데 A에도 B에도 내역이 없습니다. 그런데 출력에는
+`equal`이라고 나옵니다. 버그인지 판단하려면 무엇과 무엇이 같다는 말인지부터
+확인해야 합니다.
+
+[거래 내역에서 영수증을 펼쳐 보세요](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=ko). 그런 다음 저장소 루트에서
+아래 두 명령을 실행하세요. Linux나 macOS에서 Python 3.9 이상만 있으면 됩니다.
+가상의 결제 네 건을 쓰며 서버에 접속하지 않습니다.
+
+```sh
+python3 -B examples/acknowledgements.py
+python3 -B -m unittest discover -s tests -p test_ledger.py -k identical_losses -v
+```
+
+첫 명령의 출력에서 이 한 줄을 찾으세요.
+
+```text
+id	client	a	b	nodes
+r-003	ack	missing	missing	equal
+```
+
+두 번째 명령은 [다른 거래 여섯 건을 검사하는 시험](tests/test_ledger.py) 한 개를 실행합니다.
+여기서는 `r4`가 같은 경우입니다. 두 서버가 서로 다른 건 다섯 건인데
+검토할 거래는 여섯 건입니다. [두 기록을 비교하는 부분](duet_lab/ledger.py)에서
+`nodes_disagree`와 `exceptions`를 각각 어디서 더하는지 찾아보세요.
+
+작은 수정으로 시작하려면 같은 ID에 두 서버가 **똑같이 잘못된 금액**을 기록한
+경우를 추가해 보세요. 고객 영수증과 비교하면 양쪽 모두 `changed`여야 하고
+검토할 거래는 한 건 늘어야 합니다. 테스트에 실제 거래 내역을 쓰지 마세요.
+
+## 문서를 고치려면
+
+[Wiki 원본](wiki/)을 포크에서 수정하고 [검색용 안내서를 다시 만드세요](handbook/README.ko.md).
+Wiki 편집 권한 없이도 PR을 열 수 있습니다. 실습에서 막혔다면
+[복원 실습 후기](https://github.com/fjvbn2003/duet-lab/issues/new?template=tryout.yml)에
+공개 예제의 어느 단계에서 결과가 달라졌는지 적어 주세요.
 
 ## 시작하기
 

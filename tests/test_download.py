@@ -37,6 +37,19 @@ class DownloadPage(unittest.TestCase):
         self.assertIn(CURRENT["commit"], html)
         self.assertNotIn("@@", html)
 
+    def test_release_and_source_checkout_have_different_routing_examples(self):
+        page = download.render()
+        self.assertIn("RC2에는 HAProxy 설정이 없습니다", page)
+        self.assertIn("RC2 has no HAProxy configuration", page)
+        self.assertIn('href="route.html" data-local', page)
+        for language in ("", ".ko"):
+            for name in ("release", "deployment"):
+                guide = ROOT / "docs" / (name + language + ".md")
+                text = guide.read_text(encoding="utf-8")
+                self.assertIn("test/routing-automatic.cfg", text)
+                self.assertIn("examples/routing/haproxy.cfg", text)
+                self.assertIn("approval.lua", text)
+
     def test_verify_without_a_github_login(self):
         page = download.render()
         file = "duet-build.sigstore.json"

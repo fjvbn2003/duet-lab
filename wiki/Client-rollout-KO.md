@@ -4,6 +4,10 @@
 
 `deploy`는 계정별 클라이언트를 선택합니다. 서버 업그레이드와 데이터 복원은 별도로 계획하세요. **두 노드의 역할과 복제가 예상과 다르면 멈춥니다.**
 
+**프록시를 바꾸려면 따로 검토하세요.** RC2에는 HAProxy 예제가 없습니다.
+이전 소스에 있던 `backup` 설정은 사람이 확인하기 전에 요청을 B로 옮길 수 있습니다.
+[설정 구분하기](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md) · [승인 후 주문 2번 저장하기](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=1)
+
 [![2단계와 4단계 모두 A는 RC2, B는 새 버전입니다. 작업 기록에서 업데이트와 롤백을 구분합니다.](https://fjvbn2003.github.io/duet-lab/rollout.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)
 
 ### 반입과 준비

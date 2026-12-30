@@ -1116,6 +1116,9 @@ test("a delayed layout change does not dismiss a newly opened guide", async (t) 
 for (const [lang, width] of layouts) {
   test("Verify the offline ZIP locally with no network or filename disclosure · " + lang, async (t) => {
     const page = await open(t, "download.html", lang, width);
+    const approval = page.locator(".routes a");
+    assert.equal(await approval.getAttribute("href"), "route.html?lang=" + lang);
+    assert.equal((await approval.innerText()).trim(), lang === "ko" ? "주문 2번 따라가기 →" : "Follow order 2 →");
     const control = page.locator("#file");
     const result = page.getByRole("status");
     assert.equal(await page.locator("#get").getAttribute("href"),

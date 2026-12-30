@@ -2,6 +2,10 @@
 
 [한국어](reconciliation.ko.md) · [Run the example](../examples/acknowledgements.py) · [Lab](../README.md)
 
+[Where is payment r-003?](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en) Lay the customer’s receipts over the two restored ledgers.
+
+![The customer has receipt r-003. Both servers lack the transaction, so the two empty rows compare equal.](receipts.en.svg)
+
 A restored backup and its replica can agree while both are missing the same
 payment. Compare **the client receipts, A and B** for one closed batch of
 immutable events. The commands run offline using the Python standard

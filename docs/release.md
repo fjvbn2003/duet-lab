@@ -2,6 +2,10 @@
 
 [한국어](release.ko.md) · [First use](deployment.md) · [Build just the tools](bundle.md) · [Contribute](../CONTRIBUTING.md)
 
+**Using HAProxy?** RC2 does not ship `examples/routing/haproxy.cfg`.
+Later checkouts differ. [Distinguish](deployment.md#check-the-proxy-separately)
+the example requiring `approval.lua` from the test fixture `test/routing-automatic.cfg`.
+
 ## Choose a download
 
 | Release file | Includes | First step |

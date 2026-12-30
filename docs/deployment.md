@@ -9,6 +9,21 @@ is RC2. Use its [installation guide](https://github.com/fjvbn2003/duet-lab/blob/
 for that ZIP. The upgrade below uses a [build from a reviewed main commit](bundle.md#build-the-whole-zip).
 Keep each ZIP with its Lab and approval record.
 
+## Check the proxy separately
+
+The RC2 ZIP has no HAProxy configuration. If a ZIP built from `main` includes
+`examples/routing/haproxy.cfg`, check where it sends clients.
+
+| What you see | If A goes away |
+| --- | --- |
+| Two `server` lines, one marked `backup` | A healthy B can receive traffic without a separate decision. |
+| A single destination, `approval.lua` and `lua.duet-approved` | A detected failure closes the route. It waits for fresh approval even after both servers recover. |
+
+The new kit keeps `test/routing-automatic.cfg` only to reproduce older tests.
+Updating or rolling back the clients with `deploy` leaves a running proxy and
+database grants untouched. Check the ports and conditions for [PostgreSQL](https://github.com/fjvbn2003/pgduet/blob/main/docs/routing.md#haproxy) and [SeaweedFS](https://github.com/fjvbn2003/weedduet/blob/main/docs/routing.md#haproxy).
+[Rehearse the decision](../examples/approved_route/README.md) and check for clients that can write directly.
+
 ## First download
 
 1. Choose `Duet-offline.zip` on the [download page](https://fjvbn2003.github.io/duet-lab/download.html?lang=en). The automatically generated source archives omit the twelve other repositories and `duet-tools.tar`. [Verify provenance and checksums](release.md) before extracting into a fresh directory.

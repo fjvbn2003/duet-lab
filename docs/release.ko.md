@@ -2,6 +2,10 @@
 
 [English](release.md) · [처음 사용하기](deployment.ko.md) · [도구만 만들기](bundle.ko.md) · [기여 안내](../CONTRIBUTING.ko.md)
 
+**HAProxy를 쓴다면** RC2에는 `examples/routing/haproxy.cfg`가 없습니다.
+이후 소스 묶음은 버전별로 다릅니다. `approval.lua`가 필요한 예제와
+시험 전용 `test/routing-automatic.cfg`를 [구분하세요](deployment.ko.md#haproxy-설정은-따로-확인하세요).
+
 ## 무엇을 받아야 할까요?
 
 | 릴리스 파일 | 내용 | 첫 단계 |

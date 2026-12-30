@@ -3,6 +3,7 @@ import io
 import stat
 import unittest
 import zipfile
+from pathlib import Path
 from unittest.mock import patch
 
 from duet_lab import kit as make
@@ -10,6 +11,36 @@ from duet_lab.portable import ICON_LINK
 
 
 class Kit(unittest.TestCase):
+    def test_routing_examples_are_reviewed_together(self):
+        expected = {
+            "duet-lab/examples/approved_route/approval.lua",
+            "duet-lab/examples/approved_route/config.py",
+            "pgduet/examples/routing/haproxy.cfg",
+            "weedduet/examples/routing/haproxy.cfg",
+        }
+        self.assertEqual(set(make.REVIEWED_ROUTES), expected)
+        for path in expected:
+            self.assertRegex(make.REVIEWED_ROUTES[path], r"^[0-9a-f]{64}$")
+            if path.startswith("duet-lab/"):
+                real = Path(__file__).resolve().parents[1] / path.split("/", 1)[1]
+                self.assertEqual(hashlib.sha256(real.read_bytes()).hexdigest(), make.REVIEWED_ROUTES[path])
+
+    def test_routing_examples_cannot_be_missing_or_substituted(self):
+        # Unlike an archive build, this offline test has no sibling checkouts.
+        payload = {name: (0o644, name.encode()) for name in make.REVIEWED_ROUTES}
+        pins = {path: hashlib.sha256(data).hexdigest() for path, (_, data) in payload.items()}
+        with patch.dict(make.REVIEWED_ROUTES, pins, clear=True):
+            make.check_routes(payload)
+            for path in pins:
+                with self.subTest(path=path):
+                    shortened = dict(payload)
+                    del shortened[path]
+                    with self.assertRaisesRegex(ValueError, path):
+                        make.check_routes(shortened)
+                    shortened[path] = (0o644, b"server B 192.0.2.12:5432 backup\\n")
+                    with self.assertRaisesRegex(ValueError, path):
+                        make.check_routes(shortened)
+
     def test_only_the_exact_embedded_icon_is_exempt_from_local_link_checks(self):
         for link in (
             "",
@@ -98,7 +129,7 @@ class Kit(unittest.TestCase):
                 make.encode({key: (0o644, b"xx") for key in names})
 
     def test_index_for_each_language_only_uses_present_local_files(self):
-        docs = {"index", "tools", "compare", "manual", "recovery", "orders", "guide", "pilot", "flow", "route"}
+        docs = {"index", "tools", "compare", "manual", "recovery", "orders", "guide", "pilot", "flow", "route", "receipts"}
         paths = [
             "duet_lab/comparison.html",
             "examples/approved-copies.json",
@@ -119,6 +150,7 @@ class Kit(unittest.TestCase):
             lang = "ko" if suffix else "en"
             self.assertIn('href="duet-lab/docs/flow.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/route.html?lang=' + lang + '"', page)
+            self.assertIn('href="duet-lab/docs/receipts.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/guide.html?lang=' + lang + '"', page)
             rollout = "#Client-rollout-KO" if suffix else "#Client-rollout"
             self.assertIn(f'href="duet-lab/docs/guide.html?lang={lang}{rollout}"', page)

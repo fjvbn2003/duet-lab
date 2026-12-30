@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lRrgA9B8cu2dmCTn0zQ6HqNdJi+uSaweGMocd+1lMww='; style-src 'sha256-FnL2opXgQmoQFPX4I/R5AVMrVoSF5bipbOPGcPb7PTc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="239443674f3e4a482e068ffcb6d011cb25161f0bc072f35ea4503c08dbf94a50">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qn17/+IQaRqrX+usO68IxtWJ5QP4G4j8YSnaKgvsUaY='; style-src 'sha256-FnL2opXgQmoQFPX4I/R5AVMrVoSF5bipbOPGcPb7PTc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="946cbff916d61a20009d19f80900af64a2469851f32d1ee62f1169f527a61d36">
 <meta name="projects-sha256" content="7dfb79e7370b4b0fc9f87e0d4a9be8347a0d9c68a3e2035047cd9a8eccc57ca8">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -1281,7 +1281,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 239443674f3e4a482e068ffcb6d011cb25161f0bc072f35ea4503c08dbf94a50"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 239443674f</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 946cbff916d61a20009d19f80900af64a2469851f32d1ee62f1169f527a61d36"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 946cbff916</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7dfb79e7370b4b0fc9f87e0d4a9be8347a0d9c68a3e2035047cd9a8eccc57ca8"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7dfb79e737</a>
 </div>
 </aside>
@@ -1650,9 +1650,12 @@ git --version</code></pre></div>
    <div data-select="0" data-label="1. 두 대 모두 RC2. A RC2, B RC2"><span>1</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div><div data-select="1" data-label="2. B만 교체. A RC2, B 새 버전"><span>2</span><span data-build="RC2">RC2</span><span data-build="new">새 버전</span></div><div data-select="2" data-label="3. A도 교체. A 새 버전, B 새 버전"><span>3</span><span data-build="new">새 버전</span><span data-build="new">새 버전</span></div><div data-select="3" data-label="4. A부터 되돌리기. A RC2, B 새 버전"><span>4</span><span data-build="RC2">RC2</span><span data-build="new">새 버전</span></div><div data-select="4" data-label="5. B도 되돌리기. A RC2, B RC2"><span>5</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div>
   </div>
  </div>
- <div class="rollout-notes" role="status" aria-atomic="true"><p data-note="0"><strong>1. 두 대 모두 RC2</strong> 파일만 옮긴 상태입니다. 두 서버에서 현재 선택한 도구의 해시를 적어 두세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><p data-note="1"><strong>2. B만 교체</strong> 여기서 작업이 끊기면 A는 여전히 RC2입니다. B의 경로 끝에 새 tar의 해시가 있는지 확인한 뒤 A로 넘어가세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="2"><strong>3. A도 교체</strong> 이제 두 서버 모두 새 도구를 씁니다. 복제 상태와 쓰기 권한을 확인하세요.<span class="selected-paths"><span>A <code>…/versions/0ea8e076fbc0…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="3"><strong>4. A부터 되돌리기</strong> 2단계와 같은 모습입니다. 작업 기록을 확인하세요. 지금은 B를 RC2로 되돌릴 차례입니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="4"><strong>5. B도 되돌리기</strong> 양쪽 모두 RC2로 돌아왔습니다. 서버에 적용한 SQL이나 그동안 들어온 주문은 그대로 남습니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p></div>
+ <div class="rollout-notes" role="status" aria-atomic="true"><p data-note="0"><strong>1. 두 대 모두 RC2</strong> 파일만 옮긴 상태입니다. 두 서버에서 현재 선택한 도구의 해시를 적어 두세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><p data-note="1"><strong>2. B만 교체</strong> 여기서 작업이 끊기면 A는 여전히 RC2입니다. B의 경로 끝에 새 tar의 해시가 있는지 확인한 뒤 A로 넘어가세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0bed76924f53…</code></span></span></p><p data-note="2"><strong>3. A도 교체</strong> 이제 두 서버 모두 새 도구를 씁니다. 복제 상태와 쓰기 권한을 확인하세요.<span class="selected-paths"><span>A <code>…/versions/0bed76924f53…</code></span><span>B <code>…/versions/0bed76924f53…</code></span></span></p><p data-note="3"><strong>4. A부터 되돌리기</strong> 2단계와 같은 모습입니다. 작업 기록을 확인하세요. 지금은 B를 RC2로 되돌릴 차례입니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0bed76924f53…</code></span></span></p><p data-note="4"><strong>5. B도 되돌리기</strong> 양쪽 모두 RC2로 돌아왔습니다. 서버에 적용한 SQL이나 그동안 들어온 주문은 그대로 남습니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p></div>
  <div class="path-key">실습 경로는 줄여 썼습니다. 설치할 때는 승인한 해시 64자리 전체를 대조하세요.</div>
 </figure>
+<p><strong>프록시를 바꾸려면 따로 검토하세요.</strong> RC2에는 HAProxy 예제가 없습니다.
+이전 소스에 있던 <code>backup</code> 설정은 사람이 확인하기 전에 요청을 B로 옮길 수 있습니다.
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md">설정 구분하기</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&amp;step=1">승인 후 주문 2번 저장하기</a></p>
 <h2>반입과 준비</h2>
 <ol>
 <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md">검증 절차</a>를 따라 ZIP, 도구 tar, 구성 목록 두 개의 빌드 출처와 해시를 확인합니다. 승인 기록은 반입 파일과 분리합니다.</li>
@@ -1824,6 +1827,7 @@ PY
 A 쓰기 차단 근거 / B의 복원 지점 / 독립 대조 결과
 승인자 / 결정 및 이유 / 재중단 조건 / 다음 검토 시각</code></pre></div>
 <div class="pager"><a href="#SQLite-transfer-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>두 서버에서 SQLite 복원하기</a><a href="#Verify-data-KO">누락·중복·불확실한 요청<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Verify-data-KO" lang="ko" data-lang="ko" data-group="장애 대응"><h1 tabindex="-1">누락·중복·불확실한 요청</h1><p>연결이 다시 정상이어도 두 노드에 같은 주문이 빠질 수 있습니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/copies.ko.md">사본 6개를 검사한 실험</a>에서 각 사본은 승인한 과거 시점과 일치했지만 이후 쓰기 여섯 건이 없었습니다.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/receipts.html?lang=ko">결제 한 건을 찾아보세요</a>. 처음에는 A와 B의 내역만 보입니다. <strong>영수증 겹쳐 보기</strong>를 누르면 <code>r-003</code>이 나타납니다. 두 서버에서 같은 건이 빠져도 마지막 열에는 <code>equal</code>이 찍힙니다.</p>
 <h2>백업의 결제 내역과 영수증 비교하기</h2>
 <p>시작과 끝이 정해진 구간에서 승인한 각 요청의 ID와 금액, 통화를 복원한 기록 및 결제사 영수증과 대조합니다. 결제사에는 승인이 있고 복구본에서 누락됐다면 재결제를 보류하고 원래 요청 ID로 확인하세요. 실습에는 가상 영수증을 사용하고 공개 보고서에 고객 정보를 넣지 마세요.</p>
 <h2>서비스에 접속하지 않고 연습하기</h2>
@@ -1867,6 +1871,10 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 <li>확인이 끝날 때까지 연결을 닫아 둡니다. 다른 서버로 바꿀 때는 이전 프록시가 완전히 종료됐는지도 확인합니다.</li>
 </ol>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.ko.md">실습 방법과 한계</a>에서 두 서버를 직접 시험할 수 있습니다. 이 예제는 RC2 배포 뒤에 추가했습니다.</p>
+<h2>B에서 공간을 비웠는데도 파일을 쓸 수 없습니다</h2>
+<p>SeaweedFS 3.85에 150 MiB짜리 임시 디스크를 붙여 가득 채웠습니다. 시험 파일을 지우고 60초 뒤 남은 공간은 1,172 KiB였습니다. 서버를 다시 시작하고 60초를 더 기다려도 A는 200, B는 <code>503 no: writes_failed</code>였습니다. 이 시간은 그 시험에서 관찰한 값입니다.</p>
+<p>B로 요청을 보내지 말고 여유 공간이 다시 줄어드는지, 메타데이터 쓰기 오류가 있는지 확인하세요. B에만 남은 파일부터 별도 보관한 뒤 두 서버를 처음 쓴 파일 목록과 대조하세요. 실험에서는 비어 있는 디스크로 다시 시작했지만 운영 디스크를 지우면 B에만 있던 파일을 잃습니다.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/weedduet/blob/main/docs/routing.ko.md">파일러 점검 절차</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/weedduet/blob/main/test/routing.sh">격리 시험의 fill_disk 함수</a></p>
 <h2>어떤 신호가 빠졌나요?</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md">수집기</a>는 설치한 도구의 읽기 전용 <code>check --json</code> 결과를 Prometheus용 파일에 기록합니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml">알림 규칙 10개</a>와 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml">규칙 시험</a>을 함께 검토하세요. 알림은 운영자를 호출하는 용도로 사용합니다. 자동 승격, 재시작, DNS 변경을 연결하지 마세요.</p>
 <div class="table" tabindex="0" role="region" aria-label="데이터 표 1"><table>
@@ -2097,7 +2105,67 @@ RC1에는 이 옵션이 없습니다. <a target="_blank" rel="noopener noreferre
 </ul>
 <h2>문제를 공유할 때</h2>
 <p>프로젝트와 커밋, OS와 런타임 버전, 테스트한 단계, 예상한 결과와 실제 종료 코드를 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/issues">이슈</a>에 적으세요. 공개 가능한 최소 재현만 사용합니다. 키, 접속 문자열, 영수증 원문, 고객 데이터와 내부 주소는 제외하세요. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/SECURITY.md">보안 문제는 비공개로 신고</a>하세요.</p>
-<div class="pager"><a href="#Pilot-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>우리 팀에서 도입 시험하기</a><a href="#Contributing-KO">첫 기여와 브랜치 전략<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Contributing-KO" lang="ko" data-lang="ko" data-group="참여하기"><h1 tabindex="-1">첫 기여와 브랜치 전략</h1><h2>위키 번역으로 시작하기</h2>
+<div class="pager"><a href="#Pilot-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>우리 팀에서 도입 시험하기</a><a href="#Contributing-KO">첫 기여와 브랜치 전략<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Contributing-KO" lang="ko" data-lang="ko" data-group="참여하기"><h1 tabindex="-1">첫 기여와 브랜치 전략</h1><h2>도구별로 시험 한 가지 고르기</h2>
+<p>아래 링크는 각 저장소의 기여 안내로 연결됩니다. 재현 명령은 <strong>그 도구를 받은 폴더</strong>에서 실행하세요. Duet Lab에서 실행하는 명령은 다음 절에 있습니다.</p>
+<div class="table" tabindex="0" role="region" aria-label="데이터 표 1"><table>
+<thead>
+<tr>
+<th>저장소</th>
+<th>직접 확인할 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/pgduet/blob/main/CONTRIBUTING.ko.md">pgduet</a></td>
+<td>복제가 끊겼는데 <code>/writer</code>만 200입니다. 그럴 수 있나요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/CONTRIBUTING.ko.md">mariaduet</a></td>
+<td>B가 응답하지 않고 A는 쓰기를 허용합니다. 두 오류가 모두 남나요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/valkeyduet/blob/main/CONTRIBUTING.ko.md">valkeyduet</a></td>
+<td>접속 거절 직전에 <code>AUTH failed</code>가 찍혔습니다. 어느 오류가 먼저인가요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/clickduet/blob/main/CONTRIBUTING.ko.md">clickduet</a></td>
+<td>서버를 멈추다 137이 나왔습니다. Keeper까지 멈췄을까요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/etcdduet/blob/main/CONTRIBUTING.ko.md">etcdduet</a></td>
+<td>같은 내용으로 복구를 다시 미리 봤습니다. 첫 승인 번호가 통할까요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/weedduet/blob/main/CONTRIBUTING.ko.md">weedduet</a></td>
+<td>두 서버에 똑같은 파일이 빠졌습니다. 기준 목록은 어디서 구하나요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/sqliteduet/blob/main/CONTRIBUTING.ko.md">sqliteduet</a></td>
+<td>복사 중에 커밋한 행이 백업에도 있어야 할까요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/couchduet/blob/main/CONTRIBUTING.ko.md">couchduet</a></td>
+<td><code>invoice</code> 한 건의 충돌 때문에 다른 문서까지 멈췄나요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/natsduet/blob/main/CONTRIBUTING.ko.md">natsduet</a></td>
+<td>메시지 수는 같은데 네 번째 본문이 다릅니다. 어디서부터 다시 보낼까요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/s3duet/blob/main/CONTRIBUTING.ko.md">s3duet</a></td>
+<td>이름과 크기가 같은데 본문이 다릅니다. 새 키부터 옮겨도 될까요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/ociduet/blob/main/CONTRIBUTING.ko.md">ociduet</a></td>
+<td>태그가 옮겨간 뒤 이미 보낸 레이어는 어떻게 세나요?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/gitduet/blob/main/CONTRIBUTING.ko.md">gitduet</a></td>
+<td>태그 하나가 바뀌었습니다. <code>main</code>은 그대로인가요?</td>
+</tr>
+</tbody>
+</table></div>
+<h2>위키 번역으로 시작하기</h2>
 <p>첫 복원 안내의 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore-KO.md">한국어</a>와 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore.md">영어</a>를 열어 보세요. 처음 읽는 사람이 두 번역에서 같은 결과를 얻는지 확인합니다. 한글 설명에서 오타를 발견하면 포크에서 원본을 고치고 수정 제안을 <code>main</code>으로 보내세요. Wiki 편집 권한은 필요 없습니다.</p>
 <ol>
 <li><strong>실행 위치</strong>는 <code>Duet</code> 폴더입니다. 운영 데이터나 계정이 필요한 단계가 생기면 멈추세요.</li>
@@ -2988,9 +3056,12 @@ git --version</code></pre></div>
    <div data-select="0" data-label="1. Start on RC2. A RC2, B RC2"><span>1</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div><div data-select="1" data-label="2. Switch B first. A RC2, B New"><span>2</span><span data-build="RC2">RC2</span><span data-build="new">New</span></div><div data-select="2" data-label="3. Switch A. A New, B New"><span>3</span><span data-build="new">New</span><span data-build="new">New</span></div><div data-select="3" data-label="4. Roll back A first. A RC2, B New"><span>4</span><span data-build="RC2">RC2</span><span data-build="new">New</span></div><div data-select="4" data-label="5. Roll back B. A RC2, B RC2"><span>5</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div>
   </div>
  </div>
- <div class="rollout-notes" role="status" aria-atomic="true"><p data-note="0"><strong>1. Start on RC2</strong> Staging the new files leaves both selections alone. Record the active digest on each host.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><p data-note="1"><strong>2. Switch B first</strong> If you stop here, A still uses RC2. Check that the path on B ends in the approved digest of the new tar before moving to A.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="2"><strong>3. Switch A</strong> Both hosts now use the new tools. Check replication and confirm which accounts can write.<span class="selected-paths"><span>A <code>…/versions/0ea8e076fbc0…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="3"><strong>4. Roll back A first</strong> This looks just like step 2. Check the change log. This time the next move is to return B to RC2.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="4"><strong>5. Roll back B</strong> Both hosts use RC2 again. Changing tools leaves applied SQL and new orders in place.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p></div>
+ <div class="rollout-notes" role="status" aria-atomic="true"><p data-note="0"><strong>1. Start on RC2</strong> Staging the new files leaves both selections alone. Record the active digest on each host.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><p data-note="1"><strong>2. Switch B first</strong> If you stop here, A still uses RC2. Check that the path on B ends in the approved digest of the new tar before moving to A.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0bed76924f53…</code></span></span></p><p data-note="2"><strong>3. Switch A</strong> Both hosts now use the new tools. Check replication and confirm which accounts can write.<span class="selected-paths"><span>A <code>…/versions/0bed76924f53…</code></span><span>B <code>…/versions/0bed76924f53…</code></span></span></p><p data-note="3"><strong>4. Roll back A first</strong> This looks just like step 2. Check the change log. This time the next move is to return B to RC2.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0bed76924f53…</code></span></span></p><p data-note="4"><strong>5. Roll back B</strong> Both hosts use RC2 again. Changing tools leaves applied SQL and new orders in place.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p></div>
  <div class="path-key">Trial paths are abbreviated. Check all 64 hex digits against the approved digest when installing.</div>
 </figure>
+<p><strong>Review the proxy separately.</strong> RC2 has no HAProxy example.
+An earlier source tree with a <code>backup</code> server can redirect traffic to B before anyone reviews the move.
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md#check-the-proxy-separately">Check your configuration</a> · <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/route.html?lang=en&amp;step=1">Follow order 2</a></p>
 <h2>Prepare a review</h2>
 <ol>
 <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md">Verify the build and digests</a> for the ZIP, tool tar and both inventories. Retain the approved record separately.</li>
@@ -3161,6 +3232,7 @@ Last receipt checked / missing / duplicate / outcome unknown
 Evidence A cannot write / restore point on B / independent comparison
 Approver / decision and reason / stop conditions / next review</code></pre></div>
 <div class="pager"><a href="#SQLite-transfer"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Restore SQLite across hosts</a><a href="#Verify-data">Find gaps and uncertain writes<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Verify-data" lang="en" data-lang="en" data-group="Incident response"><h1 tabindex="-1">Find gaps and uncertain writes</h1><p>After reconnection both copies can agree and still miss the same order. In the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/copies.md">six-copy exercise</a>, all six matched their reviewed points. Six later writes were absent.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en">Look for one payment</a>. Start with A and B, then choose <strong>Add the receipts</strong>. Watch <code>r-003</code> appear. The last column still says <code>equal</code> because the two servers lack the same entry.</p>
 <h2>Compare payment receipts with a restored backup</h2>
 <p>Pick a closed time window. For each accepted payment, match the original request ID, amount and currency to the restored record and the external provider's receipt. If the provider charged a customer but the backup has no row, hold the retry and investigate with that ID. Rehearse with synthetic receipts and keep customer data out of public reports.</p>
 <h2>Practice offline</h2>
@@ -3204,6 +3276,10 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 <li>Keep the route closed until the checks are complete. Before changing servers, confirm that the previous proxy has exited.</li>
 </ol>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.md">Repeat the exercise and review its limits</a>. This example was added after RC2.</p>
+<h2>B still refuses writes after freeing disk space</h2>
+<p>We filled a disposable 150 MiB filesystem on SeaweedFS 3.85. Sixty seconds after removing the filler, only 1,172 KiB was free. We restarted B and watched for another minute. A returned 200. B still returned <code>503 no: writes_failed</code>. Those times describe one run.</p>
+<p>Keep B out of the route. Check whether the free space shrinks again and look for metadata write errors. Save anything unique to B separately and compare both servers with the original inventory. The test starts over on an empty disk. Wiping a working disk would lose any files found only on B.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/weedduet/blob/main/docs/routing.md">Filer checks</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/weedduet/blob/main/test/routing.sh">The isolated fill_disk test</a></p>
 <h2>Which signal is missing?</h2>
 <p>The <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md">collector</a> writes a Prometheus textfile from an installed client's read-only <code>check --json</code>. Review the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml">ten alerts</a> alongside their <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml">tests</a>. Use alerts to page an operator. Keep promotion, restart and DNS changes out of the alert handler.</p>
 <div class="table" tabindex="0" role="region" aria-label="Data table 1"><table>
@@ -3434,7 +3510,67 @@ Keep each version together.</p>
 </ul>
 <h2>Sharing a problem</h2>
 <p>Include the project and commit, OS, runtime versions, step, expected outcome and exit code in an <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/issues">issue</a>. Use a small public reproduction. Omit keys, connection strings, raw receipts, customer data and internal addresses. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/SECURITY.md">Report security problems privately</a>.</p>
-<div class="pager"><a href="#Pilot"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Run a pilot with your team</a><a href="#Contributing">Make a first contribution<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Contributing" lang="en" data-lang="en" data-group="Contributing"><h1 tabindex="-1">Make a first contribution</h1><h2>Start with a Wiki translation</h2>
+<div class="pager"><a href="#Pilot"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Run a pilot with your team</a><a href="#Contributing">Make a first contribution<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Contributing" lang="en" data-lang="en" data-group="Contributing"><h1 tabindex="-1">Make a first contribution</h1><h2>Trace a test in one of the tools</h2>
+<p>Each link opens the project’s contributor guide. Run its reproduction <strong>in that tool’s checkout</strong>. The next section uses the Lab checkout instead.</p>
+<div class="table" tabindex="0" role="region" aria-label="Data table 1"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Question to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/pgduet/blob/main/CONTRIBUTING.md">pgduet</a></td>
+<td>Replication has stopped. Why does <code>/writer</code> still return 200?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/CONTRIBUTING.md">mariaduet</a></td>
+<td>B is unreachable and A still accepts writes. Do we report both?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/valkeyduet/blob/main/CONTRIBUTING.md">valkeyduet</a></td>
+<td>Which error survives when a disconnect follows <code>AUTH failed</code>?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/clickduet/blob/main/CONTRIBUTING.md">clickduet</a></td>
+<td>After exit 137, did the test send a stop request to Keeper?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/etcdduet/blob/main/CONTRIBUTING.md">etcdduet</a></td>
+<td>Does the first approval still work after a second, identical preview?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/weedduet/blob/main/CONTRIBUTING.md">weedduet</a></td>
+<td>Both filers lack the same object. Where does the reference list come from?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/sqliteduet/blob/main/CONTRIBUTING.md#which-writes-belong-in-the-snapshot">sqliteduet</a></td>
+<td>Which commits made during a WAL backup belong in the copy?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/couchduet/blob/main/CONTRIBUTING.md">couchduet</a></td>
+<td>Why did a conflict in <code>invoice</code> also hold back a new document?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/natsduet/blob/main/CONTRIBUTING.md">natsduet</a></td>
+<td>The fourth payload differs despite equal counts. Where should replay start?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/s3duet/blob/main/CONTRIBUTING.md">s3duet</a></td>
+<td>Same key and length, different bytes. Is it safe to copy a new key first?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/ociduet/blob/main/CONTRIBUTING.md">ociduet</a></td>
+<td>A tag moved. Does the layer already uploaded still count as work to do?</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/gitduet/blob/main/CONTRIBUTING.md">gitduet</a></td>
+<td>A tag points elsewhere. Did <code>main</code> move?</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Start with a Wiki translation</h2>
 <p>Open the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore.md">English</a> and <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore-KO.md">Korean</a> editions. Can a newcomer get the same result with either one? To fix a typo, edit the source in your fork and send a pull request to <code>main</code>. You need no Wiki write access.</p>
 <ol>
 <li><strong>Start in the right folder.</strong> Use <code>Duet</code>. Stop if the exercise asks for a real account or service data.</li>
@@ -3992,7 +4128,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
   // recorded demos are siblings. Map only known demo pages, never arbitrary paths.
   if (location.protocol === "file:" && location.pathname.endsWith("/docs/guide.html")) {
     const root = "https://fjvbn2003.github.io/duet-lab/";
-    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html", "route.html"];
+    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html", "route.html", "receipts.html"];
     for (const a of all("article[data-source][lang=en]")) {
       demos.push("animations/" + a.id + ".gif", "animations/" + a.id + ".ko.gif");
     }

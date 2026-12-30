@@ -2,6 +2,25 @@
 
 ## Make a first contribution
 
+### Trace a test in one of the tools
+
+Each link opens the project’s contributor guide. Run its reproduction **in that tool’s checkout**. The next section uses the Lab checkout instead.
+
+| Project | Question to check |
+| --- | --- |
+| [pgduet](https://github.com/fjvbn2003/pgduet/blob/main/CONTRIBUTING.md) | Replication has stopped. Why does `/writer` still return 200? |
+| [mariaduet](https://github.com/fjvbn2003/mariaduet/blob/main/CONTRIBUTING.md) | B is unreachable and A still accepts writes. Do we report both? |
+| [valkeyduet](https://github.com/fjvbn2003/valkeyduet/blob/main/CONTRIBUTING.md) | Which error survives when a disconnect follows `AUTH failed`? |
+| [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/CONTRIBUTING.md) | After exit 137, did the test send a stop request to Keeper? |
+| [etcdduet](https://github.com/fjvbn2003/etcdduet/blob/main/CONTRIBUTING.md) | Does the first approval still work after a second, identical preview? |
+| [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/CONTRIBUTING.md) | Both filers lack the same object. Where does the reference list come from? |
+| [sqliteduet](https://github.com/fjvbn2003/sqliteduet/blob/main/CONTRIBUTING.md#which-writes-belong-in-the-snapshot) | Which commits made during a WAL backup belong in the copy? |
+| [couchduet](https://github.com/fjvbn2003/couchduet/blob/main/CONTRIBUTING.md) | Why did a conflict in `invoice` also hold back a new document? |
+| [natsduet](https://github.com/fjvbn2003/natsduet/blob/main/CONTRIBUTING.md) | The fourth payload differs despite equal counts. Where should replay start? |
+| [s3duet](https://github.com/fjvbn2003/s3duet/blob/main/CONTRIBUTING.md) | Same key and length, different bytes. Is it safe to copy a new key first? |
+| [ociduet](https://github.com/fjvbn2003/ociduet/blob/main/CONTRIBUTING.md) | A tag moved. Does the layer already uploaded still count as work to do? |
+| [gitduet](https://github.com/fjvbn2003/gitduet/blob/main/CONTRIBUTING.md) | A tag points elsewhere. Did `main` move? |
+
 ### Start with a Wiki translation
 
 Open the [English](https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore.md) and [Korean](https://github.com/fjvbn2003/duet-lab/blob/main/wiki/First-restore-KO.md) editions. Can a newcomer get the same result with either one? To fix a typo, edit the source in your fork and send a pull request to `main`. You need no Wiki write access.

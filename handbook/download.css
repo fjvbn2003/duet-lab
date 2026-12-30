@@ -65,6 +65,19 @@ html:lang(ko) h1 { font-size: clamp(2.05rem, 4vw, 3rem); line-height: 1.23; }
 .line b { justify-self: center; background: #dff7ef; color: var(--good); width: 1.7rem; height: 1.7rem; border-radius: 50%; font-size: 1.08rem; }
 .line .missing { background: #ffebdb; color: var(--bad); }
 .legend { margin-top: .44rem; padding-top: .8rem; border-top: 1px dashed #b5c8df; line-height: 1.42; font-size: .91rem; }
+.routes {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .5rem 1.4rem;
+  padding: .85rem 1rem;
+  margin: 0 0 1.5rem;
+  background: #f1f6fc;
+  border-left: 3px solid var(--blue);
+  font-size: .95rem;
+}
+.routes > span { flex: 1 1 34rem; }
+.routes a { padding-block: .35rem; }
 .stage { display: grid; grid-template-columns: 2.8rem 1fr 1.23fr; gap: 3%; padding: 2.4rem 0; border-top: 1px solid var(--rule); }
 .number { font-size: 1rem; padding-top: .31rem; }
 .number::before { display: block; margin-top: -2.81rem; margin-bottom: 2.55rem; height: .26rem; content: ""; background: var(--blue); }

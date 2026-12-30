@@ -56,6 +56,21 @@ python3 -B -m unittest discover -s tests -p test_page_icon.py
 node --test tests/browser/site.test.cjs
 ```
 
+## Check the row that appears with the receipts
+
+Open the [ledger](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en) and find two differences. Select **Add the receipts**. The row for `r-003` should appear. Copy the URL to another tab and check that it still shows that row.
+
+The [example](../examples/acknowledgements.py) supplies the three sets of records in `incident()`. The [page builder](receipts.py) runs the comparison. If the table looks wrong, run the CLI first. Find `r-003` with two `missing` cells and `equal` in the last column.
+
+Edit the [builder](receipts.py) for changes to either translation or the [print diagram](../docs/receipts.en.svg). Use the virtual environment and browser dependencies described above.
+
+```sh
+python3 -B examples/acknowledgements.py
+python3 -B -m handbook.build --write
+python3 -B -m unittest discover -s tests -p test_receipts.py
+node --test tests/browser/receipts.test.cjs
+```
+
 ## Update the handoff between orders 2 and 3
 
 At [step four](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4) A accepts a direct write from the app. The proxy closes the connection. Keep both observations visible. B acknowledges order 3, and A's copy stays unconfirmed until the final read.

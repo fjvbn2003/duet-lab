@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" lang="en" aria-labelledby="title desc">
+<title id="title">One receipt. Two empty rows.</title><desc id="desc">Both servers lack payment r-003. Their rows compare equal, but the client has a receipt.</desc>
+<rect width="760" height="300" fill="#f8f8f2"/>
+<g font-family="Arial,Apple SD Gothic Neo,Malgun Gothic,sans-serif">
+<text x="32" y="44" font-size="26" font-weight="700" fill="#162f47" text-anchor="start">One receipt. Two empty rows.</text>
+<path fill="#fff4c8" stroke="#ab934b" d="M32 71h200v177l-10 9 -10 -9l-10 9 -10 -9l-10 9 -10 -9l-10 9 -10 -9l-10 9 -10 -9l-10 9 -10 -9l-10 9 -10 -9l-10 9 -10 -9l-10 9 -10 -9l-10 9 -10 -9z"/>
+<text x="132" y="109" font-size="19" font-weight="600" fill="#162f47" text-anchor="middle">Client receipt</text>
+<path d="M48 127H216M48 216H216" stroke="#887335" stroke-dasharray="5 5"/>
+<text x="132" y="165" font-size="25" font-weight="600" fill="#162f47" text-anchor="middle" font-family="Consolas,Liberation Mono,monospace">r-003</text>
+<text x="132" y="192" font-size="18" font-weight="600" fill="#162f47" text-anchor="middle" font-family="Consolas,Liberation Mono,monospace">charge-3</text>
+<text x="132" y="239" font-size="16" font-weight="600" fill="#665212" text-anchor="middle">Acknowledged</text>
+<path d="M232 175H270V89H292M270 175V261H292" fill="none" stroke="#40596e" stroke-width="2"/>
+<path d="M286 82l8 7-8 7M286 254l8 7-8 7" fill="none" stroke="#40596e" stroke-width="2"/>
+<rect x="305" y="63" width="419" height="52" rx="4" fill="#fff" stroke="#a4b9c6"/>
+<text x="374" y="96" font-size="19" font-weight="600" fill="#162f47" text-anchor="middle">Server A</text>
+<rect x="452" y="71" width="255" height="36" fill="#fff3eb" stroke="#b5491f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="580" y="95" font-size="19" font-weight="600" fill="#893a12" text-anchor="middle" font-family="Consolas,Liberation Mono,monospace">missing</text>
+<rect x="305" y="235" width="419" height="52" rx="4" fill="#fff" stroke="#a4b9c6"/>
+<text x="374" y="268" font-size="19" font-weight="600" fill="#162f47" text-anchor="middle">Server B</text>
+<rect x="452" y="243" width="255" height="36" fill="#fff3eb" stroke="#b5491f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="580" y="267" font-size="19" font-weight="600" fill="#893a12" text-anchor="middle" font-family="Consolas,Liberation Mono,monospace">missing</text>
+<path d="M579 116V149M579 201V234" stroke="#557379" stroke-width="2"/>
+<text x="374" y="181" font-size="17" font-weight="600" fill="#162f47" text-anchor="middle">A vs B</text>
+<rect x="452" y="149" width="255" height="52" rx="4" fill="#d8f4ea"/>
+<text x="580" y="182" font-size="21" font-weight="600" fill="#005c50" text-anchor="middle" font-family="Consolas,Liberation Mono,monospace">equal</text>
+</g></svg>

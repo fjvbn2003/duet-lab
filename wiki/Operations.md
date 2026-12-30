@@ -12,6 +12,14 @@
 
 [Repeat the exercise and review its limits](https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.md). This example was added after RC2.
 
+### B still refuses writes after freeing disk space
+
+We filled a disposable 150 MiB filesystem on SeaweedFS 3.85. Sixty seconds after removing the filler, only 1,172 KiB was free. We restarted B and watched for another minute. A returned 200. B still returned `503 no: writes_failed`. Those times describe one run.
+
+Keep B out of the route. Check whether the free space shrinks again and look for metadata write errors. Save anything unique to B separately and compare both servers with the original inventory. The test starts over on an empty disk. Wiping a working disk would lose any files found only on B.
+
+[Filer checks](https://github.com/fjvbn2003/weedduet/blob/main/docs/routing.md) · [The isolated fill_disk test](https://github.com/fjvbn2003/weedduet/blob/main/test/routing.sh)
+
 ### Which signal is missing?
 
 The [collector](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md) writes a Prometheus textfile from an installed client's read-only `check --json`. Review the [ten alerts](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml) alongside their [tests](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml). Use alerts to page an operator. Keep promotion, restart and DNS changes out of the alert handler.

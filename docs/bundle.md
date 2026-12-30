@@ -38,6 +38,11 @@ You need Git, Python 3.9 or later and access to GitHub. This prints the commit
 and a new temporary directory. Copy the `kit` folder to protected storage
 after checking the files. The command creates local files only.
 
+**If the kit stops at a proxy file**, check the named file against the
+[reviewed examples](../examples/approved_route/README.md). The two HAProxy configurations,
+the generator and the approval script belong together. An old `backup` line could send
+requests to B before review. Keep the check in place while you trace the difference.
+
 ```sh
 (
   set -eu

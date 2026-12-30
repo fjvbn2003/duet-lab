@@ -27,6 +27,7 @@ DEMOS = (
     "guide.html",
     "flow.html",
     "route.html",
+    "receipts.html",
     "manual.html",
     "pilot.html",
     "download.html",

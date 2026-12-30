@@ -56,6 +56,9 @@ Using RC1 for a two-host trial? [Check the Python requirement, ClickHouse stop o
 For a deployment review, [verify the build provenance and both SBOMs](docs/release.md).
 The kit and client inventories list source commits, declared licenses and file hashes.
 
+**Already using HAProxy?** [Check the destination and approval rules](docs/deployment.md#check-the-proxy-separately).
+`deploy` does not replace a running proxy configuration.
+
 ## When is the built-in tool enough?
 
 [Compare 12 workflows](https://fjvbn2003.github.io/duet-lab/compare.html)
@@ -227,6 +230,8 @@ Recovery stays with the operator. Keep a separate historical backup
 and reconcile acknowledged writes. [Verify the guide against the recorded trials](docs/validation.md#field-guide).
 
 ## Find writes missing from both nodes
+
+[Where is payment r-003?](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en) Lay the customer’s receipts over the two restored ledgers.
 
 Compare the client's receipt log and two ordered exports, even when the
 nodes agree with each other. [Reconcile a closed batch offline](docs/reconciliation.md).

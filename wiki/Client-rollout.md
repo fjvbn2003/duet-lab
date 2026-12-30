@@ -4,6 +4,10 @@
 
 `deploy` selects the clients for one account. Plan server upgrades and data restores separately. **Stop if roles or replication differ from your expectations.**
 
+**Review the proxy separately.** RC2 has no HAProxy example.
+An earlier source tree with a `backup` server can redirect traffic to B before anyone reviews the move.
+[Check your configuration](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md#check-the-proxy-separately) · [Follow order 2](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=1)
+
 [![A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel.](https://fjvbn2003.github.io/duet-lab/rollout.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)
 
 ### Prepare a review

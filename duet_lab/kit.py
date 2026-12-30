@@ -25,6 +25,23 @@ MAX_TREE = 16 << 20
 MAX_BLOB = 4 << 20
 LAB = "duet-lab"
 
+# Cross-check the two client examples and the Lab code they depend on.
+# Rehearse the four files together before accepting a new set.
+REVIEWED_ROUTES = {
+    "duet-lab/examples/approved_route/approval.lua": (
+        "567e439a2966afe48dc30358a87c5b510eb0655d84bcc94ab2ea41a03daf4318"
+    ),
+    "duet-lab/examples/approved_route/config.py": (
+        "c9adb4f0afeab7f222d710c81455b68902aa998724debb16d13fc5998ee1460e"
+    ),
+    "pgduet/examples/routing/haproxy.cfg": (
+        "bf5e90f19973405bd8945b9c98905381978a789c651d6bd43cbe7934fe732f56"
+    ),
+    "weedduet/examples/routing/haproxy.cfg": (
+        "2a39301fd7fc549ccb417b46d096045c739da7b6e2aff2706f30e0b6ae626606"
+    ),
+}
+
 
 def require(value, msg="Kit verification failed"):
     if not value:
@@ -155,6 +172,16 @@ def body(payload, name):
     return payload[LAB + "/" + name][1]
 
 
+def check_routes(payload):
+    """Read only the files destined for the ZIP. Do not execute a client checkout."""
+    for name, digest in REVIEWED_ROUTES.items():
+        entry = payload.get(name)
+        require(
+            entry is not None and hashlib.sha256(entry[1]).hexdigest() == digest,
+            f"Missing or changed routing example: {name}. Review the approval exercise.",
+        )
+
+
 def add_pages(payload, rev):
     for lang, filename in [("ko", "START.html"), ("en", "START.en.html")]:
         page = render(payload, lang, rev)
@@ -202,6 +229,7 @@ def build(archive, checkouts, *, release):
         payload.update(files)
     payload["duet-tools.tar"] = (0o644, raw)
     payload["SOURCES.txt"] = (0o644, sbom.sources(rev, tools))
+    check_routes(payload)
     add_pages(payload, rev)
     blob = encode(payload)
     return sbom.assets(blob, tools, rev) if release else {sbom.KIT: blob}
@@ -392,6 +420,7 @@ def render(payload, lang, rev):
         rows.append("<tr>" + cells + "</tr>")
     checks = [
         (url("route.html"), t("주문 2번에서 3번까지", "From order 2 to order 3")),
+        (url("receipts.html"), t("결제 r-003 찾기", "Find payment r-003")),
         (url("flow.html"), t("그림으로 보는 복구 판단", "Illustrated recovery decisions")),
         (url("pilot.html"), t("두 노드 복구 훈련표", "Two-node recovery worksheet")),
         (url("guide.html"), t("위키 검색과 도구별 사례", "Search the Wiki and tool cases")),

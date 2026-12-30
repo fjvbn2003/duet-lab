@@ -12,6 +12,14 @@
 
 [실습 방법과 한계](https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.ko.md)에서 두 서버를 직접 시험할 수 있습니다. 이 예제는 RC2 배포 뒤에 추가했습니다.
 
+### B에서 공간을 비웠는데도 파일을 쓸 수 없습니다
+
+SeaweedFS 3.85에 150 MiB짜리 임시 디스크를 붙여 가득 채웠습니다. 시험 파일을 지우고 60초 뒤 남은 공간은 1,172 KiB였습니다. 서버를 다시 시작하고 60초를 더 기다려도 A는 200, B는 `503 no: writes_failed`였습니다. 이 시간은 그 시험에서 관찰한 값입니다.
+
+B로 요청을 보내지 말고 여유 공간이 다시 줄어드는지, 메타데이터 쓰기 오류가 있는지 확인하세요. B에만 남은 파일부터 별도 보관한 뒤 두 서버를 처음 쓴 파일 목록과 대조하세요. 실험에서는 비어 있는 디스크로 다시 시작했지만 운영 디스크를 지우면 B에만 있던 파일을 잃습니다.
+
+[파일러 점검 절차](https://github.com/fjvbn2003/weedduet/blob/main/docs/routing.ko.md) · [격리 시험의 fill_disk 함수](https://github.com/fjvbn2003/weedduet/blob/main/test/routing.sh)
+
 ### 어떤 신호가 빠졌나요?
 
 [수집기](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md)는 설치한 도구의 읽기 전용 `check --json` 결과를 Prometheus용 파일에 기록합니다. [알림 규칙 10개](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml)와 [규칙 시험](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml)을 함께 검토하세요. 알림은 운영자를 호출하는 용도로 사용합니다. 자동 승격, 재시작, DNS 변경을 연결하지 마세요.

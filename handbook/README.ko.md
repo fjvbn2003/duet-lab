@@ -56,6 +56,21 @@ python3 -B -m unittest discover -s tests -p test_page_icon.py
 node --test tests/browser/site.test.cjs
 ```
 
+## 영수증 실습에서 한 줄이 빠졌다면
+
+[거래 내역](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=ko)에서 먼저 A와 B의 차이 두 건을 찾으세요. **영수증 겹쳐 보기**를 누르면 `r-003`이 생겨야 합니다. 이 상태에서 주소를 복사해 새 탭에 붙여 넣어도 3번이 보입니다.
+
+[예제](../examples/acknowledgements.py)의 `incident()`가 두 장부와 고객 영수증을 만듭니다. [페이지 생성기](receipts.py)는 실제 대조 코드로 세 줄을 뽑습니다. 표가 예제와 다르면 HTML을 직접 고치기 전에 아래 명령의 첫 출력에서 `r-003`을 찾으세요. `missing`이 두 번이고 마지막 열은 `equal`입니다.
+
+두 언어의 문장과 [인쇄용 그림](../docs/receipts.ko.svg)을 함께 고치려면 [생성기](receipts.py)를 편집한 다음 아래처럼 다시 만드세요. 위에서 준비한 파이썬 가상 환경과 브라우저 의존성을 씁니다.
+
+```sh
+python3 -B examples/acknowledgements.py
+python3 -B -m handbook.build --write
+python3 -B -m unittest discover -s tests -p test_receipts.py
+node --test tests/browser/receipts.test.cjs
+```
+
 ## 주문 2번에서 3번까지의 기록 수정하기
 
 [넷째 장면](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=4)에서 A는 앱 계정의 쓰기를 허용합니다. 프록시는 연결을 끊습니다. 그림을 바꿀 때는 두 상태를 따로 읽을 수 있는지 확인하세요. 주문 3번의 성공 응답은 B에서 옵니다. A에서 다시 읽기 전까지는 확인 전으로 표시합니다.
