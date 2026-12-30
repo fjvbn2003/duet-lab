@@ -150,12 +150,40 @@ def parse_json(text):
         raise LabError("Invalid JSON document.") from exc
 
 
-def validate_check(tool, rc, data):
+XA_COUNTS = per_node("local peer", "prepared_xa")
+XA_FAULTS = per_node("local peer", "xa_pending xa_unknown")
+
+
+def valid_xa_samples(nodes, reasons, metrics):
+    # A server can answer the replication probe but fail to report its XA list.
+    # Only a successful XA query can produce a count, including zero.
+    for side in ("local", "peer"):
+        key = side + "_prepared_xa"
+        pending = side + "_xa_pending" in reasons
+        unknown = side + "_xa_unknown" in reasons
+        if nodes[side] != (side + "_unavailable" not in reasons):
+            return False
+        if not nodes[side] or unknown:
+            if key in metrics or pending or (unknown and not nodes[side]):
+                return False
+        elif key not in metrics or pending != (metrics[key] > 0):
+            return False
+    return True
+
+
+def validate_check(tool, rc, data, *, check_xa=False):
     """Degraded probes may lack samples. Healthy ones must include every gauge."""
     keys = COMPONENTS.get(tool) or ({"a", "b"} if tool in ENDPOINTS else {"local", "peer"})
     try:
         nodes, reasons, metrics = data["nodes"], data["reasons"], data["metrics"]
         known = REASONS[tool]
+        gauges = METRICS[tool]
+        xa = tool == "mariaduet" and (
+            check_xa or not XA_COUNTS.isdisjoint(metrics) or not XA_FAULTS.isdisjoint(reasons)
+        )
+        if xa:
+            known = known | XA_FAULTS
+            gauges = gauges | XA_COUNTS
         if tool == "etcdduet" and "other" in nodes:
             keys, known = keys | {"other"}, known | THREE_VOTERS
         if (
@@ -174,8 +202,8 @@ def validate_check(tool, rc, data):
             and len(set(reasons)) == len(reasons)
             and set(reasons) <= known
             and isinstance(metrics, dict)
-            and set(metrics) <= METRICS[tool]
-            and (rc or set(metrics) == METRICS[tool])
+            and set(metrics) <= gauges
+            and (rc or set(metrics) == gauges)
             and (rc or not any(metrics[k] for k in DRIFT.get(tool, ())))
             and (
                 rc
@@ -185,6 +213,7 @@ def validate_check(tool, rc, data):
                 )
             )
             and all(type(v) is int and 0 <= v < 2**64 for v in metrics.values())
+            and (not xa or valid_xa_samples(nodes, reasons, metrics))
             and all(metrics.get(k, 0) in (0, 1) for k in ("local_primary", "local_lead"))
         ):
             return data
@@ -193,5 +222,5 @@ def validate_check(tool, rc, data):
     raise LabError("Unexpected check response from " + tool)
 
 
-def observe(tool, rc, text):
-    return validate_check(tool, rc, parse_json(text))
+def observe(tool, rc, text, *, check_xa=False):
+    return validate_check(tool, rc, parse_json(text), check_xa=check_xa)

@@ -82,6 +82,8 @@ HELP = {
     "duet_pgduet_lag_bytes": "Largest distance from current WAL to confirmed flush across the two slots in bytes.",
     "duet_pgduet_retained_wal_bytes": "Largest distance from current WAL to slot restart LSN in bytes.",
     "duet_mariaduet_lag_seconds": "Larger reported replication delay across the two nodes in seconds.",
+    "duet_mariaduet_local_prepared_xa": "Prepared XA transactions reported by the local server.",
+    "duet_mariaduet_peer_prepared_xa": "Prepared XA transactions reported by the other server.",
     "duet_valkeyduet_lag_bytes": "Primary replication offset minus replica offset in bytes, floored at zero.",
     "duet_valkeyduet_local_primary": "Whether this node is the primary.",
     "duet_etcdduet_lag_entries": "Lead Raft index minus learner applied index, floored at zero.",
@@ -203,7 +205,9 @@ def collect(args, parser):
                         timeout=tree_check.remaining(end) if audit else args.deadline,
                         accept=(0, 1),
                     )
-                    result = observe(name, proc.returncode, proc.stdout)
+                    result = observe(
+                        name, proc.returncode, proc.stdout, check_xa="--check-xa" in args.args
+                    )
                     if audit:
                         metrics, fault = audit
                         result["metrics"].update(metrics)
