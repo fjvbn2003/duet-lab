@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>12 two-node recovery cases | Duet Lab</title>
 <meta name="description" content="Compare what two nodes kept after a successful write, a restore or a transfer. Check the experiment and learn when to stop.">
-<meta name="source-sha256" content="f3b108dd674fe43e322e1269f2c721b96deaaa7ef6c9bee855eee8e823c91779">
+<meta name="source-sha256" content="7dfb79e7370b4b0fc9f87e0d4a9be8347a0d9c68a3e2035047cd9a8eccc57ca8">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/">
@@ -659,19 +659,19 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="groups">
 <section class="group"><h2>Replicated services</h2><ul><li><a href="pgduet.html"><span>PostgreSQL</span>
-<strong>Can a successful commit leave B reading the old row?</strong><span aria-hidden="true">→</span></a></li><li><a href="mariaduet.html"><span>MariaDB</span>
-<strong>B acknowledged the transaction. Can the application read it?</strong><span aria-hidden="true">→</span></a></li><li><a href="valkeyduet.html"><span>Valkey</span>
-<strong>Which of 128 successful SETs reached B?</strong><span aria-hidden="true">→</span></a></li><li><a href="clickduet.html"><span>ClickHouse</span>
-<strong>Should you retry ClickHouse error 319?</strong><span aria-hidden="true">→</span></a></li><li><a href="etcdduet.html"><span>etcd</span>
-<strong>Can a learner take over after the voter stops?</strong><span aria-hidden="true">→</span></a></li><li><a href="weedduet.html"><span>SeaweedFS</span>
-<strong>Can a green heartbeat hide 28 missing files?</strong><span aria-hidden="true">→</span></a></li></ul></section>
+<strong>A committed v2. B still reads v1.</strong><span aria-hidden="true">→</span></a></li><li><a href="mariaduet.html"><span>MariaDB</span>
+<strong>B has v2 in the relay log and v1 in the table</strong><span aria-hidden="true">→</span></a></li><li><a href="valkeyduet.html"><span>Valkey</span>
+<strong>128 successful SETs, 64 keys on the replica</strong><span aria-hidden="true">→</span></a></li><li><a href="clickduet.html"><span>ClickHouse</span>
+<strong>ClickHouse returned error 319 after writing row 2</strong><span aria-hidden="true">→</span></a></li><li><a href="etcdduet.html"><span>etcd</span>
+<strong>The etcd learner was missing 228 writes</strong><span aria-hidden="true">→</span></a></li><li><a href="weedduet.html"><span>SeaweedFS</span>
+<strong>SeaweedFS heartbeats resumed with 28 files missing</strong><span aria-hidden="true">→</span></a></li></ul></section>
 <section class="group"><h2>Backup and transfer</h2><ul><li><a href="sqliteduet.html"><span>SQLite</span>
-<strong>Can a healthy backup miss an order?</strong><span aria-hidden="true">→</span></a></li><li><a href="couchduet.html"><span>CouchDB</span>
-<strong>Should a deleted invoice disappear from B?</strong><span aria-hidden="true">→</span></a></li><li><a href="natsduet.html"><span>NATS JetStream</span>
-<strong>Why did only one mirror keep message 2?</strong><span aria-hidden="true">→</span></a></li><li><a href="s3duet.html"><span>S3</span>
-<strong>Should a conflicting key block a new object?</strong><span aria-hidden="true">→</span></a></li><li><a href="ociduet.html"><span>OCI registry</span>
-<strong>Which image would you deploy after a tag moves?</strong><span aria-hidden="true">→</span></a></li><li><a href="gitduet.html"><span>Git</span>
-<strong>If a branch disappears from A, should it vanish on B?</strong><span aria-hidden="true">→</span></a></li></ul></section>
+<strong>Order 43 is missing from a valid backup</strong><span aria-hidden="true">→</span></a></li><li><a href="couchduet.html"><span>CouchDB</span>
+<strong>A deleted an invoice. B kept its copy.</strong><span aria-hidden="true">→</span></a></li><li><a href="natsduet.html"><span>NATS JetStream</span>
+<strong>Two mirrors at zero lag disagree on message 2</strong><span aria-hidden="true">→</span></a></li><li><a href="s3duet.html"><span>S3</span>
+<strong>One conflict stopped a second key from copying</strong><span aria-hidden="true">→</span></a></li><li><a href="ociduet.html"><span>OCI registry</span>
+<strong>The image tag moved after approval</strong><span aria-hidden="true">→</span></a></li><li><a href="gitduet.html"><span>Git</span>
+<strong>B kept a branch that A deleted</strong><span aria-hidden="true">→</span></a></li></ul></section>
 </div>
 <div class="refs"><a href="../guide.html?lang=en#Choose-a-tool">Search and save offline</a>
 <a href="../compare.html?lang=en">Compare alternatives</a>

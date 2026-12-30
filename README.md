@@ -2,26 +2,41 @@
 
 [한국어](README.ko.md) · [Try it in a browser](https://fjvbn2003.github.io/duet-lab/) · [Wiki](https://github.com/fjvbn2003/duet-lab/wiki) · [Search or save the guide](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en) · [Run a pilot](https://github.com/fjvbn2003/duet-lab/wiki/Pilot) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [Contribute](CONTRIBUTING.md)
 
-Duet Lab helps operators check **which accepted writes survived** a two-node failure. Start with a recording, then repeat a restore on your machine. The tools leave recovery decisions to an operator. Teams that require automatic failover should [compare other approaches](https://fjvbn2003.github.io/duet-lab/compare.html).
+Duet Lab is a collection of reproducible experiments for two-node systems. Break replication, then check the writes your application acknowledged against the data on each host. There is no automatic promotion. An operator must isolate the old writer, reconcile the data and approve recovery.
 
-**If a client gets an OK from A and immediately reads B, can it see the old value?**
+## The backup passes its checks. Order 43 is missing.
 
-Run the same two-node experiment on six engines. Watch A acknowledge a write
-while B still reads the previous value. Restore the link and verify the data.
-Each step includes the actual health probe, the values read on each side
-and the elapsed time. No account or install is needed to [open the demo](https://fjvbn2003.github.io/duet-lab/).
+We took a SQLite snapshot after order 42. Order 43 arrived a moment later. On the first restore, `PRAGMA integrity_check(1)` returns `ok`. Run `SELECT id FROM orders ORDER BY id` and the only row is 42.
 
-[![Two local Valkey nodes during a partition. A serves v2 and B serves v1. Open the replay to switch engines and step through the experiment.](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/)
+[![The source has orders 42 and 43. Only 42 is present in the first restore.](docs/diagrams/sqliteduet.svg)](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=1)
 
-**Looking for one tool?** [Browse 12 cases](https://fjvbn2003.github.io/duet-lab/cases/) or jump to [what a Git mirror deletes](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html). Open the [searchable guide](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en) and choose **Save offline** to keep all 12 cases in one bilingual file.
+[Replay the restore](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=1) · [23-second GIF](docs/animations/sqliteduet.gif) · [12 illustrated cases](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills) · [Results by tool](https://fjvbn2003.github.io/duet-lab/cases/)
 
-## Restore your first two orders
+### Restore both snapshots locally
+
+Use Git and Python 3.9+ with SQLite 3.31+ on Linux or macOS. You can run this without Docker or a database server.
+
+```sh
+git clone https://github.com/fjvbn2003/duet-lab.git
+cd duet-lab
+python3 -B duet-lab demo --fetch
+```
+
+`--fetch` downloads [a pinned copy](clients.lock.json) of sqliteduet from GitHub and checks its hash. The demo removes its temporary databases and key when it finishes. Compare the two restores in the output.
+
+```text
+2. The backup passed its check. Only order 42 came back. Order 43 was missing.
+3. The first backup was rejected for the second request.
+4. A new backup restored both orders, 42 and 43.
+```
+
+The second backup request carries a fresh ID. The old snapshot is bound to the first request, so it fails verification against the second. During recovery, also check the restored rows against the orders your application accepted.
+
+### Run the exercise offline
 
 **[Get the offline kit](https://fjvbn2003.github.io/duet-lab/download.html?lang=en)** · [v0.1.0-rc.2 prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [Verify the files](docs/release.md) · [Step by step](https://github.com/fjvbn2003/duet-lab/wiki/First-restore)
 
-Allow ten minutes after setup. Verify `Duet-offline.zip`, extract it into an empty folder
-and open `Duet/START.en.html` for the recordings. For a real restore, use Linux or
-macOS with Python 3.9+ and SQLite 3.31+. Open a terminal **in the extracted `Duet` folder**.
+Verify `Duet-offline.zip`, extract it into an empty folder and open `Duet/START.en.html` for the recordings. For a real restore, use the same Python and SQLite requirements as above. Open a terminal **in the extracted `Duet` folder**.
 
 ```sh
 python3 -B duet-lab/duet-lab doctor --evidence . &&
@@ -32,8 +47,7 @@ The exercise creates a temporary database only after the client matches its tria
 record and the local checks pass. If either check fails, stop and verify the download.
 RC1 predates `--evidence`.
 
-The first snapshot passes its checks but misses order 43. A new one restores both orders.
-From a Git checkout alone, start with `python3 -B duet-lab demo --fetch`.
+The illustrated cases and animations are on `main` and the website. They were added after RC2.
 See [prerequisites, installation and rollback](docs/deployment.md).
 
 For a team drill, [compare the results with your loss and recovery time limits](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en).
@@ -105,6 +119,10 @@ or root installation is required. Bring Duet Lab and engine images separately.
 
 ## Run your own drill
 
+The recording below shows Valkey during a partition. [Replay the six engines](https://fjvbn2003.github.io/duet-lab/) to compare health probes, returned values and elapsed times. The [tool guide](https://fjvbn2003.github.io/duet-lab/tools.html?lang=en) also covers backups and transfers.
+
+[![Two local Valkey nodes during a partition. A serves v2 and B serves v1. Open the replay to switch engines and step through the experiment.](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/)
+
 Use a disposable Linux or macOS development host with Python 3.9+, Bash,
 OpenSSL and a local Docker Engine via a Unix socket. No pip packages.
 The first run downloads pinned images and hash-checked source files.
@@ -121,12 +139,12 @@ before executing. Use a fresh output name, or opt into replacement with `--repla
 
 | Try `./duet-lab run …` | What B reads during a partition | Deployment tool and two-VM evidence |
 | --- | --- | --- |
-| `valkey` | A replica GET can lag the primary | [valkeyduet](https://github.com/fjvbn2003/valkeyduet) · [trial](https://github.com/fjvbn2003/valkeyduet/blob/main/test/results/operations.md) |
-| `postgres` | A local row can precede logical apply | [pgduet](https://github.com/fjvbn2003/pgduet) · [trial](https://github.com/fjvbn2003/pgduet/blob/main/test/results/operations.md) |
-| `mariadb` | A local InnoDB query can miss a binlog update | [mariaduet](https://github.com/fjvbn2003/mariaduet) · [trial](https://github.com/fjvbn2003/mariaduet/blob/main/test/results/operations.md) |
-| `seaweedfs` | The second filer can serve the older file | [weedduet](https://github.com/fjvbn2003/weedduet) · [trial](https://github.com/fjvbn2003/weedduet/blob/main/test/results/operations.md) |
-| `clickhouse` | A local SELECT can miss a replicated part | [clickduet](https://github.com/fjvbn2003/clickduet) · [trial](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) |
-| `etcd` | A serializable learner read can be stale | [etcdduet](https://github.com/fjvbn2003/etcdduet) · [trial](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) |
+| `valkey` | A replica GET can lag the primary | [valkeyduet](https://github.com/fjvbn2003/valkeyduet) · [trial](https://github.com/fjvbn2003/valkeyduet/blob/main/test/results/operations.md) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&lang=en&step=3) |
+| `postgres` | A local row can precede logical apply | [pgduet](https://github.com/fjvbn2003/pgduet) · [trial](https://github.com/fjvbn2003/pgduet/blob/main/test/results/operations.md) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=pgduet&lang=en&step=3) |
+| `mariadb` | A local InnoDB query can miss a binlog update | [mariaduet](https://github.com/fjvbn2003/mariaduet) · [trial](https://github.com/fjvbn2003/mariaduet/blob/main/test/results/operations.md) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=mariaduet&lang=en&step=3) |
+| `seaweedfs` | The second filer can serve the older file | [weedduet](https://github.com/fjvbn2003/weedduet) · [trial](https://github.com/fjvbn2003/weedduet/blob/main/test/results/operations.md) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&lang=en&step=3) |
+| `clickhouse` | A local SELECT can miss a replicated part | [clickduet](https://github.com/fjvbn2003/clickduet) · [trial](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=clickduet&lang=en&step=3) |
+| `etcd` | A serializable learner read can be stale | [etcdduet](https://github.com/fjvbn2003/etcdduet) · [trial](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&lang=en&step=3) |
 
 Compare the partition recordings from [macOS](examples/results.json) and
 [Ubuntu](examples/results.linux.json). Both used the same source and image pins.
@@ -169,12 +187,12 @@ to its source commit. Each of these six tools runs independently.
 
 | Project | Try this | Look for this failure |
 | --- | --- | --- |
-| [sqliteduet](https://github.com/fjvbn2003/sqliteduet) | [SQLite · Restore a snapshot taken while the writer kept running](https://fjvbn2003.github.io/duet-lab/tools.html?tool=sqliteduet) | A valid snapshot can miss later commits |
-| [couchduet](https://github.com/fjvbn2003/couchduet) | [CouchDB · Carry over revisions and attachment data](https://fjvbn2003.github.io/duet-lab/tools.html?tool=couchduet) | Competing leaves block a batch |
-| [natsduet](https://github.com/fjvbn2003/natsduet) | [NATS JetStream · Resume a small ordered replay](https://fjvbn2003.github.io/duet-lab/tools.html?tool=natsduet) | An unequal prefix blocks publishing |
-| [s3duet](https://github.com/fjvbn2003/s3duet) | [S3 · Add missing keys to a second archive](https://fjvbn2003.github.io/duet-lab/tools.html?tool=s3duet) | Conflicting keys stop the batch |
-| [ociduet](https://github.com/fjvbn2003/ociduet) | [OCI · Copy a multi-platform image by digest](https://fjvbn2003.github.io/duet-lab/tools.html?tool=ociduet) | A moved tag invalidates approval |
-| [gitduet](https://github.com/fjvbn2003/gitduet) | [Git · Advance a local bare standby](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet) | A moved tag or divergent branch blocks the update |
+| [sqliteduet](https://github.com/fjvbn2003/sqliteduet) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=3) | [SQLite · Restore a snapshot taken while the writer kept running](https://fjvbn2003.github.io/duet-lab/tools.html?tool=sqliteduet) | A valid snapshot can miss later commits |
+| [couchduet](https://github.com/fjvbn2003/couchduet) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=couchduet&lang=en&step=3) | [CouchDB · Carry over revisions and attachment data](https://fjvbn2003.github.io/duet-lab/tools.html?tool=couchduet) | Competing leaves block a batch |
+| [natsduet](https://github.com/fjvbn2003/natsduet) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=natsduet&lang=en&step=3) | [NATS JetStream · Resume a small ordered replay](https://fjvbn2003.github.io/duet-lab/tools.html?tool=natsduet) | An unequal prefix blocks publishing |
+| [s3duet](https://github.com/fjvbn2003/s3duet) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=s3duet&lang=en&step=3) | [S3 · Add missing keys to a second archive](https://fjvbn2003.github.io/duet-lab/tools.html?tool=s3duet) | Conflicting keys stop the batch |
+| [ociduet](https://github.com/fjvbn2003/ociduet) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=ociduet&lang=en&step=3) | [OCI · Copy a multi-platform image by digest](https://fjvbn2003.github.io/duet-lab/tools.html?tool=ociduet) | A moved tag invalidates approval |
+| [gitduet](https://github.com/fjvbn2003/gitduet) · [Walkthrough](https://fjvbn2003.github.io/duet-lab/flow.html?tool=gitduet&lang=en&step=3) | [Git · Advance a local bare standby](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet) | A moved tag or divergent branch blocks the update |
 
 **Can you check B when A is gone?** [Try the Git drill](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&view=standby)
 or [verify a reviewed recovery point](docs/standby.md). Five tools audit B

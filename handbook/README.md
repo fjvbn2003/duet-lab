@@ -19,7 +19,7 @@ For a longer question, include the engine and the symptom. Try `SQLite backup pa
 3. Write fenced examples using `sh` or `text`. Keep shell commands aligned across languages apart from the language flag. Use full HTTPS links. Never paste a credential, a real host name or production output.
 4. Regenerate `docs/guide.html` and include it with the Markdown in one PR. Test the browser example and any changed commands with synthetic inputs on a disposable system. Explain what someone should see when the exercise **fails**.
 
-For a tool's Wiki, edit [`handbook/projects/<tool>.md`](projects/) instead of adding a central chapter. Start from the [Git case](projects/gitduet.md). Keep a `##` question, one reproducible observation, a reason to stop, an alternative and links to the evidence. Put English before Korean, separated by a horizontal rule. Check that each edition opens the matching tool, language and pilot exercise. Put commands in the linked, tested instructions.
+For a tool's Wiki, edit [`handbook/projects/<tool>.md`](projects/) instead of adding a central chapter. Start from the [Git case](projects/gitduet.md). Use a `##` heading that names the symptom or result. Include one reproducible observation, a reason to stop, an alternative and links to the evidence. Put English before Korean, separated by a horizontal rule. Check that each edition opens the matching tool, language and pilot exercise. Put commands in the linked, tested instructions.
 
 The standard checks need Python 3.9 or later and no installation. To rebuild, use a fresh disposable environment with Python 3.12 and internet access. Run from the repository root in a POSIX shell.
 
@@ -40,11 +40,46 @@ Review the diff. The temporary directory contains the environment and can be dis
 
 If a chapter is hard to find, try a reader’s question in both languages. Add alternative questions to `questions` in [the guide script](handbook.js) only when the chapter answers them. They can appear in results. In the [browser test](../tests/browser/pages.test.cjs), phrase the question differently and check which article Enter opens. Read it to confirm that it answers the question. Use fictional addresses, accounts and orders.
 
+## Update a four-step recovery drill
+
+Start with [order 43](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=1). Select **Play**, then compare both copies when playback stops. Read the [handoff exercise](../wiki/Visual-drills.md) for the teaching goal. The current site and new local builds include the diagrams. The existing RC2 archive has its original guide.
+
+1. Read the pinned experiment in [the project chapter](projects/). Check that the labels refer to the same event, unit, and pair of copies. A node count, a client receipt count and a revision are different measurements. Mark separate controls and abbreviated digests in the text.
+2. Edit both languages in [flows.json](flows.json). The first two strings in each language label A and B. The next four are the question, two options and the explanation. `correct` indexes the options from zero. Each `frames` item has the two displayed values, the state and three strings per language for the heading, explanation and diagram label. The third step is the decision. Step four can still be a refusal.
+3. Check [the evidence mapping](flow.py) against the original records before changing a value or direction. List any illustrative intermediate states in the review. Preserve the transfer direction, the stop condition and the distinction between an offline example and a deployment. Rebuild with the commands above.
+4. Run the checks below with Python, Node.js 20+ and Chrome. Open the file with networking disabled, try the other language at step three and print both editions. Check that every A4 page has a single diagram, four observations and a decision. Turn motion reduction on and use the arrow keys. A disabled script must leave the transcript readable.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_flow.py
+python3 -B -m unittest discover -s tests -p test_project_art.py
+npm --prefix tests/browser ci --ignore-scripts --no-audit --no-fund
+npm --prefix tests/browser test
+```
+
+The build produces [the standalone drill](../docs/flow.html), embeds the same drawings in the searchable guide and writes [two SVG files per tool](../docs/diagrams/). Keep generated files in the same PR as their sources. Changes to a diagram can ship in separate client PRs. Copy `<tool>.svg` and `<tool>.ko.svg` to `docs/recovery.svg` and `docs/recovery.ko.svg` in the corresponding project. Preserve descriptive alternative text and a regular link to step one. With all twelve checkouts under `../projects/`, the following command compares files and links without editing or publishing anything.
+
+```sh
+python3 -B -m handbook.project_art ../projects
+```
+
+### Export a short animation
+
+A reader can open a GIF on demand. It plays once and stops. Use a linked SVG in each tool Wiki and README so the default view stays still. The Wiki uses the project’s exact image and first-step URL. The downloadable guide embeds the SVG.
+
+When the story changes, use [the renderer](../tests/browser/story.cjs) with the same browser setup and FFmpeg available on the command line. The script opens the local page with networking disabled. It writes clips, the share preview and a manifest to a new directory. Try this from the repository root.
+
+```sh
+scratch="$(mktemp -d)"
+node tests/browser/story.cjs "$scratch/review"
+```
+
+Inspect every changed clip in both languages. Check where it stops and read every label. Copy the reviewed GIFs and preview from the new directory to `docs/animations/` and the corresponding manifest entries to `handbook/animations.json`. Rendering on a different machine can change fonts and pixel hashes. Keep the unchanged clips and their hashes. Run `python3 -B -m unittest discover -s tests -p test_animation.py`. The test checks the scene fingerprint and exported bytes separately.
+
 ## Edit a case and its preview
 
 The [case library](https://fjvbn2003.github.io/duet-lab/cases/) works with scripts disabled. For example, the [Git case](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html) follows a single deleted branch through two different copies. Share the URL of the edition your reader needs. For all cases in a single file, use **Save offline** in the guide.
 
-- Edit the title, observation and stop condition in the [tool Wiki sources](projects/). Separate the question, quick links, observation, **When to stop**, choice, evidence links and contribution links with blank lines. Begin the Korean stop paragraph with **중단할 때**. Pin the first evidence link to the full commit ID of the experiment.
+- Edit the title, observation and stop condition in the [tool Wiki sources](projects/). Separate the heading, quick links, observation, **When to stop**, choice, evidence links and contribution links with blank lines. Begin the Korean stop paragraph with **중단할 때**. Pin the first evidence link to the full commit ID of the experiment.
 - Take both [values for the figure](observations.json) from the same experiment. Identify the units and when the reads were made. Check both languages against the source. The SQLite figure uses orders 42 and 43 from the first restore exercise.
 - Update the [alternative and trade-offs](../duet_lab/alternatives.json) together with the comparison guide. A reviewer should be able to reproduce the conditions, inspect the result on each node and tell which operations must stay blocked.
 

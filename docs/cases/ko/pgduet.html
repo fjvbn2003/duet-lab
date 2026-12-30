@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>PostgreSQL · 커밋에 성공한 뒤에도 B에서 예전 행이 보일까요? | Duet Lab</title>
+<title>PostgreSQL · A에 커밋한 v2가 B에서는 아직 v1로 보인다 | Duet Lab</title>
 <meta name="description" content="같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
-<meta name="source-sha256" content="c8a91667c509bfbc02a1e606a84f481c1a1ec5d7554d3acb71e1571a266344c0">
+<meta name="source-sha256" content="18fabb1275e1a0b6a9653e842bf012b3974e1bd18d91408de2d73896efd5ac32">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/pgduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="PostgreSQL · 커밋에 성공한 뒤에도 B에서 예전 행이 보일까요? | Duet Lab">
+<meta property="og:title" content="PostgreSQL · A에 커밋한 v2가 B에서는 아직 v1로 보인다 | Duet Lab">
 <meta property="og:description" content="같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/pgduet-ko.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="PostgreSQL · 커밋에 성공한 뒤에도 B에서 예전 행이 보일까요? | Duet Lab · 같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
+<meta property="og:image:alt" content="PostgreSQL · A에 커밋한 v2가 B에서는 아직 v1로 보인다 | Duet Lab · 같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="a5e69d4988ce6ee41795d5a33bb1e0b1e7c608cde93de08727e1ee74a6bde7e8">
+<meta name="preview-sha256" content="2792882e309fb0ba300135670158eb8885f581116966726b387032d562ee4380">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">PostgreSQL<span aria-hidden="true"> / </span><code>pgduet</code></p>
-<h1>커밋에 성공한 뒤에도 B에서 예전 행이 보일까요?</h1>
+<h1>A에 커밋한 v2가 B에서는 아직 v1로 보인다</h1>
 <div class="actions"><a class="primary" href="../../tools.html?tool=pgduet&amp;lang=ko">브라우저 실습 <span aria-hidden="true">→</span></a>
 <a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
 </div>
@@ -660,10 +660,11 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>실험에서 확인한 것</h2>
-<p>복제 단절 중 pgduet의 A는 <code>v2</code>를 받았고 B는 <code>v1</code>을 반환했습니다. 별도의 PostgreSQL 스트리밍 실험에서는 동기 대기 서버와 <code>remote_apply</code>를 지정하자 세션이 B를 기다렸습니다. 대기를 취소하면 경고와 종료 코드 0이 나왔지만 B에는 여전히 <code>v1</code>이 있었습니다.</p>
-<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p></section>
+<p>pgduet에서 복제를 끊고 A에 <code>v2</code>를 커밋한 뒤 B를 조회하니 <code>v1</code>이 나왔습니다. 별도의 PostgreSQL 스트리밍 복제 실험에서는 동기 대기 서버를 지정하고 <code>remote_apply</code>를 쓰자 세션이 B를 기다렸습니다. 기다리다 취소했을 때 <code>psql</code>은 경고를 출력하고 종료 코드 0을 반환했습니다. 그때도 B의 값은 <code>v1</code>이었습니다.</p>
+<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p>
+<a href="../../flow.html?tool=pgduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
-<p>양쪽에서 충돌하는 수정이 가능하면 앱 쓰기를 멈추세요. 두 행과 충돌 기록을 보존하고 성공 응답을 보낸 요청을 모두 대조한 뒤 쓰기 경로를 결정하세요.</p>
+<p>양쪽에서 같은 행을 고칠 수 있는 상태라면 앱의 쓰기를 멈추세요. 각 DB의 행과 충돌 기록을 보존하고, 앱이 처리한 요청을 모두 대조한 뒤 쓰기 경로를 정하세요.</p>
 <a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

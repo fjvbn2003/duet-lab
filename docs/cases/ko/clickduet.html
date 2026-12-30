@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>ClickHouse · ClickHouse 오류 319가 나면 바로 다시 넣어도 될까요? | Duet Lab</title>
+<title>ClickHouse · ClickHouse 오류 319가 났지만 2번 행은 남았다 | Duet Lab</title>
 <meta name="description" content="오류 319 직후 조회한 ID. A에서 확인 1, 2 · B에서 확인 1.">
-<meta name="source-sha256" content="e9bae1a0abb4513ee67901d5d01cd510aa55f1030292ff4f04fe825a7aa9555b">
+<meta name="source-sha256" content="f531b63ee5f1135573e746d0a2b37cb9f5d1de05eb902eea455e3485665e4059">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ko/clickduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/clickduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/clickduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="ClickHouse · ClickHouse 오류 319가 나면 바로 다시 넣어도 될까요? | Duet Lab">
+<meta property="og:title" content="ClickHouse · ClickHouse 오류 319가 났지만 2번 행은 남았다 | Duet Lab">
 <meta property="og:description" content="오류 319 직후 조회한 ID. A에서 확인 1, 2 · B에서 확인 1.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/ko/clickduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/clickduet-ko.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="ClickHouse · ClickHouse 오류 319가 나면 바로 다시 넣어도 될까요? | Duet Lab · 오류 319 직후 조회한 ID. A에서 확인 1, 2 · B에서 확인 1.">
+<meta property="og:image:alt" content="ClickHouse · ClickHouse 오류 319가 났지만 2번 행은 남았다 | Duet Lab · 오류 319 직후 조회한 ID. A에서 확인 1, 2 · B에서 확인 1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="4ae84ada9f3951fc229a42081368c36738ac98a36cc64f3803df1427517c06de">
+<meta name="preview-sha256" content="a6c587c609821b33b8c332ef730bbd5131f01c28255e9cb4cca0209680c9dec1">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">ClickHouse<span aria-hidden="true"> / </span><code>clickduet</code></p>
-<h1>ClickHouse 오류 319가 나면 바로 다시 넣어도 될까요?</h1>
+<h1>ClickHouse 오류 319가 났지만 2번 행은 남았다</h1>
 <div class="actions"><a class="primary" href="../../tools.html?tool=clickduet&amp;lang=ko">브라우저 실습 <span aria-hidden="true">→</span></a>
 <a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
 </div>
@@ -660,10 +660,11 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>실험에서 확인한 것</h2>
-<p>두 복제본의 확인을 요청한 삽입에서 <code>UNKNOWN_STATUS_OF_INSERT</code>가 돌아왔습니다. A에는 이미 ID 1과 2가 있었고 B에는 1만 있었습니다. 연결을 복구하자 재시도 없이 B에도 두 ID가 모두 나타났습니다.</p>
-<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p></section>
+<p><code>insert_quorum=2</code>로 2번 행을 보냈더니 <code>UNKNOWN_STATUS_OF_INSERT</code>가 돌아왔습니다. A에는 이미 1번과 2번이 있었고 B에는 1번만 있었습니다. 연결을 복구하자 다시 보내지 않아도 B에서 두 행이 모두 보였습니다.</p>
+<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p>
+<a href="../../flow.html?tool=clickduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
-<p>원래 요청 ID를 유지하세요. 양쪽에서 그 ID를 조회하고 행 수와 내용을 비교하세요. 삽입 결과를 확정할 수 없다면 재시도를 보류하고 두 사본을 검토할 수 있게 보존합니다.</p>
+<p>오류 319가 나면 자동 재시도를 멈추고 처음 보낸 요청 ID를 보존하세요. 두 복제본에서 그 ID로 조회한 행 수와 값이 다르다면 원인을 확인할 때까지 두 사본을 그대로 두세요.</p>
 <a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

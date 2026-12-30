@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>Git · If a branch disappears from A, should it vanish on B? | Duet Lab</title>
+<title>Git · B kept a branch that A deleted | Duet Lab</title>
 <meta name="description" content="Branch on B after deletion on A. git push --mirror Deleted · gitduet Kept.">
-<meta name="source-sha256" content="0e10d08eba936eb807cab0ee0c73426a0644d2a73d16851dfb5c04c506627cc2">
+<meta name="source-sha256" content="9bf5a6e55701b336b45ea1645db61a310ac8568a8613951005f50877029d10cd">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/gitduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/gitduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="Git · If a branch disappears from A, should it vanish on B? | Duet Lab">
+<meta property="og:title" content="Git · B kept a branch that A deleted | Duet Lab">
 <meta property="og:description" content="Branch on B after deletion on A. git push --mirror Deleted · gitduet Kept.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/gitduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/gitduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Git · If a branch disappears from A, should it vanish on B? | Duet Lab · Branch on B after deletion on A. git push --mirror Deleted · gitduet Kept.">
+<meta property="og:image:alt" content="Git · B kept a branch that A deleted | Duet Lab · Branch on B after deletion on A. git push --mirror Deleted · gitduet Kept.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="410a8e32dd7203ae4355e1c3c8473897ff7f04778dd46410fe13a03c9b5b9d0a">
+<meta name="preview-sha256" content="5a02c363eff21165ae108aedd0c369417887ad3e10efa2bf39378499004c9281">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">Git<span aria-hidden="true"> / </span><code>gitduet</code></p>
-<h1>If a branch disappears from A, should it vanish on B?</h1>
+<h1>B kept a branch that A deleted</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=gitduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -660,8 +660,9 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>What happened</h2>
-<p>Compare a Git mirror with a reviewed update. Both advanced <code>main</code> in the trial. The mirror propagated a branch deletion and a tag move. gitduet retained the branch on B and refused the tag change.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p>The Git mirror and the reviewed update both advanced <code>main</code>. The mirror propagated a branch deletion and a tag move. gitduet retained the branch on B and refused the tag change.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=gitduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>Pause the entire update if a tag moves or a branch diverges. Keep both histories, compare the object IDs and test a clone from B. Review a fresh plan whenever either side changes.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>

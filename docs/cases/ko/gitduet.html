@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>Git · A에서 지운 브랜치를 B에서도 지워야 할까요? | Duet Lab</title>
+<title>Git · A에서 지운 브랜치가 B에 남은 이유 | Duet Lab</title>
 <meta name="description" content="A에서 지운 브랜치의 B 쪽 상태. git push --mirror 삭제 · gitduet 보존.">
-<meta name="source-sha256" content="0e10d08eba936eb807cab0ee0c73426a0644d2a73d16851dfb5c04c506627cc2">
+<meta name="source-sha256" content="9bf5a6e55701b336b45ea1645db61a310ac8568a8613951005f50877029d10cd">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/gitduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="Git · A에서 지운 브랜치를 B에서도 지워야 할까요? | Duet Lab">
+<meta property="og:title" content="Git · A에서 지운 브랜치가 B에 남은 이유 | Duet Lab">
 <meta property="og:description" content="A에서 지운 브랜치의 B 쪽 상태. git push --mirror 삭제 · gitduet 보존.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/gitduet-ko.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Git · A에서 지운 브랜치를 B에서도 지워야 할까요? | Duet Lab · A에서 지운 브랜치의 B 쪽 상태. git push --mirror 삭제 · gitduet 보존.">
+<meta property="og:image:alt" content="Git · A에서 지운 브랜치가 B에 남은 이유 | Duet Lab · A에서 지운 브랜치의 B 쪽 상태. git push --mirror 삭제 · gitduet 보존.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="fe332043c1e8901ad0dc2b3620d771e160b7a5c26182de002bedf9f544e302d2">
+<meta name="preview-sha256" content="6d7ef0dc88656926151548927fbd0c95a454120789b099618aa52a23021c290f">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">Git<span aria-hidden="true"> / </span><code>gitduet</code></p>
-<h1>A에서 지운 브랜치를 B에서도 지워야 할까요?</h1>
+<h1>A에서 지운 브랜치가 B에 남은 이유</h1>
 <div class="actions"><a class="primary" href="../../tools.html?tool=gitduet&amp;lang=ko">브라우저 실습 <span aria-hidden="true">→</span></a>
 <a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
 </div>
@@ -660,10 +660,11 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>실험에서 확인한 것</h2>
-<p>Git 미러와 검토 후 반영하는 방식을 비교해 보세요. 둘 다 <code>main</code>을 최신 커밋으로 옮겼습니다. 미러는 브랜치 삭제와 태그 이동도 반영했습니다. gitduet은 B의 브랜치를 남기고 태그 이동을 거부했습니다.</p>
-<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p></section>
+<p>두 방식 모두 <code>main</code>을 최신 커밋으로 옮겼습니다. Git 미러는 <code>retired</code> 브랜치 삭제와 <code>stable</code> 태그 이동까지 반영했습니다. gitduet는 B에 <code>retired</code>를 남겼고, <code>stable</code>을 옮기자 다음 갱신을 거부했습니다.</p>
+<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p>
+<a href="../../flow.html?tool=gitduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
-<p>태그가 이동했거나 브랜치 이력이 갈라졌다면 일괄 반영을 멈추세요. 양쪽 이력을 보존하고 객체 ID를 비교한 뒤 B에서 새로 복제해 보세요. 한쪽이라도 바뀌었다면 계획을 다시 검토합니다.</p>
+<p>태그가 다른 커밋을 가리키거나 브랜치 이력이 갈라졌다면 갱신을 멈추세요. 양쪽 이력을 보존하고 객체 ID를 대조한 뒤 B에서 새로 복제해 보세요. 한쪽이라도 바뀌었다면 계획을 다시 검토하세요.</p>
 <a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

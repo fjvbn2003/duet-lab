@@ -1,0 +1,98 @@
+{
+  "clickduet.gif": {
+    "story": "81f0b96bc56edaf994f3b5a7a5cf037fa403c5b08a277763922300c505e84bc8",
+    "sha256": "8b72c8f2c8b4e9bedb1e77badd2c045b2740598e5045f75167b051852ad31c1e"
+  },
+  "clickduet.ko.gif": {
+    "story": "9c175bec31038d2d0998dd6214e8d5f379cb1267b0585cf25300da25728ba2ef",
+    "sha256": "b2b2e9baacbdc571fe1c24559b520919e607a6b3eda33f60ac1051e12b217441"
+  },
+  "couchduet.gif": {
+    "story": "ae771a8085e9264a4e4eeb6d673539de682d53a5417ccef16a8cdf20d2a156d9",
+    "sha256": "9c72c0503c4972425287304c92e9ecc5a389b722bf1b129030737edc8901af09"
+  },
+  "couchduet.ko.gif": {
+    "story": "6ded016f0c7fcbf3defac25450a786339d91643d1366d6e4afb0eff2e7a793e1",
+    "sha256": "f66d7b87ca9aa7dc53e4c30acae6a1d83968a1340bdf1de0d67e14884844445c"
+  },
+  "etcdduet.gif": {
+    "story": "8769130a445216e503ff43a3421488fef20f79add61597131c7ae92a667570ce",
+    "sha256": "a03063b3d56983ec3d1f7c30f5f33cb2ef2c330c12b463ed9926ac9cfa6b919a"
+  },
+  "etcdduet.ko.gif": {
+    "story": "81508b6dff9b55fd8baf240236817a4e8334ac1f6f9e7a7438a2d2afdeaf10f9",
+    "sha256": "660f7001b36f5abe444af13f7465ece30d1a8ae427e93f16a49500ca4efa84cb"
+  },
+  "gitduet.gif": {
+    "story": "840c14556601de6fe21406f747bf05eb7bc1c90a592a1c05528a5daacfe42bc1",
+    "sha256": "48e451d83e6600e03dbb42088f7003178067eeae715d3618f4c8296ff9c96196"
+  },
+  "gitduet.ko.gif": {
+    "story": "a1ac14e642aa37d607082aa3d61722a052da80894347c66bf03ed1533a98b9aa",
+    "sha256": "91f487b3ac22ec020f756cbe5d5ac9a64a3493b157f907a7aa2cfa30557c8d83"
+  },
+  "mariaduet.gif": {
+    "story": "4b1c3ac1ffb47a74a2da9b5118d7afec1281f3ad9492bcd01ec88561dbc37d21",
+    "sha256": "a8ffb85c878ef5d6575507626ea2efe12a6616f41183e6dc202dab4f7436913e"
+  },
+  "mariaduet.ko.gif": {
+    "story": "39a16abb05972facfea0751684bda162bae5b743b5aaf72a5a3a1d55ca4c9e81",
+    "sha256": "cd395e1997491807d3ad44dcc994b8ba8c23b0ac6081f7019eb33ed6b6bfd951"
+  },
+  "natsduet.gif": {
+    "story": "7814646f0c972169f172cb701675b909547ae3db6e980a714918e06b934759bd",
+    "sha256": "20f03abd576038145c74f366ae55afc347c002b92d295f70a2ebf4f6818b59c2"
+  },
+  "natsduet.ko.gif": {
+    "story": "d103f75a81cfbb4fc3ed78d408d1532a1c7bfc4cfd85ad66838c6f88743cb52c",
+    "sha256": "a9fd5c896761bac4862b04e7aab566750f74b146fa0677ad25d8eabbb906998f"
+  },
+  "ociduet.gif": {
+    "story": "4562c256d123977e7a2b521fb098ec32cf201604c4799384bd540d9aa08a5333",
+    "sha256": "69d16f6aa19229f312481baeaa75a9984315dc257eeb050c63c3aec9d0361187"
+  },
+  "ociduet.ko.gif": {
+    "story": "5306c1efe9616b29b2a96ca5593c53ca50ebae87b8bea0a02e289f59590f09ac",
+    "sha256": "93719c1d451d9fe5b586307e1c701b12e361677590503848c83132b9e22c6394"
+  },
+  "pgduet.gif": {
+    "story": "930a788926559bb7ba7354208b9c0f30fe74b71ff2fd6b076e0beed11a2915c1",
+    "sha256": "ae38b6c79ea422cbcf9815e1e99614a3a5e1872961bf208135dc0386db56e66c"
+  },
+  "pgduet.ko.gif": {
+    "story": "bb22acc62eab6ccc2a144f1f60a77631536ecd2da6bd1c5d36182c910c269b1d",
+    "sha256": "44d731a7aa548aadb6339af5bfeaa2895ecbd1d9bbc6ceb8ffa9db2569bdf5cc"
+  },
+  "s3duet.gif": {
+    "story": "63430a5ba02b7379ebac4297f7f55d5d2be8a6eacfd8ad2c2f6a77b73b8172ab",
+    "sha256": "8575b6a6f7f8cb4c76417a1b6218cf107b34c6ed5af5fab7811211994f2c7ae2"
+  },
+  "s3duet.ko.gif": {
+    "story": "f20dbb70f5d22fc6c968dc382acd553f7047f55958447b388745dedc3b211f0e",
+    "sha256": "571790aa4f76fffc00b214a6f6833119fe09951ab3ca8a5f44529c2b584f5b48"
+  },
+  "sqliteduet.gif": {
+    "story": "26ab004c25abe2de63351e7bd31462a4673521352e6b0ebe1af2eeef2544da4d",
+    "sha256": "ac0ef7f2e30410bf44e74860e254594bd626bd3022ad87f7a44bdcb00eeed7c6"
+  },
+  "sqliteduet.ko.gif": {
+    "story": "f5674bd7cfabe7b1495ed98c6409cae00434e2cb32fe06a2b152a04663372c62",
+    "sha256": "1782882c6387632cd8fe0e3212faac3cc0d030aabfa034f7dcd9436fa7c3512e"
+  },
+  "valkeyduet.gif": {
+    "story": "a67bc71bfc4359d19db9efb195d0a2ea7a4c57cd3eb9228f237afff79d7aac27",
+    "sha256": "87e063e41ba4643812d5b8ea53258052c48e5791d1830bc73a6a8ede608a9f2f"
+  },
+  "valkeyduet.ko.gif": {
+    "story": "336a9221dad8df2c7e608e1f9451cdf7ad5c1dd6f355fb45370cac22d1560734",
+    "sha256": "8bc52e60d2421fad865c2680a0e067b7a0c16ffa5d82d74a507a7010e95fcb64"
+  },
+  "weedduet.gif": {
+    "story": "e1eebffba38d1644ec54352b20e33e414857d4dc289b5567d9c7e0451bf941d8",
+    "sha256": "0d06af01f20adaf4e2c9d212b417a1faa34d4723b1e7420c3942ab8019c115e5"
+  },
+  "weedduet.ko.gif": {
+    "story": "58531a7876cb4b2e1ece176154935d07dc388fd20ba01b641fc6684f527c25d2",
+    "sha256": "48a59d6d0aa9be5e7a9b01a76907b45a34fd0379c3382ff089b99de823f41778"
+  }
+}

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>S3 · Should a conflicting key block a new object? | Duet Lab</title>
+<title>S3 · One conflict stopped a second key from copying | Duet Lab</title>
 <meta name="description" content="New key alongside a conflict. rclone · immutable Added · s3duet Held.">
-<meta name="source-sha256" content="091a6b183bf9c3358ea4812cf9b492fb75153f9937560ce9eb24e2794dfe06b1">
+<meta name="source-sha256" content="700d7607c55579e0968981f0e0ad33cf395351dec81e1457872854aa7e7d67cf">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/s3duet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/s3duet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/s3duet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="S3 · Should a conflicting key block a new object? | Duet Lab">
+<meta property="og:title" content="S3 · One conflict stopped a second key from copying | Duet Lab">
 <meta property="og:description" content="New key alongside a conflict. rclone · immutable Added · s3duet Held.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/s3duet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/s3duet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="S3 · Should a conflicting key block a new object? | Duet Lab · New key alongside a conflict. rclone · immutable Added · s3duet Held.">
+<meta property="og:image:alt" content="S3 · One conflict stopped a second key from copying | Duet Lab · New key alongside a conflict. rclone · immutable Added · s3duet Held.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="727d25cf9ff01cdb928c226f5583c15c6c4ac6d7af86815e8f2547c6d6fac623">
+<meta name="preview-sha256" content="afc84a3d976ef75b4ef631d05e0443daea2d715b44522dafbecdddf36c68b458">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">S3<span aria-hidden="true"> / </span><code>s3duet</code></p>
-<h1>Should a conflicting key block a new object?</h1>
+<h1>One conflict stopped a second key from copying</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=s3duet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -661,7 +661,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>In a three-key RustFS test, rclone copy with <code>--immutable</code> refused to replace the conflicting object but added the new key. s3duet held back the new key as well. The operator had to resolve the conflict and review a fresh plan.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=s3duet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>On a disposable bucket, try to create the same key twice with a conditional write. If the second write succeeds or the first body changes, stop. Compare bytes, metadata and zero-length objects in the approved prefix.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>

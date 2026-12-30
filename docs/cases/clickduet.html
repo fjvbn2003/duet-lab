@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>ClickHouse · Should you retry ClickHouse error 319? | Duet Lab</title>
+<title>ClickHouse · ClickHouse returned error 319 after writing row 2 | Duet Lab</title>
 <meta name="description" content="IDs visible after error 319. A returned 1, 2 · B returned 1.">
-<meta name="source-sha256" content="e9bae1a0abb4513ee67901d5d01cd510aa55f1030292ff4f04fe825a7aa9555b">
+<meta name="source-sha256" content="f531b63ee5f1135573e746d0a2b37cb9f5d1de05eb902eea455e3485665e4059">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/clickduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/clickduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/clickduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="ClickHouse · Should you retry ClickHouse error 319? | Duet Lab">
+<meta property="og:title" content="ClickHouse · ClickHouse returned error 319 after writing row 2 | Duet Lab">
 <meta property="og:description" content="IDs visible after error 319. A returned 1, 2 · B returned 1.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/clickduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/clickduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="ClickHouse · Should you retry ClickHouse error 319? | Duet Lab · IDs visible after error 319. A returned 1, 2 · B returned 1.">
+<meta property="og:image:alt" content="ClickHouse · ClickHouse returned error 319 after writing row 2 | Duet Lab · IDs visible after error 319. A returned 1, 2 · B returned 1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="9f7cc3c315d54af1ea08ad63452f641e2626a1058f6b349834449c232d2cf734">
+<meta name="preview-sha256" content="2d962613fdf11af118317b91cfdf6d776f4eaa1da265962a28c39f956d04c0c4">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">ClickHouse<span aria-hidden="true"> / </span><code>clickduet</code></p>
-<h1>Should you retry ClickHouse error 319?</h1>
+<h1>ClickHouse returned error 319 after writing row 2</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=clickduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -661,9 +661,10 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>The application requested two replicas for an insert. ClickHouse reported <code>UNKNOWN_STATUS_OF_INSERT</code>. A already held IDs 1 and 2. B held only ID 1. After the link recovered, B also held both IDs without a retry.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=clickduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
-<p>Keep the original request ID. Query each side for that ID and compare the row count and payload. If you cannot account for the insert, pause retries and preserve the two copies for review.</p>
+<p>On error 319, pause automatic retries and keep the original request ID. Check how many rows on each replica have that ID and compare the values. If they differ, preserve both copies until you can explain the discrepancy.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>OCI registry · Which image would you deploy after a tag moves? | Duet Lab</title>
+<title>OCI registry · The image tag moved after approval | Duet Lab</title>
 <meta name="description" content="Tag on B after a Skopeo copy. Copy by tag Moved · Copy by digest Kept.">
-<meta name="source-sha256" content="3a840ade87e28c81ea922d9cbbe2052ecafde4ac6a115643beff75c308470b7f">
+<meta name="source-sha256" content="65487920ce0d99d7fa580bf5269885440c9a923f87cbff3559dde03ae4cfb6be">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ociduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/ociduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/ociduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="OCI registry · Which image would you deploy after a tag moves? | Duet Lab">
+<meta property="og:title" content="OCI registry · The image tag moved after approval | Duet Lab">
 <meta property="og:description" content="Tag on B after a Skopeo copy. Copy by tag Moved · Copy by digest Kept.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/ociduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/ociduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="OCI registry · Which image would you deploy after a tag moves? | Duet Lab · Tag on B after a Skopeo copy. Copy by tag Moved · Copy by digest Kept.">
+<meta property="og:image:alt" content="OCI registry · The image tag moved after approval | Duet Lab · Tag on B after a Skopeo copy. Copy by tag Moved · Copy by digest Kept.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="e6049d63ca200b4eeafeb3c46d0af8b142cf82cb2ded5cf4cb8e8b4bfb19d2eb">
+<meta name="preview-sha256" content="db302a552783ca3483b2924f620acd0503c9aeb5690465cc7b404c5c4fd5e9c1">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">OCI registry<span aria-hidden="true"> / </span><code>ociduet</code></p>
-<h1>Which image would you deploy after a tag moves?</h1>
+<h1>The image tag moved after approval</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=ociduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -661,7 +661,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>In the registry trial, Skopeo using tag names copied the newly tagged image over the tag on B. Using digests at both ends preserved that tag and copied the reviewed image. ociduet rejected the old plan and required a new approval.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=ociduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If the tag points elsewhere, keep the original digest. Check each platform manifest, configuration and layer from B. A working image on one CPU architecture leaves the others unverified.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>

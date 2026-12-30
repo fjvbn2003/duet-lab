@@ -1,18 +1,21 @@
-## 주문이 성공했는데 왜 B에서는 보이지 않을까요?
+## 주문 43번이 빠진 백업
 
-A에서 주문을 받고 B에서 읽습니다. 두 노드 사이의 연결을 끊으면 무엇이 달라질까요?
-[연결을 끊어 보기](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [주문을 다시 넣어 보기](https://fjvbn2003.github.io/duet-lab/orders.html?lang=ko)
+주문 42번을 백업하고 43번을 받았습니다. 첫 복원본은 무결성 검사를 통과했지만 42번만 담고 있었습니다.
 
-## A accepted the order. Can B read it?
+[두 백업 비교](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=ko&step=1) · [여섯 엔진의 복제 실험](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [주문 재시도 실험](https://fjvbn2003.github.io/duet-lab/orders.html?lang=ko)
 
-Follow one write through a broken replication link. Then choose whether to retry it.
-[Replay a partition](https://fjvbn2003.github.io/duet-lab/) · [Try a second checkout](https://fjvbn2003.github.io/duet-lab/orders.html)
+## A valid backup without order 43
+
+We backed up order 42 and then accepted order 43. The first restore passed its integrity check. It contained just order 42.
+
+[Compare snapshots](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=en&step=1) · [Replay a partition on six engines](https://fjvbn2003.github.io/duet-lab/) · [Retry an order](https://fjvbn2003.github.io/duet-lab/orders.html)
 
 [ZIP 받기와 확인](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko) · [Download and verify](https://fjvbn2003.github.io/duet-lab/download.html?lang=en) · [v0.1.0-rc.2 · 평가판 / Evaluation](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip)
 
 | 한국어 | English |
 | --- | --- |
 | [주문 두 건 복원하기](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO) | [Restore two orders](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) |
+| [그림으로 보는 복구 사례 12개](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills-KO) | [12 illustrated recovery cases](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills) |
 | [도구 12개 비교하기](https://github.com/fjvbn2003/duet-lab/wiki/Choose-a-tool-KO) | [Choose one of 12 tools](https://github.com/fjvbn2003/duet-lab/wiki/Choose-a-tool) |
 | [시험한 버전과 업그레이드 점검](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions-KO) | [Check versions before an upgrade](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions) |
 | [설치·업데이트·롤백](https://github.com/fjvbn2003/duet-lab/wiki/Client-rollout-KO) | [Install and roll back](https://github.com/fjvbn2003/duet-lab/wiki/Client-rollout) |

@@ -53,4 +53,4 @@ python3 -B duet-lab demo --fetch --lang ko
 
 ---
 
-[도구 12개 비교하기](https://github.com/fjvbn2003/duet-lab/wiki/Choose-a-tool-KO)
+[그림으로 보는 복구 사례 12개](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills-KO)

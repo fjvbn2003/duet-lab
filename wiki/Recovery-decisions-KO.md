@@ -4,6 +4,8 @@
 
 **A가 응답하지 않으면 쓰기를 보류하고 B의 현재 역할을 유지하세요.** 두 노드만으로는 A의 전원 장애와 네트워크 단절을 확실히 구별할 수 없습니다. [네 번의 선택을 직접 연습](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko)할 수 있습니다.
 
+[A가 꺼진 Valkey 실험](https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&lang=ko&step=3)에서 B의 키 수를 성공 응답 수와 비교하세요. [etcd의 학습자 실험](https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&lang=ko&step=3)에서는 데이터가 남아 있어도 스스로 리더가 될 수 없는 이유를 살펴보세요.
+
 ### 당직자가 확인할 순서
 
 | 확인할 질문 | 필요한 증거 | 불확실한 경우 |

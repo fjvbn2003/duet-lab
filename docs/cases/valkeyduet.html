@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>Valkey · Which of 128 successful SETs reached B? | Duet Lab</title>
+<title>Valkey · 128 successful SETs, 64 keys on the replica | Duet Lab</title>
 <meta name="description" content="Keys after A stopped. A · isolated copy 128 · B · replica 64.">
-<meta name="source-sha256" content="e5c70bc3eda115a2dbe183e3a6917395bd9ec89bf8434e891fd21fdaac0ccadc">
+<meta name="source-sha256" content="e4192a0753d2df9e452455fda8a049b33171c968434c5b4d2cfd8d9cb0e38a2b">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/valkeyduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/valkeyduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="Valkey · Which of 128 successful SETs reached B? | Duet Lab">
+<meta property="og:title" content="Valkey · 128 successful SETs, 64 keys on the replica | Duet Lab">
 <meta property="og:description" content="Keys after A stopped. A · isolated copy 128 · B · replica 64.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/valkeyduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/valkeyduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Valkey · Which of 128 successful SETs reached B? | Duet Lab · Keys after A stopped. A · isolated copy 128 · B · replica 64.">
+<meta property="og:image:alt" content="Valkey · 128 successful SETs, 64 keys on the replica | Duet Lab · Keys after A stopped. A · isolated copy 128 · B · replica 64.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="422239c9311c8e4f0a1fb9d7f6d92b9898a295c809fee4a07986ca4029c69ff8">
+<meta name="preview-sha256" content="0d5d490b82071a6bcb581f7f513820781f8eb9a0d6e0e6edfdf6af73ded0d376">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">Valkey<span aria-hidden="true"> / </span><code>valkeyduet</code></p>
-<h1>Which of 128 successful SETs reached B?</h1>
+<h1>128 successful SETs, 64 keys on the replica</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=valkeyduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -661,9 +661,10 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>With append-only files enabled, A replied OK to 128 SETs. The second batch of 64 ran during a replication outage. A then stopped. B held 64 keys and an isolated copy of A held all 128. After the original link and roles were restored, both held all 128.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=valkeyduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
-<p>If the old writer is unreachable, preserve both disks and keep B read-only. Check accepted keys, values and unconfirmed writes. A recent replica heartbeat cannot establish a bound on missing writes.</p>
+<p>If the old writer is unreachable, preserve both disks and keep B read-only. Check each acknowledged key and value. Record requests with unknown outcomes separately. A recent heartbeat cannot bound the number of missing writes.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

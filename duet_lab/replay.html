@@ -211,6 +211,7 @@ footer {margin:0 3% 40px}
   <a id="manual"></a>
   <a id="compare"></a>
   <a id="engine-link"></a>
+  <a id="flow-link" href="https://fjvbn2003.github.io/duet-lab/flow.html">Illustrated recovery</a>
   <a id="case-link" href="https://fjvbn2003.github.io/duet-lab/cases/">Recovery cases</a>
   <a id="handbook"></a>
   <a id="guide" href="https://github.com/fjvbn2003/duet-lab/blob/main/CONTRIBUTING.md"></a>
@@ -372,6 +373,8 @@ function draw() {
   byId("compare").href = pages + "compare.html?tool=" + sample.tool + "&lang=" + p.lang;
   set("engine-link", sample.tool + " ↗");
   byId("engine-link").href = base + sample.tool + localized;
+  set("flow-link", t("Illustrated " + sample.tool + " drill", sample.tool + " 그림 실습"));
+  byId("flow-link").href = pages + "flow.html?tool=" + sample.tool + "&lang=" + p.lang;
   set("case-link", t("Read the " + sample.tool + " case", sample.tool + " 사례 읽기"));
   byId("case-link").href = pages + "cases/" + (ko ? "ko/" : "") + sample.tool + ".html";
   set("handbook", t("Search the Wiki", "위키 검색") + (inKit ? "" : " ↗"));

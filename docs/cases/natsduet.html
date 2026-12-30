@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>NATS JetStream · Why did only one mirror keep message 2? | Duet Lab</title>
+<title>NATS JetStream · Two mirrors at zero lag disagree on message 2 | Duet Lab</title>
 <meta name="description" content="Message 2 when both lags were zero. Existing mirror Present · New mirror Absent.">
-<meta name="source-sha256" content="0e6fcf2ebf68e463b8a202d518f978f198e2d1c38227f36bcbcd2205c83adff2">
+<meta name="source-sha256" content="38a7b50461902bf7ddef24ac8572e299540c83a3d11015a97077a771f09011df">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/natsduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/natsduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/natsduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="NATS JetStream · Why did only one mirror keep message 2? | Duet Lab">
+<meta property="og:title" content="NATS JetStream · Two mirrors at zero lag disagree on message 2 | Duet Lab">
 <meta property="og:description" content="Message 2 when both lags were zero. Existing mirror Present · New mirror Absent.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/natsduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/natsduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="NATS JetStream · Why did only one mirror keep message 2? | Duet Lab · Message 2 when both lags were zero. Existing mirror Present · New mirror Absent.">
+<meta property="og:image:alt" content="NATS JetStream · Two mirrors at zero lag disagree on message 2 | Duet Lab · Message 2 when both lags were zero. Existing mirror Present · New mirror Absent.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="c9857f2b11754c43690ed12b8a07630ba638645ccf5bf21a3dcb6d14c749ec08">
+<meta name="preview-sha256" content="d7653da1a0c166ad9352e952d4c9a18f0bf63d3d52add1f442bee2fc1d6a170a">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">NATS JetStream<span aria-hidden="true"> / </span><code>natsduet</code></p>
-<h1>Why did only one mirror keep message 2?</h1>
+<h1>Two mirrors at zero lag disagree on message 2</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=natsduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -660,10 +660,11 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>What happened</h2>
-<p>Read the sequence lists in the JetStream trial. The existing mirror returned 1, 2, 3, 5, 6. The new mirror returned 1, 3, 5, 6. Both reported zero lag. Message 4 arrived and was deleted while B was down.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p>In the JetStream trial the existing mirror returned 1, 2, 3, 5, 6. The new mirror returned 1, 3, 5, 6. Both reported zero lag. Message 4 arrived and was deleted while B was down. In a separate stream natsduet detected gaps on A and kept only the first three messages.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=natsduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
-<p>natsduet found a gap on A and kept 1, 2, 3 on B. Check every earlier sequence and payload before appending anything. Verify consumer state separately before processing resumes.</p>
+<p>If the source has gaps, stop replay. Compare the sequence numbers and bodies of the existing messages, then check how far each consumer has processed the stream.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

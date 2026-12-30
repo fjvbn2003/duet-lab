@@ -53,4 +53,4 @@ The lab removes temporary keys and databases on normal exit. This single-host ex
 
 ---
 
-[Choose one of 12 tools](https://github.com/fjvbn2003/duet-lab/wiki/Choose-a-tool)
+[12 illustrated recovery cases](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills)

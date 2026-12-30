@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>CouchDB · Should a deleted invoice disappear from B? | Duet Lab</title>
+<title>CouchDB · A deleted an invoice. B kept its copy. | Duet Lab</title>
 <meta name="description" content="Invoice on B after deletion on A. Native replicator Deleted · couchduet Kept.">
-<meta name="source-sha256" content="d358193bdeef9126c05c9ac8060c092c521966ab4faf276d5792c0ad4093a13b">
+<meta name="source-sha256" content="605b46808755262be99783d8f58ae495ab5a84c920e2711a171e19e0d6d065d3">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/couchduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/couchduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/couchduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="CouchDB · Should a deleted invoice disappear from B? | Duet Lab">
+<meta property="og:title" content="CouchDB · A deleted an invoice. B kept its copy. | Duet Lab">
 <meta property="og:description" content="Invoice on B after deletion on A. Native replicator Deleted · couchduet Kept.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/couchduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/couchduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="CouchDB · Should a deleted invoice disappear from B? | Duet Lab · Invoice on B after deletion on A. Native replicator Deleted · couchduet Kept.">
+<meta property="og:image:alt" content="CouchDB · A deleted an invoice. B kept its copy. | Duet Lab · Invoice on B after deletion on A. Native replicator Deleted · couchduet Kept.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="0c1c809c19b50dda559526915c3e3f974888b0ca15c961b92af5b8229d2ab903">
+<meta name="preview-sha256" content="4f24ce08457f08b66431977e68dab48b2d6d8ed0cfad409ce780f7e1aeafdcf0">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">CouchDB<span aria-hidden="true"> / </span><code>couchduet</code></p>
-<h1>Should a deleted invoice disappear from B?</h1>
+<h1>A deleted an invoice. B kept its copy.</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=couchduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -660,10 +660,11 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>What happened</h2>
-<p>Follow a deletion and a conflicting edit in the CouchDB 3.5.3 experiment. Native replication sent the deletion and retained two live branches of the conflict. couchduet kept the document on B. A conflict blocked both writes in the proposed batch.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p>We deleted an invoice and made conflicting edits to a different document in CouchDB 3.5.3. Native replication sent the deletion and retained two live branches of the conflict. couchduet kept the document on B. A conflict blocked both writes in the proposed batch.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=couchduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
-<p>A matching document count can hide a different revision or attachment. Inspect the open revisions and attachment bytes. Resolve the intended deletion policy before approving another transfer.</p>
+<p>Stop if a document has two live revisions or you have yet to settle the deletion policy. Check the revision history and attachment bytes even when the document counts match.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

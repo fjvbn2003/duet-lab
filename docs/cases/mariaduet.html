@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>MariaDB · B acknowledged the transaction. Can the application read it? | Duet Lab</title>
+<title>MariaDB · B has v2 in the relay log and v1 in the table | Duet Lab</title>
 <meta name="description" content="B with the SQL thread paused. Received v2 · Readable v1.">
-<meta name="source-sha256" content="4f2a37d4ab7dfd9a61ea88ceb1f05484a39f8554c1afe7ca57701cfd4e00c81e">
+<meta name="source-sha256" content="d32a7668203d077243fb39cd7e2140032e47dc818070cb9cb4f078d502ac9e97">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/mariaduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="MariaDB · B acknowledged the transaction. Can the application read it? | Duet Lab">
+<meta property="og:title" content="MariaDB · B has v2 in the relay log and v1 in the table | Duet Lab">
 <meta property="og:description" content="B with the SQL thread paused. Received v2 · Readable v1.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/mariaduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="MariaDB · B acknowledged the transaction. Can the application read it? | Duet Lab · B with the SQL thread paused. Received v2 · Readable v1.">
+<meta property="og:image:alt" content="MariaDB · B has v2 in the relay log and v1 in the table | Duet Lab · B with the SQL thread paused. Received v2 · Readable v1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="a181409d1ce88540dc12c3868f767b234af3843edca063039512e45fe7af0252">
+<meta name="preview-sha256" content="a3c2e186c3bbb4a3256cc376cd1587621fc14d3a50538fe6dbea858b78c855bb">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">MariaDB<span aria-hidden="true"> / </span><code>mariaduet</code></p>
-<h1>B acknowledged the transaction. Can the application read it?</h1>
+<h1>B has v2 in the relay log and v1 in the table</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=mariaduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -661,9 +661,10 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>In a MariaDB 11.8.10 lab we enabled <a href="https://mariadb.com/docs/server/ha-and-performance/standard-replication/semisynchronous-replication">semi-synchronous replication</a> and paused only the SQL thread on B. B acknowledged receipt of <code>v2</code> after flushing it to the relay log. The receipt count rose from 1 to 2. Waiting for its GTID returned <code>-1</code> and the query still showed <code>v1</code>. After applying the transaction, B also showed <code>v2</code>.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=mariaduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
-<p>If the required GTID has not been applied, hold traffic. Check the transaction ID captured on the same writing connection and read the actual rows on B. Isolate the earlier writer before any role change.</p>
+<p>Keep reads off B until it has applied the required GTID. Capture the ID on the connection that made the write and check the actual row on B. Isolate the old writer before changing roles.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

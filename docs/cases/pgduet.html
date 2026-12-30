@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>PostgreSQL · Can a successful commit leave B reading the old row? | Duet Lab</title>
+<title>PostgreSQL · A committed v2. B still reads v1. | Duet Lab</title>
 <meta name="description" content="One row during the outage. A accepted v2 · B returned v1.">
-<meta name="source-sha256" content="c8a91667c509bfbc02a1e606a84f481c1a1ec5d7554d3acb71e1571a266344c0">
+<meta name="source-sha256" content="18fabb1275e1a0b6a9653e842bf012b3974e1bd18d91408de2d73896efd5ac32">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/pgduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/pgduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="PostgreSQL · Can a successful commit leave B reading the old row? | Duet Lab">
+<meta property="og:title" content="PostgreSQL · A committed v2. B still reads v1. | Duet Lab">
 <meta property="og:description" content="One row during the outage. A accepted v2 · B returned v1.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/pgduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/pgduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="PostgreSQL · Can a successful commit leave B reading the old row? | Duet Lab · One row during the outage. A accepted v2 · B returned v1.">
+<meta property="og:image:alt" content="PostgreSQL · A committed v2. B still reads v1. | Duet Lab · One row during the outage. A accepted v2 · B returned v1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="35429d92296abdef177d48c33637f2ef7fda78a0be1f01225ab517fffb6ade2a">
+<meta name="preview-sha256" content="b1046517f65a6e25934abfc59321fd61cc74ad5b48c277ba4ed80409bb88f86a">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">PostgreSQL<span aria-hidden="true"> / </span><code>pgduet</code></p>
-<h1>Can a successful commit leave B reading the old row?</h1>
+<h1>A committed v2. B still reads v1.</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=pgduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -660,10 +660,11 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>What happened</h2>
-<p>Read the same row during a replication outage. In the pgduet trial, A accepted <code>v2</code> while B still returned <code>v1</code>. In a separate PostgreSQL streaming trial with a named synchronous standby and <code>remote_apply</code>, the session waited for B. Cancelling that wait produced a warning and exit code 0 while B still read <code>v1</code>.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p>During a replication outage in the pgduet trial, A accepted <code>v2</code> while B still returned <code>v1</code>. In a separate PostgreSQL streaming trial with a named synchronous standby and <code>remote_apply</code>, the session waited for B. Cancelling that wait produced a warning and exit code 0 while B still read <code>v1</code>.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=pgduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
-<p>Pause application writes if either site can still accept conflicting edits. Preserve both rows and the conflict log. Account for every accepted request before choosing a writer.</p>
+<p>If both sites can still edit the same row, pause application writes. Save both versions and the conflict log. Reconcile each accepted request before choosing a writer.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

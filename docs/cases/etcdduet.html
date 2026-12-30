@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>etcd · Can a learner take over after the voter stops? | Duet Lab</title>
+<title>etcd · The etcd learner was missing 228 writes | Duet Lab</title>
 <meta name="description" content="Rocky Linux · after A stopped. Acknowledged by A 487 · Absent on B 228.">
-<meta name="source-sha256" content="e75daeab2e957e66a4053238d3ef73beb888b280d84c8365eadbc254e3d40595">
+<meta name="source-sha256" content="465c5a51d6b830e29d3d8e3962b863d59a45966bb0e02eca80b47c3c85844b80">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="etcd · Can a learner take over after the voter stops? | Duet Lab">
+<meta property="og:title" content="etcd · The etcd learner was missing 228 writes | Duet Lab">
 <meta property="og:description" content="Rocky Linux · after A stopped. Acknowledged by A 487 · Absent on B 228.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/etcdduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="etcd · Can a learner take over after the voter stops? | Duet Lab · Rocky Linux · after A stopped. Acknowledged by A 487 · Absent on B 228.">
+<meta property="og:image:alt" content="etcd · The etcd learner was missing 228 writes | Duet Lab · Rocky Linux · after A stopped. Acknowledged by A 487 · Absent on B 228.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="f375e23ce005ac21ece922e16bb09ccfae85fbe32915351cef863e6bde8c551f">
+<meta name="preview-sha256" content="2ff832d82409767b0a707b4ffbfc88f5eb907cd606c97a46aef123a1229edce8">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">etcd<span aria-hidden="true"> / </span><code>etcdduet</code></p>
-<h1>Can a learner take over after the voter stops?</h1>
+<h1>The etcd learner was missing 228 writes</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=etcdduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -660,8 +660,9 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>What happened</h2>
-<p>Compare two voters with one voter A and one learner B. In our two-voter test a single loss stopped writes. With a learner, A kept writing while B was down. After we cut replication and stopped A in a separate Rocky Linux test, 228 of 487 acknowledged writes were absent on B.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p>With two voters, losing either host stopped writes. With a learner, A kept writing while B was down. After we cut replication and stopped A in a separate Rocky Linux test, 228 of 487 acknowledged writes were absent on B.</p>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=etcdduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>A learner cannot elect itself. Keep writes closed when A cannot be isolated or the required revision is missing. Preserve both original data directories and review an isolated snapshot. Recheck leases, watches and cached state before bringing applications back.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>

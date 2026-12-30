@@ -3,6 +3,7 @@
 **한국어**
 
 - [주문 두 건 복원하기](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)
+- [그림으로 보는 복구 사례 12개](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills-KO)
 - [도구 12개 비교하기](https://github.com/fjvbn2003/duet-lab/wiki/Choose-a-tool-KO)
 - [시험한 버전과 업그레이드 점검](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions-KO)
 - [설치·업데이트·롤백](https://github.com/fjvbn2003/duet-lab/wiki/Client-rollout-KO)
@@ -17,6 +18,7 @@
 **English**
 
 - [Restore two orders](https://github.com/fjvbn2003/duet-lab/wiki/First-restore)
+- [12 illustrated recovery cases](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills)
 - [Choose one of 12 tools](https://github.com/fjvbn2003/duet-lab/wiki/Choose-a-tool)
 - [Check versions before an upgrade](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions)
 - [Install and roll back](https://github.com/fjvbn2003/duet-lab/wiki/Client-rollout)

@@ -66,6 +66,12 @@ class ProjectGuides(unittest.TestCase):
             original.replace("?lang=ko#Pilot-KO", "?lang=en#Pilot"),
             original.replace("wiki/Engine-versions-KO", "wiki/Engine-versions"),
             original.replace("## ", "## <img src=x>", 1),
+            original.replace("diagrams/gitduet.svg", "diagrams/pgduet.svg"),
+            original.replace("diagrams/gitduet.ko.svg", "diagrams/gitduet.svg"),
+            original.replace("animations/gitduet.ko.gif", "animations/pgduet.ko.gif"),
+            original.replace("![", "![x](https://example.org/file.svg) ![", 1),
+            original.replace("/diagrams/gitduet.svg", "/diagrams/gitduet.svg?track=reader"),
+
             original + "\n```sh\nunreviewed\n```\n",
             original + "\u202e\n",
             original + "\n[Missing](https://github.com/fjvbn2003/duet-lab/wiki/Missing)\n",

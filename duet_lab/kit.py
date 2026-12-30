@@ -388,6 +388,7 @@ def render(payload, lang, rev):
         )
         rows.append("<tr>" + cells + "</tr>")
     checks = [
+        (url("flow.html"), t("그림으로 보는 복구 판단", "Illustrated recovery decisions")),
         (url("pilot.html"), t("두 노드 복구 훈련표", "Two-node recovery worksheet")),
         (url("guide.html"), t("위키 검색과 도구별 사례", "Search the Wiki and tool cases")),
         (

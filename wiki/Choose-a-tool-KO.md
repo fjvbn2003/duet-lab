@@ -36,4 +36,4 @@
 
 ---
 
-[주문 두 건 복원하기](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO) · [시험한 버전과 업그레이드 점검](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions-KO)
+[그림으로 보는 복구 사례 12개](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills-KO) · [시험한 버전과 업그레이드 점검](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions-KO)

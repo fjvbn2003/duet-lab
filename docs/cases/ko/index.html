@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>두 노드의 복구 사례 12개 | Duet Lab</title>
 <meta name="description" content="쓰기 성공부터 백업 복원까지, 두 노드에 실제로 남은 데이터를 대조하세요. 실험 결과와 중단 조건을 도구별로 확인할 수 있습니다.">
-<meta name="source-sha256" content="f3b108dd674fe43e322e1269f2c721b96deaaa7ef6c9bee855eee8e823c91779">
+<meta name="source-sha256" content="7dfb79e7370b4b0fc9f87e0d4a9be8347a0d9c68a3e2035047cd9a8eccc57ca8">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ko/">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/">
@@ -659,19 +659,19 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="groups">
 <section class="group"><h2>서비스 노드</h2><ul><li><a href="pgduet.html"><span>PostgreSQL</span>
-<strong>커밋에 성공한 뒤에도 B에서 예전 행이 보일까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="mariaduet.html"><span>MariaDB</span>
-<strong>B가 트랜잭션 수신을 확인하면 앱에서도 읽을 수 있을까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="valkeyduet.html"><span>Valkey</span>
-<strong>성공한 SET 128건 중 B까지 도착한 것은 몇 건일까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="clickduet.html"><span>ClickHouse</span>
-<strong>ClickHouse 오류 319가 나면 바로 다시 넣어도 될까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="etcdduet.html"><span>etcd</span>
-<strong>투표자가 멈추면 학습자가 서비스를 이어받을 수 있을까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="weedduet.html"><span>SeaweedFS</span>
-<strong>하트비트가 정상인데 파일 28개가 빠질 수 있을까요?</strong><span aria-hidden="true">→</span></a></li></ul></section>
+<strong>A에 커밋한 v2가 B에서는 아직 v1로 보인다</strong><span aria-hidden="true">→</span></a></li><li><a href="mariaduet.html"><span>MariaDB</span>
+<strong>릴레이 로그에는 v2, SELECT 결과는 v1</strong><span aria-hidden="true">→</span></a></li><li><a href="valkeyduet.html"><span>Valkey</span>
+<strong>SET은 128건 성공했는데 복제본에는 키가 64개뿐이다</strong><span aria-hidden="true">→</span></a></li><li><a href="clickduet.html"><span>ClickHouse</span>
+<strong>ClickHouse 오류 319가 났지만 2번 행은 남았다</strong><span aria-hidden="true">→</span></a></li><li><a href="etcdduet.html"><span>etcd</span>
+<strong>etcd 학습자에 남지 않은 쓰기 228건</strong><span aria-hidden="true">→</span></a></li><li><a href="weedduet.html"><span>SeaweedFS</span>
+<strong>하트비트가 돌아온 뒤에도 파일 28개가 빠졌다</strong><span aria-hidden="true">→</span></a></li></ul></section>
 <section class="group"><h2>백업과 전송</h2><ul><li><a href="sqliteduet.html"><span>SQLite</span>
-<strong>무결성 검사에 통과한 백업에도 주문이 빠질까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="couchduet.html"><span>CouchDB</span>
-<strong>A에서 지운 청구서를 B에도 남겨야 할까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="natsduet.html"><span>NATS JetStream</span>
-<strong>지연이 0인 미러 두 개 중 한쪽만 왜 메시지 2를 가지고 있을까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="s3duet.html"><span>S3</span>
-<strong>키 하나가 충돌하면 새 객체도 보류해야 할까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="ociduet.html"><span>OCI registry</span>
-<strong>태그가 바뀐 뒤 어떤 이미지를 배포하게 될까요?</strong><span aria-hidden="true">→</span></a></li><li><a href="gitduet.html"><span>Git</span>
-<strong>A에서 지운 브랜치를 B에서도 지워야 할까요?</strong><span aria-hidden="true">→</span></a></li></ul></section>
+<strong>무결성 검사를 통과한 백업에 주문 43번이 없다</strong><span aria-hidden="true">→</span></a></li><li><a href="couchduet.html"><span>CouchDB</span>
+<strong>A에서 지운 청구서가 B에 남았다</strong><span aria-hidden="true">→</span></a></li><li><a href="natsduet.html"><span>NATS JetStream</span>
+<strong>지연이 0인 두 미러, 2번 메시지는 한쪽에만</strong><span aria-hidden="true">→</span></a></li><li><a href="s3duet.html"><span>S3</span>
+<strong>키 하나가 충돌하자 새 파일도 복사되지 않았다</strong><span aria-hidden="true">→</span></a></li><li><a href="ociduet.html"><span>OCI registry</span>
+<strong>검토를 마친 태그가 다른 이미지를 가리켰다</strong><span aria-hidden="true">→</span></a></li><li><a href="gitduet.html"><span>Git</span>
+<strong>A에서 지운 브랜치가 B에 남은 이유</strong><span aria-hidden="true">→</span></a></li></ul></section>
 </div>
 <div class="refs"><a href="../../guide.html?lang=ko#Choose-a-tool-KO">검색과 오프라인 저장</a>
 <a href="../../compare.html?lang=ko">기존 도구와 비교</a>

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import cases, download, pilot, sources
+from . import cases, download, flow, pilot, sources
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -114,8 +114,8 @@ def ledger(t):
 
 def homepage(t, suffix, title):
     hero = t(
-        "A가 주문 두 건을 받았습니다. 첫 백업과 새 백업 중 어느 쪽을 복원해야 B에서 두 건을 모두 읽을 수 있을까요?",
-        "A accepted two orders. Which backup will let you read both of them on B?",
+        "첫 백업이 끝난 뒤 주문 43번이 들어왔습니다. 두 파일 모두 검사에 통과했지만 43번은 새 백업에만 있습니다.",
+        "Order 43 arrived after the first backup. Both snapshots pass their checks. Only the second contains order 43.",
     )
     cta = t("주문 두 건 직접 복원하기", "Restore both orders")
     return f"""<h1 tabindex="-1">{e(title)}</h1>
@@ -125,7 +125,7 @@ def homepage(t, suffix, title):
  <section class="caution"><h2>{t("장애가 나면 쓰기 전환을 보류하세요", "Pause before changing writers")}</h2>
  <p>{t("서비스 노드는 A와 B 두 대입니다. 운영자가 기존 쓰기 경로를 차단하고 요청별로 데이터를 대조한 뒤 복구를 승인합니다.", "Use two service nodes, A and B. An operator isolates the old writer, checks both copies against accepted requests and approves recovery.")}</p>
  <a href="#Recovery-decisions{suffix}">{t("장애 시 확인 순서", "Review the recovery checklist")}</a></section>
- <p class="online">{anchor(cases.public(t("ko","en")), t("사례 모음", "Case library"))} · {anchor(wiki, t("GitHub Wiki 원문", "Original Wiki"))} · {anchor("https://fjvbn2003.github.io/duet-lab/" + t("?lang=ko", ""), t("브라우저 실습", "Web exercises"))}</p>"""
+ <p class="online"><a href="#Visual-drills{suffix}">{t("그림으로 보는 복구 사례 12개", "12 illustrated recovery cases")}</a> · {anchor(cases.public(t("ko","en")), t("사례 모음", "Case library"))} · {anchor(wiki, t("GitHub Wiki 원문", "Original Wiki"))} · {anchor("https://fjvbn2003.github.io/duet-lab/" + t("?lang=ko", ""), t("브라우저 실습", "Web exercises"))}</p>"""
 
 
 def build(pages):
@@ -136,6 +136,7 @@ def build(pages):
     rev = sources.identity(pages)
     cases_digest = sources.identity(homes)
     tools = sorted(homes)
+    drawings = flow.records()
     sections = []
     side = []
     for lang, entries in editions.items():
@@ -172,6 +173,9 @@ def build(pages):
                 text = top[2].rsplit("\n\n---\n\n", 1)[0]
             doc = render(text, lang).replace("<h3>", "<h2>").replace("</h3>", "</h2>")
             if slug in extra:
+                art = flow.diagram(key, drawings[key], question, lang, standalone=True, prefix=slug+"-")
+                quick, rest = doc.split("</p>", 1)
+                doc = quick + "</p>" + art + rest
                 label = t("실험 결과와 기존 방식 비교", "View the results and alternatives")
                 doc += f'<p class="online">{anchor(cases.public(lang, key), label)}</p>'
             prev = entries[j - 1] if j else (home_title, H)
@@ -237,13 +241,15 @@ def build(pages):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="write the guide, download page, worksheet, case pages and sitemap after validation")
+    parser.add_argument("--write", action="store_true", help="write the guide, download page, worksheet, case pages, diagrams, walkthroughs and sitemap after validation")
     args = parser.parse_args()
     dest = sources.ROOT / "docs/guide.html"
     try:
         pages = sources.read(sources.ROOT / "wiki")
         page = build(pages).encode("utf-8")
         files = cases.render(pages, markdown.renderInline)
+        case_count = len(files) - 1
+        files.update(flow.render())
         files["pilot.html"] = pilot.render(pages)
         files["download.html"] = download.render()
         sources.require(
@@ -258,7 +264,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {len(files) - 3} case pages, the download page, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 diagrams, the walkthroughs, the download page, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

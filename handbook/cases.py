@@ -13,6 +13,7 @@ from .sources import OWNER, ROOT, SITE, WIKI, require
 HERE = ROOT / "handbook"
 DEMOS = (
     "",
+    "flow.html",
     "manual.html",
     "pilot.html",
     "download.html",
@@ -202,7 +203,8 @@ class Edition:
 <div class="story">
 <section><h2>{t("실험에서 확인한 것", "What happened")}</h2>
 <p>{self.inline(what)}</p>
-<p class="note">{t("합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.", "This is one observation with test data. Results and recovery times can vary.")}</p></section>
+<p class="note">{t("합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.", "This is one observation with test data. Results and recovery times can vary.")}</p>
+<a href="{self.root}flow.html?tool={name}&amp;lang={self.lang}">{t("그림으로 네 단계 따라가기", "Walk through the four illustrated steps")} {ARROW}</a></section>
 <section class="stop"><h2>{t("중단할 때", "When to stop")}</h2>
 <p>{self.inline(stop)}</p>
 <a href="{self.guide("Recovery-decisions")}">{t("복구 전 확인 순서", "Review the recovery checks")} {ARROW}</a></section>

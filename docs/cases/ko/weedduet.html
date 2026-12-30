@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>SeaweedFS · 하트비트가 정상인데 파일 28개가 빠질 수 있을까요? | Duet Lab</title>
+<title>SeaweedFS · 하트비트가 돌아온 뒤에도 파일 28개가 빠졌다 | Duet Lab</title>
 <meta name="description" content="동기화 재개 뒤 읽은 파일. A · 전송 중단 72개 · B · 원본 100개.">
-<meta name="source-sha256" content="9d0f4dafc5a6b0a5f2cdd400eb3faea58cbd44f5a2f2d5cac19b53533e501774">
+<meta name="source-sha256" content="e2f5b1da7a5877200d1dd4603d56b49ad8b26d48b9ce85a24c5a614685919647">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/weedduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="SeaweedFS · 하트비트가 정상인데 파일 28개가 빠질 수 있을까요? | Duet Lab">
+<meta property="og:title" content="SeaweedFS · 하트비트가 돌아온 뒤에도 파일 28개가 빠졌다 | Duet Lab">
 <meta property="og:description" content="동기화 재개 뒤 읽은 파일. A · 전송 중단 72개 · B · 원본 100개.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/weedduet-ko.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="SeaweedFS · 하트비트가 정상인데 파일 28개가 빠질 수 있을까요? | Duet Lab · 동기화 재개 뒤 읽은 파일. A · 전송 중단 72개 · B · 원본 100개.">
+<meta property="og:image:alt" content="SeaweedFS · 하트비트가 돌아온 뒤에도 파일 28개가 빠졌다 | Duet Lab · 동기화 재개 뒤 읽은 파일. A · 전송 중단 72개 · B · 원본 100개.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="eb703f74cebb0324766968582448bd4ffe592447862ff1a94b722e1c7219733d">
+<meta name="preview-sha256" content="c822e6fa6eb8d852628370af30a238ac762e4f56eac01b680937d2c75f698046">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">SeaweedFS<span aria-hidden="true"> / </span><code>weedduet</code></p>
-<h1>하트비트가 정상인데 파일 28개가 빠질 수 있을까요?</h1>
+<h1>하트비트가 돌아온 뒤에도 파일 28개가 빠졌다</h1>
 <div class="actions"><a class="primary" href="../../tools.html?tool=weedduet&amp;lang=ko">브라우저 실습 <span aria-hidden="true">→</span></a>
 <a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
 </div>
@@ -660,10 +660,11 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>실험에서 확인한 것</h2>
-<p>SeaweedFS 3.85에서 A가 변경 기록은 받아도 파일 본문을 읽을 수 없게 만든 실험입니다. 정상 동기화를 재개하자 하트비트가 회복됐습니다. 하지만 100개 중 A에는 72개, B에는 100개가 있었습니다. 앞선 단절 시험에서도 같은 개수가 관측됐지만 당시 원인은 확인되지 않았습니다.</p>
-<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p></section>
+<p>SeaweedFS 3.85에서 A가 변경 알림은 받지만 파일 본문은 가져오지 못하도록 막았습니다. 동기화를 재개한 뒤 하트비트가 돌아왔는데도 100개 중 A에는 72개만, B에는 100개가 모두 있었습니다. 앞서 실험한 네트워크 단절 때도 같은 숫자가 나왔지만 그때의 원인은 밝혀지지 않았습니다.</p>
+<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p>
+<a href="../../flow.html?tool=weedduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
-<p>두 사이트를 보존하세요. 쓰기와 동기화를 멈춘 뒤 복구 미리보기를 검토합니다. 독립된 기록과 모든 경로 및 본문을 대조하고 의도한 삭제부터 확인하세요. 운영자가 범위, 방향, 바이트 한도와 해시를 확인하기 전에 유일한 사본을 지우면 안 됩니다.</p>
+<p>원본이 한 곳에만 남았다면 그 사본을 보존하세요. 양쪽에서 쓰기와 동기화를 멈추고, 의도한 삭제를 걸러 낸 뒤 파일 경로와 해시를 별도 목록과 대조하세요. 전송 방향과 개수, 총 용량을 확인하기 전에는 복구를 승인하지 마세요.</p>
 <a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">

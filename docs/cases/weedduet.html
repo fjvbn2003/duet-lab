@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>SeaweedFS · Can a green heartbeat hide 28 missing files? | Duet Lab</title>
+<title>SeaweedFS · SeaweedFS heartbeats resumed with 28 files missing | Duet Lab</title>
 <meta name="description" content="File bodies after sync resumed. A · interrupted read 72 · B · source 100.">
-<meta name="source-sha256" content="9d0f4dafc5a6b0a5f2cdd400eb3faea58cbd44f5a2f2d5cac19b53533e501774">
+<meta name="source-sha256" content="e2f5b1da7a5877200d1dd4603d56b49ad8b26d48b9ce85a24c5a614685919647">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/weedduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/weedduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="SeaweedFS · Can a green heartbeat hide 28 missing files? | Duet Lab">
+<meta property="og:title" content="SeaweedFS · SeaweedFS heartbeats resumed with 28 files missing | Duet Lab">
 <meta property="og:description" content="File bodies after sync resumed. A · interrupted read 72 · B · source 100.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/weedduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/weedduet-en.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="SeaweedFS · Can a green heartbeat hide 28 missing files? | Duet Lab · File bodies after sync resumed. A · interrupted read 72 · B · source 100.">
+<meta property="og:image:alt" content="SeaweedFS · SeaweedFS heartbeats resumed with 28 files missing | Duet Lab · File bodies after sync resumed. A · interrupted read 72 · B · source 100.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="7e777c1968ea5e058130255c38c8afdceef4395989cc83962f9821dbcea01771">
+<meta name="preview-sha256" content="89eeee01ff7c6a8a4451f48cf501d88700adb3cb4a2bc94032e3961ffb23dd2f">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">SeaweedFS<span aria-hidden="true"> / </span><code>weedduet</code></p>
-<h1>Can a green heartbeat hide 28 missing files?</h1>
+<h1>SeaweedFS heartbeats resumed with 28 files missing</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=weedduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
 <a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
@@ -661,7 +661,8 @@ html[data-preview] .lead > div > h1 + p {
 <div class="story">
 <section><h2>What happened</h2>
 <p>In a controlled SeaweedFS 3.85 transfer, A received metadata changes but could not read the file bodies. After normal sync resumed, heartbeats worked. A still had 72 of 100 files. B had all 100. The cause of an earlier partition failure with the same counts remains unknown.</p>
-<p class="note">This is one observation with test data. Results and recovery times can vary.</p></section>
+<p class="note">This is one observation with test data. Results and recovery times can vary.</p>
+<a href="../flow.html?tool=weedduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>Preserve both sites. Pause writes and sync before inspecting a repair. Compare every path and body with an independent record. Check intentional deletions first. Keep the only surviving copy intact until an operator reviews the scope, direction, byte limit and digest.</p>
 <a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>

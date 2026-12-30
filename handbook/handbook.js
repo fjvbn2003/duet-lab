@@ -24,7 +24,10 @@
   // recorded demos are siblings. Map only known demo pages, never arbitrary paths.
   if (location.protocol === "file:" && location.pathname.endsWith("/duet-lab/docs/guide.html")) {
     const root = "https://fjvbn2003.github.io/duet-lab/";
-    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html"];
+    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html"];
+    for (const a of all("article[data-source][lang=en]")) {
+      demos.push("animations/" + a.id + ".gif", "animations/" + a.id + ".ko.gif");
+    }
     for (const prefix of ["cases/", "cases/ko/"]) {
       demos.push(prefix);
       for (const article of all("article[data-source][lang=en]")) demos.push(prefix + article.id + ".html");
@@ -50,6 +53,10 @@
   // Short, visible alternative questions for readers who don't know our terms.
   // Keep the actual answers, commands and version numbers in the articles.
   const questions = {
+    "Visual-drills": [
+      ["그림이나 애니메이션으로 복구를 연습하고 싶어요.", "Can I see a diagram or an animation of the failure?"],
+      ["두 사람이 역할을 나누고 사례를 인쇄할 수 있나요?", "How do we print the cases and rehearse with a partner?"],
+    ],
     Home: [
       [
         "한쪽에서 주문을 받고 다른 노드에서 읽으면 같은 결과가 나오나요?",

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'sha256-b2NnOTQgYMw8E9MrDNqKfeb1ESP2N6VqNXzM5UYDoJ0='">
 <meta name="referrer" content="no-referrer">
-<title>CouchDB · A에서 지운 청구서를 B에도 남겨야 할까요? | Duet Lab</title>
+<title>CouchDB · A에서 지운 청구서가 B에 남았다 | Duet Lab</title>
 <meta name="description" content="A에서 청구서를 지운 뒤 B의 상태. 내장 복제 삭제 · couchduet 보존.">
-<meta name="source-sha256" content="d358193bdeef9126c05c9ac8060c092c521966ab4faf276d5792c0ad4093a13b">
+<meta name="source-sha256" content="605b46808755262be99783d8f58ae495ab5a84c920e2711a171e19e0d6d065d3">
 <link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/cases/ko/couchduet.html">
 <link rel="alternate" hreflang="en" href="https://fjvbn2003.github.io/duet-lab/cases/couchduet.html">
 <link rel="alternate" hreflang="ko" href="https://fjvbn2003.github.io/duet-lab/cases/ko/couchduet.html">
@@ -15,16 +15,16 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Duet Lab">
-<meta property="og:title" content="CouchDB · A에서 지운 청구서를 B에도 남겨야 할까요? | Duet Lab">
+<meta property="og:title" content="CouchDB · A에서 지운 청구서가 B에 남았다 | Duet Lab">
 <meta property="og:description" content="A에서 청구서를 지운 뒤 B의 상태. 내장 복제 삭제 · couchduet 보존.">
 <meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/cases/ko/couchduet.html">
 <meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/cases/previews/couchduet-ko.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="CouchDB · A에서 지운 청구서를 B에도 남겨야 할까요? | Duet Lab · A에서 청구서를 지운 뒤 B의 상태. 내장 복제 삭제 · couchduet 보존.">
+<meta property="og:image:alt" content="CouchDB · A에서 지운 청구서가 B에 남았다 | Duet Lab · A에서 청구서를 지운 뒤 B의 상태. 내장 복제 삭제 · couchduet 보존.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="9d5303f31a04ecbf737484e24baa21bd82d5710e997cc9ac682f12d09ed02ebb">
+<meta name="preview-sha256" content="723b77078b947bdca5a9f1f390b9bdb07e96e74028a83adb44e123dc70e72889">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -649,7 +649,7 @@ html[data-preview] .lead > div > h1 + p {
 <div class="lead">
 <div>
 <p class="kicker">CouchDB<span aria-hidden="true"> / </span><code>couchduet</code></p>
-<h1>A에서 지운 청구서를 B에도 남겨야 할까요?</h1>
+<h1>A에서 지운 청구서가 B에 남았다</h1>
 <div class="actions"><a class="primary" href="../../tools.html?tool=couchduet&amp;lang=ko">브라우저 실습 <span aria-hidden="true">→</span></a>
 <a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
 </div>
@@ -660,15 +660,16 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div class="story">
 <section><h2>실험에서 확인한 것</h2>
-<p>CouchDB 3.5.3에서 문서를 지우고 서로 다른 수정본을 만들었습니다. 기본 복제는 삭제를 전달했고 충돌한 두 버전을 모두 보존했습니다. couchduet은 B의 문서를 남겼고, 충돌이 있는 묶음에서는 두 건 모두 반영을 보류했습니다.</p>
-<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p></section>
+<p>CouchDB 3.5.3의 내장 복제는 A에서 지운 청구서를 B에서도 지웠고, 다른 문서에서 충돌한 두 버전은 모두 남겼습니다. couchduet를 쓴 쪽에는 청구서가 남았습니다. 충돌이 생긴 작업은 새 문서를 포함한 두 건 모두 반영되지 않았습니다.</p>
+<p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.</p>
+<a href="../../flow.html?tool=couchduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
-<p>문서 수가 같아도 버전이나 첨부 파일은 다를 수 있습니다. 남은 리비전과 첨부 파일의 실제 바이트를 확인하세요. 삭제 요청을 어디까지 반영할지 정한 뒤 새 전송을 승인하세요.</p>
+<p>같은 문서에 수정본이 두 개 남아 있거나 삭제 정책을 정하지 못했다면 전송을 멈추세요. 문서 수가 같아도 리비전과 첨부 파일의 내용이 다를 수 있습니다.</p>
 <a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">
 <h2>어떤 방식이 맞을까요?</h2>
-<p>변경과 삭제를 계속 전파하려면 기본 복제부터 검토하세요. B에 있는 문서를 보존하고 복사 계획을 직접 승인하려면 couchduet을 살펴보세요. 먼저 보관 정책을 확인하세요.</p>
+<p>A에서 지운 문서를 B에서도 지워야 한다면 내장 복제가 맞습니다. B에 이전 사본을 남기는 방식은 보관 기간과 삭제 의무를 확인한 뒤 사용하세요.</p>
 <dl class="trade">
 <div><dt>CouchDB Replicator</dt><dd>CouchDB의 내장 복제기는 일회성 또는 지속 방식으로 실행하며 삭제 리비전과 충돌한 리비전 분기를 전달할 수 있습니다. 애플리케이션에 충돌 처리 규칙이 있는 활성 데이터베이스에 유리합니다.</dd></div>
 <div><dt>couchduet</dt><dd>변경을 잠시 멈출 수 있는 작은 DB에서 문서와 첨부파일을 미리 확인합니다. B에만 있는 문서는 보존합니다. 적용 전에 충돌 하나라도 감지하면 무관한 쓰기도 시작하지 않습니다.</dd></div>

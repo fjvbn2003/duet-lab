@@ -1,0 +1,134 @@
+{
+  "sqliteduet": {
+    "icon": "file", "focus": 2, "correct": 1,
+    "en": ["Live orders", "Restored IDs", "Would you put the first file back in service?", "Use it because it passed integrity_check", "Check order 43 against the order log", "The snapshot predates order 43. An integrity check can tell you the file is sound. Only the order log tells you which rows you need."],
+    "ko": ["주문 원본", "복원한 주문", "첫 파일로 복구를 마쳐도 될까요?", "무결성 검사를 통과했으니 이 파일을 쓴다", "주문 장부에서 43번을 확인한다", "백업을 끝낸 다음에 43번이 들어왔습니다. 파일이 멀쩡해도 백업 시점이 이르면 주문이 빠집니다. 복원한 행을 주문 장부와 대조하세요."],
+    "frames": [
+      {"flow":"send", "a":"42", "b":"42", "en":["First snapshot","Save order 42 and take a snapshot. A is the original database. B is a restore to a different path on the same machine.","Snapshot 1"], "ko":["첫 백업","주문 42번을 저장하고 백업을 떴습니다. A는 원본 DB, B는 같은 컴퓨터의 다른 경로에 복원한 파일입니다.","첫 백업"]},
+      {"flow":"local", "a":"42, 43", "b":"42", "en":["Order 43 arrives","A commits order 43 after the backup finishes. The snapshot still contains one row.","New order"], "ko":["43번 주문 접수","그 뒤에 43번 주문이 들어왔습니다. 원본에는 주문이 두 건이고, 앞서 뜬 백업에는 한 건만 있습니다.","43번 추가"]},
+      {"flow":"hold", "a":"42, 43", "b":"42", "en":["Read the first restore","PRAGMA integrity_check(1) returns ok on B. A query for the order IDs returns just 42.","43 missing"], "ko":["첫 복원 결과","B에서 PRAGMA integrity_check(1)을 실행하니 ok가 나왔습니다. 주문 번호를 조회하니 42번만 있었습니다.","43번 누락"]},
+      {"flow":"send", "a":"42, 43", "b":"42, 43", "en":["Restore a fresh copy","The second request rejects the old backup. Restore the new one to a separate file. The query now returns both 42 and 43.","Snapshot 2"], "ko":["새 백업 복원","두 번째 요청에 첫 백업을 넣어 보니 거부됐습니다. 새 백업을 다른 파일에 복원하자 42번과 43번이 모두 나왔습니다.","새 백업"]}
+    ]
+  },
+  "pgduet": {
+    "icon": "table", "focus": 2, "correct": 0,
+    "en": ["Write on A", "Read on B", "Where can this session read its own write right away?", "A, where the write committed", "B, once its connection check passes", "B answered the query with an older value. Keep this session’s reads on A or wait until the change is visible on B."],
+    "ko": ["쓰기 노드", "조회 노드", "같은 세션에서 방금 쓴 값을 읽으려면 어디에 조회할까요?", "커밋을 처리한 A", "연결 확인에 응답한 B", "B는 조회에 응답하면서 이전 값을 돌려줬습니다. 해당 세션의 읽기는 A로 보내거나 B에 그 변경이 반영될 때까지 기다리세요."],
+    "frames": [
+      {"flow":"send", "a":"v1", "b":"v1", "en":["One key on both hosts","Both sites read v1. The pair uses bidirectional logical replication, but the application writes only to A in this trial.","In sync"], "ko":["같은 키, 같은 값","pgduet의 양방향 논리 복제 실험입니다. 앱은 A에만 씁니다. 같은 키를 조회하면 양쪽 모두 v1을 돌려줍니다.","복제 정상"]},
+      {"flow":"cut", "a":"v1", "b":"v1", "en":["Replication stops","Cut the link between the databases. The test client still has a direct connection to each host.","Link down"], "ko":["복제 연결 단절","A와 B 사이의 복제 연결만 끊었습니다. 테스트 클라이언트에서는 여전히 두 서버에 각각 접속할 수 있습니다.","연결 끊김"]},
+      {"flow":"hold", "a":"v2", "b":"v1", "en":["Read after commit","A commits v2. The next read goes to B and returns v1 for the same key.","Row differs"], "ko":["커밋 직후 조회","A에 v2를 쓰고 커밋 성공을 확인했습니다. 바로 B에서 같은 키를 읽으니 v1이 나왔습니다.","값 불일치"]},
+      {"flow":"send", "a":"v2", "b":"v2", "en":["B catches up","Once replication resumes, both reads return v2. That accounts for one key. Check the conflict log for rows edited at both sites.","Both read v2"], "ko":["다시 연결한 뒤","B에서도 v2가 보입니다. 이 결과로 확인한 범위는 키 하나입니다. 양쪽에서 수정한 행은 충돌 기록도 확인해야 합니다.","양쪽 v2"]}
+    ]
+  },
+  "mariaduet": {
+    "icon": "log", "focus": 2, "correct": 1,
+    "en": ["Last write", "Latest row", "How do you check that v2 is readable on B?", "Read the receipt counter", "Wait for the GTID, then read the row", "The receiver acknowledged v2 before the SQL thread applied it. Use the GTID from the writing connection and check the row on B."],
+    "ko": ["마지막 쓰기", "마지막 조회값", "B에서 v2를 읽을 수 있는지 어떻게 확인할까요?", "수신 확인 횟수만 본다", "GTID 적용을 기다린 뒤 행을 조회한다", "B가 수신을 확인한 시점에 변경분은 릴레이 로그에만 있었습니다. 쓰기 연결에서 얻은 GTID를 기준으로 확인한 뒤 실제 행을 읽으세요."],
+    "frames": [
+      {"flow":"send", "a":"v1", "b":"v1", "en":["Semi-sync enabled","This MariaDB 11.8.10 trial explicitly enables semi-synchronous replication. Both tables contain v1 after the first transaction.","1 receipt"], "ko":["반동기 복제","MariaDB 11.8.10에서 반동기 복제를 따로 켰습니다. 첫 트랜잭션의 값 v1은 양쪽에서 조회됩니다.","수신 1건"]},
+      {"flow":"local", "a":"v1", "b":"v1", "en":["SQL thread paused","Stop just the thread applying changes on B. The receiver can still write to the relay log.","Apply paused"], "ko":["SQL 스레드 정지","B에서 변경을 테이블에 적용하는 SQL 스레드만 멈췄습니다. 릴레이 로그에는 계속 쓸 수 있습니다.","적용 중지"]},
+      {"flow":"receive", "a":"v2", "b":"v1", "en":["Second receipt","B receives v2 and the acknowledgement counter reaches 2. The GTID wait returns -1. The latest row on B still reads v1.","2 receipts"], "ko":["두 번째 수신 확인","B가 v2를 받으면서 수신 확인 횟수가 2가 됐습니다. GTID 대기는 -1을 반환했고, 테이블에서 읽은 마지막 값은 v1이었습니다.","수신 2건"]},
+      {"flow":"match", "a":"v2", "b":"v2", "en":["SQL thread resumed","The wait for the same GTID now returns 0. Reading the table on B confirms that both v1 and v2 are present.","Applied"], "ko":["SQL 스레드 재개","같은 GTID로 다시 기다리자 0이 나왔습니다. B에서 두 행을 읽어 v1과 v2가 모두 있는지 확인했습니다.","적용 완료"]}
+    ]
+  },
+  "valkeyduet": {
+    "icon": "key", "focus": 2, "correct": 0,
+    "en": ["Saved keys", "Replica keys", "Should B accept writes while A is down?", "Keep B read-only and preserve both volumes", "Promote B because it answers", "Half the keys A acknowledged are absent on B. Verify isolation, preserve both copies and reconcile every key and value with the client log."],
+    "ko": ["보존한 키 수", "복제된 키 수", "A가 멈췄습니다. B에서 쓰기를 받을까요?", "읽기 전용을 유지하고 양쪽 볼륨을 보존한다", "응답하는 B를 바로 승격한다", "A가 성공을 알린 키의 절반이 B에 없습니다. A를 격리했다는 증거와 요청 장부가 필요합니다. 각 키의 값까지 대조한 뒤 운영자가 복구 경로를 정합니다."],
+    "frames": [
+      {"flow":"send", "a":"64", "b":"64", "en":["First 64 keys","With AOF enabled on both hosts, A returns OK for 64 SETs. WAIT returns 1 and WAITAOF returns [1, 1].","First batch"], "ko":["처음 64건","두 서버에서 AOF를 켰습니다. 처음 64건의 SET은 모두 성공했습니다. WAIT 결과는 1, WAITAOF 결과는 [1, 1]입니다.","첫 묶음"]},
+      {"flow":"cut", "a":"128", "b":"64", "en":["Another 64 during the cut","A returns OK for the next 64 SETs too. This time WAIT returns 0 and WAITAOF returns [1, 0]. B has acknowledged none of this batch.","Link down"], "ko":["연결이 끊긴 뒤","다음 64건에도 A는 OK를 반환했습니다. 이번에는 WAIT가 0, WAITAOF가 [1, 0]입니다. B에서는 확인이 오지 않았습니다.","연결 끊김"]},
+      {"flow":"hold", "a":"128", "b":"64", "en":["Inspect A offline","After stopping A and blocking application traffic, the operator opens its saved copy without networking. All 128 keys are there. B has only the first 64.","64 missing"], "ko":["A를 멈춘 뒤 키 대조","앱의 접근을 막고 네트워크에서 격리한 A의 사본을 열었습니다. 키 128개가 모두 있었습니다. B에는 처음 쓴 64개만 남았습니다.","64개 누락"]},
+      {"flow":"send", "a":"128", "b":"128", "en":["Restart the original A","After checking both copies, the operator restores the link and starts the original A. Both sides now match all 128 keys. B remains a replica.","128 on both"], "ko":["원래 A로 복구","운영자가 양쪽 사본을 검토한 뒤 연결을 복구하고 원래 A를 다시 띄웠습니다. 두 곳에서 128개가 모두 일치했습니다. B는 그대로 복제본입니다.","128개 일치"]}
+    ]
+  },
+  "clickduet": {
+    "icon": "table", "focus": 2, "correct": 1,
+    "en": ["Row IDs", "Row IDs", "Would you resend row 2 after error 319?", "Send the same row again", "Look up the original request ID on both sides", "Error 319 leaves the outcome uncertain. Pause retries until you have counted the rows for that ID and checked the payload on each replica."],
+    "ko": ["행 번호", "행 번호", "319를 받은 직후, 2번을 다시 보낼까요?", "곧바로 같은 행을 다시 넣는다", "원래 요청 ID로 양쪽을 조회한다", "319만으로는 삽입 결과를 알 수 없습니다. 원래 ID로 저장된 행이 몇 개인지, 값이 요청과 같은지 확인할 때까지 재시도를 멈추세요."],
+    "frames": [
+      {"flow":"send", "a":"1", "b":"1", "en":["Row 1 on both replicas","We set insert_quorum=2. ClickHouse waits for both replicas to confirm each insert.","Row 1"], "ko":["첫 행 확인","양쪽에서 1번 행이 보입니다. 이번 실험은 insert_quorum=2로 설정해 두 복제본의 확인을 기다립니다.","1번 저장"]},
+      {"flow":"cut", "a":"1", "b":"1", "en":["One insert for row 2","With the replicas disconnected, the client sends row 2 to A once. B cannot confirm the write.","No reply"], "ko":["2번 삽입 요청","복제 연결을 끊고 A에 2번을 한 번 보냈습니다. A가 B의 확인을 받지 못합니다.","확인 불가"]},
+      {"flow":"hold", "a":"1, 2", "b":"1", "en":["Error 319","The client gets UNKNOWN_STATUS_OF_INSERT. A already returns rows 1 and 2. B returns only row 1.","2 on A only"], "ko":["오류 319","클라이언트는 UNKNOWN_STATUS_OF_INSERT를 받았습니다. A를 조회하면 1번과 2번이, B를 조회하면 1번만 나옵니다.","2번은 A에만"]},
+      {"flow":"send", "a":"1, 2", "b":"1, 2", "en":["Row 2 arrives on B","As soon as the link recovers, B returns both rows. The client never retried the insert.","2 on both"], "ko":["재시도 없이 양쪽에 2번","연결을 복구하자 B에서도 2번이 보였습니다. 클라이언트가 보낸 2번 삽입 요청은 처음 한 번이 전부입니다.","B에도 2번"]}
+    ]
+  },
+  "etcdduet": {
+    "icon": "log", "focus": 2, "correct": 1,
+    "en": ["Receipts", "Writes found", "Is B ready to take writes?", "Reopen writes because B responds", "Keep both copies and hold writes", "A learner cannot elect itself. Confirm that A is isolated and account for the missing writes and the required revision before choosing a recovery path."],
+    "ko": ["성공 응답 수", "확인한 쓰기 수", "B의 데이터로 쓰기를 재개해도 될까요?", "B가 응답하니 곧바로 재개한다", "두 사본을 보존하고 쓰기는 보류한다", "학습자는 단독으로 리더가 될 수 없습니다. A가 격리됐는지 확인하고, 빠진 쓰기와 필요한 리비전을 파악한 뒤 운영자가 복구 방법을 정합니다."],
+    "frames": [
+      {"flow":"match", "a":"1", "b":"0", "en":["Only A has a vote","B is a learner. It receives updates but has no vote. A can still commit writes while B is down.","One voter"], "ko":["투표권은 A에만","A만 투표하고 B는 변경 내역을 받아 두는 학습자입니다. B가 끊겨도 A는 혼자서 쓰기를 받을 수 있습니다.","학습자 구성"]},
+      {"flow":"cut", "a":"487", "b":"?", "en":["Two seconds before A stops","In the Rocky Linux trial we cut replication, then stopped A two seconds later. The client logged 487 successful writes over the whole run.","Link cut"], "ko":["A를 끄기 2초 전","Rocky Linux에서 복제 연결을 끊고 2초 뒤 A를 멈췄습니다. 실험을 시작한 뒤 클라이언트가 성공 응답을 받은 쓰기는 모두 487건입니다.","복제 중단"]},
+      {"flow":"hold", "a":"487", "b":"259", "en":["259 writes found on B","We checked each of the 487 receipts against B. Exactly 228 writes were missing. These are counts of writes. Check the etcd revision separately.","228 missing"], "ko":["B에서 찾은 259건","487건을 하나씩 대조해 보니 228건이 B에 없습니다. 그림 속 숫자는 쓰기 건수입니다. etcd 리비전은 따로 확인해야 합니다.","228건 누락"]},
+      {"flow":"hold", "a":"487", "b":"259", "en":["Writes stay on hold","Preserve both data directories. Check the last known revision and verify a snapshot in isolation. The trial ended with the 228 writes still missing.","On hold"], "ko":["쓰기 재개 보류","양쪽 데이터 디렉터리를 보존하고 마지막으로 확인한 리비전과 격리해 둔 스냅샷을 점검합니다. 이 실험에서는 빠진 228건을 복구하지 못했습니다.","보류"]}
+    ]
+  },
+  "weedduet": {
+    "icon": "folder", "focus": 2, "correct": 0,
+    "en": ["Files read", "Source files", "Which way should the 28 files go?", "Copy the 28 missing files from B to A", "Delete the extras on B to match A", "B received the uploads. First rule out intentional deletions, compare paths and hashes, and set limits on file count and bytes before approving the repair."],
+    "ko": ["읽은 파일 수", "원본 파일 수", "복구할 파일을 어디에서 어디로 보낼까요?", "B에서 A로 누락된 28개만 보낸다", "파일이 적은 A에 맞춰 B에서 지운다", "이 실험에서 새 파일을 받은 곳은 B입니다. 실제 복구 전에는 의도한 삭제가 있는지부터 확인하고, 경로와 해시를 대조한 뒤 파일 수와 총 용량을 제한하세요."],
+    "frames": [
+      {"flow":"return", "a":"72", "b":"72", "en":["B is the source","We copied 72 files from B to A on SeaweedFS 3.85. We read each file back at both sites and compared the contents.","B to A"], "ko":["원본은 B","SeaweedFS 3.85에서 B의 파일을 A로 보냈습니다. 먼저 양쪽의 파일 72개를 하나씩 읽어 내용이 같은지 확인했습니다.","B에서 A로"]},
+      {"flow":"cut", "a":"72", "b":"100", "en":["28 more files on B","We uploaded 28 files to B. A could see the change notifications but could not fetch the file bodies.","Bodies blocked"], "ko":["B에 28개 추가","B에 파일을 28개 더 올렸습니다. A가 변경 알림을 받되 파일 본문을 가져올 수 없도록 전송을 막았습니다.","본문 차단"]},
+      {"flow":"hold", "a":"72", "b":"100", "en":["A still has only 72 files","Heartbeats resumed. A still lacked 28 files. We paused writes and sync, then previewed a repair that would copy 28 files from B to A.","28 missing"], "ko":["하트비트 정상, 파일은 72개","동기화가 다시 돌아도 A에서 읽히는 파일은 72개뿐입니다. 쓰기와 동기화를 멈추고 복구 계획을 보니 B에서 A로 보낼 파일이 28개입니다.","28개 누락"]},
+      {"flow":"return", "a":"100", "b":"100", "en":["28 files, 84 bytes","A limit of 27 stopped the repair before the first write. After approval for 28, all 100 files at each site matched hashes recorded independently.","100 matched"], "ko":["28개, 총 84바이트","한도를 27개로 두자 쓰기 전에 멈췄습니다. 운영자가 28개를 승인한 뒤 양쪽의 100개 파일을 독립적으로 기록한 해시와 대조했습니다.","100개 일치"]}
+    ]
+  },
+  "gitduet": {
+    "icon": "branch", "focus": 2, "correct": 0,
+    "en": ["Branch", "Branch", "How would you keep retired on B?", "Update only the reviewed branches", "Mirror all refs from A", "Mirroring propagates branch deletions. Review the refs and object IDs to update. Clone from B and check that you can still read the commits you need."],
+    "ko": ["브랜치", "브랜치", "B에 retired를 보관하려면 어떤 방식을 쓸까요?", "검토한 브랜치만 갱신한다", "A를 그대로 미러링한다", "미러는 브랜치 삭제도 전파합니다. B의 이력을 남겨야 한다면 갱신할 참조와 객체 ID를 확인하고, B에서 새로 복제해 필요한 커밋을 읽을 수 있는지 점검하세요."],
+    "frames": [
+      {"flow":"send", "a":"retired", "b":"retired", "en":["The retired branch","On both sides the retired branch and the stable tag point to the first commit. The diagram tracks the branch name.","Same branch"], "ko":["양쪽에 있는 retired","처음에는 양쪽 모두 retired 브랜치와 stable 태그가 첫 커밋을 가리킵니다. 그림에서는 retired만 추적합니다.","같은 브랜치"]},
+      {"flow":"local", "a":"—", "b":"retired", "en":["A deletes retired","We deleted retired on A and added a commit to main. A dash means the branch name is gone. The commit may still be reachable by another name.","Deleted on A"], "ko":["A에서 브랜치 삭제","A에서 retired를 지우고 main에 새 커밋을 추가했습니다. 대시(—)는 그 이름의 브랜치가 없다는 뜻입니다.","A에서 삭제"]},
+      {"flow":"hold", "a":"—", "b":"retired", "en":["B keeps retired","The approved gitduet update advanced main on B and kept retired. In a separate mirror test, the same change also deleted retired on B.","Branch kept"], "ko":["B에 남은 retired","승인한 gitduet 작업으로 B의 main은 바뀌었지만 retired는 남았습니다. 같은 변경을 미러 방식으로 보내니 B에서도 retired가 사라졌습니다.","브랜치 보존"]},
+      {"flow":"hold", "a":"—", "b":"retired", "en":["The stable tag moves","We pointed stable at a different commit on A. gitduet stopped the next update. B kept both its original tag and the retired branch.","Tag move held"], "ko":["stable 태그 이동","이번에는 A가 stable을 다른 커밋으로 옮겼습니다. gitduet는 다음 갱신을 멈췄습니다. B에는 원래 태그와 retired가 남았습니다.","태그 변경 보류"]}
+    ]
+  },
+  "couchduet": {
+    "icon": "file", "focus": 2, "correct": 1,
+    "en": ["Invoice", "Invoice", "Which option also deletes the invoice on B?", "couchduet", "Native CouchDB replication", "Native replication carries the deletion revision to B. With couchduet, B keeps the old copy. Confirm your retention rules and check individual document IDs and revisions."],
+    "ko": ["청구서", "청구서", "B에도 삭제를 반영하려면 어느 쪽을 쓸까요?", "couchduet", "CouchDB 내장 복제", "내장 복제는 삭제 리비전을 전달합니다. couchduet를 쓰면 B에 이전 사본이 남습니다. 보관 기간과 삭제 의무를 확인한 뒤 문서 ID와 리비전별로 결과를 대조하세요."],
+    "frames": [
+      {"flow":"send", "a":"1", "b":"1", "en":["One invoice","Both CouchDB 3.5.3 databases contain the same invoice. A 1 means you can retrieve this invoice. A 0 means you cannot.","One copy each"], "ko":["같은 청구서 한 건","CouchDB 3.5.3에서 두 DB에 같은 청구서를 넣었습니다. 1은 이 청구서를 조회할 수 있다는 뜻이고, 0은 조회할 수 없다는 뜻입니다.","청구서 복사"]},
+      {"flow":"local", "a":"0", "b":"1", "en":["Deletion on A","Deleting the invoice creates a revision marked as deleted on A. B can still serve its copy.","Tombstone"], "ko":["A에서 삭제","A에서 청구서를 지우면 삭제 표시가 붙은 리비전이 생깁니다. B에는 아직 이전 청구서가 보입니다.","삭제 기록"]},
+      {"flow":"hold", "a":"0", "b":"1", "en":["The invoice survives on B","After a couchduet run, we could still retrieve the invoice on B. In a separate run with native replication, the deletion reached B.","Kept on B"], "ko":["B에 남은 청구서","couchduet를 실행한 뒤에도 B에서 청구서를 읽을 수 있었습니다. 같은 조건에서 내장 복제를 쓰면 B에도 삭제가 반영됐습니다.","B에 보존"]},
+      {"flow":"hold", "a":"0", "b":"1", "en":["A different edit conflicts","We edited another document differently on each side. That conflict stopped the whole couchduet batch, including an unrelated new document.","Batch held"], "ko":["다른 문서의 충돌","다른 문서 하나를 양쪽에서 서로 다르게 수정했습니다. couchduet는 그 문서와 같은 작업에 포함된 새 문서까지 쓰지 않고 멈췄습니다.","일괄 보류"]}
+    ]
+  },
+  "natsduet": {
+    "icon": "stream", "focus": 2, "correct": 0,
+    "en": ["Source IDs", "Target IDs", "Which mirror still has message 2?", "The original mirror", "The mirror created after recovery", "The original mirror received 2 before A deleted it. Zero lag tells you how far the mirror has caught up. Compare sequence numbers and bodies to find out what remains."],
+    "ko": ["원본 순번", "대상 순번", "2번 메시지를 찾으려면 어디를 볼까요?", "중단 전부터 있던 미러", "연결이 돌아온 뒤 만든 새 미러", "기존 미러는 A에서 지우기 전에 2번을 받았습니다. 지연 값이 같아도 남아 있는 메시지는 다를 수 있으니 순번과 본문을 함께 대조하세요."],
+    "frames": [
+      {"flow":"send", "a":"1 2 3", "b":"1 2 3", "en":["Messages 1 to 3","The JetStream mirror on B received the first three messages. A separate stream for the natsduet replay started with the same three.","Copied 1 to 3"], "ko":["처음 세 메시지","JetStream 미러 B가 1·2·3번을 받았습니다. natsduet로 재전송을 시험할 별도 스트림에도 같은 세 건을 넣었습니다.","1~3번 복제"]},
+      {"flow":"cut", "a":"1 3 5 6", "b":"1 2 3", "en":["While B was down","A published 4 and 5, deleted 2 and 4, then published 6. B had already received 2. It never saw 4.","Deleted 2, 4"], "ko":["B가 멈춘 사이","A에서 4·5번을 발행하고 2·4번을 지운 다음 6번을 발행했습니다. B는 중단 전에 2번을 받았고 4번은 받지 못했습니다.","2·4번 삭제"]},
+      {"flow":"send", "a":"1 3 5 6", "b":"1 2 3 5 6", "en":["Zero lag on both mirrors","The original mirror caught up to 6 and kept 2. A fresh mirror had only 1, 3, 5 and 6. Both reported zero lag.","2 retained"], "ko":["지연이 0인 기존 미러","기존 미러가 6번까지 따라잡았습니다. 2번은 그대로 남았습니다. 이때 새로 만든 미러에는 1·3·5·6번만 있습니다. 둘 다 지연은 0입니다.","2번 보존"]},
+      {"flow":"hold", "a":"1 3 5 6", "b":"1 2 3", "en":["A separate replay stream","B now shows the natsduet test stream. Gaps on A stopped the replay before it could append 5 or 6. The mirror in the previous step stayed intact.","Replay held"], "ko":["별도 스트림의 재전송 결과","이 장면의 B는 natsduet용 스트림입니다. A에서 순번이 빠져 있어 5·6번을 추가하지 않았습니다. 앞 장면의 미러는 그대로입니다.","재전송 보류"]}
+    ]
+  },
+  "s3duet": {
+    "icon": "box", "focus": 2, "correct": 1,
+    "en": ["New key", "New key", "Which command copied the new key despite the conflict?", "s3duet", "rclone copy --immutable", "rclone refused to overwrite the conflicting key but wrote the new one. s3duet held the whole batch. After an error, check which objects actually reached the destination."],
+    "ko": ["새 키", "새 키", "충돌이 남아 있을 때도 새 키를 복사한 쪽은?", "s3duet", "rclone copy --immutable", "rclone은 충돌한 객체만 건너뛰고 새 키를 썼습니다. s3duet는 작업 전체를 보류했습니다. 오류가 났다면 대상에 어떤 키까지 들어갔는지 확인하세요."],
+    "frames": [
+      {"flow":"local", "a":"1", "b":"0", "en":["The new key starts on A","We tested three keys on RustFS. Only A has the new key. A different key exists only on B. The numbers track the new key alone. A 1 means it exists.","New key"], "ko":["새 키는 A에만","RustFS에서 객체 키 세 개로 실험했습니다. 새 키는 A에만 있고, 다른 하나는 B에만 있습니다. 그림에서는 새 키가 있으면 1, 없으면 0으로 표시합니다.","새 키 확인"]},
+      {"flow":"hold", "a":"1", "b":"0", "en":["Same key, different bytes","The third key exists in both buckets with different contents. We tried copying the new key without replacing the conflicting object.","Conflict"], "ko":["세 번째 키의 충돌","세 번째는 양쪽에서 이름이 같은데 내용이 다릅니다. B의 기존 객체를 덮어쓰지 않고 나머지 키를 복사할 수 있는지 확인했습니다.","본문 불일치"]},
+      {"flow":"hold", "a":"1", "b":"0", "en":["The new key stays on A","s3duet stopped before copying anything. In a separate run, rclone copy --immutable kept the conflicting object intact and still copied the new key to B.","Batch held"], "ko":["새 키까지 보류","s3duet는 복사를 시작하기 전에 멈췄습니다. 같은 조건에서 rclone copy --immutable은 충돌한 객체를 그대로 두고 새 키를 B에 복사했습니다.","묶음 보류"]},
+      {"flow":"send", "a":"1", "b":"1", "en":["A new plan","The operator resolved the conflict and approved a fresh plan. Only then did s3duet copy the new key to B.","Key copied"], "ko":["새 계획으로 복사","운영자가 충돌을 해결하고 다시 검토한 계획을 승인했습니다. 이때 s3duet가 B에 새 키를 복사했습니다.","B에도 새 키"]}
+    ]
+  },
+  "ociduet": {
+    "icon": "layers", "focus": 2, "correct": 0,
+    "en": ["Source tag", "Target tag", "How would you find the reviewed image on B?", "Look up the approved digest D1", "Use the tag name from A", "The tag moved to D2. Fetch D1 on B and check its manifest and layers. Verify the required platforms, signatures and related artifacts separately."],
+    "ko": ["원본 태그", "대상 태그", "B에서 검토한 이미지를 찾을 때 어떤 값을 쓸까요?", "승인한 다이제스트 D1", "현재 A의 태그 이름", "태그가 D2로 옮겨 갔습니다. B에서 D1을 직접 조회해 매니페스트와 레이어를 확인하고, 필요한 플랫폼과 서명, 관련 아티팩트도 따로 검증하세요."],
+    "frames": [
+      {"flow":"local", "a":"D1", "b":"B0", "en":["D1 was reviewed","The diagram tracks the digests that two tags point to. D1 stands for the reviewed image on A and B0 for the original image on B.","Reviewed D1"], "ko":["검토한 이미지는 D1","A의 태그가 가리키는 이미지의 다이제스트를 D1, B의 기존 다이제스트를 B0으로 줄여 썼습니다. 그림에는 각 태그가 가리키는 값이 나옵니다.","D1 검토"]},
+      {"flow":"local", "a":"D2", "b":"B0", "en":["The tag now points to D2","After review, the same tag on A moved to D2. In a separate Skopeo test, copying by tag also moved the destination tag to D2.","A at D2"], "ko":["같은 이름, 다른 이미지","검토가 끝난 뒤 A의 태그가 D2로 바뀌었습니다. 별도 실험에서 Skopeo에 태그 이름으로 복사를 요청하자 B의 태그까지 D2로 바뀌었습니다.","A는 D2"]},
+      {"flow":"hold", "a":"D2", "b":"B0", "en":["The old plan is rejected","ociduet detected that the source digest had changed and stopped the copy. The tag on B still pointed to B0.","B stays at B0"], "ko":["이전 계획 거부","ociduet는 A의 다이제스트가 달라진 것을 확인하고 전송을 멈췄습니다. B의 태그는 여전히 B0을 가리킵니다.","B는 B0 유지"]},
+      {"flow":"digest", "a":"D2", "b":"B0", "en":["D1 arrives by digest","After fresh approval we copied D1 by digest. The tags still pointed to D2 on A and B0 on B. We could also fetch D1 directly from B.","Copied D1"], "ko":["태그를 유지한 채 D1 복사","D1을 다시 승인해 다이제스트로 복사했습니다. 태그는 A에서 D2, B에서 B0입니다. B에서 D1을 직접 지정하면 복사한 이미지도 읽을 수 있습니다.","D1 전송"]}
+    ]
+  }
+}

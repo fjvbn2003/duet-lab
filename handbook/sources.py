@@ -75,13 +75,26 @@ def project_chapters(homes, pages):
         require(
             re.fullmatch("[a-z][a-z0-9]*duet", name)
             and text.endswith("\n")
-            and not re.search(r"[\x00\r\u202a-\u202e\u2066-\u2069]|<[/!?A-Za-z]|\!\[|```", text),
+            and not re.search(r"[\x00\r\u202a-\u202e\u2066-\u2069]|<[/!?A-Za-z]|```", text),
             error,
         )
         sections = text.split("\n\n---\n\n")
         require(len(sections) == 2, error)
         for section, lang, suffix in [(sections[0], "en", ""), (sections[1], "ko", "-KO")]:
             title, _, body = section.partition("\n\n")
+            # The public Wiki links one reviewed SVG. The guide embeds the same art locally
+            # instead of loading an image over the network. Reject other images or targets.
+            fields = body.split("\n\n", 2)
+            picture = SITE + "diagrams/" + name + (".ko" if suffix else "") + ".svg"
+            walkthrough = SITE + "flow.html?tool=" + name + "&lang=" + lang + "&step=1"
+            require(
+                section.count("![") == 1 and len(fields) == 3
+                and re.fullmatch(
+                    r"\[!\[[^\[\]\n]{10,260}\]" + re.escape(f"({picture})]({walkthrough})"),
+                    fields[1],
+                ), error,
+            )
+            body = fields[0] + "\n\n" + fields[2]
             repo = OWNER + "/" + name
             require(
                 re.fullmatch(r"## [^\n]+", title)
@@ -94,6 +107,8 @@ def project_chapters(homes, pages):
             required = {
                 repo + "/blob/main/README" + (".ko" if suffix else "") + ".md",
                 SITE + "tools.html?tool=" + name + "&lang=" + lang,
+                SITE + "flow.html?tool=" + name + "&lang=" + lang,
+                SITE + "animations/" + name + (".ko" if suffix else "") + ".gif",
                 SITE + "compare.html?tool=" + name + "&lang=" + lang,
                 SITE + "guide.html?lang=" + lang + "#Pilot" + suffix,
             }

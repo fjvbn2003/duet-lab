@@ -2,27 +2,41 @@
 
 [English](README.md) · [브라우저 실습](https://fjvbn2003.github.io/duet-lab/?lang=ko) · [Wiki](https://github.com/fjvbn2003/duet-lab/wiki) · [문서 검색과 오프라인 저장](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko) · [도입 시험](https://github.com/fjvbn2003/duet-lab/wiki/Pilot-KO) · [CI](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml) · [기여 안내](CONTRIBUTING.ko.md)
 
-Duet Lab은 두 노드에 장애가 났을 때 **성공 응답을 받은 요청 중 무엇이 남았는지** 확인하는 실습 도구입니다. 브라우저에서 기록을 보고 내 컴퓨터에서 직접 복원해 보세요. 복구는 운영자가 승인합니다. 자동 전환이 필요하다면 [다른 구성도 비교](https://fjvbn2003.github.io/duet-lab/compare.html?lang=ko)하세요.
+두 노드의 복제가 끊겼을 때, 앱이 성공 응답을 받은 요청 중 어디까지 남았는지 확인하는 실험 모음입니다. 쓰기 노드를 자동으로 바꾸지 않습니다. 기존 쓰기 경로를 차단하고 데이터를 대조한 뒤 운영자가 복구를 승인합니다.
 
-**A에서 쓰기 성공을 확인한 직후 B를 읽었는데, 이전 값이 나온다면 어떻게 될까요?**
+## 무결성 검사는 `ok`인데 주문 43번이 없다
 
-두 노드 사이의 복제 연결을 끊고 A에 새 값을 쓴 뒤 양쪽에서 읽습니다.
-연결을 복구한 뒤 데이터가 다시 일치하는지도 확인합니다. 여섯 엔진에서
-기록한 읽기 결과와 상태 검사, 경과 시간을 [데모](https://fjvbn2003.github.io/duet-lab/?lang=ko)에서
-단계별로 볼 수 있습니다. [12개 도구 가이드](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko)에서는 백업과 전송도 다룹니다.
+주문 42번을 백업한 직후 43번이 들어왔습니다. 첫 백업을 복원하면 `PRAGMA integrity_check(1)`은 `ok`를 반환합니다. 그런데 `SELECT id FROM orders ORDER BY id`로 읽으면 42번만 나옵니다.
 
-[![분리된 Valkey 노드에서 A는 v2, B는 v1을 반환하는 장면](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/?lang=ko)
+[![원본에는 주문 42번과 43번이 있지만 첫 복원본에는 42번만 남았다](docs/diagrams/sqliteduet.ko.svg)](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=ko&step=1)
 
-**특정 도구가 궁금하세요?** [도구별 사례 12개](https://fjvbn2003.github.io/duet-lab/cases/ko/)를 둘러보거나 [Git 미러에서 사라지는 브랜치](https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html)를 확인하세요. [검색 안내서](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko)에서 **오프라인 저장**을 누르면 한국어판과 영어판이 한 파일에 담깁니다.
+[과정 다시 보기](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=ko&step=1) · [23초 GIF](docs/animations/sqliteduet.ko.gif) · [그림으로 보는 복구 사례 12개](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills-KO) · [도구별 실험 결과](https://fjvbn2003.github.io/duet-lab/cases/ko/)
 
-## 한 번의 복원으로 시작하기
+### 직접 복원하기
+
+Linux 또는 macOS에서 Git, Python 3.9 이상, Python에 포함된 SQLite 3.31 이상을 사용합니다. Docker나 별도 DB 서버는 필요 없습니다.
+
+```sh
+git clone https://github.com/fjvbn2003/duet-lab.git
+cd duet-lab
+python3 -B duet-lab demo --fetch --lang ko
+```
+
+`--fetch`는 [지정된 버전](clients.lock.json)의 sqliteduet를 GitHub에서 받아 해시를 확인합니다. 실습이 끝나면 임시 DB와 키를 지웁니다. 실행 결과에서 첫 복원과 두 번째 복원을 비교해 보세요.
+
+```text
+2. 첫 백업은 검사에 통과했지만 복원 결과는 주문 42뿐입니다. 주문 43이 빠졌습니다.
+3. 두 번째 요청에 첫 백업을 제시하자 거부됐습니다.
+4. 다시 백업하고 복원해 주문 42와 43을 모두 확인했습니다.
+```
+
+두 번째 백업을 요청할 때는 새 요청 ID를 보냅니다. 첫 백업은 처음 요청의 ID에 묶여 있어 다시 쓸 수 없습니다. 복구할 때는 요청 ID뿐 아니라 앱이 성공으로 기록한 주문 번호도 복원본과 대조하세요.
+
+### 인터넷이 없는 곳에서 실습하기
 
 **[오프라인 실습 묶음 받기](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)** · [평가판 v0.1.0-rc.2](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [파일 검증](docs/release.ko.md) · [한 단계씩 따라 하기](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)
 
-준비 후 10분 정도를 잡으세요. `Duet-offline.zip`을 검증하고 새 폴더에 풉니다.
-`Duet/START.html`을 열면 기록된 실습을 볼 수 있습니다. 직접 복원하려면 Linux 또는
-macOS에서 Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상을 준비하세요.
-터미널에서 **압축을 푼 `Duet` 폴더**로 이동합니다.
+`Duet-offline.zip`을 검증한 뒤 빈 폴더에 풀고 `Duet/START.html`을 열면 실험 기록을 볼 수 있습니다. 직접 복원하려면 위와 같은 Python과 SQLite 환경에서 **압축을 푼 `Duet` 폴더**로 이동합니다.
 
 ```sh
 python3 -B duet-lab/duet-lab doctor --evidence . --lang ko &&
@@ -32,9 +46,8 @@ python3 -B duet-lab/duet-lab demo --lang ko
 도구와 과거 시험 기록이 일치하고 준비 검사를 통과하면 임시 DB를 만듭니다.
 실패하면 실행을 멈추고 받은 파일을 확인하세요. RC1에는 `--evidence`가 없습니다.
 
-첫 백업은 검사에 통과해도 주문 43을 담고 있지 않습니다. 다시 백업하면 두 건 모두 복원됩니다.
-Git으로 이 저장소만 받았다면 `python3 -B duet-lab demo --fetch --lang ko`로 시작하세요.
-[도구별 준비 사항과 설치·롤백](docs/deployment.ko.md)을 확인하세요.
+저장소 `main`과 웹에는 그림과 애니메이션이 있습니다. 이 자료는 RC2 배포 뒤에 추가했습니다.
+[설치·업데이트·롤백](docs/deployment.ko.md)에서 도구별 준비 사항을 확인하세요.
 
 팀에서 평가한다면 [두 노드 복구 훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)로 허용 손실과 복구 시간을 실측값과 대조하세요.
 
@@ -101,6 +114,10 @@ cd duet-lab
 
 ## 직접 장애 실험하기
 
+아래는 Valkey에서 연결을 끊은 순간입니다. [여섯 엔진의 재생 화면](https://fjvbn2003.github.io/duet-lab/?lang=ko)에서 조회값과 상태 검사, 경과 시간을 비교할 수 있습니다. [12개 도구 안내](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko)에는 백업과 전송 실험도 있습니다.
+
+[![분리된 Valkey 노드에서 A는 v2, B는 v1을 반환하는 장면](examples/preview.png)](https://fjvbn2003.github.io/duet-lab/?lang=ko)
+
 별도 Linux 또는 macOS 테스트 환경에 Python 3.9 이상, Bash, OpenSSL,
 Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외부 패키지는
 필요 없습니다. 처음 실행할 때 [고정된 이미지](engines.lock.json)와 [도구 소스](clients.lock.json)를
@@ -115,12 +132,12 @@ Unix 소켓으로 연결한 로컬 Docker Engine을 준비하세요. Python 외�
 
 | 실행 인자 | 연결이 끊겼을 때 B에서 확인할 동작 | 두 VM에서 재현한 기록 |
 | --- | --- | --- |
-| `valkey` | 복제본의 GET은 주 노드보다 늦을 수 있습니다. | [valkeyduet](https://github.com/fjvbn2003/valkeyduet/blob/main/test/results/operations.md) |
-| `postgres` | 논리 복제가 반영되기 전의 행을 읽습니다. | [pgduet](https://github.com/fjvbn2003/pgduet/blob/main/test/results/operations.md) |
-| `mariadb` | binlog의 변경분이 아직 보이지 않을 수 있습니다. | [mariaduet](https://github.com/fjvbn2003/mariaduet/blob/main/test/results/operations.md) |
-| `seaweedfs` | 반대쪽 파일러에서 이전 파일을 받을 수 있습니다. | [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/test/results/operations.md) |
-| `clickhouse` | 다른 노드에서 추가한 데이터가 로컬 SELECT에 아직 보이지 않습니다. | [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) |
-| `etcd` | learner에서 직렬화 가능한 읽기를 하면 이전 값이 보일 수 있습니다. | [etcdduet](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) |
+| `valkey` | 복제본의 GET은 주 노드보다 늦을 수 있습니다. | [valkeyduet](https://github.com/fjvbn2003/valkeyduet/blob/main/test/results/operations.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&lang=ko&step=3) |
+| `postgres` | 논리 복제가 반영되기 전의 행을 읽습니다. | [pgduet](https://github.com/fjvbn2003/pgduet/blob/main/test/results/operations.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=pgduet&lang=ko&step=3) |
+| `mariadb` | binlog의 변경분이 아직 보이지 않을 수 있습니다. | [mariaduet](https://github.com/fjvbn2003/mariaduet/blob/main/test/results/operations.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=mariaduet&lang=ko&step=3) |
+| `seaweedfs` | 반대쪽 파일러에서 이전 파일을 받을 수 있습니다. | [weedduet](https://github.com/fjvbn2003/weedduet/blob/main/test/results/operations.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&lang=ko&step=3) |
+| `clickhouse` | 다른 노드에서 추가한 데이터가 로컬 SELECT에 아직 보이지 않습니다. | [clickduet](https://github.com/fjvbn2003/clickduet/blob/main/test/results/operations.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=clickduet&lang=ko&step=3) |
+| `etcd` | learner에서 직렬화 가능한 읽기를 하면 이전 값이 보일 수 있습니다. | [etcdduet](https://github.com/fjvbn2003/etcdduet/blob/main/test/results/operations.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&lang=ko&step=3) |
 
 같은 소스와 이미지 버전으로 실행한 [macOS](examples/results.json)와
 [Ubuntu](examples/results.linux.json) 단절 기록을 비교해 보세요.
@@ -163,12 +180,12 @@ B에 2건만 남았습니다. `python3 -m duet_lab.incident`로 세 엔진의 �
 
 | 저장소 | 실험 내용 | 주의할 점 |
 | --- | --- | --- |
-| [sqliteduet](https://github.com/fjvbn2003/sqliteduet/blob/main/README.ko.md) | [SQLite · 쓰기를 계속하는 동안 받은 스냅샷 복원](https://fjvbn2003.github.io/duet-lab/tools.html?tool=sqliteduet&lang=ko) | 백업 이후 성공한 요청은 따로 대조 |
-| [couchduet](https://github.com/fjvbn2003/couchduet/blob/main/README.ko.md) | [CouchDB · 문서 리비전과 첨부 파일 검증](https://fjvbn2003.github.io/duet-lab/tools.html?tool=couchduet&lang=ko) | 최종 리비전이 충돌하면 일괄 작업 중단 |
-| [natsduet](https://github.com/fjvbn2003/natsduet/blob/main/README.ko.md) | [NATS JetStream · 순서가 있는 메시지 재생 재개](https://fjvbn2003.github.io/duet-lab/tools.html?tool=natsduet&lang=ko) | 앞부분이 다르면 발행 중단 |
-| [s3duet](https://github.com/fjvbn2003/s3duet/blob/main/README.ko.md) | [S3 · 보관용 버킷에 없는 객체만 생성](https://fjvbn2003.github.io/duet-lab/tools.html?tool=s3duet&lang=ko) | 키 충돌 시 전체 작업 중단 |
-| [ociduet](https://github.com/fjvbn2003/ociduet/blob/main/README.ko.md) | [OCI · 다이제스트로 멀티 플랫폼 이미지 복사](https://fjvbn2003.github.io/duet-lab/tools.html?tool=ociduet&lang=ko) | 태그 이동 시 기존 승인 만료 |
-| [gitduet](https://github.com/fjvbn2003/gitduet/blob/main/README.ko.md) | [Git · 베어 저장소의 브랜치 업데이트](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&lang=ko) | 태그 이동이나 브랜치 분기 시 중단 |
+| [sqliteduet](https://github.com/fjvbn2003/sqliteduet/blob/main/README.ko.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&lang=ko&step=3) | [SQLite · 쓰기를 계속하는 동안 받은 스냅샷 복원](https://fjvbn2003.github.io/duet-lab/tools.html?tool=sqliteduet&lang=ko) | 백업 이후 성공한 요청은 따로 대조 |
+| [couchduet](https://github.com/fjvbn2003/couchduet/blob/main/README.ko.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=couchduet&lang=ko&step=3) | [CouchDB · 문서 리비전과 첨부 파일 검증](https://fjvbn2003.github.io/duet-lab/tools.html?tool=couchduet&lang=ko) | 최종 리비전이 충돌하면 일괄 작업 중단 |
+| [natsduet](https://github.com/fjvbn2003/natsduet/blob/main/README.ko.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=natsduet&lang=ko&step=3) | [NATS JetStream · 순서가 있는 메시지 재생 재개](https://fjvbn2003.github.io/duet-lab/tools.html?tool=natsduet&lang=ko) | 앞부분이 다르면 발행 중단 |
+| [s3duet](https://github.com/fjvbn2003/s3duet/blob/main/README.ko.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=s3duet&lang=ko&step=3) | [S3 · 보관용 버킷에 없는 객체만 생성](https://fjvbn2003.github.io/duet-lab/tools.html?tool=s3duet&lang=ko) | 키 충돌 시 전체 작업 중단 |
+| [ociduet](https://github.com/fjvbn2003/ociduet/blob/main/README.ko.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=ociduet&lang=ko&step=3) | [OCI · 다이제스트로 멀티 플랫폼 이미지 복사](https://fjvbn2003.github.io/duet-lab/tools.html?tool=ociduet&lang=ko) | 태그 이동 시 기존 승인 만료 |
+| [gitduet](https://github.com/fjvbn2003/gitduet/blob/main/README.ko.md) · [그림 실습](https://fjvbn2003.github.io/duet-lab/flow.html?tool=gitduet&lang=ko&step=3) | [Git · 베어 저장소의 브랜치 업데이트](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&lang=ko) | 태그 이동이나 브랜치 분기 시 중단 |
 
 **A에 접속할 수 없을 때 B는 믿을 수 있을까요?** [Git 실험](https://fjvbn2003.github.io/duet-lab/tools.html?tool=gitduet&view=standby&lang=ko)과
 [도구별 검증 절차](docs/standby.ko.md)를 확인하세요. 다섯 도구는 별도 보관한 해시를

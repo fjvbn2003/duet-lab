@@ -48,7 +48,7 @@ class DownloadPage(unittest.TestCase):
         )
         self.assertIn('href="' + url + '"', page)
         (command,) = re.findall(
-            r"<pre><code>(gh attestation verify .+?)</code></pre>", page, re.S
+            r"<pre><code>(gh attestation verify .+?)</code></pre>", page, re.DOTALL
         )
         recipe = command.replace("&amp;", "&")
         self.assertEqual(
@@ -134,8 +134,8 @@ class DownloadPage(unittest.TestCase):
 
     def test_network_and_persistence_are_absent(self):
         html = download.render()
-        (script,) = re.findall("<script>(.*?)</script>", html, re.S)
-        (style,) = re.findall("<style>(.*?)</style>", html, re.S)
+        (script,) = re.findall("<script>(.*?)</script>", html, re.DOTALL)
+        (style,) = re.findall("<style>(.*?)</style>", html, re.DOTALL)
         self.assertIn(sources.policy(script, style), html)
         self.assertNotRegex(
             html, r"<(?:form|iframe|img|base)\b|<(?:script|link)[^>]+src="
@@ -163,6 +163,22 @@ class DownloadPage(unittest.TestCase):
             self.assertIn(CURRENT["commit"], verify)
             self.assertIn(CURRENT["sha256"], verify)
 
+    def test_checkout_example_matches_the_verified_restore(self):
+        # tests/verify_bundle.py runs both languages and checks the full Wiki transcript.
+        for suffix, chapter, switch in (("", "", ""), (".ko", "-KO", " --lang ko")):
+            with self.subTest(edition=chapter or "en"):
+                readme = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+                wiki = (ROOT / "wiki" / f"First-restore{chapter}.md").read_text(encoding="utf-8")
+                steps = re.findall(r"^> `([234]\. [^`]+)`$", wiki, re.MULTILINE)
+                self.assertEqual(len(steps), 3)
+                commands = (
+                    "git clone https://github.com/fjvbn2003/duet-lab.git\n"
+                    "cd duet-lab\n"
+                    "python3 -B duet-lab demo --fetch" + switch
+                )
+                self.assertIn("```sh\n" + commands + "\n```", readme)
+                self.assertIn("```text\n" + "\n".join(steps) + "\n```", readme)
+
     def test_same_folder_and_first_commands_across_the_kit_guides(self):
         html = download.render()
         for suffix, locale in (("", "en"), (".ko", "ko")):
@@ -189,9 +205,9 @@ class DownloadPage(unittest.TestCase):
         self.assertIn(
             "docs/validation.ko.md", (ROOT / "README.ko.md").read_text(encoding="utf-8")
         )
-        expected = re.findall(r"```sh\n(.+?)\n```", english, re.S)
+        expected = re.findall(r"```sh\n(.+?)\n```", english, re.DOTALL)
         self.assertGreaterEqual(len(expected), 3)
-        self.assertEqual(expected, re.findall(r"```sh\n(.+?)\n```", korean, re.S))
+        self.assertEqual(expected, re.findall(r"```sh\n(.+?)\n```", korean, re.DOTALL))
         self.assertEqual(
             sorted(re.findall(r"`((?:python3 |[.]/duet-lab )[^`]+)`", english)),
             sorted(re.findall(r"`((?:python3 |[.]/duet-lab )[^`]+)`", korean)),

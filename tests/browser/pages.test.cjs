@@ -168,7 +168,7 @@ test("offline kit connects the demos and preserves standalone report links", asy
   t.after(() => rmSync(site, { recursive: true, force: true }));
   const folder = resolve(site, "Duet", "duet-lab", "docs");
   mkdirSync(folder, { recursive: true });
-  for (const file of ["index", "recovery", "manual", "orders", "compare", "tools", "guide"]) {
+  for (const file of ["index", "recovery", "manual", "orders", "compare", "tools", "guide", "flow", "pilot"]) {
     copyFileSync(resolve(root, "docs", file + ".html"), resolve(folder, file + ".html"));
   }
   mkdirSync(resolve(folder, "cases/ko"), { recursive: true });
@@ -222,6 +222,15 @@ test("offline kit connects the demos and preserves standalone report links", asy
   await page.locator('#Home-KO a[href="#Choose-a-tool-KO"]').press("Enter");
   await page.locator("#Choose-a-tool-KO").waitFor();
   await page.locator('#Choose-a-tool-KO a[href="#valkeyduet-KO"]').press("Enter");
+  await page.locator("#valkeyduet-KO").waitFor();
+  const steps = page.locator('#valkeyduet-KO a[href*="flow.html?"]');
+  assert.equal(new URL(await steps.getAttribute("href"), page.url()).protocol, "file:");
+  await steps.press("Enter");
+  await page.waitForURL("**/flow.html?*");
+  assert.equal(await page.locator("article:visible").getAttribute("id"),"ko-valkeyduet");
+  await page.locator('article:visible [data-scene="3"]').click();
+  assert.deepEqual(await page.locator("article:visible .pair b").allTextContents(), ["128", "64"]);
+  await page.locator('article:visible .links a[href*="guide.html?"]').press("Enter");
   await page.locator("#valkeyduet-KO").waitFor();
   const drill = page.locator('#valkeyduet-KO a[href*="tools.html?"]');
   assert.equal(new URL(await drill.getAttribute("href"), page.url()).protocol, "file:");

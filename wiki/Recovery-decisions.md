@@ -4,6 +4,8 @@
 
 **If A stops answering, pause writes and leave B in its current role.** Two nodes alone cannot distinguish a power failure from a broken link. [Practice four decisions](https://fjvbn2003.github.io/duet-lab/manual.html).
 
+Compare the replica’s keys against accepted writes [after Valkey loses A](https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&lang=en&step=3). Then explain why [an etcd learner](https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&lang=en&step=3) cannot elect itself even with data on disk.
+
 ### Questions for the on-call operator
 
 | Question | Evidence | If uncertain |
