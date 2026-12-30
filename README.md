@@ -189,9 +189,12 @@ twelve acknowledged requests. Recheck all three pairs on your laptop with
 
 ## Which writes survived?
 
-[Compare two real restores](https://fjvbn2003.github.io/duet-lab/recovery.html).
-A backup can restore without error and still omit two acknowledged writes.
-The lab removes both nodes before loading each checkpoint in isolation.
+[Put two etcd snapshots side by side](https://fjvbn2003.github.io/duet-lab/recovery.html?engine=etcd&lang=en&after=both).
+Both files are 20,512 bytes. One restored just 01 and 02. The other also
+restored 03 and 04. Check both against the four writes the client logged.
+
+To repeat the drill with PostgreSQL, [prepare a disposable host](docs/restore.md).
+The lab removes both nodes before restoring each backup in isolation.
 
 ```sh
 ./duet-lab restore postgres --json checkpoints.json --report restore.html

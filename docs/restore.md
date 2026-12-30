@@ -1,11 +1,27 @@
-# Can a successful restore still lose two acknowledged writes?
+# The restore finished. Where are 03 and 04?
 
-[한국어](restore.ko.md) · [Interactive results](https://fjvbn2003.github.io/duet-lab/recovery.html) · [Duet Lab](../README.md)
+[한국어](restore.ko.md) · [Compare the two backups](https://fjvbn2003.github.io/duet-lab/recovery.html?engine=etcd&lang=en&after=both) · [Duet Lab](../README.md)
 
-Yes. In this experiment, the first backup restores perfectly and is missing
-half the client's acknowledged operations. The second backup includes all
-four. Switch between them in the [recorded drill](recovery.html) or repeat
-the experiment with synthetic events.
+We had two etcd snapshots. Both were 20,512 bytes. Each matched the SHA-256
+we recorded when we took it. Then we restored them one at a time.
+
+| Snapshot | Bytes | Restored IDs | Acknowledged IDs missing from this copy |
+| --- | ---: | --- | --- |
+| After 02 | 20,512 | 01, 02 | 03, 04 |
+| After 04 | 20,512 | 01, 02, 03, 04 | None |
+
+The diagram uses two digits for each ID. The [test](../duet_lab/events.py)
+writes 03 under the key `event/3` with the value `v3`.
+
+A accepted 03 and 04 after the first backup. That snapshot was intact,
+but it could never contain those two writes. The two files have different
+digests. Look for `"engine": "etcd"` in the [macOS](../examples/restores.json)
+and [Ubuntu](../examples/restores.linux.json) recordings. Your file sizes
+and digests may differ.
+
+**For a handover drill**, open the [comparison](https://fjvbn2003.github.io/duet-lab/recovery.html?engine=etcd&lang=en&after=both)
+and choose **Print both restores**. Suppose only the first backup survived.
+Write down the missing IDs. Can you show your teammate where to find the original replies?
 
 ## Run on a disposable host
 
@@ -20,6 +36,14 @@ backup path or production target. Use fresh filenames.
 ./duet-lab restore all --json drills.json --report restores.html
 ./duet-lab replay drills.json --report reviewed.html
 cmp restores.html reviewed.html
+```
+
+To repeat just the etcd case, use the same setup and run these commands. A silent `cmp` means the live report and the replay match.
+
+```sh
+./duet-lab restore etcd --json etcd.json --report etcd.html
+./duet-lab replay etcd.json --report etcd-replay.html
+cmp etcd.html etcd-replay.html
 ```
 
 For an offline replay, use either the [macOS recording](../examples/restores.json)

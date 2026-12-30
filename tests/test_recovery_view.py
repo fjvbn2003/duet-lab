@@ -4,7 +4,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from duet_lab import report
 from duet_lab.arena import LabError
@@ -92,3 +92,28 @@ class RecoveryView(unittest.TestCase):
                 pin = pins[item["engine"]]
                 self.assertEqual(item["source"], pin["commit"])
                 self.assertEqual(item["image"], pin["image"])
+
+    def test_snapshot_example_has_the_same_byte_count_and_different_contents_on_both_hosts(self):
+        for data in (self.data, report.read_recording(ROOT / "examples" / "restores.linux.json")):
+            (drill,) = (item for item in data["drills"] if item["engine"] == "etcd")
+            first, second = drill["restores"]
+            self.assertEqual([(s["bytes"], s["records"]) for s in (first, second)], [(20512, 2), (20512, 4)])
+            self.assertNotEqual(first["sha256"], second["sha256"])
+
+    def test_display_id_03_names_the_key_file_or_row_used_by_the_fixture(self):
+        from duet_lab.events import EventTrial
+
+        for engine in ("etcd", "valkey", "seaweedfs", "postgres", "mariadb", "clickhouse"):
+            with self.subTest(engine=engine):
+                trial = EventTrial(Mock(engine=engine), Path("unused"), "unused")
+                trial.query = Mock(return_value="OK")
+                trial.filer = Mock()
+                trial.write_event(3)
+                if engine == "seaweedfs":
+                    trial.filer.assert_called_once_with("a", "v3", filename="3.txt")
+                elif engine in ("etcd", "valkey"):
+                    op, key = ("put", "event/3") if engine == "etcd" else ("SET", "event:3")
+                    trial.query.assert_called_once_with("a", op, key, "v3")
+                else:
+                    table = "events" if engine == "postgres" else "app.events"
+                    trial.query.assert_called_once_with("a", f"INSERT INTO {table} VALUES (3, 'v3')")

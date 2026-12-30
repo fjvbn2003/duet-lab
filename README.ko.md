@@ -183,9 +183,12 @@ B에 2건만 남았습니다. `python3 -m duet_lab.incident`로 세 엔진의 �
 
 ## 백업에 어떤 요청이 남았을까?
 
-[두 시점의 복원 기록](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko)을
-비교해 보세요. 오류 없이 복원한 백업에서도 성공 응답을 받은 두 건이 빠질 수
-있습니다. 실험에서는 두 노드를 정리한 뒤 각 백업을 격리된 환경에서 복원합니다.
+[etcd 백업 두 개를 나란히 열어 보세요.](https://fjvbn2003.github.io/duet-lab/recovery.html?engine=etcd&lang=ko&after=both)
+두 파일 모두 20,512바이트입니다. 하나를 복원하니 01과 02만 나왔고, 다른 하나에는
+03과 04도 있었습니다. 앱이 성공 응답을 받은 네 건과 대조하면 차이가 보입니다.
+
+PostgreSQL로 직접 해 보려면 [시험 장비를 준비](docs/restore.ko.md)한 뒤 실행하세요.
+두 노드를 정리한 뒤 각 백업을 따로 복원합니다.
 
 ```sh
 ./duet-lab restore postgres --json checkpoints.json --report restore.html

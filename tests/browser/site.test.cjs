@@ -59,6 +59,24 @@ test("Every published HTML page loads without a secondary request or a blocked r
     assert.ok(icon.startsWith("data:image/svg+xml,"), path);
     assert.ok(await page.locator("main").isVisible(), path);
   }
+  // The README links to this exact comparison. Reopening it must not reset the engine or view.
+  const address = origin + "/duet-lab/recovery.html?engine=etcd&lang=ko&after=both";
+  await page.goto(address);
+  for (const language of ["ko", "en"]) {
+    assert.equal(new URL(page.url()).searchParams.get("lang"), language);
+    assert.equal(await page.locator("#both").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#engines button[aria-pressed=true]").textContent(), "etcd");
+    assert.equal(await page.locator("#sizes tbody tr").count(), 2);
+    await page.locator("#language").click();
+    await page.reload();
+  }
+  for (const [id, expected] of [["fresh", "4"], ["old", "2"], ["both", "both"]]) {
+    await page.locator("#" + id).click();
+    assert.equal(new URL(page.url()).searchParams.get("after"), expected);
+    await page.reload();
+    assert.equal(await page.locator("#" + id).getAttribute("aria-pressed"), "true");
+  }
+  assert.equal(page.url(), address);
   await page.close();
   assert.deepEqual(errors, []);
 });

@@ -1272,3 +1272,60 @@ test("Distinguish equal-length releases by content, even when renamed", async (t
   await page.waitForSelector('#result[data-state="failed"]');
   assert.equal(await page.isVisible("#old-release"), false);
 });
+
+test("Compare both restores against the same four receipts and keep the engine when translating", async (t) => {
+  const page = await open(t, "recovery.html", "ko", 320);
+  const paired = page.locator("#both");
+  assert.equal(await paired.count(), 1);
+  await paired.focus();
+  await page.keyboard.press("Enter");
+  for (const item of example("restores.json").drills) {
+    await page.locator("#engines button").nth(engines.indexOf(item.engine)).click();
+    const copies = item.restores;
+    assert.equal(await paired.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".switch [aria-pressed=true]").count(), 1);
+    assert.equal(await page.locator("[data-state=receipt]").count(), 4);
+    const marks = await page.locator(".tile:not([data-state=receipt])").evaluateAll(nodes =>
+      nodes.map(tile => [tile.textContent.slice(0, 2), tile.dataset.state]),
+    );
+    assert.deepEqual(marks, copies.flatMap(c => [1, 2, 3, 4].map(i =>
+      [String(i).padStart(2, "0"), i <= c.records ? "ok" : "missing"])));
+    assert.deepEqual(await page.locator("#sizes tbody tr").evaluateAll(rows =>
+      rows.map(r => [...r.cells].map(c => c.textContent))),
+      copies.map(c => [String(c.after).padStart(2, "0") + " 직후", c.bytes.toLocaleString("ko"), String(c.records), String(c.missing)]));
+    assert.equal((await page.textContent("#reason")).includes("같은 크기"), copies[0].bytes === copies[1].bytes);
+    const fixtures = {
+      etcd: "event/3", valkey: "event:3", seaweedfs: "/events/3.txt",
+      postgres: "events.id = 3", mariadb: "app.events.id = 3", clickhouse: "app.events.id = 3",
+    };
+    assert.deepEqual(await page.locator("#lookup code").allTextContents(), [fixtures[item.engine], "v3"]);
+    assert.equal(await page.isVisible("#details"), false);
+    await checkWidth(page);
+  }
+  await page.locator("#engines button").nth(engines.indexOf("etcd")).click();
+  await audit(page);
+  await page.click("#language");
+  assert.equal(await paired.getAttribute("aria-pressed"), "true");
+  assert.equal(await page.textContent("#engines button[aria-pressed=true]"), "etcd");
+  assert.match(await page.textContent("#reason"), /same size/);
+  assert.deepEqual(await page.locator("#sizes tbody tr td:first-of-type").allTextContents(), ["20,512", "20,512"]);
+  await audit(page);
+  await page.emulateMedia({ media: "print" });
+  assert.equal(await page.isVisible("#sizes"), true);
+  assert.equal(await page.isVisible(".switch"), false);
+  assert.equal(await page.isVisible("#print-record"), true);
+  const record = await page.textContent("#print-record");
+  for (const c of example("restores.json").drills.find(d => d.engine === "etcd").restores)
+    assert.ok(record.includes(c.sha256));
+  await page.emulateMedia({ media: "screen" });
+  assert.equal(await page.isVisible("#print-record"), false);
+  await page.click("#old");
+  assert.equal(await page.locator(".tile").count(), 8);
+  assert.equal(await page.isVisible("#sizes"), false);
+  assert.equal(await page.isVisible("#details"), true);
+  assert.equal(await paired.getAttribute("aria-pressed"), "false");
+  await page.click("#fresh");
+  assert.equal(await page.textContent("#found"), "4");
+  assert.equal(await page.locator("[data-state=missing]").count(), 0);
+  await audit(page);
+});

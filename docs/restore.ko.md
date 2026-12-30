@@ -1,10 +1,26 @@
-# 백업이 정상 복원돼도 성공한 요청이 사라질 수 있을까?
+# 복원은 끝났는데 03과 04가 없다
 
-[English](restore.md) · [복원 기록 비교](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko) · [Duet Lab](../README.ko.md)
+[English](restore.md) · [두 백업 나란히 보기](https://fjvbn2003.github.io/duet-lab/recovery.html?engine=etcd&lang=ko&after=both) · [Duet Lab](../README.ko.md)
 
-첫 백업은 오류 없이 복원됐지만 클라이언트가 성공 응답을 받은 네 건 중 두 건이
-없었습니다. 다음 백업에는 네 건이 모두 있었습니다. [실험 기록](https://fjvbn2003.github.io/duet-lab/recovery.html?lang=ko)에서
-두 시점을 바꿔 보거나 합성 데이터로 같은 상황을 재현할 수 있습니다.
+etcd 스냅샷이 두 개 있습니다. 둘 다 20,512바이트이고, 각각 백업할 때 기록해 둔
+SHA-256과 일치했습니다. 두 파일을 따로 복원해 보니 결과가 달랐습니다.
+
+| 백업을 뜬 때 | 파일 크기 | 복원한 요청 ID | 앱은 성공으로 기록했지만 복원본에는 없는 ID |
+| --- | ---: | --- | --- |
+| 02 직후 | 20,512바이트 | 01, 02 | 03, 04 |
+| 04 직후 | 20,512바이트 | 01, 02, 03, 04 | 없음 |
+
+화면에서는 번호를 두 자리로 맞췄습니다. 03을 찾으려면 [시험 코드](../duet_lab/events.py)에서
+키 `event/3`과 값 `v3`를 확인하세요.
+
+첫 백업이 끝난 뒤에 A가 03과 04를 받았습니다. 첫 파일이 온전해도 그 이후의 쓰기는
+들어 있지 않습니다. 이 두 파일의 해시는 서로 다릅니다. [macOS 기록](../examples/restores.json)과
+[Ubuntu 기록](../examples/restores.linux.json)에서 `"engine": "etcd"`를 찾으면 두 시점의
+수치를 확인할 수 있습니다. 직접 실험하면 파일 크기와 해시는 달라질 수 있습니다.
+
+**교대 훈련** · [비교 화면](https://fjvbn2003.github.io/duet-lab/recovery.html?engine=etcd&lang=ko&after=both)에서
+‘두 복원 결과 인쇄’를 누르세요. 첫 백업만 남았다고 가정하고, 누락된 요청 번호와
+당시 응답을 찾을 곳을 적어 보세요. 함께 훈련하는 사람에게 그 기록을 보여 줄 수 있나요?
 
 ## 격리된 시험 장비에서 실행하기
 
@@ -19,6 +35,14 @@ Linux 또는 macOS에 유닉스 소켓으로 연결하는 로컬 Docker Engine�
 ./duet-lab restore all --json drills.json --report restores.html
 ./duet-lab replay drills.json --report reviewed.html
 cmp restores.html reviewed.html
+```
+
+etcd만 실험하려면 같은 환경에서 다음 명령을 실행하세요. `cmp`가 아무것도 출력하지 않고 종료 코드 0으로 끝나면 최초 보고서와 재생한 보고서가 같습니다.
+
+```sh
+./duet-lab restore etcd --json etcd.json --report etcd.html
+./duet-lab replay etcd.json --report etcd-replay.html
+cmp etcd.html etcd-replay.html
 ```
 
 [macOS 기록](../examples/restores.json)과 [Ubuntu 기록](../examples/restores.linux.json)은
