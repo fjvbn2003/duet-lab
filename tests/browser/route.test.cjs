@@ -247,3 +247,81 @@ test("With zero app sessions, compare both coordinator decisions without contact
     }
   }
 });
+
+test("Keep each flag legible and leave space for both cards on a small screen", async t => {
+  const page = await open(t, 320, "#prepared-ko");
+  for (const lang of ["ko", "en"]) {
+    const panel = page.locator("#prepared-" + lang);
+    for (const width of [320, 360, 850, 851, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 860 });
+      for (const code of await panel.locator("code").all()) {
+        const lines = await code.evaluate(element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return new Set(Array.from(range.getClientRects(), box => box.top)).size;
+        });
+        assert.equal(lines, 1, lang + " at " + width + "px: " + await code.innerText());
+      }
+      const row = panel.locator(".entry:visible");
+      assert.equal(await row.locator(".ledger").evaluateAll(cells => cells.every(cell => {
+        const slip = cell.querySelector(".tickets").getBoundingClientRect();
+        return slip.right <= cell.getBoundingClientRect().right - 1;
+      })), true);
+    }
+    await page.locator("article:visible .language").click();
+  }
+});
+
+test("An address sent to the next shift opens the same order after switching languages", async t => {
+  const page = await open(t, 390, "?lang=ko&step=5#prepared-ko");
+  const article = page.locator("article:visible");
+  for (const [choice, lang] of [["commit", "ko"], ["rollback", "en"]]) {
+    await article.locator(".view-" + choice + " + label").click();
+    const location = new URL(page.url());
+    assert.equal(location.searchParams.get("outcome"), choice);
+    assert.equal(location.hash, "#prepared-" + lang);
+    const copy = await open(t, 390, location.search + location.hash);
+    assert.equal(await copy.locator(".pending:visible input:checked").getAttribute("value"), choice);
+    await article.locator(".language").click();
+    const other = lang === "ko" ? "en" : "ko";
+    assert.equal(new URL(page.url()).hash, "#prepared-" + other);
+    assert.equal(await article.locator(".entry:visible").getAttribute("data-outcome"), choice);
+    assert.equal(await article.locator(".stage:visible").getAttribute("id"), "step-" + other + "-5");
+  }
+  await article.locator(".next").click();
+  assert.equal(new URL(page.url()).searchParams.has("outcome"), false);
+  assert.equal(new URL(page.url()).hash, "");
+});
+
+test("An unknown outcome never selects either decision", async t => {
+  for (const address of ["?outcome=other#prepared-ko", "?outcome=commit&outcome=rollback#prepared-en",
+                         "?outcome=rollback#drain-en"]) {
+    const page = await open(t, 920, address);
+    assert.equal(await page.locator(".entry:visible").getAttribute("data-outcome"), "pending");
+    assert.equal(new URL(page.url()).searchParams.has("outcome"), false);
+  }
+});
+
+test("Print all three readings on demand and keep the regular two-page story intact", async t => {
+  for (const lang of ["ko", "en"]) {
+    const page = await open(t, 1024, "?lang=" + lang + "&outcome=rollback#prepared-" + lang);
+    const panel = page.locator("#prepared-" + lang);
+    const button = panel.getByRole("button", { name: /한 장에 인쇄|Print all three/ });
+    assert.equal(await button.count(), 1);
+    await page.evaluate(() => {
+      window.print = () => window.dispatchEvent(new Event("beforeprint"));
+    });
+    await button.press("Enter");
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.locator(".stage:visible").count(), 0);
+    assert.deepEqual(await panel.locator(".entry:visible").evaluateAll(rows =>
+      rows.map(row => row.dataset.outcome)), ["pending", "commit", "rollback"]);
+    assert.equal(await panel.locator(".paper-label:visible").count(), 3);
+    assert.equal(await panel.locator("button:visible").count(), 0);
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    assert.equal(await page.locator(".stage:visible").count(), 8);
+    assert.equal(await panel.isVisible(), false);
+    await page.emulateMedia({ media: "screen" });
+    assert.equal(await panel.locator(".entry:visible").getAttribute("data-outcome"), "rollback");
+  }
+});

@@ -168,6 +168,10 @@ Save the 19.0 run as `drain-19.json` to compare both reports with the [recording
 ### A transaction with no app session
 
 [Compare the two outcomes](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#prepared-en).
+Ask one person to read the [commit](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&outcome=commit#prepared-en)
+and another to read the [rollback](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&outcome=rollback#prepared-en).
+Choose **Print all three readings** to compare notes on one sheet. With scripts disabled, select each outcome by hand.
+
 The app inserted order 2 on A, prepared the transaction, then disconnected. We revoked
 write access. Another session could still see only order 1 on either server.
 

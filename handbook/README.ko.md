@@ -93,6 +93,9 @@ node --test tests/browser/receipts.test.cjs
 `handbook.prepared`로 [기록](../examples/approved_route/prepared.json)과 비교하세요.
 [표와 설명](prepared.py)이나 [움직임](prepared.css)을 수정하면 키보드만으로 세 상태를 차례로 확인하세요.
 애니메이션을 꺼도 두 결과의 주문 번호가 달라야 합니다.
+한 결과를 고르고 주소를 새 창에서 열어 보세요. 언어를 바꿔도 같은 주문 번호가 남아야 합니다.
+**세 결과를 한 장에 인쇄**로 결정 전, 확정, 취소가 한 장에 나오는지 확인하세요.
+기본 인쇄에는 기존 여덟 장면이 두 쪽에 걸쳐 나옵니다.
 
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*route.py'

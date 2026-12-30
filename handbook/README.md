@@ -92,6 +92,9 @@ The [prepared order](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#pre
 and compare the [recording](../examples/approved_route/prepared.json) using `handbook.prepared`.
 After editing the [figure](prepared.py) or [motion](prepared.css), visit all three views using the keyboard.
 The differing order IDs must be clear with motion turned off.
+Open a selected outcome in a fresh tab and switch languages. You should see the same order IDs.
+**Print all three readings** puts the initial state, commit and rollback on one sheet.
+The browser’s usual print command still prints the eight scenes on two pages.
 
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*route.py'

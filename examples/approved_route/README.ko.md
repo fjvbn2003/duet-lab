@@ -168,6 +168,11 @@ docker pull postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3
 ### 앱 연결 없이 남은 거래
 
 [두 결과를 번갈아 보세요](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko).
+[확정한 경우](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&outcome=commit#prepared-ko)와
+[취소한 경우](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&outcome=rollback#prepared-ko)를
+한 사람씩 맡아도 좋습니다. **세 결과를 한 장에 인쇄**를 누르면 두 사람이 확인한 값과 대조할 수 있습니다.
+스크립트를 껐다면 원하는 경우를 직접 선택하세요.
+
 앱이 주문 2번을 입력한 뒤 A에서 거래를 ‘준비됨’ 상태로 남기고 연결을 닫았습니다.
 관리자는 쓰기 권한을 거뒀습니다. 다른 연결에서 양쪽을 읽으면 여전히 1번만 보입니다.
 

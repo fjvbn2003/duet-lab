@@ -3,7 +3,8 @@
   grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
   gap: 0 clamp(1.5rem, 4%, 3rem);
 }
-.pending h2 { line-height: 1.4; }\n.pending code { display: inline-block; max-width: 100%; font-family: var(--mono); font-size: .94em; }
+.pending h2 { line-height: 1.4; }
+.pending code { display: inline-block; max-width: 100%; font-family: var(--mono); font-size: .94em; }
 .pending .caveat { grid-column: 1/-1; border-left: 3px solid var(--line); padding-left: 1rem; margin-top: 1.4rem; }
 .pending .caveat p { max-width: 93ch; margin-top: 0; }
 .pending .caveat .links { margin-top: .6rem; }
@@ -73,6 +74,48 @@
   .pending .entry p { min-height: 6.3em; }
 }
 @media (max-width: 370px) {
-  .pending code { font-size: .9rem; }\n  .tickets { grid-template-columns: repeat(2, 1.7rem); }
+  .pending code { font-size: .9rem; }
+  .tickets { grid-template-columns: repeat(2, 1.7rem); }
   .tickets span { height: 2.4rem; }
+}
+.pending .print-orders {
+  color: var(--blue); text-decoration: underline; text-underline-offset: .24em;
+  justify-self: start; text-align: left;
+}
+.paper-label, .print-caption, .print-question { display: none; }
+@media print {
+  /* The story still prints as two pages. Its separate order drill fits on one. */
+  .print-comparison article { break-before: auto; }
+  .print-comparison .copy > :not(.pending),
+  .pending .try-both, .pending .links, .view-switch > label, .view-switch > input { display: none; }
+  .print-comparison .pending {
+    display: block !important; max-width: none; padding: 0; margin: 0; border: 0;
+  }
+  .paper-label, .print-caption, .print-question, .view-switch, .outcomes .entry { display: block; }
+  .pending h2 { font-size: 1.78rem; margin: .35em 0; letter-spacing: -.025em; }
+  .pending p { max-width: none; margin: .45em 0; }
+  .pending .print-caption { font: 650 .92rem/1.3 var(--mono); color: var(--blue); }
+  .print-caption span { margin: 0 .35em; }
+  .decisions { margin-top: 1.5em; }
+  .decisions legend { margin-bottom: .4em; }
+  .outcomes { border: 0; }
+  .entry { break-inside: avoid; border-top: 1px solid var(--slate); padding: .74em 0; }
+  .paper-label { margin: 0; color: var(--blue); font-size: 1.1rem; }
+  .order-line { float: left; width: 43%; padding: .7em 0; }
+  .reading { grid-template-columns: 1fr 1fr 1.25fr; border: 0; padding: .32em 0; }
+  .reading div:last-child {
+    grid-column: auto; flex-direction: column; gap: 0; justify-content: space-between;
+    border-top: 0; padding: 0;
+  }
+  .reading dd { margin: .08em 0 0; }
+  .pending .entry p { clear: both; padding: .26em 0 0; min-height: 0; }
+  .pending .caveat { border-color: var(--blue); margin-top: .5rem; }
+  .print-question { border-top: 1px solid var(--slate); margin-top: 1.5em; }
+  .print-question h3 { margin-bottom: .2em; font-size: 1.09rem; }
+  .print-question .blank {
+    display: flex; align-items: end; gap: 1.3em; color: var(--slate);
+    margin: 0; min-height: 3.35em; font-weight: 620;
+  }
+  .blank::after { content: ""; border-bottom: 1px dotted var(--slate); flex: 1; }
+  .print-question a { display: block; margin-top: 2em; font-size: .9rem; }
 }

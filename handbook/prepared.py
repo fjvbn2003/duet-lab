@@ -4,7 +4,7 @@ import re
 from hashlib import sha256
 from pathlib import Path
 
-from .sources import OWNER, ROOT, require
+from .sources import OWNER, ROOT, SITE, require
 
 EXAMPLE = ROOT / "examples/approved_route"
 RECORDS = OWNER + "/duet-lab/blob/main/examples/approved_route/"
@@ -76,7 +76,7 @@ def render(lang, decisions, readme):
     for state, label, row, text in choices:
         ref = f"choice-{lang}-{state}"
         checked = " checked" if state == "pending" else ""
-        picks.append(f'<input class="sr view-{state}" id="{ref}" name="outcome-{lang}" type="radio"{checked}>'
+        picks.append(f'<input class="sr view-{state}" id="{ref}" name="outcome-{lang}" type="radio" value="{state}" autocomplete="off"{checked}>'
                      f'<label for="{ref}">{label}</label>')
         pages = []
         for node in "AB":
@@ -89,6 +89,7 @@ def render(lang, decisions, readme):
         sessions = " · ".join(str(row["sessions"][n]) for n in "AB")
         prepared = " · ".join(str(row["prepared"][n]) for n in "AB")
         views.append(f'''<div class="entry" data-outcome="{state}">
+<h3 class="paper-label">{label}</h3>
 <div class="order-line"><span class="sr">{t("다른 연결에서 읽은 주문 번호", "Order IDs read by another session")}</span>
 {"".join(pages)}</div>
 <dl class="reading">
@@ -98,12 +99,13 @@ def render(lang, decisions, readme):
 </dl><p>{text}</p></div>''')
     return f'''<section class="notes pending" id="prepared-{lang}" aria-labelledby="waiting-{lang}">
 <div>
+<p class="print-caption">Duet Lab <span>/</span> pgduet <span>/</span> PostgreSQL 16.16 · 19.0</p>
 <h2 id="waiting-{lang}">{t("앱 연결이 0개인데도 주문이 늘어날까?", "Can an order appear after the last app session closes?")}</h2>
 <p>{t("A와 B에 주문 1번만 보입니다. 앱은 A에서 2번을 입력하고 거래를 ‘준비됨’ 상태로 남긴 뒤 연결을 닫았습니다. 관리자가 쓰기 권한도 거뒀습니다.",
 "Both copies show only order 1. The app inserted order 2 on A, prepared the transaction and disconnected. We revoked its write access.")}</p>
 <p>{t("A에는 결정을 기다리는 거래가 한 건 남았습니다.", "One transaction on A is still waiting for a decision.")}
-{t("추가 검사(<code>--check-drain</code>) 결과는 <code>a_prepared_transactions</code>입니다.", "The <code>--check-drain</code> option reported <code>a_prepared_transactions</code>.")}</p>
-<p>{t("여기까지는 두 실험이 같습니다. 확정한 쪽과 취소한 쪽을 번갈아 보세요. 둘 다 검사를 통과했는데 주문도 같을까요?",
+{t("<code>--check-drain</code>으로 검사한 결과는 <code>a_prepared_transactions</code>입니다.", "The <code>--check-drain</code> option reported <code>a_prepared_transactions</code>.")}</p>
+<p class="try-both">{t("여기까지는 두 실험이 같습니다. 확정한 쪽과 취소한 쪽을 번갈아 보세요. 둘 다 검사를 통과했는데 주문도 같을까요?",
 "Both trials started here. Compare the two outcomes. Both passed the final check. Did we end up with the same orders?")}</p>
 </div>
 <fieldset class="decisions">
@@ -113,11 +115,21 @@ def render(lang, decisions, readme):
 </div>
 </fieldset>
 <div class="caveat">
-<p>{t("화면에는 실험 결과만 표시됩니다. 운영 중에는 거래를 임의로 끝내지 마세요. 트랜잭션 관리자의 결정과 앱이 보낸 응답을 대조하세요.",
-"The choices replay saved observations. In a live incident, check the transaction manager’s decision against the app’s receipts before taking action. Never guess the outcome.")}</p>
-<p class="links"><a href="{readme}#{t("앱-연결-없이-남은-거래", "a-transaction-with-no-app-session")}">{t("실험 방법", "Reproduce both trials")} ↗</a>
+<p>{t("실험에서 기록한 값입니다. 실제 장애라면 트랜잭션 관리자가 내린 결정과 앱이 보낸 응답을 대조하세요. 거래를 임의로 끝내지 마세요.",
+"These results come from a drill. In a live incident, check the transaction manager’s decision against the app’s receipts. Never guess how to resolve a pending transaction.")}</p>
+<p class="links">
+<button type="button" class="print-orders" hidden>{t("세 결과를 한 장에 인쇄", "Print all three readings")}</button>
+<a href="{readme}#{t("설치-zip에서-2번-주문만-따라-해-보기", "follow-order-2-from-the-installation-zip")}">{t("실습 명령", "Run it from the ZIP")} ↗</a>
 <a href="{RECORDS}prepared.json">{t("두 번의 측정값", "Both results")} · JSON ↗</a>
 <a href="https://www.postgresql.org/docs/current/sql-prepare-transaction.html">PostgreSQL · PREPARE TRANSACTION ↗</a></p></div>
+<div class="print-question">
+<h3>{t("앱은 2번 주문에 뭐라고 답했나요?", "What did the app tell the customer about order 2?")}</h3>
+<p>{t("이 표만으로는 알 수 없습니다. 고객이 주문을 다시 보내기 전에 확인할 내용을 적어 보세요.",
+"These readings don't tell us. What would you check before asking the customer to try again?")}</p>
+<p class="blank">{t("응답 기록을 찾을 곳", "Where to look for the reply")}</p>
+<p class="blank">{t("같은 주문인지 알아볼 단서", "How to identify a duplicate")}</p>
+<a href="{SITE}route.html?lang={lang}#prepared-{lang}">fjvbn2003.github.io/duet-lab/route.html?lang={lang}#prepared-{lang}</a>
+</div>
 </section>'''
 
 

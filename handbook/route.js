@@ -3,6 +3,9 @@
   const pages = Array.from(document.querySelectorAll("article"));
   const url = new URL(location.href);
   const target = /^#(?:record|story|drain|prepared)-(en|ko)$/.exec(url.hash);
+  const outcomes = url.searchParams.getAll("outcome");
+  const initial = target && target[0].startsWith("#prepared-") && outcomes.length === 1
+    ? outcomes[0] : "pending";
   const lang = target ? target[1] : url.searchParams.get("lang");
   // Keep the kit's relative links. A single saved file has no sibling pages.
   if (url.protocol === "file:" && !url.pathname.endsWith("/docs/route.html")) {
@@ -37,6 +40,10 @@
     if (status !== output.textContent) output.textContent = status;
     const link = new URL(location.href);
     link.search = new URLSearchParams({lang: page.lang, step: String(index + 1)});
+    if (hash === "#prepared-" + page.lang) {
+      const outcome = page.querySelector(".decisions input:checked").value;
+      if (outcome !== "pending") link.searchParams.set("outcome", outcome);
+    }
     link.hash = hash;
     try {
       history.replaceState(null, "", link.href);
@@ -63,6 +70,13 @@
     }, 5800);
     update();
   }
+  // Both translations refer to the same trial. Only accept a value offered by the form.
+  function showOutcome(value) {
+    for (const article of pages) {
+      const inputs = Array.from(article.querySelectorAll(".decisions input"));
+      (inputs.find(input => input.value === value) || inputs[0]).checked = true;
+    }
+  }
   function activate(article, hash = "") {
     pause();
     pages.forEach(p => {
@@ -73,6 +87,7 @@
     document.documentElement.lang = page.lang;
     document.title = page.dataset.title + " · Duet Lab";
     page.querySelectorAll(".controls").forEach(c => { c.hidden = false; });
+    page.querySelector(".print-orders").hidden = typeof window.print !== "function";
     page.querySelector(".save").hidden = !/^https?:$/.test(location.protocol);
     update(hash);
   }
@@ -81,7 +96,9 @@
     el(".language").addEventListener("click", event => {
       if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
-      activate(pages.find(a => a !== article));
+      const other = pages.find(a => a !== article);
+      const comparing = location.hash === "#prepared-" + article.lang;
+      activate(other, comparing ? "#prepared-" + other.lang : "");
       page.querySelector(".language").focus({preventScroll: true});
     });
     article.querySelectorAll("[data-step]").forEach((b, n) => b.addEventListener("click", () => select(n)));
@@ -94,10 +111,17 @@
         update("#drain-" + page.lang);
       }
     });
-    el(".decisions").addEventListener("change", () => {
+    el(".decisions").addEventListener("change", event => {
       if (article !== page) return;
       pause();
+      showOutcome(event.target.value);
       update("#prepared-" + page.lang);
+    });
+    el(".print-orders").addEventListener("click", () => {
+      if (article !== page) return;
+      if (timer) select(index);
+      document.documentElement.classList.add("print-comparison");
+      window.print();
     });
     el(".jump").addEventListener("click", () => select(index));
     // Some browsers leave focus on the document after a pointer click.
@@ -117,6 +141,7 @@
       article.querySelector("[aria-current=step]").focus({preventScroll: true});
     });
   }
+  showOutcome(initial);
   activate(page, target ? url.hash : "");
   document.documentElement.classList.add("live");
   document.addEventListener("visibilitychange", () => {
@@ -124,6 +149,9 @@
   });
   window.addEventListener("pagehide", () => {
     if (timer) select(index);
+  });
+  window.addEventListener("afterprint", () => {
+    document.documentElement.classList.remove("print-comparison");
   });
   window.addEventListener("beforeprint", () => {
     if (timer) select(index);
