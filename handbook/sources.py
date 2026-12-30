@@ -167,6 +167,26 @@ def link(url):
     )
 
 
+def rollout_link(lang):
+    ko = lang == "ko"
+    chapter = "Client-rollout-KO" if ko else "Client-rollout"
+    alt = (
+        "2단계와 4단계 모두 A는 RC2, B는 새 버전입니다. 작업 기록에서 업데이트와 롤백을 구분합니다."
+        if ko else
+        "A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel."
+    )
+    return f"[![{alt}]({SITE}rollout.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
+
+
+def chapter_text(name, text):
+    # The offline guide draws this sequence itself and never fetches the Wiki image.
+    if name in ("Client-rollout", "Client-rollout-KO"):
+        link = rollout_link("ko" if name.endswith("-KO") else "en")
+        require(text.count(link + "\n\n") == 1, "Check the rollout illustration and destination.")
+        text = text.replace(link + "\n\n", "")
+    return text
+
+
 def validate(pages):
     require(SPECIAL <= pages.keys(), "Missing Home, _Sidebar or _Footer.")
     index = INDEX.findall(pages["_Sidebar"])
@@ -189,7 +209,7 @@ def validate(pages):
             text.endswith("\n") and not re.search(r"[\x00\r\u202a-\u202e\u2066-\u2069]", text),
             f"Check line endings or direction controls in {name}.",
         )
-        prose = BLOCK.sub("", text)
+        prose = chapter_text(name, BLOCK.sub("", text))
         require(
             "```" not in prose and not re.search(r"<[/!?A-Za-z]|\!\[", prose),
             f"Check fenced commands or raw markup in {name}.",
@@ -342,6 +362,7 @@ def check_render(pages, html, *, homes=None):
         body = chapters[name]
         if name not in extra:
             body = body.split("\n\n", 2)[2].rsplit("\n\n---\n\n", 1)[0]
+        body = chapter_text(name, body)
         for url in re.findall(r"\]\((https://[^)]+)\)", BLOCK.sub("", body)):
             target = local_target(url, "-KO" if name.endswith("-KO") else "")
             require(target in reader.article_links[name], f"Missing destination from {name}.")

@@ -396,6 +396,10 @@ def render(payload, lang, rev):
         (url("pilot.html"), t("두 노드 복구 훈련표", "Two-node recovery worksheet")),
         (url("guide.html"), t("위키 검색과 도구별 사례", "Search the Wiki and tool cases")),
         (
+            url("guide.html#Client-rollout" + t("-KO", "")),
+            t("B만 새 버전이라면?", "Only B has the new tools. What next?"),
+        ),
+        (
             "duet-lab/docs/" + t("deployment.ko.md", "deployment.md"),
             t("설치와 롤백", "Install and roll back"),
         ),

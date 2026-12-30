@@ -45,9 +45,11 @@ class Deployment(unittest.TestCase):
             return stderr.getvalue()
         return json.loads(stdout.getvalue()) if output else stdout.getvalue()
 
-    def make(self, revision, extra=False):
+    def make(self, revision, extra=False, *, probe=False):
         script = ("#!/bin/sh\n# " + revision + "\ntouch '" + str(self.marker) + "'\n").encode()
         data = {"bin/pgduet": script, "sql/pgduet.sql": ("-- " + revision + "\n").encode()}
+        if probe:
+            data["lib/serve.py"] = ("# " + revision + "\nraise AssertionError\n").encode()
         pins = {"pgduet": {"commit": revision * 40, "files": {n: bundle.sha(b) for n, b in data.items()}}}
         if extra:
             data["bin/s3duet"] = script
@@ -58,8 +60,8 @@ class Deployment(unittest.TestCase):
         deck.write_bytes(raw)
         return deck, pins, bundle.sha(raw)
 
-    def stage(self, revision, extra=False):
-        deck, pins, digest = self.make(revision, extra)
+    def stage(self, revision, extra=False, *, probe=False):
+        deck, pins, digest = self.make(revision, extra, probe=probe)
         with mock.patch.object(bundle, "inventory", return_value=pins):
 
             def stage():
@@ -120,6 +122,58 @@ class Deployment(unittest.TestCase):
         self.assertEqual(self.switch(new, new)["changed_files"], [])
         human = self.call("switch", "--from", new, "--to", old, output=False)
         self.assertIn("Changed files bin/pgduet, sql/pgduet.sql", human)
+
+    def test_probe_is_visible_in_both_directions_of_a_client_only_switch(self):
+        old = self.install()
+        current = self.stage("b", probe=True)
+        first = self.switch(old, current)
+        self.assertEqual(first["added_files"], ["lib/serve.py"])
+        self.assertEqual(first["removed_files"], [])
+        self.assertEqual(first["added"], [])
+        self.assertEqual(first["removed"], [])
+        self.assertEqual(first["active"], old)
+        result = self.switch(old, current, "--apply")
+        path = Path(self.path(current).strip()) / "lib/serve.py"
+        self.assertEqual(result["file_sha256"]["lib/serve.py"], bundle.sha(path.read_bytes()))
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.call("status")["file_sha256"], result["file_sha256"])
+        other = self.stage("c", probe=True)
+        self.assertIn("lib/serve.py", self.switch(current, other)["changed_files"])
+        preview = self.call("switch", "--from", current, "--to", old, output=False)
+        self.assertIn("Removed files lib/serve.py", preview)
+        back = self.switch(current, old, "--apply")
+        self.assertEqual(back["removed_files"], ["lib/serve.py"])
+        self.assertNotIn("lib/serve.py", back["file_sha256"])
+        self.assertEqual(back["file_sha256"], first["file_sha256"])
+        self.assertTrue(path.is_file())
+
+    def test_probe_layout_and_digest_are_checked_before_a_switch(self):
+        old = self.install()
+        current = self.stage("b", probe=True)
+        script = self.releases / current / "lib/serve.py"
+        original = script.read_bytes()
+        script.write_bytes(b"changed")
+        self.switch(old, current, "--apply", code=1)
+        script.unlink()
+        self.switch(old, current, "--apply", code=1)
+        other = self.home / "copy"
+        other.write_bytes(original)
+        other.chmod(0o600)
+        script.symlink_to(other)
+        self.switch(old, current, "--apply", code=1)
+        script.unlink()
+        script.write_bytes(original)
+        script.chmod(0o600)
+        added = script.with_name("other.py")
+        added.write_bytes(b"unexpected")
+        self.switch(old, current, "--apply", code=1)
+        added.unlink()
+        directory = script.parent
+        library = self.home / "lib"
+        directory.rename(library)
+        directory.symlink_to(library, target_is_directory=True)
+        self.switch(old, current, "--apply", code=1)
+        self.assertEqual(self.call("status")["active"], old)
 
     def test_untrusted_deck_creates_no_root_even_with_matching_download_hash(self):
         deck, _, actual = self.make("a")

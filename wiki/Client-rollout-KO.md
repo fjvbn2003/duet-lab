@@ -4,6 +4,8 @@
 
 `deploy`는 계정별 클라이언트를 선택합니다. 서버 업그레이드와 데이터 복원은 별도로 계획하세요. **두 노드의 역할과 복제가 예상과 다르면 멈춥니다.**
 
+[![2단계와 4단계 모두 A는 RC2, B는 새 버전입니다. 작업 기록에서 업데이트와 롤백을 구분합니다.](https://fjvbn2003.github.io/duet-lab/rollout.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)
+
 ### 반입과 준비
 
 1. [검증 절차](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md)를 따라 ZIP, 도구 tar, 구성 목록 두 개의 빌드 출처와 해시를 확인합니다. 승인 기록은 반입 파일과 분리합니다.
@@ -34,11 +36,32 @@
   pin="${APPROVED_SHA256:?approved tar digest required}"
   python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin" --apply
   tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin")
+  printf '%s\n' "$tools"
   "$tools/bin/pgduet" --version
 )
 ```
 
+RC2와 이번 시험에 쓴 새 묶음에서 모두 `pgduet 0.1.0`이 나왔습니다. 전환 여부는 그 위에 출력한
+**경로 끝의 64자리 해시**로 확인하세요. `deploy path`는 현재 선택이 승인한
+tar와 다르면 경로를 출력하지 않고 실패합니다. 그때는 작업을 멈추고
+`deploy status --json`의 `active` 값과 승인 기록을 대조하세요.
+
 ### 한 대씩 검증하기
+
+**RC2에서 `pgduet serve`가 들어 있는 묶음으로 옮기고 있나요?** 업데이트와
+롤백 모두 새 묶음의 Lab에서 실행하세요. RC2의 Lab은 `lib/serve.py`가 들어간
+설치를 읽지 못합니다. RC2로 돌아갈 때는 먼저 이 프로그램 없이도 프록시가
+원하는 대로 동작할지 확인하세요.
+
+A가 RC2, B가 새 버전이라면 두 가지 경우가 있습니다. B를 방금 교체했다면
+B에서 점검을 마친 뒤 A로 넘어갑니다. A를 방금 되돌렸다면 작업 기록과
+목표 해시를 확인하고 B를 되돌릴 차례입니다. 현재 버전만으로는 두 경우를
+구분할 수 없습니다.
+
+[두 VM에서 직접 해 본 결과](https://github.com/fjvbn2003/duet-lab/blob/main/examples/upgrade-rc2.json)를 보면 B를 RC2로 되돌리고 나서도
+새 도구로 만든 사본을 열 수 있었습니다. 복원한 주문 번호는 42번과 43번입니다.
+이 시험에서 바꾼 것은 두 서버에서 실행하는 도구입니다. DB 서버를 이전 버전으로
+돌릴 수 있는지는 따로 확인해야 합니다.
 
 - [업데이트·롤백 절차](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md)를 참고하세요. `deploy path`로 얻은 승인 경로에서 사용할 도구의 버전과 읽기 전용 검사를 실행합니다. 복제와 쓰기 제한을 확인한 뒤 A로 넘어갑니다.
 - 중단되면 `status`와 `path`를 다시 조회하세요. 오류가 발생했어도 선택이 바뀌었을 수 있습니다. 예상과 다르면 증거를 남기고 덮어쓰지 마세요.

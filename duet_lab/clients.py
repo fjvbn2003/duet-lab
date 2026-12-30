@@ -9,13 +9,13 @@ from contextlib import ExitStack
 from . import catalog
 from .arena import LabError
 from .report import ROOT, read_recording
-from .sources import read_pins
+from .sources import client_paths, read_pins
 
 LOCK = ROOT / "clients.lock.json"
 TRIALS = ROOT / "examples" / "client-trials.json"
 
 
-def validate(locks, rows):
+def validate(locks, rows, *, current=True):
     catalog.validate_trials(rows)
     try:
         if not isinstance(locks, dict) or set(locks) != set(catalog.FIELDS):
@@ -24,14 +24,8 @@ def validate(locks, rows):
             row = rows[name]
             if set(pin) != {"commit", "files", "reports"} or pin["commit"] != row["commit"]:
                 raise ValueError
-            files = {"bin/" + name}
-            if name == "pgduet":
-                files.add("sql/pgduet.sql")
-            reports = (
-                {"test/results/two-guest.json", "test/results/rolling-reboot.json"}
-                if name in catalog.LIVE
-                else {"tests/two-guest.json"}
-            )
+            files = client_paths(name, probe=current)
+            reports = set(catalog.report_paths(name, current=current))
             for key, paths in (("files", files), ("reports", reports)):
                 entries = pin[key]
                 if not isinstance(entries, dict) or set(entries) != paths:
@@ -67,7 +61,7 @@ def verify_tree(name, lock, row, read):
             raise LabError(f"Unexpected contents for {name}/{path}.")
         return data
 
-    actual = catalog.evidence(name, lock["commit"], checked)
+    actual = catalog.evidence(name, lock["commit"], checked, current=True)
     if actual != (row, lock["files"], lock["reports"]):
         raise LabError(f"Client evidence differs from the reviewed selection for {name}.")
 
@@ -106,11 +100,27 @@ def driver(lock):
     return {"commit": lock["commit"], "files": lock["files"]}
 
 
+def rc2_selection():
+    """Read only inputs for the RC2 measurements, never a fallback for this kit."""
+    directory = ROOT / "examples" / "rc2"
+    try:
+        locks = read_recording(directory / "clients.lock.json")
+        rows = read_recording(directory / "client-trials.json")
+    except (OSError, UnicodeError) as exc:
+        raise LabError("Cannot read the archived RC2 inputs.") from exc
+    validate(locks, rows, current=False)
+    return locks
+
+
+def with_images(locks):
+    engines = read_pins(ROOT / "engines.lock.json")
+    return {name: {**pin, **driver(locks[pin["tool"]])} for name, pin in engines.items()}
+
+
 def live_pins():
     """Combine unchanged service images with the drivers selected for this build."""
-    engines = read_pins(ROOT / "engines.lock.json")
     locks, _ = selection()
-    return {name: {**pin, **driver(locks[pin["tool"]])} for name, pin in engines.items()}
+    return with_images(locks)
 
 
 def measurement_pins(schema):
@@ -119,5 +129,7 @@ def measurement_pins(schema):
         if schema == 1:
             return read_pins(ROOT / "engines.lock.json")
         if schema == 2:
+            return with_images(rc2_selection())
+        if schema == 3:
             return live_pins()
     raise LabError("Unknown comparison schema.")

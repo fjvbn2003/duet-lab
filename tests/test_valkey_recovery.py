@@ -19,6 +19,10 @@ class ValkeyRecovery(unittest.TestCase):
         self.assertEqual(data["tool"], bundle.recorded_inventory(["valkeyduet"])["valkeyduet"]["commit"])
         self.assertEqual(data["engine"], read_recording(ROOT / "engines.lock.json")["valkey"]["image"])
         self.assertEqual(data["archive"], (ROOT / "examples/fieldwork.sha256").read_text().split()[0])
+        for suffix in ("", ".ko"):
+            doc = (ROOT / "docs" / ("confirmations" + suffix + ".md")).read_text(encoding="utf-8")
+            paragraph, = (p for p in doc.split("\n\n") if "../examples/valkey-recovery.json" in p)
+            self.assertIn("(../examples/fieldwork.sha256)", paragraph)
         self.assertEqual(data["changed_roles"], 0)
         self.assertEqual(data["retries"], 0)
         self.assertEqual(data["saved_volumes"], 2)

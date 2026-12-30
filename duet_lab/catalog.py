@@ -11,7 +11,7 @@ from .arena import LabError
 from .portable import prepare
 from .protocol import TOOLS, parse_json, validate_check
 from .report import ROOT, publish, read_recording
-from .sources import fetch, read_pins
+from .sources import client_paths, fetch, read_pins
 
 TRIALS = ROOT / "examples" / "fieldwork.json"
 OUTPUT = ROOT / "docs" / "tools.html"
@@ -182,33 +182,188 @@ def read_trial(tool, commit):
     return evidence(tool, commit, lambda path: fetch(base + path))[0]
 
 
-def evidence(tool, commit, read):
+def report_paths(tool, *, current):
+    """Keep the original recordings available at their published paths."""
+    folder = "test/results/" if tool in LIVE else "tests/"
+    if current:
+        folder += "ubuntu/"
+    names = ["two-guest.json"]
+    if tool in LIVE:
+        names.append("rolling-reboot.json")
+    if current:
+        names.extend({
+            "pgduet": ["approved-route.json"],
+            "clickduet": ["first-start.json"],
+            "weedduet": ["quadlet-start.json"],
+            "gitduet": ["sha1.json", "sha256.json"],
+        }.get(tool, ()))
+    return [folder + name for name in names]
+
+
+def check_reboot(trial, reboot):
+    """Follow one value across migration, then each host restart in turn."""
+    for key in ("engine", "pinned", "server_version", "source"):
+        require(trial[key] == reboot[key])
+    require(reboot["post_reboot_promtool"] is True)
+    rows = reboot["observations"]
+    require([r["event"] for r in rows] == ["migration", "reboot_b", "reboot_a"])
+    for i, row in enumerate(rows, 1):
+        require(row["verified"] is True and row["read_before_write"] == [f"v{i}"] * 2)
+        require(row["read_after_write"] == [f"v{i + 1}"] * 2)
+    for row in rows[1:]:
+        elapsed = row["ssh_boot_id_observed_ms"]
+        require(type(elapsed) is int and elapsed > 0)
+    if trial["engine"] == "clickhouse":
+        require(reboot["strict_boot"] is True)
+    if trial["engine"] == "seaweedfs":
+        require(reboot["sync_restarted_with_server"] is True)
+    if trial["engine"] == "valkey":
+        for row in rows[1:]:
+            require(row["automatic_start"] is False and row["manual_unit_start"] is True)
+
+
+def check_order_route(source, revision, recording):
+    """The proxy drill exercises the PostgreSQL probe outside the partition trial."""
+    require(recording["source_sha256"] == source)
+    runs = recording["runs"]
+    require(isinstance(runs, list) and len(runs) == 2)
+    for run, major in zip(runs, ("16", "19")):
+        require(type(run["guests"]) is int and run["guests"] == 2 and run["probe_location"] == ["a", "b"])
+        require(run["pgduet"] == revision)
+        require_flags(run, "matches_local", "cleaned")
+        result = run["result"]
+        require(result["states"] == ["HELD", "OPEN", "HELD", "HELD", "HELD", "HELD", "OPEN", "HELD"])
+        require(re.fullmatch(major + r"\.[0-9]+", result["version"]))
+        require(result["writers"] == result["direct_rollbacks"] == ["A", "B"])
+        require(result["direct_rejections"] == ["42501"] * 5)
+        require(result["closed"] == [35] * 5 and all(type(n) is int for n in result["closed"]))
+        for suffix in ("a", "b"):
+            orders = result["orders_" + suffix]
+            require(orders == [1, 2, 3] and all(type(n) is int for n in orders))
+            moves = result["moves_" + suffix]
+            require(type(moves) is int and moves == 0)
+        require(result["foreign_keys_ok"] is True)
+
+
+def check_dns(row, role, checksum, enabled):
+    require(row["source_sha256"] == checksum and row["role"] == role)
+    require(row["dns_enabled"] is enabled)
+    if not enabled:
+        require(row["keeper_named"] is True and row["config_created"] is False)
+        for key, expected in (("containers", 0), ("volumes", 0), ("exit_status", 1)):
+            require(type(row[key]) is int and row[key] == expected)
+
+
+def check_sync_case(key, outcome):
+    require_flags(outcome, "inspection_read_only", "replacement_blocked", "server_untouched", "marker_unchanged")
+    managed = key == "managed"
+    require(type(outcome["mount_count"]) is int and outcome["mount_count"] == (0 if managed else 1))
+    require(outcome["stopped_sync_removed"] is managed)
+    require_flags(outcome, "retry_noop" if managed else "refused")
+
+
+def check_filer_start(guests):
+    """Check both sync units. A missing log is not a clean startup."""
+    require(isinstance(guests, dict) and set(guests) == {"a", "b"})
+    for row in guests.values():
+        require(type(row["activation_lines"]) is int and row["activation_lines"] > 0)
+        require(type(row["restarts"]) is int and row["restarts"] >= 0)
+        for key in ("local_error", "refused_local", "failed"):
+            require(type(row[key]) is int and row[key] == 0)
+
+
+def check_shutdown(guests):
+    """A successful systemctl call alone can hide a killed SeaweedFS server."""
+    require(isinstance(guests, dict) and set(guests) == {"a", "b"})
+    for guest in guests.values():
+        for phase in ("stop1", "stop2", "paired"):
+            row = guest[phase]
+            require(row["status"] == "success" and row["state"] == "inactive")
+            require(type(row["exit"]) is int and row["exit"] == 0)
+            require(type(row["ms"]) is int and row["ms"] > 0)
+            require(row["signal_timeout"] is False and row["server_timeout"] == 60)
+            if phase != "paired":
+                require_flags(row, "readback")
+                continue
+            require(type(row["systemctl_exit"]) is int and row["systemctl_exit"] == 0)
+            require(row["systemd_timeout"] == 90)
+            require(type(row["starts_logged"]) is int and row["starts_logged"] >= 2)
+            require(type(row["stops_logged"]) is int and row["stops_logged"] >= 1)
+        failed = guest["forced_exit"]
+        require_flags(failed, "volume_kept", "same_server", "wrong_role_refused", "wrong_role_readback")
+        require(type(failed["exit"]) is int and failed["exit"] == 137)
+        codes = failed["down_exit_codes"]
+        require(codes == [1, 1] and all(type(code) is int for code in codes))
+
+
+def check_git_transport(trial, record, algorithm):
+    require(record["format"] == algorithm and record["tool"] == "gitduet")
+    require(record["source"] == trial["source_commit"])
+    require(record["checked"]["bin/gitduet"] == trial["source_sha256"])
+    require(type(record["guests"]) is int and record["guests"] == 2)
+    require(type(record["truncated_bundle_rc"]) is int and record["truncated_bundle_rc"] == 1)
+    require_flags(
+        record, "stale_approval_no_changes", "retag_blocked_without_partial_branch", "source_disconnected",
+        "network_disabled_for_audit", "removed_branch_rejected", "verified",
+    )
+    refs = record["audit"]["refs"]
+    require(type(refs) is int and refs > 0)
+    for key in ("initial", "advanced"):
+        require(record[key] == dict(different_refs=0, missing_refs=0, retained_refs=0, source_refs=refs))
+        require(all(type(value) is int for value in record[key].values()))
+
+
+def evidence(tool, commit, read, *, current=False):
     """Validate the two-guest reports against files from the same immutable tree."""
     check_revision(tool, commit)
-    folder = "test/results/" if tool in LIVE else "tests/"
+    paths = report_paths(tool, current=current)
     reports = {}
 
-    def report(name):
-        path = folder + name
+    def report(path):
         raw = read(path)
         reports[path] = hashlib.sha256(raw).hexdigest()
         return parse_json(raw.decode("utf-8"))
 
     try:
-        trial = report("two-guest.json")
+        trial = report(paths[0])
         source = trial["source_sha256"]
-        if tool in LIVE:
-            require(
-                set(source)
-                == ({"bin/" + tool, "sql/pgduet.sql"} if tool == "pgduet" else {"bin/" + tool})
-            )
-        else:
+        if current or tool not in LIVE:
             require(type(trial["guests"]) is int and trial["guests"] == 2)
+        if tool not in LIVE:
             source = {"bin/" + tool: source}
+        require(isinstance(source, dict) and set(source) == client_paths(tool, probe=current))
         for path, expected in source.items():
             if hashlib.sha256(read(path)).hexdigest() != expected:
                 raise LabError("Trial digest does not match the source at this revision.")
-        reboot = report("rolling-reboot.json") if tool in LIVE else None
+        reboot = report(paths[1]) if tool in LIVE else None
+        if current and tool in LIVE:
+            check_revision(tool, trial["source"])
+            check_reboot(trial, reboot)
+            if tool == "pgduet":
+                require(reboot["sql_sha256"] == source["sql/pgduet.sql"])
+                check_order_route(source, trial["source"], report(paths[2]))
+            elif tool == "clickduet":
+                dns = report(paths[2])
+                require(dns["source"] == trial["source"])
+                for phase, enabled in (("before", False), ("after", True)):
+                    for host, role in (("a", "lead"), ("b", "follow")):
+                        check_dns(dns[phase][host], role, source["bin/clickduet"], enabled)
+            elif tool == "weedduet":
+                startup = report(paths[2])
+                require(startup["source"] == trial["source"] and startup["tool"] == tool)
+                checks = startup["checks"]
+                require(checks["version"] == source["bin/weedduet"])
+                require(type(checks["guests"]) is int and checks["guests"] == 2)
+                for key in ("legacy", "mount", "managed"):
+                    check_sync_case(key, checks["cases"][key])
+                require(startup["shutdown"]["version"] == source["bin/weedduet"])
+                check_shutdown(startup["shutdown"]["guests"])
+                require(startup["local_start"]["version"] == source["bin/weedduet"])
+                check_filer_start(startup["local_start"]["guests"])
+        if current and tool == "gitduet":
+            check_revision(tool, trial["source_commit"])
+            for path, algorithm in zip(paths[1:], ("sha1", "sha256")):
+                check_git_transport(trial, report(path), algorithm)
         values = summarize(tool, trial, reboot)
         row = dict(
             commit=commit,

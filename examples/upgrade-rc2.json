@@ -1,0 +1,138 @@
+{
+  "started": "2026-12-30T13:58:16+00:00",
+  "finished": "2026-12-30T13:59:33+00:00",
+  "scope": "client selection and synthetic SQLite restores",
+  "synthetic": true,
+  "archive_sha256": {
+    "RC2": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
+    "candidate": "0ea8e076fbc0699ad5c07ce79bd4d09f44fae696282035d0f6145a62f2168e92"
+  },
+  "checked_per_guest": {
+    "RC2": {
+      "tools": 12,
+      "reports": 18
+    },
+    "candidate": {
+      "tools": 12,
+      "reports": 23
+    }
+  },
+  "changed_files": [
+    "bin/clickduet",
+    "bin/couchduet",
+    "bin/etcdduet",
+    "bin/gitduet",
+    "bin/mariaduet",
+    "bin/natsduet",
+    "bin/ociduet",
+    "bin/pgduet",
+    "bin/s3duet",
+    "bin/sqliteduet",
+    "bin/valkeyduet",
+    "bin/weedduet",
+    "sql/pgduet.sql"
+  ],
+  "added_files": [
+    "lib/serve.py"
+  ],
+  "removed_on_rollback": [
+    "lib/serve.py"
+  ],
+  "pgduet_version_both": "0.1.0",
+  "selections": [
+    {
+      "selected": [
+        "RC2",
+        "RC2"
+      ],
+      "checked": "2026-12-30T13:58:48+00:00"
+    },
+    {
+      "selected": [
+        "RC2",
+        "candidate"
+      ],
+      "checked": "2026-12-30T13:59:09+00:00"
+    },
+    {
+      "selected": [
+        "candidate",
+        "candidate"
+      ],
+      "checked": "2026-12-30T13:59:16+00:00"
+    },
+    {
+      "selected": [
+        "RC2",
+        "candidate"
+      ],
+      "checked": "2026-12-30T13:59:22+00:00"
+    },
+    {
+      "selected": [
+        "RC2",
+        "RC2"
+      ],
+      "checked": "2026-12-30T13:59:27+00:00"
+    }
+  ],
+  "refused_on_both": [
+    "incorrect tar digest",
+    "tar symlink",
+    "stale --from",
+    "path for previous selection",
+    "RC2 Lab reading the newer layout"
+  ],
+  "pgduet_without_server": {
+    "state": 200,
+    "writer": 503,
+    "health": 503
+  },
+  "restores": [
+    {
+      "sender": "RC2",
+      "receiver": "candidate",
+      "acknowledged": [
+        42,
+        43
+      ],
+      "restored": [
+        42
+      ],
+      "missing": [
+        43
+      ],
+      "mismatch_refused": true,
+      "integrity": "ok",
+      "published": 0,
+      "replay_refused": true
+    },
+    {
+      "sender": "candidate",
+      "receiver": "candidate",
+      "restored": [
+        42,
+        43
+      ],
+      "missing": [],
+      "integrity": "ok",
+      "mismatch_refused": true
+    },
+    {
+      "sender": "candidate",
+      "receiver": "RC2",
+      "restored": [
+        42,
+        43
+      ],
+      "integrity": "ok",
+      "mismatch_refused": true,
+      "keys_removed": 2
+    }
+  ],
+  "guests": 2,
+  "os": "Ubuntu 24.04.5 LTS",
+  "architecture": "amd64",
+  "isolated_loopback": true,
+  "selection_only": true
+}

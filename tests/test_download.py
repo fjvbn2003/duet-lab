@@ -196,6 +196,25 @@ class DownloadPage(unittest.TestCase):
                 text = (ROOT / file).read_text(encoding="utf-8")
                 self.assertIn("```sh\n" + recipe + "\n```", text, (file, locale))
 
+    def test_a_copied_install_or_rollback_plan_never_applies_it(self):
+        commands = []
+        for suffix in ("", ".ko"):
+            doc = (ROOT / "docs" / ("deployment" + suffix + ".md")).read_text(encoding="utf-8")
+            blocks = re.findall(r"```sh\n(.+?)\n```", doc, re.DOTALL)
+            plans = []
+            for block in blocks:
+                switches = [line.strip() for line in block.splitlines() if "deploy switch " in line]
+                if not switches:
+                    continue
+                self.assertEqual(len(switches), 1, "Keep preview and approval in different copy blocks")
+                if "--apply" in switches[0]:
+                    self.assertIn(switches[0].removesuffix(" --apply"), plans)
+                else:
+                    plans.append(switches[0])
+            self.assertEqual(len(plans), 3)  # new install, update, rollback
+            commands.append([block for block in blocks if "deploy switch " in block])
+        self.assertEqual(*commands)
+
     def test_reproduction_guide_covers_the_same_commands_in_both_languages(self):
         docs = ROOT / "docs"
         english = (docs / "validation.md").read_text(encoding="utf-8")

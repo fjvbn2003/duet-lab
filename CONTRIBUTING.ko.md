@@ -132,13 +132,22 @@ GitHub에서 자료를 내려받아 대조합니다. 내려받은 파일은 실�
 
 ### 도구 묶음 다시 만들기
 
+시험할 때 쓴 코드와 결과를 같은 저장소에 남기세요. 복제 시험은
+`test/results/ubuntu/`, 전송 시험은 `tests/ubuntu/`에 둡니다. 이전 시험과
+`examples/rc2/`는 보존합니다. 현재 선택은 `clients.lock.json`과
+`examples/client-trials.json`에서 확인할 수 있습니다. PostgreSQL 상태 확인
+프로그램을 바꿨다면 두 메이저 버전에서 [주문 실습](examples/approved_route/README.ko.md)을
+반복하고 두 VM의 결과를 대조하세요.
+
 소스 변경을 승인한 뒤 [묶음 형식](docs/bundle.ko.md), 고정한 버전, 현장 시험과 개별
 해시를 검토하세요. 로컬 체크아웃과 `--fetch`로 각각 만들고 두 파일의 바이트를
 비교합니다. 전체와 변경된 도구만 포함한 묶음을 모두 검증하세요. 변조된 묶음은 거부하고
-pgduet과 같은 커밋의 SQL을 함께 배포합니다. 변경 내용을 검토한 뒤에만
+pgduet과 같은 커밋의 `sql/pgduet.sql`과 `lib/serve.py`를 함께 배포합니다. 변경 내용을 검토한 뒤에만
 `examples/duet-tools.sha256`을 갱신하세요. 실제 묶음은 Git에 넣지 않습니다.
 `python3 tests/verify_bundle.py --checkouts /reviewed`로 해시를 대조한 뒤 각 명령의
-`--version`과 `--help`를 실행합니다. [Git과 SQLite 실험](docs/copies.ko.md)도 압축을 푼 도구로
+`--version`과 `--help`를 실행합니다. 이미 쓰고 있는 루프백 포트에서 `pgduet serve`를
+실행했을 때 DB를 조회하기 전에 포트 충돌을 알리는지도 확인합니다.
+[Git과 SQLite 실험](docs/copies.ko.md)도 압축을 푼 도구로
 함께 실행합니다. 사본이 일치해도 이후 요청은 누락되는 회귀 시험을 유지하세요.
 네트워크 도구를 바꾸면 A를 끄고 B를 검사한 뒤, 서명자 폐기와 신뢰할 CA가 없는 조건도
 각각 시험하세요. 관측값을 검토한 뒤 `python3 -m duet_lab.catalog --build`로 가이드를 다시 만듭니다.

@@ -1,0 +1,78 @@
+"""Two views of the same update and rollback. The Wiki needs a static picture."""
+
+from html import escape
+
+
+def steps(t):
+    return [
+        ("RC2", "RC2", t("두 대 모두 RC2", "Start on RC2"),
+         t("파일만 옮긴 상태입니다. 두 서버에서 현재 선택한 도구의 해시를 적어 두세요.",
+           "Staging the new files leaves both selections alone. Record the active digest on each host.")),
+        ("RC2", "new", t("B만 교체", "Switch B first"),
+         t("여기서 작업이 끊기면 A는 여전히 RC2입니다. B의 경로 끝에 새 tar의 해시가 있는지 확인한 뒤 A로 넘어가세요.",
+           "If you stop here, A still uses RC2. Check that the path on B ends in the approved digest of the new tar before moving to A.")),
+        ("new", "new", t("A도 교체", "Switch A"),
+         t("이제 두 서버 모두 새 도구를 씁니다. 복제 상태와 쓰기 권한을 확인하세요.",
+           "Both hosts now use the new tools. Check replication and confirm which accounts can write.")),
+        ("RC2", "new", t("A부터 되돌리기", "Roll back A first"),
+         t("2단계와 같은 모습입니다. 작업 기록을 확인하세요. 지금은 B를 RC2로 되돌릴 차례입니다.",
+           "This looks just like step 2. Check the change log. This time the next move is to return B to RC2.")),
+        ("RC2", "RC2", t("B도 되돌리기", "Roll back B"),
+         t("양쪽 모두 RC2로 돌아왔습니다. 서버에 적용한 SQL이나 그동안 들어온 주문은 그대로 남습니다.",
+           "Both hosts use RC2 again. Changing tools leaves applied SQL and new orders in place.")),
+    ]
+
+
+def diagram(lang):
+    def t(ko, en):
+        return ko if lang == "ko" else en
+
+    ink, blue, rust = "#112942", "#174BC0", "#983E13"
+    title = t("A는 RC2, B는 새 버전. 다음은?", "A runs RC2. B runs the new tools. What’s next?")
+    desc = t(
+        "업데이트는 B, A 순서로 합니다. 롤백은 A, B 순서입니다. 2단계와 4단계의 버전은 같습니다.",
+        "Update B then A. Roll back A then B. The same versions appear at steps two and four.",
+    )
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370" width="720" height="370" '
+        f'role="img" aria-labelledby="title description" xml:lang="{lang}">',
+        f'<title id="title">{escape(title)}</title><desc id="description">{escape(desc)}</desc>',
+        '<rect width="720" height="370" fill="#f5f8fc"/>',
+        '<g font-family="system-ui, Apple SD Gothic Neo, Malgun Gothic, sans-serif" '
+        'text-anchor="middle" font-weight="700" font-size="24" fill="#112942">',
+        f'<text x="360" y="44" font-size="{30 if lang == "ko" else 26}">{escape(title)}</text>',
+        '<path d="M110 91H644" stroke="#9daec3" stroke-width="2"/>',
+        '<text x="30" y="158">A</text><text x="30" y="219">B</text>',
+    ]
+    for i, (a, b, _, _) in enumerate(steps(t), 1):
+        x = 110 + 133 * (i - 1)
+        color = {2: blue, 4: rust}.get(i)
+        lines.append(f'<g transform="translate({x} 0)" data-a="{a}" data-b="{b}">')
+        if color:
+            lines.extend((
+                f'<rect x="-64" y="113" width="128" height="129" rx="9" fill="none" stroke="{color}" stroke-width="3"/>',
+                f'<path d="M0 242V269" stroke="{color}" stroke-width="3"/>',
+                f'<path d="M-6 263L0 273 6 263Z" fill="{color}"/>',
+            ))
+        lines.extend((
+            f'<circle cy="90" r="17" fill="{color or "#f5f8fc"}" stroke="{color or "#9daec3"}" stroke-width="2"/>',
+            f'<text y="98" font-size="21" fill="{"white" if color else ink}">{i}</text>',
+        ))
+        for top, revision in ((119, a), (180, b)):
+            new = revision == "new"
+            label = t("새 버전", "New") if new else "RC2"
+            lines.extend((
+                f'<rect x="-58" y="{top}" width="116" height="55" rx="5" fill="{"#84e5c1" if new else "#dee7f4"}"/>',
+                f'<text y="{top + 36}">{label}</text>',
+            ))
+        lines.append("</g>")
+    for x, color, lead, next_step in (
+        (243, blue, t("B를 업데이트한 뒤", "After upgrading B"), t("B 확인 후 A도 업데이트", "Check B, then upgrade A")),
+        (509, rust, t("A를 되돌린 뒤", "After rolling back A"), t("A 확인 후 B도 롤백", "Check A, then roll back B")),
+    ):
+        lines.extend((
+            f'<text x="{x}" y="302" font-size="21" font-weight="500">{lead}</text>',
+            f'<text x="{x}" y="337" font-size="{24 if lang == "ko" else 20}" fill="{color}">{next_step}</text>',
+        ))
+    lines.append("</g></svg>")
+    return "\n".join(lines) + "\n"

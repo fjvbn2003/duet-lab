@@ -87,8 +87,33 @@ sources match, timings, probe reasons and host topology can differ.
 The [current archive](../clients.lock.json) has its own [two-guest observations](../examples/client-trials.json).
 During packaging each raw report and client file must hash to the reviewed lock,
 then the loader recomputes the measurements from those exact files. A change
-to one report, the SQL file, a commit or a measured value blocks publication.
+to one report, the SQL file, the PostgreSQL probe, a commit or a measured value blocks publication.
 [Check one tool](deployment.md#check-the-record-behind-one-tool) in a locally extracted ZIP.
+
+For the Ubuntu recordings, a partition run and a reboot run start with
+separate databases. The first run follows one write through a broken link.
+In the other run we moved the services to Quadlet and restarted B,
+then A. At each step we read the previous value from both sides before
+writing the next one. The PostgreSQL unit in this test belongs to the lab.
+Valkey stayed down on the rebooted host until we started its original role
+by hand. No operator selected a new writer. Elapsed times include the test
+controller and host load. They do not predict recovery time.
+
+The PostgreSQL [order drill](../examples/approved_route/README.md)
+is a separate test of the HTTP probes and proxy. The kit builder checks
+the CLI, SQL and helper hashes against `approved-route.json`. The probe on
+each VM used that host’s database. With the proxy held, a direct connection
+with write privileges could still insert a row. We rolled it back on each
+server. Test every route into the database before reopening traffic.
+
+In the SeaweedFS run, both hosts read the expected file after a restart.
+The next stop still ended in `SIGKILL` on each host. Check the server’s
+[exit status and both timers](https://github.com/fjvbn2003/weedduet/blob/main/docs/operations.md#did-seaweedfs-finish-shutting-down).
+In [the report](https://github.com/fjvbn2003/weedduet/blob/main/test/results/ubuntu/quadlet-start.json),
+`shutdown.previous` shows the earlier limit. Under `shutdown.guests`,
+`paired` records the stop after the reboot test. We forced a separate
+failure for `forced_exit`. Both attempts to remove that server returned
+1 and left it available for inspection.
 
 Each [guide entry](../examples/fieldwork.json) identifies a commit, the hash
 of its executable, the UTC observation time and a small set of measured

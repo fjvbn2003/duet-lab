@@ -112,6 +112,10 @@ cd duet-lab
 ./duet-lab bundle verify duet-tools.tar --expect-sha256 "$(awk 'NR == 1 {print $1}' examples/duet-tools.sha256)"
 ```
 
+**이미 설치했다면** [B를 먼저 바꾸고 되돌리는 그림](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)과
+[버전별 명령](docs/deployment.ko.md)을 확인하세요. RC2와 이번 묶음은 별개입니다.
+RC2에서 새 도구로 넘어갈 때는 롤백까지 새 Lab에서 진행하세요.
+
 ## 직접 장애 실험하기
 
 아래는 Valkey에서 연결을 끊은 순간입니다. [여섯 엔진의 재생 화면](https://fjvbn2003.github.io/duet-lab/?lang=ko)에서 조회값과 상태 검사, 경과 시간을 비교할 수 있습니다. [12개 도구 안내](https://fjvbn2003.github.io/duet-lab/tools.html?lang=ko)에는 백업과 전송 실험도 있습니다.

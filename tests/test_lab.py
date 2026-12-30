@@ -47,6 +47,25 @@ class Assets(unittest.TestCase):
             self.assertTrue(all(("a" * 40) in c.args[0] for c in get.call_args_list))
             self.assertFalse((Path(d) / "bin/pgduet").exists())
 
+    def test_pgduet_probe_is_pinned_with_the_sql_and_program(self):
+        payload = {"sql/pgduet.sql": b"-- ok", "bin/pgduet": b"cli", "lib/serve.py": b"probe"}
+        checks = {k: hashlib.sha256(v).hexdigest() for k, v in payload.items()}
+        record = dict(tool="pgduet", commit="a" * 40, files=checks)
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d)
+            for wrong in ({}, {"lib/serve.py": b"changed"}):
+                data = {**payload, **wrong}
+                if not wrong:
+                    data.pop("lib/serve.py")
+                with self.assertRaises(LabError):
+                    load_source(record, dest, bundled=data)
+                self.assertEqual(list(dest.iterdir()), [])
+            with self.assertRaises(LabError):
+                load_source(dict(record, files={**checks, "lib/other.py": "0" * 64}), dest, bundled=payload)
+            self.assertEqual(load_source(record, dest, bundled=payload), dest / "bin/pgduet")
+            self.assertEqual((dest / "lib/serve.py").read_bytes(), b"probe")
+            self.assertEqual((dest / "lib/serve.py").stat().st_mode & 0o777, 0o600)
+
     def test_unexpected_source_paths_are_refused_before_download(self):
         with (
             tempfile.TemporaryDirectory() as d,

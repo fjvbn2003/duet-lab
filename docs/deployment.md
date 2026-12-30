@@ -4,6 +4,11 @@
 
 `deploy` selects **local client files** for one account. It leaves servers, data, schema, replication, routing and running jobs alone. Keep the service on two nodes, A and B. Stop the rollout if their state is uncertain. An operator decides how to recover after isolating the old writer and reconciling missing, duplicate and ambiguous requests.
 
+**Which copy do I have?** The [release download](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)
+is RC2. Use its [installation guide](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.2/docs/deployment.md)
+for that ZIP. The upgrade below uses a [build from a reviewed main commit](bundle.md#build-the-whole-zip).
+Keep each ZIP with its Lab and approval record.
+
 ## First download
 
 1. Choose `Duet-offline.zip` on the [download page](https://fjvbn2003.github.io/duet-lab/download.html?lang=en). The automatically generated source archives omit the twelve other repositories and `duet-tools.tar`. [Verify provenance and checksums](release.md) before extracting into a fresh directory.
@@ -49,6 +54,15 @@ Check individual tools with e.g. `python3 -B duet-lab doctor --tool pgduet`. It 
 | sqliteduet | Python with SQLite and space for separate copies in writable directories |
 | couchduet, natsduet, s3duet, ociduet | Two endpoints, credentials, trusted TLS configuration and tool-specific permissions |
 
+### The container is up. Can I move to the next host?
+
+On one ClickHouse host we saw `Up` in Podman while the server was still
+starting. First check whether the local server answers. Then check the peer
+and replication with `clickduet check --json`. Before opening traffic,
+pause writes and DDL, [compare the required tables](https://github.com/fjvbn2003/clickduet/blob/main/docs/operations.md#verify-the-expected-tables)
+and reconcile accepted requests. If any step is inconclusive, stop here.
+Changing the client on the second host will not fix missing rows.
+
 ### If a copy stops partway through
 
 Stop retries. Preserve the last verified copy, its approved digest and the failure log.
@@ -66,37 +80,115 @@ Do not delete a file based only on its name or switch traffic while requests rem
 
 ## Review a change
 
-Run from `Duet/duet-lab`. Set `APPROVED_SHA256` from a separate review of the tar archive for this release. Compare it with `examples/duet-tools.sha256`. Keep the approval outside the downloaded files.
+These examples use the full twelve-tool tar. On each host, work in `Duet/duet-lab` from the new kit. Set `APPROVED_SHA256` to the digest of **duet-tools.tar** from an independent review. Compare it with `examples/duet-tools.sha256`. The ZIP has a different digest.
+
+### First installation
+
+Choose a fresh private path owned by your account. `stage` checks the file list, hashes, permissions and canonical tar format, then unpacks the tools. The selection stays at `none` until you use `switch --apply`.
 
 ```sh
-root="$HOME/duet-clients"
-pin="${APPROVED_SHA256:?approved tar digest required}"
-python3 -B duet-lab deploy stage --root "$root" ../duet-tools.tar --expect-sha256 "$pin"
-python3 -B duet-lab deploy status --root "$root" --json
-python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin"
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  python3 -B duet-lab deploy stage --root "$root" ../duet-tools.tar --expect-sha256 "$pin"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin"
+)
 ```
 
-Choose an unused directory name. `stage` verifies this checkout's exact file list, hashes, modes and canonical tar format. The first selection is `none`. Staging again verifies the existing files without overwriting them. For a [smaller archive](bundle.md), specify the same `--tool` list and its own digest when staging. `switch` only prints a plan by default. `Changed files` lists modified programs and SQL shared by both versions. In `--json` output, `file_sha256` reports the currently selected file hashes.
+Look for the tools you need under `Added`. Stop if you see unfamiliar paths or an active selection. To stage a [smaller archive](bundle.md), use its own digest and the same `--tool` list used to build it.
 
 ## Apply to one host at a time
 
+**For a first installation only**, run this after reviewing the plan. The last line prints the PostgreSQL tool version.
+
 ```sh
-python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin" --apply
-tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin") || exit 1
-"$tools/bin/pgduet" --version
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin" --apply
+  tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin")
+  printf '%s\n' "$tools"
+  "$tools/bin/pgduet" --version
+)
 ```
 
-`path` prints an absolute directory only after verifying the active selection against the approved pin. Resolve once per job. A later switch leaves the earlier path pointing at the same programs and SQL. The commands leave `PATH` and system files unchanged. Native Windows shells, shared filesystems and multi-user installation are outside the tested scope.
+RC2 and the build we tested both printed `pgduet 0.1.0`. Check the **64 hex digits at the end
+of the path** printed just above it. If the approved tar is not active,
+`deploy path` fails without printing a path. Stop and compare the `active`
+field from `deploy status --json` with the change record.
 
-To update, use the new release's Lab to stage the new archive. Set `--from` to the recorded old digest and `--to` to the new digest. Review the plan and changes before adding `--apply`. If both nodes run clients, start on B. Proceed to A only after checking roles, data and replication. Each host switches independently.
+`path` returns an absolute directory once it verifies the active files against the approved digest. Resolve it once per job. A later switch leaves the files at that path intact. The commands leave `PATH` and system files alone. Native Windows shells, shared filesystems and multi-user installations are outside the tested scope.
+
+### Updating an existing installation
+
+[![A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel.](rollout.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)
+
+Follow the [five steps](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout) to see what happens if only B has switched. Set `PREVIOUS_SHA256` to the previously approved tar digest and `APPROVED_SHA256` to the new one. When both hosts run clients, start on B.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+  test "$old" != "$pin"
+  python3 -B duet-lab deploy stage --root "$root" ../duet-tools.tar --expect-sha256 "$pin"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy switch --root "$root" --from "$old" --to "$pin"
+)
+```
+
+Compare `active` in the status output with your previous approval. `Changed files` lists paths with different contents. `Added files` and `Removed files` include supporting files as well as executables. Moving from RC2 to this kit adds `lib/serve.py`. The `file_sha256` field describes the active selection.
+
+**After approving the plan on B**, run this in the same directory. Check roles, data and replication before reviewing the plan on A. Each host switches independently.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+  test "$old" != "$pin"
+  python3 -B duet-lab deploy switch --root "$root" --from "$old" --to "$pin" --apply
+  tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin")
+  printf '%s\n' "$tools"
+  "$tools/bin/pgduet" --version
+)
+```
 
 ## Roll back or recover after an interruption
 
+**Use the new kit’s Lab for rollback too.** The RC2 reader cannot verify an installation containing the new `lib/serve.py`. Keep the previous version staged in the same root. Leave both digest variables set as they were for the update.
+
 ```sh
-old="${PREVIOUS_SHA256:?previously approved tar digest required}"
-python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old"
-python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old" --apply
-python3 -B duet-lab deploy status --root "$root" --json
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+  test "$old" != "$pin"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old"
+)
+```
+
+Check that the plan goes from the new digest to the previous one. Removing `lib/serve.py` from the selection means the RC2 PostgreSQL tool cannot serve the new probes. Check proxy compatibility and monitoring first. Consult the change log and roll back the last host you switched.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+  test "$old" != "$pin"
+  python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old" --apply
+  tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$old")
+  printf '%s\n' "$tools"
+  "$tools/bin/pgduet" --version
+)
 ```
 
 - Applying a change that drops tools requires `--allow-remove`. Review the list and impact first. The same applies to `--to none`. Files stay in place.
@@ -106,24 +198,54 @@ python3 -B duet-lab deploy status --root "$root" --json
 
 ## What the two-VM trial covered
 
+### From RC2 to the new kit
+
+Compare the second and fourth entries in `selections` in the
+[two-VM record](../examples/upgrade-rc2.json). Both read `["RC2", "candidate"]`.
+The preceding step tells you which way the change was going.
+
+| Step | A | B | What we checked |
+|---|---|---|---|
+| 1 | RC2 | RC2 | Both hosts verified all 12 tools. Staging the new files left both paths alone. |
+| 2 | RC2 | New | A took a snapshot before accepting order 43. B restored just 42. Offering that snapshot for the next request created no file. |
+| 3 | New | New | A took a fresh snapshot. B restored both 42 and 43. |
+| 4 | RC2 | New | We rolled A back. Updating A here would undo that rollback. |
+| 5 | RC2 | RC2 | We rolled B back and restored the snapshot from step 3 to a new file. Both orders were there. |
+
+SQLite returned `ok` on all three restores, including the one missing order 43.
+Keep the application's receipts so you can compare them with the restored orders.
+
+We used an unprivileged account on two Ubuntu 24.04.5 guests. The install and
+restore processes had only loopback. We transferred the sample snapshots over SSH.
+Each guest checked 18 reports in RC2 and 23 in the new kit. Both rejected a wrong
+tar digest, a symlink to the tar and a repeated switch with a stale `--from`.
+
+**Does a 200 from `/state` mean we can write?** We ran the installed `pgduet serve`
+without a database connection. It returned 200 from `/state` with diagnostics,
+and 503 from `/writer` and `/health`.
+[See what each endpoint checks](https://github.com/fjvbn2003/pgduet/blob/main/docs/routing.md).
+We left database server versions and roles alone in this trial.
+
+### Earlier Valkey trials
+
 We used a Valkey pair on Rocky Linux 9.8 with rootless Podman 5.8.2. With networking disabled for the install processes, we changed from a Valkey-only client set to the full set, rolled back and reselected the full set. Process start times and roles stayed the same. B rejected writes. We paused changes during a detected replication break. After recovery both hosts returned all four confirmed writes. The two selections shared the same Valkey executable. Server upgrades and availability guarantees are outside this test.
 
 In a [second trial](../examples/client-rollout.json) the executable changed too.
 We reconstructed a single-tool archive of the [previous Valkey client](https://github.com/fjvbn2003/valkeyduet/commit/f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156)
 using [earlier test pins](https://github.com/fjvbn2003/duet-lab/blob/f545b85935e4eaf19bf85cb33cf60a80e7198e6a/examples/fieldwork.json).
-This was a test fixture. We installed it first, switched B then A to the full kit with the [new client](https://github.com/fjvbn2003/valkeyduet/commit/49603164562df1a22ace9bb188bbe26217671e5a),
+This was a test fixture. We installed it first, switched B then A to the full kit with the [client used in that trial](https://github.com/fjvbn2003/valkeyduet/commit/49603164562df1a22ace9bb188bbe26217671e5a),
 broke and restored replication, then rolled back and reselected in the same order.
 At every connected step we ran `verify` on each node and checked the selected executable hashes,
 roles and server processes. B rejected writes throughout.
 
 ### Upgrading both clients from RC1
 
-In the [two-host upgrade trial](../examples/upgrade-rc1.json) two Ubuntu 24.04 guests started with the [RC1 tar](../examples/fieldwork.sha256). The operator staged [this archive](../examples/duet-tools.sha256) on both guests, previewed each change and selected B, then A. Only `bin/clickduet`, `bin/etcdduet` and `bin/valkeyduet` changed. The installer ran as an ordinary user with only a loopback interface. The test controller carried the synthetic SQLite stream between hosts over SSH.
+In the [two-host upgrade trial](../examples/upgrade-rc1.json) two Ubuntu 24.04 guests started with the [RC1 tar](../examples/fieldwork.sha256). The operator staged [the RC2 archive](../examples/rc2/duet-tools.sha256) on both guests, previewed each change and selected B, then A. Only `bin/clickduet`, `bin/etcdduet` and `bin/valkeyduet` changed. The installer ran as an ordinary user with only a loopback interface. The test controller carried the synthetic SQLite stream between hosts over SSH.
 
 | A tools | B tools | Observation |
 |---|---|---|
-| RC1 | New | Both orders were acknowledged on A. The first snapshot predated order 43. B verified the snapshot and restored only 42. Reusing it for a new request published no file. |
-| New | New | B restored 42 and 43 from a fresh snapshot. |
+| RC1 | RC2 | Both orders were acknowledged on A. The first snapshot predated order 43. B verified the snapshot and restored only 42. Reusing it for a new request published no file. |
+| RC2 | RC2 | B restored 42 and 43 from a fresh snapshot. |
 | RC1 | RC1 | After rolling back A and then B, a new restore of the second snapshot still returned both orders. |
 
 Both guests rejected a wrong digest, a tar from the wrong build, a stale switch, an inactive path, an altered trial report and a modified staged program. SQLite client bytes stayed identical throughout. This exercise checks tool selection and file recovery. It cannot establish database upgrade compatibility, write ownership or the retention of real customer requests.

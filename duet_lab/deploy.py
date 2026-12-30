@@ -13,6 +13,7 @@ from .arena import LabError
 from .bundle import require
 from .ledger import snapshot
 from .report import publish
+from .sources import client_paths
 
 NONE = "none"
 
@@ -89,14 +90,15 @@ def verify(root, pin):
     # Derive the v1 allowlist from known names, never from an installed manifest.
     directory = root / "versions" / digest(pin)
     names = bundle.directory_tools(directory)
-    paths = {bundle.MANIFEST, "LICENSE", "SHA256SUMS", *("bin/" + name for name in names)}
-    if "pgduet" in names:
-        paths.add("sql/pgduet.sql")
+    clients = set()
+    for name in names:
+        clients.update(client_paths(name, probe=name == "pgduet" and os.path.lexists(directory / "lib")))
+    paths = clients | {bundle.MANIFEST, "LICENSE", "SHA256SUMS"}
     with bundle.directory_bytes(directory, paths) as files:
         require(
             bundle.sha(bundle.encode(files)) == pin, "Installed bytes differ from the pinned archive."
         )
-        return {key: bundle.sha(files[key]) for key in sorted(files) if key.startswith(("bin/", "sql/"))}
+        return {key: bundle.sha(files[key]) for key in sorted(clients)}
 
 
 def names(hashes):
@@ -141,6 +143,8 @@ def select(root, current, installed, args):
         removed=removed,
         applied=args.apply,
         active=target if args.apply else current,
+        added_files=sorted(proposed.keys() - installed.keys()),
+        removed_files=sorted(installed.keys() - proposed.keys()),
         changed_files=changed,
         tools=names(selected),
         file_sha256=selected,
@@ -217,6 +221,8 @@ def command(args):
         if op == "switch":
             print("Applied" if args.apply else "Preview", current, "->", result["target"])
             print("Added", ", ".join(result["added"]) or "-")
+            print("Added files", ", ".join(result["added_files"]) or "-")
+            print("Removed files", ", ".join(result["removed_files"]) or "-")
             print("Changed files", ", ".join(result["changed_files"]) or "-")
             print("Removed", ", ".join(result["removed"]) or "-")
         print("Active", result["active"])

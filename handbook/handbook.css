@@ -505,6 +505,174 @@ pre:focus-visible {
   outline-color: var(--mint);
   outline-offset: -4px;
 }
+/* Each column is one stop. The two rows stay aligned even on narrow screens. */
+.rollout {
+  margin: 1.35rem 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  break-inside: avoid;
+}
+.rollout figcaption {
+  font-size: 1.06rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.host-track {
+  display: grid;
+  grid-template-columns: 1.4em 1fr;
+  margin: 0.85rem 0;
+  gap: 5px;
+}
+.host-track > div:first-child,
+.host-stops [data-select] {
+  display: grid;
+  grid-template-rows: 2rem repeat(2, 2.35rem);
+  gap: 4px;
+  padding-block: 4px;
+  align-items: center;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.host-stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.host-stops::before {
+  content: "";
+  position: absolute;
+  inset: calc(1rem + 3px) 10% auto;
+  border-top: 2px solid #9aacc5;
+}
+.host-stops [data-select] {
+  position: relative;
+  padding-inline: 4px;
+  color: var(--quiet);
+  border-radius: 10px;
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.rollout figcaption span {
+  display: none;
+  color: var(--quiet);
+  font-weight: 550;
+  font-size: 0.84rem;
+}
+.host-stops span:first-child {
+  display: grid;
+  place-content: center;
+  margin: auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid #97aac4;
+  border-radius: 50%;
+  background: white;
+}
+.host-stops [data-build] {
+  display: grid;
+  align-items: center;
+  background: #dfe8f5;
+  color: var(--ink);
+  height: 100%;
+  border-radius: 5px;
+}
+.host-stops [data-build="new"] {
+  background: var(--mint);
+  color: #064336;
+}
+.rollout .rollout-notes p {
+  margin: 0.75rem 0 0;
+  line-height: 1.55;
+  font-size: 0.96rem;
+}
+.selected-paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1.5em;
+  margin: 0.8rem 0 0.45rem;
+  font-weight: 750;
+}
+.selected-paths code {
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.path-key {
+  color: var(--quiet);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+@media print {
+  .selected-paths { margin-top: 0; }
+}
+.rollout-notes strong {
+  color: var(--blue);
+  padding-inline-end: 0.25rem;
+}
+@media screen {
+  .ready .rollout figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.15rem 1rem;
+  }
+  .ready .rollout figcaption span { display: block; }
+  .rollout[data-step="3"], .rollout[data-step="4"] { --blue: #983e13; }
+  /* Keep keyboard focus on the number and selection on the column. */
+  .host-stops button:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+  .host-stops button:focus-visible span:first-child {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .host-stops button[aria-pressed="true"] { border: 2px solid Highlight; }
+    .host-stops button:focus-visible span:first-child { outline-color: CanvasText; }
+  }
+  .ready .host-stops button[aria-pressed="true"] span:first-child {
+    color: white;
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  .ready .host-stops button[aria-pressed="false"]:hover span:first-child {
+    box-shadow: 0 0 0 2px var(--blue);
+  }
+  .ready .host-stops::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 20%;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 2px var(--blue);
+    transform: translateX(var(--position, 0%));
+    pointer-events: none;
+  }
+  .rollout[data-step="1"] { --position: 100%; }
+  .rollout[data-step="2"] { --position: 200%; }
+  .rollout[data-step="3"] { --position: 300%; }
+  .rollout[data-step="4"] { --position: 400%; }
+  .ready .rollout .rollout-notes p { display: none; }
+  .ready .rollout[data-step="0"] [data-note="0"],
+  .ready .rollout[data-step="1"] [data-note="1"],
+  .ready .rollout[data-step="2"] [data-note="2"],
+  .ready .rollout[data-step="3"] [data-note="3"],
+  .ready .rollout[data-step="4"] [data-note="4"] { display: block; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .host-stops::after { transition: transform 180ms ease-out; }
+}
+@media (max-width: 480px) {
+  .host-track { grid-template-columns: 1em 1fr; gap: 2px; }
+  .host-stops [data-select] { font-size: 0.76rem; }
+}
 .ledger {
   background: #123361;
   color: white;

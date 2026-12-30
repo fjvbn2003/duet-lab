@@ -4,6 +4,8 @@
 
 `deploy` selects the clients for one account. Plan server upgrades and data restores separately. **Stop if roles or replication differ from your expectations.**
 
+[![A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel.](https://fjvbn2003.github.io/duet-lab/rollout.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)
+
 ### Prepare a review
 
 1. [Verify the build and digests](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md) for the ZIP, tool tar and both inventories. Retain the approved record separately.
@@ -34,11 +36,31 @@ Use this example only for a new installation with `none` selected. Review and ap
   pin="${APPROVED_SHA256:?approved tar digest required}"
   python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin" --apply
   tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin")
+  printf '%s\n' "$tools"
   "$tools/bin/pgduet" --version
 )
 ```
 
+RC2 and the build we tested both printed `pgduet 0.1.0`. Check the **64 hex digits at the end
+of the path** printed just above it. If the approved tar is not active,
+`deploy path` fails without printing a path. Stop and compare the `active`
+field from `deploy status --json` with the change record.
+
 ### One host at a time
+
+**Moving from RC2 to a newer build with `pgduet serve`?** Use the newer
+Lab for both the update and the rollback. RC2 cannot read a selection that
+includes `lib/serve.py`. Check that your proxy can operate without that
+probe before returning to RC2.
+
+If A runs RC2 and B runs the new clients, check the last change. If you just
+updated B, inspect it before updating A. If you just rolled back A,
+check the target digest before rolling back B.
+The current selections alone cannot tell you which step comes next.
+
+In our [two-VM trial](https://github.com/fjvbn2003/duet-lab/blob/main/examples/upgrade-rc2.json), B could still restore the new snapshot after
+we switched back to RC2. We saw both orders, 42 and 43. The change
+covered the client tools. Test any database server downgrade separately.
 
 - Read the [update and rollback procedure](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md). Use the approved directory from `deploy path`. Verify each client version and run its read-only checks. Confirm replication and write restrictions before proceeding to A.
 - After an interruption inspect `status` and `path` again. The switch may have taken effect despite an error. Preserve the evidence if the selection differs.

@@ -83,8 +83,30 @@ SeaweedFS filer HTTP와 ClickHouse Keeper는 시작 전에 포트가 정해져�
 
 [현재 묶음](../clients.lock.json)은 [두 VM 시험 자료](../examples/client-trials.json)를 별도로 관리합니다.
 묶음을 만들 때 원본 보고서와 도구 파일의 해시를 검토한 값과 대조한 뒤 그 파일들에서 측정값을 다시 계산합니다.
-보고서, SQL 파일, 커밋 또는 측정값이 달라지면 발행을 중단합니다.
+보고서, SQL 파일, PostgreSQL 상태 확인 프로그램, 커밋 또는 측정값이 달라지면 발행을 중단합니다.
 압축을 푼 ZIP에서 [도구 하나를 확인](deployment.ko.md#도구별-시험-기록-확인)할 수 있습니다.
+
+Ubuntu에서는 통신을 끊는 시험과 재부팅 시험을 별도 데이터로 시작했습니다.
+첫 시험에서는 연결을 끊은 사이에 쓴 값 하나가 언제 B에서 보이는지 확인했습니다.
+다음 시험에서는 서비스를 Quadlet으로 옮긴 뒤 B부터 한 대씩 재부팅했습니다.
+단계마다 양쪽에서 직전 값을 읽고 나서 다음 값을 썼습니다. PostgreSQL에는 시험용
+유닛을 썼습니다. Valkey는 재부팅한 호스트에서 기존 역할로 직접 시작할 때까지
+멈춰 있었습니다. 어느 쪽에서도 쓰기 노드를 바꾸지 않았습니다. 기록된 시간에는
+시험을 진행한 쪽의 처리 시간과 호스트 부하가 포함돼 있어 복구 시간 예측에 쓸 수 없습니다.
+
+PostgreSQL [주문 실습](../examples/approved_route/README.ko.md)에서는 HTTP 응답과
+프록시 동작을 따로 확인했습니다. `approved-route.json`에는 CLI, SQL과 상태 확인
+프로그램의 해시가 들어 있습니다. VM 두 대에 상태 확인 프로그램을 하나씩 띄웠습니다.
+프록시를 닫아도 쓰기 권한이 있는 계정이 DB에 직접 접속하면 행을 추가할 수 있었습니다.
+두 서버에서 직접 쓴 행은 모두 롤백했습니다. 실제 복구에서는 DB에 닿는 다른 경로까지 확인하세요.
+
+SeaweedFS는 재시작 후 파일이 양쪽에서 읽혔습니다. 그런데 다음에 서버를 멈추니
+두 곳 모두 `SIGKILL`로 끝났습니다. [종료 코드와 두 가지 대기 시간](https://github.com/fjvbn2003/weedduet/blob/main/docs/operations.ko.md#서버가-정상-종료됐는지-확인하기)을 확인하세요.
+[원본 기록](https://github.com/fjvbn2003/weedduet/blob/main/test/results/ubuntu/quadlet-start.json)에서
+`shutdown.previous`는 예전 설정입니다. `shutdown.guests` 아래 `paired`는 재부팅
+시험을 마친 뒤 서버를 멈춘 결과입니다. `forced_exit`는 별도 시험용 서버를
+일부러 강제 종료한 결과입니다. 이 서버를 지우려고 `down`을 두 번 실행했는데
+두 번 다 1을 반환하고 컨테이너를 남겼습니다.
 
 [기존 사례별 기록](../examples/fieldwork.json)에는 커밋, 실행 파일 해시, UTC 기준 관찰 시각과
 일부 측정값이 있습니다. 일부러 실패를 일으킨 합성 데이터 시험도 포함합니다.

@@ -124,6 +124,7 @@ class Release(unittest.TestCase):
             "pgduet/LICENSE",
             "duet-lab/LICENSE",
             "pgduet/sql/pgduet.sql",
+            "pgduet/lib/serve.py",
             "s3duet/bin/s3duet",
             "SOURCES.txt",
             "duet-tools.tar",

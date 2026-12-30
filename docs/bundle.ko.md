@@ -2,13 +2,19 @@
 
 [English](bundle.md) · [도구별 커밋](../clients.lock.json) · [두 노드 시험](../examples/client-trials.json) · [전체 묶음 SHA-256](../examples/duet-tools.sha256) · [복구 훈련](manual.ko.md)
 
-Linux 또는 macOS와 Python 3.9 이상을 사용하세요. 반출·반입 환경 모두에서 같은 커밋의 Duet Lab을 검토하고 승인합니다. [도구 파일](../clients.lock.json)과 [서비스 이미지](../engines.lock.json)의 해시도 먼저 확인하세요. 묶음에는 명령행 도구 12개, PostgreSQL용 SQL, 라이선스, 원본 커밋별 파일 목록과 `SHA256SUMS`가 들어 있습니다. Duet Lab 자체와 서비스 이미지, 인증 정보, 시스템 의존성은 따로 준비합니다. 도구를 준비할 때 관리자 권한은 필요하지 않습니다.
+Linux 또는 macOS와 Python 3.9 이상을 사용하세요. 반출·반입 환경 모두에서 같은 커밋의 Duet Lab을 검토하고 승인합니다. [도구 파일](../clients.lock.json)과 [서비스 이미지](../engines.lock.json)의 해시도 먼저 확인하세요. 묶음에는 명령행 도구 12개, PostgreSQL용 SQL과 상태 확인 프로그램, 라이선스, 원본 커밋별 파일 목록과 `SHA256SUMS`가 들어 있습니다. Duet Lab 자체와 서비스 이미지, 인증 정보, 시스템 의존성은 따로 준비합니다. 도구를 준비할 때 관리자 권한은 필요하지 않습니다.
 
 ### 어떤 버전으로 시험했나요?
 
-- **현재 묶음**의 `clients.lock.json`에는 실행 파일과 PostgreSQL SQL, 시험 원본의 SHA-256이 있습니다. ZIP을 만들 때 12개 소스에서 [측정값](../examples/client-trials.json)을 다시 계산합니다. 설치 전에 [도구별 기록을 오프라인에서 확인](deployment.ko.md#도구별-시험-기록-확인)하세요.
+- **현재 묶음**의 `clients.lock.json`에는 실행 파일, `sql/pgduet.sql`, `lib/serve.py`, 시험 원본의 SHA-256이 있습니다. ZIP을 만들 때 12개 소스에서 [측정값](../examples/client-trials.json)을 다시 계산합니다. 설치 전에 [도구별 기록을 오프라인에서 확인](deployment.ko.md#도구별-시험-기록-확인)하세요.
 - **새 실험**에서 `run`, `restore`와 새 응답 비교는 현재 도구와 `engines.lock.json`의 서비스 이미지 해시를 사용합니다. tar만 전달받았다면 `bundle verify`로 확인하세요. tar에는 소스 트리와 시험 원본이 들어 있지 않습니다.
 - **과거 실험**의 [사례별 기록](../examples/fieldwork.json), [RC1 해시](../examples/fieldwork.sha256)와 스키마 1의 응답 비교는 당시 입력을 유지합니다. 예전 묶음은 해당 버전의 Lab과 함께 보관하세요. 실행 파일만 바꾸면 검증에 실패합니다.
+
+[공개된 RC2 ZIP](release.ko.md)은 [도구 목록](../examples/rc2/clients.lock.json),
+[측정 기록](../examples/rc2/client-trials.json)과 [tar 해시](../examples/rc2/duet-tools.sha256)가
+따로 있습니다. RC2에는 `pgduet serve`가 없습니다. 이 기능이 필요하면 `lib/serve.py`가
+포함된 커밋을 검토한 뒤 아래 절차로 묶음을 만드세요. pgduet를 옮길 때는 `bin`, `lib`,
+`sql`을 함께 두세요. `--help`는 셸 스크립트만 있어도 열립니다.
 
 ## 1. 묶음을 받거나 직접 만들기
 
@@ -18,7 +24,44 @@ Linux 또는 macOS와 Python 3.9 이상을 사용하세요. 반출·반입 환�
 ./duet-lab bundle build --fetch --out duet-tools.tar --json
 ```
 
-내부 빌드 환경에서는 `--fetch` 대신 `--checkouts /reviewed`를 사용할 수 있습니다. `/reviewed/pgduet/bin/pgduet`, `/reviewed/pgduet/sql/pgduet.sql`과 다른 저장소의 `bin/` 파일을 준비합니다. 빌더는 현재 검토한 커밋의 해시와 실제 파일 바이트를 대조합니다. 로컬 브랜치 이름이나 무관한 파일은 사용하지 않고 다른 저장소의 테스트를 포함하거나 실행하지도 않습니다.
+내부 빌드 환경에서는 `--fetch` 대신 `--checkouts /reviewed`를 사용할 수 있습니다. `/reviewed/pgduet/bin/pgduet`, `/reviewed/pgduet/lib/serve.py`, `/reviewed/pgduet/sql/pgduet.sql`과 다른 저장소의 `bin/` 파일을 준비합니다. 빌더는 현재 검토한 커밋의 해시와 실제 파일 바이트를 대조합니다. 로컬 브랜치 이름이나 무관한 파일은 사용하지 않고 다른 저장소의 테스트를 포함하거나 실행하지도 않습니다.
+
+### 전체 ZIP 만들기
+
+소스와 오프라인 안내서, 도구별 시험 기록까지 필요할 때는 ZIP을 쓰세요.
+승인한 커밋의 [CI 실행 기록](https://github.com/fjvbn2003/duet-lab/actions/workflows/ci.yml?query=branch%3Amain)에서
+`Duet-offline.zip`, tar, CycloneDX 목록 두 개와 `SHA256SUMS`를 받습니다.
+다섯 파일의 실행 번호가 같아야 합니다.
+
+직접 만들려면 변경 사항이 없는 **같은 Lab 커밋**의 Git 저장소에서 시작하세요.
+Git과 Python 3.9 이상, GitHub 연결이 필요합니다. 아래 명령은 커밋과 새 임시 폴더를
+출력합니다. 파일을 확인한 뒤 그 안의 `kit` 폴더를 따로 보관하세요.
+이 명령으로 만든 파일은 로컬에만 남습니다.
+
+```sh
+(
+  set -eu
+  umask 077
+  git rev-parse HEAD
+  work=$(mktemp -d "${TMPDIR:-/tmp}/duet.XXXXXXXX")
+  printf '%s\n' "$work"
+  python3 -B duet-lab bundle build --fetch --out "$work/duet-tools.tar"
+  python3 -B -m duet_lab.kit --fetch --archive "$work/duet-tools.tar" \
+    --release-dir "$work/kit"
+  cd "$work/kit"
+  if command -v sha256sum >/dev/null; then
+    sha256sum -c SHA256SUMS
+  else
+    shasum -a 256 -c SHA256SUMS
+  fi
+)
+```
+
+파일 네 개의 해시를 별도로 검토한 빌드와 대조하세요. 같은 폴더의 `SHA256SUMS`로
+복사 중 손상을 확인할 수 있지만 ZIP을 교체할 권한이 있다면 이 파일도 바꿀 수 있습니다.
+인터넷이 없는 곳에서는 두 줄에 있는 `--fetch`를 **모두** `--checkouts /reviewed`로
+바꾸세요. 도구별 고정 커밋과 시험 기록이 들어 있는 Git 저장소 12개가 필요합니다.
+양쪽 서버에서 실행할 명령은 [설치와 롤백](deployment.ko.md)에서 확인하세요.
 
 ## 2. 검증하고 새 경로에 풀어 다시 확인하기
 

@@ -196,7 +196,7 @@ def record(directory, expected):
     bundled = None
     if directory is not None:
         bundled = bundle.drill_files(directory, expected, [pins[k]["tool"] for k in CASES])
-    result = dict(schema=2, docker=preflight(), pairs=[])
+    result = dict(schema=3, docker=preflight(), pairs=[])
     for engine in CASES:
         ensure_image(pins[engine], local_only=bundled is not None)
     for engine in CASES:

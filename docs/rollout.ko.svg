@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370" width="720" height="370" role="img" aria-labelledby="title description" xml:lang="ko">
+<title id="title">A는 RC2, B는 새 버전. 다음은?</title><desc id="description">업데이트는 B, A 순서로 합니다. 롤백은 A, B 순서입니다. 2단계와 4단계의 버전은 같습니다.</desc>
+<rect width="720" height="370" fill="#f5f8fc"/>
+<g font-family="system-ui, Apple SD Gothic Neo, Malgun Gothic, sans-serif" text-anchor="middle" font-weight="700" font-size="24" fill="#112942">
+<text x="360" y="44" font-size="30">A는 RC2, B는 새 버전. 다음은?</text>
+<path d="M110 91H644" stroke="#9daec3" stroke-width="2"/>
+<text x="30" y="158">A</text><text x="30" y="219">B</text>
+<g transform="translate(110 0)" data-a="RC2" data-b="RC2">
+<circle cy="90" r="17" fill="#f5f8fc" stroke="#9daec3" stroke-width="2"/>
+<text y="98" font-size="21" fill="#112942">1</text>
+<rect x="-58" y="119" width="116" height="55" rx="5" fill="#dee7f4"/>
+<text y="155">RC2</text>
+<rect x="-58" y="180" width="116" height="55" rx="5" fill="#dee7f4"/>
+<text y="216">RC2</text>
+</g>
+<g transform="translate(243 0)" data-a="RC2" data-b="new">
+<rect x="-64" y="113" width="128" height="129" rx="9" fill="none" stroke="#174BC0" stroke-width="3"/>
+<path d="M0 242V269" stroke="#174BC0" stroke-width="3"/>
+<path d="M-6 263L0 273 6 263Z" fill="#174BC0"/>
+<circle cy="90" r="17" fill="#174BC0" stroke="#174BC0" stroke-width="2"/>
+<text y="98" font-size="21" fill="white">2</text>
+<rect x="-58" y="119" width="116" height="55" rx="5" fill="#dee7f4"/>
+<text y="155">RC2</text>
+<rect x="-58" y="180" width="116" height="55" rx="5" fill="#84e5c1"/>
+<text y="216">새 버전</text>
+</g>
+<g transform="translate(376 0)" data-a="new" data-b="new">
+<circle cy="90" r="17" fill="#f5f8fc" stroke="#9daec3" stroke-width="2"/>
+<text y="98" font-size="21" fill="#112942">3</text>
+<rect x="-58" y="119" width="116" height="55" rx="5" fill="#84e5c1"/>
+<text y="155">새 버전</text>
+<rect x="-58" y="180" width="116" height="55" rx="5" fill="#84e5c1"/>
+<text y="216">새 버전</text>
+</g>
+<g transform="translate(509 0)" data-a="RC2" data-b="new">
+<rect x="-64" y="113" width="128" height="129" rx="9" fill="none" stroke="#983E13" stroke-width="3"/>
+<path d="M0 242V269" stroke="#983E13" stroke-width="3"/>
+<path d="M-6 263L0 273 6 263Z" fill="#983E13"/>
+<circle cy="90" r="17" fill="#983E13" stroke="#983E13" stroke-width="2"/>
+<text y="98" font-size="21" fill="white">4</text>
+<rect x="-58" y="119" width="116" height="55" rx="5" fill="#dee7f4"/>
+<text y="155">RC2</text>
+<rect x="-58" y="180" width="116" height="55" rx="5" fill="#84e5c1"/>
+<text y="216">새 버전</text>
+</g>
+<g transform="translate(642 0)" data-a="RC2" data-b="RC2">
+<circle cy="90" r="17" fill="#f5f8fc" stroke="#9daec3" stroke-width="2"/>
+<text y="98" font-size="21" fill="#112942">5</text>
+<rect x="-58" y="119" width="116" height="55" rx="5" fill="#dee7f4"/>
+<text y="155">RC2</text>
+<rect x="-58" y="180" width="116" height="55" rx="5" fill="#dee7f4"/>
+<text y="216">RC2</text>
+</g>
+<text x="243" y="302" font-size="21" font-weight="500">B를 업데이트한 뒤</text>
+<text x="243" y="337" font-size="24" fill="#174BC0">B 확인 후 A도 업데이트</text>
+<text x="509" y="302" font-size="21" font-weight="500">A를 되돌린 뒤</text>
+<text x="509" y="337" font-size="24" fill="#983E13">A 확인 후 B도 롤백</text>
+</g></svg>

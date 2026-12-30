@@ -1,6 +1,7 @@
 """Render the bilingual field guide. Use --write to update the tracked HTML."""
 
 import argparse
+import json
 import re
 from html import escape as e
 from html import unescape
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import cases, download, flow, pilot, route, sources
+from . import cases, download, flow, pilot, rollouts, route, sources
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -84,6 +85,47 @@ def render(text, lang):
         )
 
     return re.sub("<table>.*?</table>", table, out, flags=re.S)
+
+
+def rollout(t):
+    """Show both hosts at every stop, including the return trip."""
+    new = t("새 버전", "New")
+    states = rollouts.steps(t)
+    trial = json.loads((here.parent / "examples/upgrade-rc2.json").read_text(encoding="utf-8"))
+
+    def printed_path(host, release):
+        pin = trial["archive_sha256"][release]
+        if not re.fullmatch(r"[0-9a-f]{64}", pin):
+            raise ValueError("Missing tar digest in the rollout record.")
+        return f"<span>{host} <code>…/versions/{pin[:12]}…</code></span>"
+
+    buttons, notes = [], []
+    for i, (a, b, title, note) in enumerate(states):
+        left, right = ("RC2" if value == "RC2" else new for value in (a, b))
+        label = f"{i + 1}. {title}. A {left}, B {right}"
+        buttons.append(
+            f'<div data-select="{i}" data-label="{e(label)}">'
+            f'<span>{i + 1}</span>'
+            f'<span data-build="{a}">{left}</span><span data-build="{b}">{right}</span></div>'
+        )
+        active = trial["selections"][i]["selected"]
+        paths = "".join(printed_path(host, version) for host, version in zip("AB", active))
+        notes.append(
+            f'<p data-note="{i}"><strong>{i + 1}. {e(title)}</strong> {e(note)}'
+            f'<span class="selected-paths">{paths}</span></p>'
+        )
+    return f"""<figure class="rollout" data-step="0">
+ <figcaption>{t("어느 서버가 새 버전일까요?", "Which host has switched?")}
+  <span>{t("번호를 누르거나 ← →와 Enter를 쓰세요", "Choose a number or use ← → and Enter")}</span></figcaption>
+ <div class="host-track">
+  <div aria-hidden="true"><span></span><span>A</span><span>B</span></div>
+  <div class="host-stops" role="group" aria-label="{t("교체와 롤백 단계", "Update and rollback steps")}">
+   {''.join(buttons)}
+  </div>
+ </div>
+ <div class="rollout-notes" role="status" aria-atomic="true">{''.join(notes)}</div>
+ <div class="path-key">{t("실습 경로는 줄여 썼습니다. 설치할 때는 승인한 해시 64자리 전체를 대조하세요.", "Trial paths are abbreviated. Check all 64 hex digits against the approved digest when installing.")}</div>
+</figure>"""
 
 
 def ledger(t):
@@ -171,7 +213,11 @@ def build(pages):
             else:
                 top = pages[slug].split("\n\n", 2)
                 text = top[2].rsplit("\n\n---\n\n", 1)[0]
+            text = sources.chapter_text(slug, text)
             doc = render(text, lang).replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+            if key == "Client-rollout":
+                first, rest = doc.split("</p>", 1)
+                doc = first + "</p>" + rollout(t) + rest
             if slug in extra:
                 art = flow.diagram(key, drawings[key], question, lang, standalone=True, prefix=slug+"-")
                 quick, rest = doc.split("</p>", 1)
@@ -251,6 +297,8 @@ def main():
         files = cases.render(pages, markdown.renderInline)
         case_count = len(files) - 1
         files.update(flow.render())
+        for lang in ("en", "ko"):
+            files[f"rollout.{lang}.svg"] = rollouts.diagram(lang)
         files["route.html"] = route.render()
         files["pilot.html"] = pilot.render(pages)
         files["download.html"] = download.render()
@@ -266,7 +314,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 diagrams, the walkthroughs, the download page, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, the walkthroughs, the download page, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

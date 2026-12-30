@@ -155,14 +155,24 @@ count even if the lag and last sequence match.
 
 ### Rebuild a client bundle
 
+Keep a new measurement with the code that produced it. Use
+`test/results/ubuntu/` for a replication pair or `tests/ubuntu/` for
+a transfer. Keep earlier trials and `examples/rc2/` intact. The current
+selection lives in `clients.lock.json` and `examples/client-trials.json`.
+When changing the PostgreSQL probe, repeat the
+[order exercise](examples/approved_route/README.md) on both majors
+and check the observations from both guests.
+
 After an approved source change, review the [archive format](docs/bundle.md),
 the lockfile, the field trial and each file digest. Build once from local
 checkouts and once with `--fetch`. Compare the two files byte for byte.
 Verify the full set and the affected subset. Reject altered archives and keep
-the exact SQL file with pgduet. Update `examples/duet-tools.sha256` only
+`sql/pgduet.sql` and `lib/serve.py` from the same pgduet commit. Update `examples/duet-tools.sha256` only
 after reviewing the difference. Keep the archive out of Git. Run
 `python3 tests/verify_bundle.py --checkouts /reviewed` to check the digest
-and run each reviewed command with `--version` and `--help`. This also runs the
+and run each reviewed command with `--version` and `--help`. The smoke test
+also runs `pgduet serve` on an occupied loopback port. It must report the
+bind failure before making a database query. The same test runs the
 [Git and SQLite exercise](docs/copies.md) against the unpacked bytes. Keep
 a regression where both copies pass and the later receipts fail. For a
 network change, verify B with A off and repeat with the signer revoked

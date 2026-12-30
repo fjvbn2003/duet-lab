@@ -223,7 +223,7 @@ def measure(context, *, runtime, hosts, pins=None):
     if pins is None:
         pins = clients.live_pins()
     record = dict(
-        schema=2,
+        schema=3,
         recorded_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         runtime=runtime,
         hosts=hosts,

@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,29 @@ RECORD = ROOT / "examples/duet-tools.sha256"
 def check(*args):
     output = subprocess.check_output([*LAB, "bundle", *map(str, args), "--json"], timeout=450)
     return json.loads(output)
+
+
+def check_postgres_probe(folder, env):
+    # --help is handled by Bash. Hold the port so the installed Python helper
+    # must report the bind failure before starting its first PostgreSQL check.
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as held:
+        held.bind(("127.0.0.1", 0))
+        held.listen()
+        port = str(held.getsockname()[1])
+        result = subprocess.run(
+            [
+                folder / "bin/pgduet", "--config", "/dev/null", "serve", "--node", "a",
+                "--listen", "127.0.0.1:" + port,
+            ],
+            env=dict(env, PGDUET_A_DSN="unused", PGDUET_B_DSN="unused", PGDUET_PSQL="false"),
+            cwd=folder.parent,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+    reason = "pgduet: error: cannot listen on 127.0.0.1 port " + port + ":"
+    if result.returncode != 1 or result.stdout or not result.stderr.startswith(reason):
+        raise SystemExit("The installed pgduet probe did not refuse an occupied address.")
 
 
 def first_use(archive, digest):
@@ -143,6 +167,7 @@ def verify(output, origin):
             if not version.startswith(name + " "):
                 raise SystemExit("Unexpected driver version.")
             print(version.strip())
+        check_postgres_probe(folder, env)
         subprocess.run(
             [sys.executable, "-m", "duet_lab.copies", "--bundle-dir", folder, *pin],
             cwd=ROOT,

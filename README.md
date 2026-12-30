@@ -117,6 +117,10 @@ or root installation is required. Bring Duet Lab and engine images separately.
 ./duet-lab bundle verify duet-tools.tar --expect-sha256 "$(awk 'NR == 1 {print $1}' examples/duet-tools.sha256)"
 ```
 
+**Already installed?** See [which host to switch first](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)
+and the [update and rollback commands](docs/deployment.md). When moving
+from RC2 to this build, use the newer Lab for rollback too.
+
 ## Run your own drill
 
 The recording below shows Valkey during a partition. [Replay the six engines](https://fjvbn2003.github.io/duet-lab/) to compare health probes, returned values and elapsed times. The [tool guide](https://fjvbn2003.github.io/duet-lab/tools.html?lang=en) also covers backups and transfers.

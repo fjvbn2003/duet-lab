@@ -563,6 +563,18 @@
   });
   document.addEventListener("keydown", (event) => {
     if (event.isComposing) return;
+    // Move focus without changing the selected step. Leave browser shortcuts alone.
+    if (
+      (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+      !event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey &&
+      event.target instanceof HTMLButtonElement && event.target.closest(".host-stops")
+    ) {
+      event.preventDefault();
+      const from = event.target;
+      const to = event.key === "ArrowLeft" ? from.previousElementSibling : from.nextElementSibling;
+      if (to) to.focus();
+      return;
+    }
     if (event.key === "Escape") {
       if (input.value) resetSearch();
       else if (panel.classList.contains("show")) toggle(false);
@@ -582,6 +594,14 @@
       toggle(false, false);
       active.querySelector("h1").focus({ preventScroll: true });
       window.scrollTo(0, 0);
+      return;
+    }
+    const step = event.target.closest(".rollout [data-select]");
+    if (step) {
+      const frame = step.closest(".rollout");
+      frame.dataset.step = step.dataset.select;
+      for (const button of frame.querySelectorAll("[data-select]"))
+        button.setAttribute("aria-pressed", String(button === step));
       return;
     }
     const tab = event.target.closest("[data-backup]");
@@ -617,6 +637,16 @@
     }, 2400);
   });
   window.addEventListener("hashchange", () => route(false));
+  // Without scripts the figure is a static chart with all five captions.
+  for (const cell of document.querySelectorAll(".rollout [data-select]")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.select = cell.dataset.select;
+    button.setAttribute("aria-label", cell.dataset.label);
+    button.setAttribute("aria-pressed", String(cell.dataset.select === "0"));
+    button.append(...cell.children);
+    cell.replaceWith(button);
+  }
   html.classList.add("ready");
   route(true);
 })();

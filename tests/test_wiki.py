@@ -25,6 +25,53 @@ class Wiki(unittest.TestCase):
         self.assertIn(("주문 두 건 복원하기", "First-restore-KO"), pages["ko"])
         sources.check_render(self.source, self.html)
 
+    def test_deployment_examples_show_the_approved_path_on_both_sites(self):
+        def commands(doc):
+            return [b for b in re.findall(r"```sh\n(.+?)\n```", doc, re.S) if " deploy switch " in b]
+
+        for suffix, wiki_suffix in ((".ko", "-KO"), ("", "")):
+            text = (ROOT / "docs" / f"deployment{suffix}.md").read_text(encoding="utf-8")
+            wiki = self.source["Client-rollout" + wiki_suffix]
+            scripts = commands(text)
+            self.assertEqual(commands(wiki), scripts[:2])
+            self.assertIn("pgduet 0.1.0", text)
+            self.assertIn("pgduet 0.1.0", wiki)
+            targets = []
+            for block in scripts:
+                if "--apply" not in block:
+                    continue
+                target = re.search(r'--to "(\$\w+)"', block)[1]
+                targets.append(target)
+                self.assertIn("set -eu", block)
+                self.assertIn(f'tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "{target}")', block)
+                self.assertIn("printf '%s\\n' \"$tools\"", block)
+                self.assertIn('"$tools/bin/pgduet" --version', block)
+            self.assertEqual(targets, ["$pin", "$pin", "$old"])
+
+    def test_rollout_image_matches_the_five_host_selections_offline(self):
+        from xml.etree import ElementTree
+
+        targets = [("RC2", "RC2"), ("RC2", "new"), ("new", "new"), ("RC2", "new"), ("RC2", "RC2")]
+        for lang, suffix in (("ko", "-KO"), ("en", "")):
+            name = "Client-rollout" + suffix
+            file = f"rollout.{lang}.svg"
+            link = sources.SITE + file
+            landing = sources.SITE + "guide.html?lang=" + lang + "#" + name
+            self.assertEqual(self.source[name].count(f"]({link})]({landing})"), 1)
+            self.assertNotIn(link, self.html)
+            page = self.html.split(f'id="{name}"', 1)[1].split("</article>", 1)[0]
+            cells = re.findall(r'data-build="(RC2|new)"', page)
+            self.assertEqual(list(zip(cells[::2], cells[1::2])), targets)
+            root = ElementTree.parse(ROOT / "docs" / file).getroot()
+            groups = [(g.get("data-a"), g.get("data-b")) for g in root.iter() if "data-a" in g.attrib]
+            self.assertEqual(groups, targets)
+            for tag in root.iter():
+                self.assertIn(tag.tag.split("}")[-1], ("svg", "g", "rect", "text", "path", "title", "desc", "circle"))
+                self.assertFalse(any(a.startswith("on") or "href" in a for a in tag.attrib))
+            for wrong in (link + "?track=1", link.replace("rollout", "unknown"), "https://example.org/icon"):
+                with self.assertRaises(ValueError):
+                    sources.validate(self.change(name, link, wrong))
+
     def test_pilot_covers_each_recorded_tool_and_a_private_worksheet(self):
         tools = json.loads((ROOT / "examples/fieldwork.json").read_text(encoding="utf-8"))
         for suffix in ("", "-KO"):

@@ -62,7 +62,7 @@ whether an RDB snapshot contained that value.
 
 ## Would requiring a replica stop every isolated write?
 
-We used two Rocky Linux 9.8 VMs on separate hosts with rootless Podman 5.8.2 and a private WireGuard link. Both clients came from the [reviewed tar](../examples/duet-tools.sha256). See the [observations for all nine runs](../examples/valkey-recovery.json).
+We used two Rocky Linux 9.8 VMs on separate hosts with rootless Podman 5.8.2 and a private WireGuard link. Both clients came from the [RC1 tar](../examples/fieldwork.sha256). See the [observations for all nine runs](../examples/valkey-recovery.json).
 
 We set `--require-replica` on both nodes, wrote a baseline value, blocked replication and sent one new `SET … NX` at a time until five replies said `NOREPLICAS`. Each run started with a fresh pair. Times below start after the network rule was applied and include client and administration overhead.
 

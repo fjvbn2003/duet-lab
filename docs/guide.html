@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/DBJIgl2e3ZAih8w0v/i/GHnij6Xwy+4iRVhEF1ea5I='; style-src 'sha256-f/GQzzgFoByp7f+faWIDRnU7KCunAOG/1kJoUdK46u4='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="826a32c055944bac4ba5d78cfa29551b185e8f68852e815ef58669f5513d4499">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lRrgA9B8cu2dmCTn0zQ6HqNdJi+uSaweGMocd+1lMww='; style-src 'sha256-FnL2opXgQmoQFPX4I/R5AVMrVoSF5bipbOPGcPb7PTc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="367922ba1eb391acbcce074fb2f22bb65e9172332a8bab9fba1cc2e7633ea737">
 <meta name="projects-sha256" content="7dfb79e7370b4b0fc9f87e0d4a9be8347a0d9c68a3e2035047cd9a8eccc57ca8">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -514,6 +514,174 @@ pre {
 pre:focus-visible {
   outline-color: var(--mint);
   outline-offset: -4px;
+}
+/* Each column is one stop. The two rows stay aligned even on narrow screens. */
+.rollout {
+  margin: 1.35rem 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  break-inside: avoid;
+}
+.rollout figcaption {
+  font-size: 1.06rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.host-track {
+  display: grid;
+  grid-template-columns: 1.4em 1fr;
+  margin: 0.85rem 0;
+  gap: 5px;
+}
+.host-track > div:first-child,
+.host-stops [data-select] {
+  display: grid;
+  grid-template-rows: 2rem repeat(2, 2.35rem);
+  gap: 4px;
+  padding-block: 4px;
+  align-items: center;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.host-stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.host-stops::before {
+  content: "";
+  position: absolute;
+  inset: calc(1rem + 3px) 10% auto;
+  border-top: 2px solid #9aacc5;
+}
+.host-stops [data-select] {
+  position: relative;
+  padding-inline: 4px;
+  color: var(--quiet);
+  border-radius: 10px;
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.rollout figcaption span {
+  display: none;
+  color: var(--quiet);
+  font-weight: 550;
+  font-size: 0.84rem;
+}
+.host-stops span:first-child {
+  display: grid;
+  place-content: center;
+  margin: auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid #97aac4;
+  border-radius: 50%;
+  background: white;
+}
+.host-stops [data-build] {
+  display: grid;
+  align-items: center;
+  background: #dfe8f5;
+  color: var(--ink);
+  height: 100%;
+  border-radius: 5px;
+}
+.host-stops [data-build="new"] {
+  background: var(--mint);
+  color: #064336;
+}
+.rollout .rollout-notes p {
+  margin: 0.75rem 0 0;
+  line-height: 1.55;
+  font-size: 0.96rem;
+}
+.selected-paths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1.5em;
+  margin: 0.8rem 0 0.45rem;
+  font-weight: 750;
+}
+.selected-paths code {
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.path-key {
+  color: var(--quiet);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+@media print {
+  .selected-paths { margin-top: 0; }
+}
+.rollout-notes strong {
+  color: var(--blue);
+  padding-inline-end: 0.25rem;
+}
+@media screen {
+  .ready .rollout figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.15rem 1rem;
+  }
+  .ready .rollout figcaption span { display: block; }
+  .rollout[data-step="3"], .rollout[data-step="4"] { --blue: #983e13; }
+  /* Keep keyboard focus on the number and selection on the column. */
+  .host-stops button:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+  .host-stops button:focus-visible span:first-child {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  @media (forced-colors: active) {
+    .host-stops button[aria-pressed="true"] { border: 2px solid Highlight; }
+    .host-stops button:focus-visible span:first-child { outline-color: CanvasText; }
+  }
+  .ready .host-stops button[aria-pressed="true"] span:first-child {
+    color: white;
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  .ready .host-stops button[aria-pressed="false"]:hover span:first-child {
+    box-shadow: 0 0 0 2px var(--blue);
+  }
+  .ready .host-stops::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 20%;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 2px var(--blue);
+    transform: translateX(var(--position, 0%));
+    pointer-events: none;
+  }
+  .rollout[data-step="1"] { --position: 100%; }
+  .rollout[data-step="2"] { --position: 200%; }
+  .rollout[data-step="3"] { --position: 300%; }
+  .rollout[data-step="4"] { --position: 400%; }
+  .ready .rollout .rollout-notes p { display: none; }
+  .ready .rollout[data-step="0"] [data-note="0"],
+  .ready .rollout[data-step="1"] [data-note="1"],
+  .ready .rollout[data-step="2"] [data-note="2"],
+  .ready .rollout[data-step="3"] [data-note="3"],
+  .ready .rollout[data-step="4"] [data-note="4"] { display: block; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .host-stops::after { transition: transform 180ms ease-out; }
+}
+@media (max-width: 480px) {
+  .host-track { grid-template-columns: 1em 1fr; gap: 2px; }
+  .host-stops [data-select] { font-size: 0.76rem; }
 }
 .ledger {
   background: #123361;
@@ -1113,7 +1281,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 826a32c055944bac4ba5d78cfa29551b185e8f68852e815ef58669f5513d4499"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 826a32c055</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 367922ba1eb391acbcce074fb2f22bb65e9172332a8bab9fba1cc2e7633ea737"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 367922ba1e</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7dfb79e7370b4b0fc9f87e0d4a9be8347a0d9c68a3e2035047cd9a8eccc57ca8"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7dfb79e737</a>
 </div>
 </aside>
@@ -1473,7 +1641,18 @@ git --version</code></pre></div>
 </ol>
 <h2>호환성 문제를 제보할 때</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/CONTRIBUTING.md">기여 안내</a>에 따라 도구 커밋, 두 엔진 버전과 플랫폼, 재현할 최소 입력, 예상 결과와 실제 결과, 복구 후 남은 차이를 남겨주세요. 재현에 실제 고객 정보나 인증 자료를 사용하지 마세요. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/SECURITY.md">보안 문제는 비공개로 신고</a>하세요.</p>
-<div class="pager"><a href="#Choose-a-tool-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>도구 12개 비교하기</a><a href="#Client-rollout-KO">설치·업데이트·롤백<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Client-rollout-KO" lang="ko" data-lang="ko" data-group="설치와 복원"><h1 tabindex="-1">설치·업데이트·롤백</h1><p><code>deploy</code>는 계정별 클라이언트를 선택합니다. 서버 업그레이드와 데이터 복원은 별도로 계획하세요. <strong>두 노드의 역할과 복제가 예상과 다르면 멈춥니다.</strong></p>
+<div class="pager"><a href="#Choose-a-tool-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>도구 12개 비교하기</a><a href="#Client-rollout-KO">설치·업데이트·롤백<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Client-rollout-KO" lang="ko" data-lang="ko" data-group="설치와 복원"><h1 tabindex="-1">설치·업데이트·롤백</h1><p><code>deploy</code>는 계정별 클라이언트를 선택합니다. 서버 업그레이드와 데이터 복원은 별도로 계획하세요. <strong>두 노드의 역할과 복제가 예상과 다르면 멈춥니다.</strong></p><figure class="rollout" data-step="0">
+ <figcaption>어느 서버가 새 버전일까요?
+  <span>번호를 누르거나 ← →와 Enter를 쓰세요</span></figcaption>
+ <div class="host-track">
+  <div aria-hidden="true"><span></span><span>A</span><span>B</span></div>
+  <div class="host-stops" role="group" aria-label="교체와 롤백 단계">
+   <div data-select="0" data-label="1. 두 대 모두 RC2. A RC2, B RC2"><span>1</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div><div data-select="1" data-label="2. B만 교체. A RC2, B 새 버전"><span>2</span><span data-build="RC2">RC2</span><span data-build="new">새 버전</span></div><div data-select="2" data-label="3. A도 교체. A 새 버전, B 새 버전"><span>3</span><span data-build="new">새 버전</span><span data-build="new">새 버전</span></div><div data-select="3" data-label="4. A부터 되돌리기. A RC2, B 새 버전"><span>4</span><span data-build="RC2">RC2</span><span data-build="new">새 버전</span></div><div data-select="4" data-label="5. B도 되돌리기. A RC2, B RC2"><span>5</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div>
+  </div>
+ </div>
+ <div class="rollout-notes" role="status" aria-atomic="true"><p data-note="0"><strong>1. 두 대 모두 RC2</strong> 파일만 옮긴 상태입니다. 두 서버에서 현재 선택한 도구의 해시를 적어 두세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><p data-note="1"><strong>2. B만 교체</strong> 여기서 작업이 끊기면 A는 여전히 RC2입니다. B의 경로 끝에 새 tar의 해시가 있는지 확인한 뒤 A로 넘어가세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="2"><strong>3. A도 교체</strong> 이제 두 서버 모두 새 도구를 씁니다. 복제 상태와 쓰기 권한을 확인하세요.<span class="selected-paths"><span>A <code>…/versions/0ea8e076fbc0…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="3"><strong>4. A부터 되돌리기</strong> 2단계와 같은 모습입니다. 작업 기록을 확인하세요. 지금은 B를 RC2로 되돌릴 차례입니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="4"><strong>5. B도 되돌리기</strong> 양쪽 모두 RC2로 돌아왔습니다. 서버에 적용한 SQL이나 그동안 들어온 주문은 그대로 남습니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p></div>
+ <div class="path-key">실습 경로는 줄여 썼습니다. 설치할 때는 승인한 해시 64자리 전체를 대조하세요.</div>
+</figure>
 <h2>반입과 준비</h2>
 <ol>
 <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md">검증 절차</a>를 따라 ZIP, 도구 tar, 구성 목록 두 개의 빌드 출처와 해시를 확인합니다. 승인 기록은 반입 파일과 분리합니다.</li>
@@ -1497,9 +1676,26 @@ git --version</code></pre></div>
   pin=&quot;${APPROVED_SHA256:?approved tar digest required}&quot;
   python3 -B duet-lab deploy switch --root &quot;$root&quot; --from none --to &quot;$pin&quot; --apply
   tools=$(python3 -B duet-lab deploy path --root &quot;$root&quot; --expect-sha256 &quot;$pin&quot;)
+  printf '%s\n' &quot;$tools&quot;
   &quot;$tools/bin/pgduet&quot; --version
 )</code></pre></div>
+<p>RC2와 이번 시험에 쓴 새 묶음에서 모두 <code>pgduet 0.1.0</code>이 나왔습니다. 전환 여부는 그 위에 출력한
+<strong>경로 끝의 64자리 해시</strong>로 확인하세요. <code>deploy path</code>는 현재 선택이 승인한
+tar와 다르면 경로를 출력하지 않고 실패합니다. 그때는 작업을 멈추고
+<code>deploy status --json</code>의 <code>active</code> 값과 승인 기록을 대조하세요.</p>
 <h2>한 대씩 검증하기</h2>
+<p><strong>RC2에서 <code>pgduet serve</code>가 들어 있는 묶음으로 옮기고 있나요?</strong> 업데이트와
+롤백 모두 새 묶음의 Lab에서 실행하세요. RC2의 Lab은 <code>lib/serve.py</code>가 들어간
+설치를 읽지 못합니다. RC2로 돌아갈 때는 먼저 이 프로그램 없이도 프록시가
+원하는 대로 동작할지 확인하세요.</p>
+<p>A가 RC2, B가 새 버전이라면 두 가지 경우가 있습니다. B를 방금 교체했다면
+B에서 점검을 마친 뒤 A로 넘어갑니다. A를 방금 되돌렸다면 작업 기록과
+목표 해시를 확인하고 B를 되돌릴 차례입니다. 현재 버전만으로는 두 경우를
+구분할 수 없습니다.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/upgrade-rc2.json">두 VM에서 직접 해 본 결과</a>를 보면 B를 RC2로 되돌리고 나서도
+새 도구로 만든 사본을 열 수 있었습니다. 복원한 주문 번호는 42번과 43번입니다.
+이 시험에서 바꾼 것은 두 서버에서 실행하는 도구입니다. DB 서버를 이전 버전으로
+돌릴 수 있는지는 따로 확인해야 합니다.</p>
 <ul>
 <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md">업데이트·롤백 절차</a>를 참고하세요. <code>deploy path</code>로 얻은 승인 경로에서 사용할 도구의 버전과 읽기 전용 검사를 실행합니다. 복제와 쓰기 제한을 확인한 뒤 A로 넘어갑니다.</li>
 <li>중단되면 <code>status</code>와 <code>path</code>를 다시 조회하세요. 오류가 발생했어도 선택이 바뀌었을 수 있습니다. 예상과 다르면 증거를 남기고 덮어쓰지 마세요.</li>
@@ -2777,7 +2973,18 @@ git --version</code></pre></div>
 </ol>
 <h2>Reporting a compatibility problem</h2>
 <p>Follow the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/CONTRIBUTING.md">contribution guide</a>. Include the tool revision, both engine versions and platforms, a minimal input, expected and observed results and any differences after recovery. Keep credentials and customer data out of examples. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/SECURITY.md">Report security issues privately</a>.</p>
-<div class="pager"><a href="#Choose-a-tool"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Choose one of 12 tools</a><a href="#Client-rollout">Install and roll back<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Client-rollout" lang="en" data-lang="en" data-group="Deployment and restore"><h1 tabindex="-1">Install and roll back</h1><p><code>deploy</code> selects the clients for one account. Plan server upgrades and data restores separately. <strong>Stop if roles or replication differ from your expectations.</strong></p>
+<div class="pager"><a href="#Choose-a-tool"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Choose one of 12 tools</a><a href="#Client-rollout">Install and roll back<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Client-rollout" lang="en" data-lang="en" data-group="Deployment and restore"><h1 tabindex="-1">Install and roll back</h1><p><code>deploy</code> selects the clients for one account. Plan server upgrades and data restores separately. <strong>Stop if roles or replication differ from your expectations.</strong></p><figure class="rollout" data-step="0">
+ <figcaption>Which host has switched?
+  <span>Choose a number or use ← → and Enter</span></figcaption>
+ <div class="host-track">
+  <div aria-hidden="true"><span></span><span>A</span><span>B</span></div>
+  <div class="host-stops" role="group" aria-label="Update and rollback steps">
+   <div data-select="0" data-label="1. Start on RC2. A RC2, B RC2"><span>1</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div><div data-select="1" data-label="2. Switch B first. A RC2, B New"><span>2</span><span data-build="RC2">RC2</span><span data-build="new">New</span></div><div data-select="2" data-label="3. Switch A. A New, B New"><span>3</span><span data-build="new">New</span><span data-build="new">New</span></div><div data-select="3" data-label="4. Roll back A first. A RC2, B New"><span>4</span><span data-build="RC2">RC2</span><span data-build="new">New</span></div><div data-select="4" data-label="5. Roll back B. A RC2, B RC2"><span>5</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div>
+  </div>
+ </div>
+ <div class="rollout-notes" role="status" aria-atomic="true"><p data-note="0"><strong>1. Start on RC2</strong> Staging the new files leaves both selections alone. Record the active digest on each host.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><p data-note="1"><strong>2. Switch B first</strong> If you stop here, A still uses RC2. Check that the path on B ends in the approved digest of the new tar before moving to A.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="2"><strong>3. Switch A</strong> Both hosts now use the new tools. Check replication and confirm which accounts can write.<span class="selected-paths"><span>A <code>…/versions/0ea8e076fbc0…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="3"><strong>4. Roll back A first</strong> This looks just like step 2. Check the change log. This time the next move is to return B to RC2.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/0ea8e076fbc0…</code></span></span></p><p data-note="4"><strong>5. Roll back B</strong> Both hosts use RC2 again. Changing tools leaves applied SQL and new orders in place.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p></div>
+ <div class="path-key">Trial paths are abbreviated. Check all 64 hex digits against the approved digest when installing.</div>
+</figure>
 <h2>Prepare a review</h2>
 <ol>
 <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md">Verify the build and digests</a> for the ZIP, tool tar and both inventories. Retain the approved record separately.</li>
@@ -2801,9 +3008,25 @@ git --version</code></pre></div>
   pin=&quot;${APPROVED_SHA256:?approved tar digest required}&quot;
   python3 -B duet-lab deploy switch --root &quot;$root&quot; --from none --to &quot;$pin&quot; --apply
   tools=$(python3 -B duet-lab deploy path --root &quot;$root&quot; --expect-sha256 &quot;$pin&quot;)
+  printf '%s\n' &quot;$tools&quot;
   &quot;$tools/bin/pgduet&quot; --version
 )</code></pre></div>
+<p>RC2 and the build we tested both printed <code>pgduet 0.1.0</code>. Check the <strong>64 hex digits at the end
+of the path</strong> printed just above it. If the approved tar is not active,
+<code>deploy path</code> fails without printing a path. Stop and compare the <code>active</code>
+field from <code>deploy status --json</code> with the change record.</p>
 <h2>One host at a time</h2>
+<p><strong>Moving from RC2 to a newer build with <code>pgduet serve</code>?</strong> Use the newer
+Lab for both the update and the rollback. RC2 cannot read a selection that
+includes <code>lib/serve.py</code>. Check that your proxy can operate without that
+probe before returning to RC2.</p>
+<p>If A runs RC2 and B runs the new clients, check the last change. If you just
+updated B, inspect it before updating A. If you just rolled back A,
+check the target digest before rolling back B.
+The current selections alone cannot tell you which step comes next.</p>
+<p>In our <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/upgrade-rc2.json">two-VM trial</a>, B could still restore the new snapshot after
+we switched back to RC2. We saw both orders, 42 and 43. The change
+covered the client tools. Test any database server downgrade separately.</p>
 <ul>
 <li>Read the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md">update and rollback procedure</a>. Use the approved directory from <code>deploy path</code>. Verify each client version and run its read-only checks. Confirm replication and write restrictions before proceeding to A.</li>
 <li>After an interruption inspect <code>status</code> and <code>path</code> again. The switch may have taken effect despite an error. Preserve the evidence if the selection differs.</li>
@@ -4296,6 +4519,18 @@ python3 -B examples/acknowledgements.py</code></pre></div>
   });
   document.addEventListener("keydown", (event) => {
     if (event.isComposing) return;
+    // Move focus without changing the selected step. Leave browser shortcuts alone.
+    if (
+      (event.key === "ArrowLeft" || event.key === "ArrowRight") &&
+      !event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey &&
+      event.target instanceof HTMLButtonElement && event.target.closest(".host-stops")
+    ) {
+      event.preventDefault();
+      const from = event.target;
+      const to = event.key === "ArrowLeft" ? from.previousElementSibling : from.nextElementSibling;
+      if (to) to.focus();
+      return;
+    }
     if (event.key === "Escape") {
       if (input.value) resetSearch();
       else if (panel.classList.contains("show")) toggle(false);
@@ -4315,6 +4550,14 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       toggle(false, false);
       active.querySelector("h1").focus({ preventScroll: true });
       window.scrollTo(0, 0);
+      return;
+    }
+    const step = event.target.closest(".rollout [data-select]");
+    if (step) {
+      const frame = step.closest(".rollout");
+      frame.dataset.step = step.dataset.select;
+      for (const button of frame.querySelectorAll("[data-select]"))
+        button.setAttribute("aria-pressed", String(button === step));
       return;
     }
     const tab = event.target.closest("[data-backup]");
@@ -4350,6 +4593,16 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     }, 2400);
   });
   window.addEventListener("hashchange", () => route(false));
+  // Without scripts the figure is a static chart with all five captions.
+  for (const cell of document.querySelectorAll(".rollout [data-select]")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.select = cell.dataset.select;
+    button.setAttribute("aria-label", cell.dataset.label);
+    button.setAttribute("aria-pressed", String(cell.dataset.select === "0"));
+    button.append(...cell.children);
+    cell.replaceWith(button);
+  }
   html.classList.add("ready");
   route(true);
 })();

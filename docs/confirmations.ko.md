@@ -59,7 +59,7 @@ AOF를 켜고 `appendfsync everysec`를 사용했습니다. 네 번째 행은 B�
 
 ## 복제본을 필수로 설정하면 단절 중 모든 쓰기가 차단될까요?
 
-서로 다른 호스트에 Rocky Linux 9.8 VM을 한 대씩 두고 rootless Podman 5.8.2와 WireGuard 전용망을 사용했습니다. 두 VM에 [같은 tar](../examples/duet-tools.sha256)의 클라이언트를 설치했습니다. [시험 9회의 응답 시각](../examples/valkey-recovery.json)을 확인할 수 있습니다.
+서로 다른 호스트에 Rocky Linux 9.8 VM을 한 대씩 두고 rootless Podman 5.8.2와 WireGuard 전용망을 사용했습니다. 두 VM에 [RC1 tar](../examples/fieldwork.sha256)의 클라이언트를 설치했습니다. [시험 9회의 응답 시각](../examples/valkey-recovery.json)을 확인할 수 있습니다.
 
 두 노드에 `--require-replica`를 설정했습니다. 기준값을 넣고 복제망을 끊은 뒤 새 키에 `SET … NX`를 한 건씩 보냈습니다. `NOREPLICAS` 응답이 다섯 번 오면 중단했습니다. 매회 새 노드 쌍으로 시작했습니다. 아래 시간은 단절 규칙이 적용된 뒤부터 첫 거부 응답을 받을 때까지이며 클라이언트와 관리 명령의 실행 시간도 포함합니다.
 

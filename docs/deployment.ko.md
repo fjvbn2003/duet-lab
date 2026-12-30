@@ -4,6 +4,11 @@
 
 `deploy`는 이 계정이 사용할 **클라이언트 파일**을 선택합니다. 서비스, 데이터, 테이블, 복제 설정, 라우팅과 실행 중인 작업은 그대로 둡니다. 서비스 노드는 A와 B 두 대로 유지합니다. 상태가 불확실하면 배포를 멈추세요. 복구는 이전 쓰기 서버를 격리하고 누락·중복·결과 미확인 요청을 대조한 뒤 운영자가 결정합니다.
 
+**어떤 파일을 받으셨나요?** [릴리스에서 받는 ZIP](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)은 RC2입니다.
+이 파일을 설치할 때는 [RC2 설치 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.2/docs/deployment.ko.md)를 따르세요.
+아래 업데이트 예제는 [검토한 main 커밋으로 만든 ZIP](bundle.ko.md#전체-zip-만들기)을 사용합니다.
+각 ZIP과 그 안에 들어 있는 Lab, 승인 기록을 함께 보관하세요.
+
 ## 처음 내려받았다면
 
 1. [다운로드 안내](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)에서 `Duet-offline.zip`을 선택합니다. GitHub가 생성한 소스 압축 파일에는 다른 저장소 12개와 `duet-tools.tar`가 없습니다. [검증 절차](release.ko.md)를 따라 출처와 해시를 확인한 뒤 새 디렉터리에 푸세요.
@@ -49,6 +54,15 @@ python3 -B duet-lab doctor --tool sqliteduet --evidence .. --lang ko
 | sqliteduet | SQLite가 포함된 Python, 기록할 수 있는 별도 경로와 사본 용량 |
 | couchduet, natsduet, s3duet, ociduet | 해당 서비스 두 곳, 인증 정보, TLS 신뢰 설정과 도구별 권한 |
 
+### 컨테이너가 떴는데 다음 서버로 넘어가도 될까요?
+
+ClickHouse 시험에서 Podman이 `Up`을 표시했을 때도 서버는 아직 시작 중이었습니다.
+먼저 로컬 서버에서 쿼리가 되는지 확인하세요. 그다음 `clickduet check --json`으로 상대와
+복제 상태를 확인합니다. 트래픽을 열기 전에는 쓰기와 DDL을 멈춘 채
+[필수 테이블을 비교](https://github.com/fjvbn2003/clickduet/blob/main/docs/operations.ko.md#필수-테이블-검증)하고
+성공으로 응답한 요청과 대조하세요. 확인할 수 없는 항목이 있으면 여기서 멈추세요.
+다른 서버의 클라이언트를 교체해도 누락된 행은 돌아오지 않습니다.
+
 ### 전송 도중 멈췄다면
 
 재시도를 멈추고 마지막으로 검증한 사본, 당시 승인한 해시와 실패 기록을 보존하세요.
@@ -66,37 +80,115 @@ B와 프로세스의 임시 폴더(지정했다면 `TMPDIR`) 양쪽에서 남은
 
 ## 선택을 변경하기 전 확인
 
-아래 명령은 `Duet/duet-lab`에서 실행합니다. 이 릴리스와 별도로 검토한 `duet-tools.tar`의 SHA-256을 `APPROVED_SHA256`에 넣으세요. `examples/duet-tools.sha256`은 비교용입니다. 받은 파일만으로 신뢰 여부를 결정하지 마세요.
+아래 예시는 도구 12개를 담은 tar를 사용합니다. 각 호스트에서 새 묶음의 `Duet/duet-lab`으로 이동하세요. `APPROVED_SHA256`에는 별도로 검토한 **duet-tools.tar**의 SHA-256을 설정합니다. `examples/duet-tools.sha256`과 일치하는지도 확인하세요. ZIP의 해시는 다릅니다.
+
+### 처음 설치할 때
+
+처음에는 이 계정만 쓸 수 있는 빈 경로를 고릅니다. `stage`는 파일 목록, 해시, 권한과 tar 형식을 검사한 뒤 도구를 풀어 둡니다. `switch`에 `--apply`를 붙이기 전까지 현재 선택은 `none`입니다.
 
 ```sh
-root="$HOME/duet-clients"
-pin="${APPROVED_SHA256:?approved tar digest required}"
-python3 -B duet-lab deploy stage --root "$root" ../duet-tools.tar --expect-sha256 "$pin"
-python3 -B duet-lab deploy status --root "$root" --json
-python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin"
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  python3 -B duet-lab deploy stage --root "$root" ../duet-tools.tar --expect-sha256 "$pin"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin"
+)
 ```
 
-기존에 없던 경로를 지정하세요. `stage`는 이 버전의 파일 목록·해시·권한과 정규 tar 형식을 검증합니다. 처음 상태는 `none`이며 같은 파일을 다시 준비해도 기존 버전을 덮어쓰지 않습니다. [일부 도구만 만든 묶음](bundle.ko.md)이라면 준비할 때도 동일한 `--tool` 목록과 해당 해시를 사용합니다. `switch`는 기본적으로 계획만 출력합니다. 계획의 `Changed files`는 두 버전에 공통으로 있는 실행 파일과 SQL 중 내용이 바뀐 파일을 표시합니다. `--json`의 `file_sha256`은 현재 선택된 파일의 해시입니다.
+`Added`에 필요한 도구가 있는지 보세요. 모르는 경로가 있거나 이미 선택된 버전이 있다면 멈추세요. [일부 도구만 담은 묶음](bundle.ko.md)을 준비할 때는 같은 `--tool` 목록과 그 묶음의 해시가 필요합니다.
 
 ## 한 번에 한 호스트씩 적용
 
+**처음 설치할 때만** 검토를 마친 뒤 다음 명령을 실행합니다. 마지막 줄은 PostgreSQL 클라이언트 도구의 버전을 확인합니다.
+
 ```sh
-python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin" --apply
-tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin") || exit 1
-"$tools/bin/pgduet" --version
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  python3 -B duet-lab deploy switch --root "$root" --from none --to "$pin" --apply
+  tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin")
+  printf '%s\n' "$tools"
+  "$tools/bin/pgduet" --version
+)
 ```
 
-`path`는 승인한 해시가 현재 선택과 같고 파일이 다시 검증된 경우에만 절대 경로를 출력합니다. 작업마다 한 번만 구해 두세요. 다른 작업자가 버전을 바꿔도 이미 받은 경로는 같은 실행 파일과 SQL을 가리킵니다. `PATH`와 시스템 파일은 수정하지 않습니다. Windows 기본 셸, 공유 파일시스템과 다중 사용자 설치는 시험 범위 밖입니다.
+RC2와 이번 시험에 쓴 새 묶음에서 모두 `pgduet 0.1.0`이 나왔습니다. 전환 여부는 그 위에 출력한
+**경로 끝의 64자리 해시**로 확인하세요. `deploy path`는 현재 선택이 승인한
+tar와 다르면 경로를 출력하지 않고 실패합니다. 그때는 작업을 멈추고
+`deploy status --json`의 `active` 값과 승인 기록을 대조하세요.
 
-업데이트할 때 새 릴리스의 Lab으로 새 묶음을 먼저 준비하세요. `--from`에 기록해 둔 이전 해시를 넣고 `--to`에 새 해시를 넣어 계획과 변경 사항을 확인한 뒤에만 `--apply`를 붙입니다. 두 곳 모두에서 도구를 쓴다면 B에서 먼저 검사합니다. 역할과 데이터, 복제 상태가 예상과 같을 때 A로 진행하세요. 두 호스트의 선택 변경은 독립적입니다.
+`path`는 현재 선택과 승인한 해시가 일치하고 파일 검증이 끝나면 절대 경로를 출력합니다. 한 작업에서 경로를 한 번만 구해 두세요. 도중에 다른 사람이 선택을 바꿔도 이미 받은 경로에는 같은 파일이 남습니다. 시스템 파일과 `PATH`는 바뀌지 않습니다. Windows 기본 셸, 공유 파일시스템과 다중 사용자 설치는 시험하지 않았습니다.
+
+### 기존 설치를 업데이트할 때
+
+[![2단계와 4단계 모두 A는 RC2, B는 새 버전입니다. 작업 기록에서 업데이트와 롤백을 구분합니다.](rollout.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)
+
+[다섯 단계 그림](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)에서 B만 바꾼 시점을 먼저 살펴보세요. `PREVIOUS_SHA256`에는 이전에 승인한 tar의 해시를, `APPROVED_SHA256`에는 새 tar의 해시를 설정합니다. 두 서버 모두 작업에 참여한다면 B에서 시작합니다.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+  test "$old" != "$pin"
+  python3 -B duet-lab deploy stage --root "$root" ../duet-tools.tar --expect-sha256 "$pin"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy switch --root "$root" --from "$old" --to "$pin"
+)
+```
+
+`status`의 `active`를 이전 승인 기록과 대조하세요. `Changed files`는 같은 경로에서 내용이 바뀐 파일입니다. `Added files`와 `Removed files`에는 실행 파일 외에 보조 파일도 나옵니다. RC2에서 이번 묶음으로 이동하면 `lib/serve.py`가 추가됩니다. `file_sha256`은 현재 선택한 파일의 해시입니다.
+
+**B의 변경을 승인한 후** 같은 폴더에서 실행하세요. 역할, 데이터와 복제 상태를 확인한 다음 A에서도 먼저 계획을 검토하세요. 두 서버의 선택은 따로 바뀝니다.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+  test "$old" != "$pin"
+  python3 -B duet-lab deploy switch --root "$root" --from "$old" --to "$pin" --apply
+  tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin")
+  printf '%s\n' "$tools"
+  "$tools/bin/pgduet" --version
+)
+```
 
 ## 되돌리기와 중단 후 점검
 
+**되돌릴 때도 새 묶음의 Lab을 사용하세요.** RC2의 Lab은 새 `lib/serve.py`가 포함된 설치를 검증할 수 없습니다. 이전 tar는 기존 설치 경로에 준비해 둔 상태여야 합니다. 업데이트 때 쓴 두 환경 변수의 값은 그대로 둡니다.
+
 ```sh
-old="${PREVIOUS_SHA256:?previously approved tar digest required}"
-python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old"
-python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old" --apply
-python3 -B duet-lab deploy status --root "$root" --json
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+  test "$old" != "$pin"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old"
+)
+```
+
+계획에서 시작 해시는 새 버전, 목표 해시는 이전 버전인지 확인하세요. `lib/serve.py`가 목록에서 빠지면 RC2의 `pgduet`에서는 새 상태 확인 기능을 쓸 수 없습니다. 먼저 프록시와 점검 절차가 이전 버전과 맞는지 확인하세요. 작업 기록에 따라 마지막으로 바꾼 서버부터 한 대씩 되돌립니다.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  old="${PREVIOUS_SHA256:?previously approved tar digest required}"
+  test "$old" != "$pin"
+  python3 -B duet-lab deploy switch --root "$root" --from "$pin" --to "$old" --apply
+  tools=$(python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$old")
+  printf '%s\n' "$tools"
+  "$tools/bin/pgduet" --version
+)
 ```
 
 - 도구가 선택에서 빠지면 적용이 거부됩니다. 목록과 영향을 검토한 뒤 `--allow-remove`를 명시하세요. `--to none`도 같은 규칙을 따릅니다. 버전 파일을 삭제하지 않습니다.
@@ -106,24 +198,52 @@ python3 -B duet-lab deploy status --root "$root" --json
 
 ## 두 VM에서 확인한 범위
 
+### RC2에서 새 묶음으로
+
+[두 VM의 작업 기록](../examples/upgrade-rc2.json)에서 `selections`의 두 번째와 네 번째 항목을 비교해 보세요.
+둘 다 `["RC2", "candidate"]`입니다. 앞 단계가 다릅니다.
+
+| 단계 | A | B | 확인한 내용 |
+|---|---|---|---|
+| 1 | RC2 | RC2 | 도구 12개를 확인했습니다. 새 파일을 풀어도 양쪽 경로는 그대로였습니다. |
+| 2 | RC2 | 새 묶음 | A가 주문 43번을 받기 전에 만든 사본입니다. B에서 42번만 복원됐고, 다음 요청에 이 사본을 보내자 파일이 생기지 않았습니다. |
+| 3 | 새 묶음 | 새 묶음 | A에서 다시 백업했습니다. B가 42번과 43번을 모두 복원했습니다. |
+| 4 | RC2 | 새 묶음 | A를 되돌렸습니다. 여기서 A를 다시 업데이트하면 롤백을 취소하는 셈입니다. |
+| 5 | RC2 | RC2 | B도 되돌린 뒤 3단계에서 만든 사본을 새 파일에 복원했습니다. 두 주문 모두 남았습니다. |
+
+세 번 다 SQLite 무결성 검사는 `ok`였습니다. 43번이 빠진 첫 사본도 마찬가지였습니다.
+실제 복원에서는 성공 응답을 보낸 주문을 따로 기록해 두고 복원본과 비교하세요.
+
+Ubuntu 24.04.5에서 일반 계정으로 실행했습니다. 설치와 복원 프로세스에는
+루프백만 열어 두고 시험용 사본을 SSH로 옮겼습니다. 각 VM에서 RC2의 보고서 18개와
+새 묶음의 보고서 23개를 검사했습니다. 양쪽에서 잘못된 tar 해시, 심볼릭 링크로
+지정한 tar, 이미 처리한 `--from` 요청이 거부됐습니다.
+
+**`/state`가 200이면 쓰기를 열어도 될까요?** 새로 설치한 `pgduet serve`를
+DB 연결 없이 실행했습니다. `/state`는 200으로 진단 결과를 보냈지만 `/writer`와
+`/health`는 503을 보냈습니다. [세 경로의 차이](https://github.com/fjvbn2003/pgduet/blob/main/docs/routing.ko.md)를
+확인하세요. 이 시험에서는 DB 서버의 버전이나 역할을 바꾸지 않았습니다.
+
+### 이전 시험에서 확인한 Valkey 동작
+
 Rocky Linux 9.8과 rootless Podman 5.8.2에서 Valkey 한 쌍을 사용했습니다. 네트워크를 차단한 설치 프로세스로 Valkey 전용 묶음에서 전체 묶음으로 바꾸고, 다시 전용 묶음으로 돌린 뒤 전체를 재선택했습니다. 전환 전후 프로세스 시작 시각과 역할이 같았고 B의 쓰기는 거부됐습니다. 복제 연결 단절을 감지한 동안 배포를 멈췄습니다. 연결 복구 뒤 네 번의 확인된 쓰기를 A와 B에서 읽었습니다. 두 묶음의 Valkey 실행 파일은 같습니다. 서버 버전 업그레이드와 가용성 보장은 이 시험 범위 밖입니다.
 
 두 번째 [전환 기록](../examples/client-rollout.json)에서는 실제로 실행 파일을 교체했습니다.
 [과거 시험 기록](https://github.com/fjvbn2003/duet-lab/blob/f545b85935e4eaf19bf85cb33cf60a80e7198e6a/examples/fieldwork.json)으로
 [이전 클라이언트](https://github.com/fjvbn2003/valkeyduet/commit/f36d59b4b10acf3c9afdd6869ef35bf2e8fd3156)를 시험용으로 다시 묶었습니다.
-이 묶음을 먼저 설치하고 [현재 클라이언트](https://github.com/fjvbn2003/valkeyduet/commit/49603164562df1a22ace9bb188bbe26217671e5a)가 든 전체 묶음으로 B, A 순서로 전환했습니다.
+이 묶음을 먼저 설치하고 [당시 시험한 클라이언트](https://github.com/fjvbn2003/valkeyduet/commit/49603164562df1a22ace9bb188bbe26217671e5a)가 든 전체 묶음으로 B, A 순서로 전환했습니다.
 연결 단절과 복구 뒤 같은 순서로 롤백하고 두 곳을 다시 업데이트했습니다.
 연결된 단계마다 각 노드에서 `verify`를 실행하고 실행 파일 해시와 역할, 프로세스를 확인했습니다.
 모든 단계에서 B의 쓰기는 거부됐습니다.
 
 ### RC1에서 두 노드의 도구 교체하기
 
-[두 호스트 시험 기록](../examples/upgrade-rc1.json)에서는 Ubuntu 24.04 VM 두 대에 [RC1 tar](../examples/fieldwork.sha256)를 설치했습니다. 운영자가 [새 묶음](../examples/duet-tools.sha256)을 양쪽에 준비하고 매번 변경 목록을 확인한 뒤 B, A 순으로 선택했습니다. 바뀐 실행 파일은 `bin/clickduet`, `bin/etcdduet`, `bin/valkeyduet`입니다. 설치 프로세스는 루프백만 있는 환경에서 일반 사용자 권한으로 실행했습니다. 시험용 SQLite 사본은 별도의 시험 제어기가 SSH로 옮겼습니다.
+[두 호스트 시험 기록](../examples/upgrade-rc1.json)에서는 Ubuntu 24.04 VM 두 대에 [RC1 tar](../examples/fieldwork.sha256)를 설치했습니다. 운영자가 [RC2 묶음](../examples/rc2/duet-tools.sha256)을 양쪽에 준비하고 매번 변경 목록을 확인한 뒤 B, A 순으로 선택했습니다. 바뀐 실행 파일은 `bin/clickduet`, `bin/etcdduet`, `bin/valkeyduet`입니다. 설치 프로세스는 루프백만 있는 환경에서 일반 사용자 권한으로 실행했습니다. 시험용 SQLite 사본은 별도의 시험 제어기가 SSH로 옮겼습니다.
 
 | A의 도구 | B의 도구 | 관찰 결과 |
 |---|---|---|
-| RC1 | 새 버전 | A가 주문 두 건을 처리했지만 첫 사본은 43번을 쓰기 전에 만든 것입니다. B에서 검사에 통과하고 42번만 복원됐습니다. 새 요청에 같은 사본을 보내자 거부됐고 파일도 생성되지 않았습니다. |
-| 새 버전 | 새 버전 | 새로 만든 사본으로 B에서 42번과 43번 모두 복원했습니다. |
+| RC1 | RC2 | A가 주문 두 건을 처리했지만 첫 사본은 43번을 쓰기 전에 만든 것입니다. B에서 검사에 통과하고 42번만 복원됐습니다. 새 요청에 같은 사본을 보내자 거부됐고 파일도 생성되지 않았습니다. |
+| RC2 | RC2 | 새로 만든 사본으로 B에서 42번과 43번 모두 복원했습니다. |
 | RC1 | RC1 | A, B 순으로 롤백한 뒤 두 번째 사본을 새 파일로 다시 복원해 두 건을 확인했습니다. |
 
 두 VM 모두 잘못된 해시와 다른 버전의 tar, 오래된 전환 요청, 비활성 버전의 경로 요청, 변조한 시험 기록과 설치 파일을 거부했습니다. SQLite 도구는 두 묶음에서 내용이 같았습니다. 이 시험은 도구 선택과 파일 복구를 다룹니다. 실제 데이터베이스 업그레이드 호환성, 쓰기 권한과 고객 요청 보존 여부는 별도 검증이 필요합니다.

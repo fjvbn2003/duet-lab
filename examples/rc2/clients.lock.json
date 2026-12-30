@@ -1,0 +1,117 @@
+{
+  "clickduet": {
+    "commit": "c819218db74cf5541964f345a2eeb294c9bbe727",
+    "files": {
+      "bin/clickduet": "988a250f2c3ee6fe7865593a8521fecba08b6b50bd9c9fb7a46be74277fc9ef0"
+    },
+    "reports": {
+      "test/results/rolling-reboot.json": "ccefb7f15c54222c19cce5f250f89828d55ff4c4a24e463645c616f138bbabc8",
+      "test/results/two-guest.json": "e15481e66e313102a27acb6af9c66c339b65ee08b8b6f370a10f14c76b481f27"
+    }
+  },
+  "couchduet": {
+    "commit": "e6ce2da1b57f4b8ae25023a1fb2dfe333336c8e0",
+    "files": {
+      "bin/couchduet": "35ba09e7ec39fa3cb502dccf8d389219282568ea0db4f1a360ae1b4a029f7419"
+    },
+    "reports": {
+      "tests/two-guest.json": "3424b40849793bb0ac61009c9a386774e38ac54cb053cebffda909169fc9421a"
+    }
+  },
+  "etcdduet": {
+    "commit": "0366a1cb30448d3f4a1a0359a5b15831416ff558",
+    "files": {
+      "bin/etcdduet": "e1a39c76b362670c58fc115242b086e7d7d6df5742f07e27c64d73ea643f2090"
+    },
+    "reports": {
+      "test/results/rolling-reboot.json": "de3c49c939a0588af7534517d814c933c5853e4d082186d8d1e0544fbe673f09",
+      "test/results/two-guest.json": "2d9c01fb254689ad1e4550a729b8cee6baa5ee6d6ce8e0b6124281e81d49e61f"
+    }
+  },
+  "gitduet": {
+    "commit": "6903aa2c27b08193d531b485bfb36fbfd4c83603",
+    "files": {
+      "bin/gitduet": "4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c"
+    },
+    "reports": {
+      "tests/two-guest.json": "baedd9f91da0bb880ab9b1469ccae6eb1844adde9aa3a9cdd122c7bcfebbf45d"
+    }
+  },
+  "mariaduet": {
+    "commit": "fe6645eb548fc5af9230376515da515eb965e6e2",
+    "files": {
+      "bin/mariaduet": "756ad87ae55230a82275e47d6034b7e2b3bc23e627ec055056b460b5217ad902"
+    },
+    "reports": {
+      "test/results/rolling-reboot.json": "9e3b42df5be2c50eb17c73bda097fa3a47af04bb457cef60f906b33b9113ab15",
+      "test/results/two-guest.json": "24236870d9432f0fdfbf6ec1bad5949effbf566d1ad1227f1844995607d4871f"
+    }
+  },
+  "natsduet": {
+    "commit": "bca2e26d38e71fa46c24b411fc88b4f1dfbd192e",
+    "files": {
+      "bin/natsduet": "1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f"
+    },
+    "reports": {
+      "tests/two-guest.json": "af69db1c9c5246aa26861f712bf71713c6f396c035860ced4f054b674e7dba11"
+    }
+  },
+  "ociduet": {
+    "commit": "b815eb61d77f8a03a5f5fe9a9dfc59e8d13b0b71",
+    "files": {
+      "bin/ociduet": "38e390d30995b916f6566eadef6f325b0114f397f876c3f9a026e966cf6297df"
+    },
+    "reports": {
+      "tests/two-guest.json": "2d3f1f27d391beb599bcc79faba2905f5cd733d157aab3fda039762bd4244653"
+    }
+  },
+  "pgduet": {
+    "commit": "f4f8e9cbc0eff44155fa4990583b6edaf228d96c",
+    "files": {
+      "bin/pgduet": "9c2bcece931b0d332aa6beb3ef38584197085403ec5f42b010960599bff855e4",
+      "sql/pgduet.sql": "3b6cce44e6f9995267c664744eb3b2cac8e12b7d24837efc720bc7d8933a1669"
+    },
+    "reports": {
+      "test/results/rolling-reboot.json": "b8484f6ea1a240ee5145599bdb2d31a3a1a5f175b894aac9f6b2e4b2a7e04a68",
+      "test/results/two-guest.json": "61b2aae591419337054ed892f9e94aebcfaf6b7d6c67d2df6b2f8f273d889c31"
+    }
+  },
+  "s3duet": {
+    "commit": "2630c15f52ac44de3952c61a6528b286b6236bf6",
+    "files": {
+      "bin/s3duet": "02205519ee6598e3d0b6c2b7a6c4fab4b4003eef6fd1f4c6bb8e8a022f7c21d2"
+    },
+    "reports": {
+      "tests/two-guest.json": "2be8419681c843d4949f89e1660065d8d6f1ac952209472658a5dd6c0ebf6e05"
+    }
+  },
+  "sqliteduet": {
+    "commit": "f673fdbd379f277a4cac2f283d52ab90e8fce9d4",
+    "files": {
+      "bin/sqliteduet": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361"
+    },
+    "reports": {
+      "tests/two-guest.json": "353da5be75ea6f3d56a9eb83f910b0feec2d44465ab48f127e40fabaeaee9063"
+    }
+  },
+  "valkeyduet": {
+    "commit": "16e3d9ce48f1461ae27cb1480da97a739ad1d496",
+    "files": {
+      "bin/valkeyduet": "7fcec8a220ed4cae7a267597a4d9f122eeb2491f75d4dd197591f965555372cc"
+    },
+    "reports": {
+      "test/results/rolling-reboot.json": "8e315fdef91cca5e57aaa2b51ed0fe4366efe32ba0543633657ed5832142c488",
+      "test/results/two-guest.json": "9d41d047605b0baee2febc25902e81ac74e394ce12962e0ace1b90d06564aeaf"
+    }
+  },
+  "weedduet": {
+    "commit": "6af0427331540df82014267e360fd2077237a729",
+    "files": {
+      "bin/weedduet": "9671fa9429bde4022a6f7c40da0cabf0eab0e176f905f1ed91a16ab1f008c839"
+    },
+    "reports": {
+      "test/results/rolling-reboot.json": "bc86429d2bb233e524e1f0a4d5a27c14ad802a6c269460c1817a2ea85abcdf65",
+      "test/results/two-guest.json": "7f062b6dac0ea6bf852bd2b53f7ce104ec9775ee0c2b67170acfb784c71342f4"
+    }
+  }
+}

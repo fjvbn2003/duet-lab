@@ -147,14 +147,14 @@ class FirstRun(unittest.TestCase):
             ),
         }
         program = self.home / item / "bin/sqliteduet"
-        report = self.home / item / "tests/two-guest.json"
+        report = self.home / item / "tests/ubuntu/two-guest.json"
         program.parent.mkdir(parents=True)
-        report.parent.mkdir()
+        report.parent.mkdir(parents=True)
         program.write_bytes(self.fixture)
         report.write_text(json.dumps(receipt))
         locks, records = clients.selection()
         locks[item] = dict(
-            **self.pins[item], reports={"tests/two-guest.json": bundle.sha(report.read_bytes())}
+            **self.pins[item], reports={"tests/ubuntu/two-guest.json": bundle.sha(report.read_bytes())}
         )
         records[item] = dict(
             commit=self.pins[item]["commit"],

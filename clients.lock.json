@@ -1,117 +1,123 @@
 {
   "clickduet": {
-    "commit": "c819218db74cf5541964f345a2eeb294c9bbe727",
+    "commit": "305a82c8c6c3d9492ca133a477e0d22ccce7ce46",
     "files": {
-      "bin/clickduet": "988a250f2c3ee6fe7865593a8521fecba08b6b50bd9c9fb7a46be74277fc9ef0"
+      "bin/clickduet": "1da96daf4b3da0799a5b84b6530b9e970210631bbe4f501b82d770c448a92bab"
     },
     "reports": {
-      "test/results/rolling-reboot.json": "ccefb7f15c54222c19cce5f250f89828d55ff4c4a24e463645c616f138bbabc8",
-      "test/results/two-guest.json": "e15481e66e313102a27acb6af9c66c339b65ee08b8b6f370a10f14c76b481f27"
+      "test/results/ubuntu/first-start.json": "7aad361cdfb742283e0a68912ee020d11a2efd357b636c5593b63cc3e57bb178",
+      "test/results/ubuntu/rolling-reboot.json": "be2754c64b8964972e582468e80a2e62e261ccf7b6a9f708579aad9e17aa3c64",
+      "test/results/ubuntu/two-guest.json": "a1e74d1e151dbfd5d9644044845821370fb391b22877115038c5bf1e01ec8d52"
     }
   },
   "couchduet": {
-    "commit": "e6ce2da1b57f4b8ae25023a1fb2dfe333336c8e0",
+    "commit": "e42ec4d8a19feb70f5084ff344fe67b61459bd6d",
     "files": {
-      "bin/couchduet": "35ba09e7ec39fa3cb502dccf8d389219282568ea0db4f1a360ae1b4a029f7419"
+      "bin/couchduet": "2759c4de083c5e14a76ca27edfebab0ff075aef4a63381839ed5c8913ccc9b4e"
     },
     "reports": {
-      "tests/two-guest.json": "3424b40849793bb0ac61009c9a386774e38ac54cb053cebffda909169fc9421a"
+      "tests/ubuntu/two-guest.json": "0f13ba158d58b430804a6808f5dcfb4c162bb0707bf69d82f0a29da0c2dcfdf7"
     }
   },
   "etcdduet": {
-    "commit": "0366a1cb30448d3f4a1a0359a5b15831416ff558",
+    "commit": "693e27fb33589801b848777d74f9d3bab0697571",
     "files": {
-      "bin/etcdduet": "e1a39c76b362670c58fc115242b086e7d7d6df5742f07e27c64d73ea643f2090"
+      "bin/etcdduet": "6f36d7d139fb5945f33add83452292b151a7ad547295dc02cbe5bcdd696caf87"
     },
     "reports": {
-      "test/results/rolling-reboot.json": "de3c49c939a0588af7534517d814c933c5853e4d082186d8d1e0544fbe673f09",
-      "test/results/two-guest.json": "2d9c01fb254689ad1e4550a729b8cee6baa5ee6d6ce8e0b6124281e81d49e61f"
+      "test/results/ubuntu/rolling-reboot.json": "f31171b0bc17746183ed07a5de7fdf3a1d5f5391b4b5ec9b5f755c182df3dd05",
+      "test/results/ubuntu/two-guest.json": "62daf2bb9814d99f39c3ea563011b9e6bdb3f4fe51d62e46f0dd99e5db45e2de"
     }
   },
   "gitduet": {
-    "commit": "6903aa2c27b08193d531b485bfb36fbfd4c83603",
+    "commit": "7d390d760d91d95b2e95b8d20ed1a1b7a9489772",
     "files": {
-      "bin/gitduet": "4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c"
+      "bin/gitduet": "802859a887a87ecca4ad0d8abc51ff3026d30ee70608900009a61b6d180450a3"
     },
     "reports": {
-      "tests/two-guest.json": "baedd9f91da0bb880ab9b1469ccae6eb1844adde9aa3a9cdd122c7bcfebbf45d"
+      "tests/ubuntu/sha1.json": "e182a95ce476c9f221f620ffc49b32b0bc73cb37329805fdb2a47f84715900f3",
+      "tests/ubuntu/sha256.json": "5f4d4f1285558417252eac21147b771f09622f8d4d7bf9f4286e90e75bfd087d",
+      "tests/ubuntu/two-guest.json": "bcbca8527c6afb28bf9053e8e7ddba20304cba8ea0924d85e5b6c8dbaed6558b"
     }
   },
   "mariaduet": {
-    "commit": "fe6645eb548fc5af9230376515da515eb965e6e2",
+    "commit": "f16013a82bfe04e96fec5a3fe7edeedb3c3f7442",
     "files": {
-      "bin/mariaduet": "756ad87ae55230a82275e47d6034b7e2b3bc23e627ec055056b460b5217ad902"
+      "bin/mariaduet": "a300501ba1ab002cb7acc3cb4367969a6a433d02c6ab89afa32475506cb202ef"
     },
     "reports": {
-      "test/results/rolling-reboot.json": "9e3b42df5be2c50eb17c73bda097fa3a47af04bb457cef60f906b33b9113ab15",
-      "test/results/two-guest.json": "24236870d9432f0fdfbf6ec1bad5949effbf566d1ad1227f1844995607d4871f"
+      "test/results/ubuntu/rolling-reboot.json": "e7c05d2b5135f3f1c14b84db105ec6490c814edd89181024a8118885ae89e4ba",
+      "test/results/ubuntu/two-guest.json": "9170e9ab68ac51363c7f1cb74203657f68be3e70fe5b77bd0bf812ddacabf028"
     }
   },
   "natsduet": {
-    "commit": "bca2e26d38e71fa46c24b411fc88b4f1dfbd192e",
+    "commit": "7f86c71a764cf08984b93e9aa63d6a788e6e6138",
     "files": {
-      "bin/natsduet": "1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f"
+      "bin/natsduet": "80b9206c108ce0cbac4cd9743b91a998dc1a5e430fbb2d8b4a58960611b84ebc"
     },
     "reports": {
-      "tests/two-guest.json": "af69db1c9c5246aa26861f712bf71713c6f396c035860ced4f054b674e7dba11"
+      "tests/ubuntu/two-guest.json": "7ae39b76f4110dec0011a4c219b105a7537d1833541b2e96b8108a1381f89429"
     }
   },
   "ociduet": {
-    "commit": "b815eb61d77f8a03a5f5fe9a9dfc59e8d13b0b71",
+    "commit": "dac20fff4d717e5a701b7e5f9b2884b7949a4a8b",
     "files": {
-      "bin/ociduet": "38e390d30995b916f6566eadef6f325b0114f397f876c3f9a026e966cf6297df"
+      "bin/ociduet": "1d617ae41cf57861430bacbb412904f19d60680b3b4dd39a1a6f7dfe2a28ea52"
     },
     "reports": {
-      "tests/two-guest.json": "2d3f1f27d391beb599bcc79faba2905f5cd733d157aab3fda039762bd4244653"
+      "tests/ubuntu/two-guest.json": "c83bc613f14aef5b642af36c7ae9f11fabb62dbf61df890eef5126e8197cd2a9"
     }
   },
   "pgduet": {
-    "commit": "f4f8e9cbc0eff44155fa4990583b6edaf228d96c",
+    "commit": "b3167a7d6362b7fdaf32e9daef9bfb99a57dda48",
     "files": {
-      "bin/pgduet": "9c2bcece931b0d332aa6beb3ef38584197085403ec5f42b010960599bff855e4",
-      "sql/pgduet.sql": "3b6cce44e6f9995267c664744eb3b2cac8e12b7d24837efc720bc7d8933a1669"
+      "bin/pgduet": "5dbc8316dc5a6442ea3d156e1707e99312acd66eb48c4b6f3fb71bae198be0c3",
+      "lib/serve.py": "120012270435c855321389bc08c58f158d5894cc7dbe6d4adb497df228f57a49",
+      "sql/pgduet.sql": "eb9f9a2ee9c37203776c5f6e57d8443bfe5b10d4c29b6003025885cfbc4cba08"
     },
     "reports": {
-      "test/results/rolling-reboot.json": "b8484f6ea1a240ee5145599bdb2d31a3a1a5f175b894aac9f6b2e4b2a7e04a68",
-      "test/results/two-guest.json": "61b2aae591419337054ed892f9e94aebcfaf6b7d6c67d2df6b2f8f273d889c31"
+      "test/results/ubuntu/approved-route.json": "68624a7ca8d424aa0d85cb6b7f8001fdd567de0a92731a98cad6acd696c7e26b",
+      "test/results/ubuntu/rolling-reboot.json": "c4a39341f322cb23560274d09bf4c6afdf73b2b36573c6e0ac2c2bb4f49305f8",
+      "test/results/ubuntu/two-guest.json": "1b15dbd337e1d2ed04a5e6bc4beefd7caf20a1948d58ec6639c6989574455544"
     }
   },
   "s3duet": {
-    "commit": "2630c15f52ac44de3952c61a6528b286b6236bf6",
+    "commit": "fddda981fa0efa4d12b8313c67fde7d4b2e0311c",
     "files": {
-      "bin/s3duet": "02205519ee6598e3d0b6c2b7a6c4fab4b4003eef6fd1f4c6bb8e8a022f7c21d2"
+      "bin/s3duet": "c31583142727725ca7ba8e7d90409c07296ef1a24604f8223433349d3a2fc205"
     },
     "reports": {
-      "tests/two-guest.json": "2be8419681c843d4949f89e1660065d8d6f1ac952209472658a5dd6c0ebf6e05"
+      "tests/ubuntu/two-guest.json": "9cfae1151b0b6d2dad86a27cf4e854f9e784553d4668e18097965490d283e996"
     }
   },
   "sqliteduet": {
-    "commit": "f673fdbd379f277a4cac2f283d52ab90e8fce9d4",
+    "commit": "5e3757fadf351b9f8b8200043d0163d6fa92062e",
     "files": {
-      "bin/sqliteduet": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361"
+      "bin/sqliteduet": "3ca61cd8d65fb3ae589310d8717ed7b7fb73a57a8b5ac8d02deeffcd460a4509"
     },
     "reports": {
-      "tests/two-guest.json": "353da5be75ea6f3d56a9eb83f910b0feec2d44465ab48f127e40fabaeaee9063"
+      "tests/ubuntu/two-guest.json": "eb6b8bac61c3575bfa0bdca35be486a1336f6a0fc5e1ca26ebbf9ebd6382bc9b"
     }
   },
   "valkeyduet": {
-    "commit": "16e3d9ce48f1461ae27cb1480da97a739ad1d496",
+    "commit": "4e1273248bc2781d99d10d8b2e5e5848d5ef4c20",
     "files": {
-      "bin/valkeyduet": "7fcec8a220ed4cae7a267597a4d9f122eeb2491f75d4dd197591f965555372cc"
+      "bin/valkeyduet": "95019bab84e58cc722ff8c1ffeb882c4d91ca51e29f0c603eb7e067f78f2d542"
     },
     "reports": {
-      "test/results/rolling-reboot.json": "8e315fdef91cca5e57aaa2b51ed0fe4366efe32ba0543633657ed5832142c488",
-      "test/results/two-guest.json": "9d41d047605b0baee2febc25902e81ac74e394ce12962e0ace1b90d06564aeaf"
+      "test/results/ubuntu/rolling-reboot.json": "33a26187658c6cae9678936fefe1be43bfa895ae61fe7b935cfecfdf9c669bde",
+      "test/results/ubuntu/two-guest.json": "1b5449d6da9cdca4dc3019bf7f0c1909bbc7932844d0d17274b4b45c5e1da997"
     }
   },
   "weedduet": {
-    "commit": "6af0427331540df82014267e360fd2077237a729",
+    "commit": "747bd786fc6e648b7a646ddaa58ad0ef5e67e244",
     "files": {
-      "bin/weedduet": "9671fa9429bde4022a6f7c40da0cabf0eab0e176f905f1ed91a16ab1f008c839"
+      "bin/weedduet": "3ed3ebf7b9a7f02b1489d5579677b7b52024f9772149dea30f4d432eab585b07"
     },
     "reports": {
-      "test/results/rolling-reboot.json": "bc86429d2bb233e524e1f0a4d5a27c14ad802a6c269460c1817a2ea85abcdf65",
-      "test/results/two-guest.json": "7f062b6dac0ea6bf852bd2b53f7ce104ec9775ee0c2b67170acfb784c71342f4"
+      "test/results/ubuntu/quadlet-start.json": "814d74e27c0bb192327405a516b76765eab43cbe6835f43210fbaabc208d3cc3",
+      "test/results/ubuntu/rolling-reboot.json": "f764169d69af4bca65e2ac56c0a12d8c2a3371983e835ddfc09b0fd7a38faa6f",
+      "test/results/ubuntu/two-guest.json": "c2125722b6c6891a0ce181bbfe5f364df97e52af290db961d0d0c3fb897b7f65"
     }
   }
 }

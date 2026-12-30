@@ -13,12 +13,20 @@ from .protocol import TOOLS, parse_json
 RETRY_AFTER = (1, 3, 9)  # seconds before the second, third and fourth try
 
 
+def client_paths(tool, *, probe=False):
+    """The PostgreSQL probe ships separately from the CLI in newer kits."""
+    paths = {"bin/" + tool}
+    if tool == "pgduet":
+        paths.add("sql/pgduet.sql")
+        if probe:
+            paths.add("lib/serve.py")
+    return paths
+
+
 def check_files(record, local=False):
     try:
         tool = record["tool"]
-        paths = {"bin/" + tool}
-        if tool == "pgduet":
-            paths.add("sql/pgduet.sql")
+        paths = client_paths(tool, probe="lib/serve.py" in record["files"])
         if tool not in TOOLS.values() or set(record["files"]) != paths:
             raise ValueError
         if not local and (

@@ -101,6 +101,9 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
   );
   assert.equal(await page.locator("button:visible, input:visible").count(), 0);
   for (const suffix of ["", "-KO"]) {
+    const chart = page.locator("#Client-rollout" + suffix + " .rollout");
+    assert.equal(await chart.locator("[data-note]:visible").count(), 5);
+    assert.equal(await chart.locator("[data-build]:visible").count(), 10);
     const first = page.locator("#First-restore" + suffix);
     assert.equal(await first.isVisible(), true);
     assert.match(await first.textContent(), /python3 -B duet-lab\/duet-lab demo/);
@@ -315,6 +318,65 @@ for (const [lang, width] of layouts) {
       await page.locator(".library").press("Enter");
       await page.waitForURL(base);
     }
+  });
+
+  test("review the two hosts through an update and a rollback, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const slug = "Client-rollout" + (lang === "ko" ? "-KO" : "");
+    await page.goto(new URL("#" + slug, page.url()).href);
+    const figure = page.locator("#" + slug + " .rollout");
+    const steps = figure.locator("[data-select]");
+    assert.equal(await steps.count(), 5);
+    const labels = [["RC2", "RC2"], ["RC2", "new"], ["new", "new"], ["RC2", "new"], ["RC2", "RC2"]];
+    for (const i of [0, 1, 2, 3, 4, 1]) {
+      const step = steps.nth(i);
+      await step.press(i === 3 ? " " : "Enter");
+      assert.equal(await figure.getAttribute("data-step"), String(i));
+      assert.equal(await figure.locator('[aria-pressed="true"]').count(), 1);
+      assert.equal(await step.getAttribute("aria-pressed"), "true");
+      assert.equal(await figure.locator("[data-note]:visible").count(), 1);
+      assert.equal(await figure.locator("[data-note]:visible").getAttribute("data-note"), String(i));
+      assert.equal(await step.evaluate((el) => el === document.activeElement), true);
+      const trial = example("upgrade-rc2.json");
+      const activePaths = await figure.locator("[data-note]:visible .selected-paths code").allTextContents();
+      const expected = trial.selections[i].selected.map((k) => "…/versions/" + trial.archive_sha256[k].slice(0, 12) + "…");
+      assert.deepEqual(activePaths, expected);
+      assert.deepEqual(await step.locator("[data-build]").evaluateAll((els) => els.map((el) => el.dataset.build)), labels[i]);
+      await checkWidth(page);
+    }
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await figure.locator("[data-note]:visible").count(), 5);
+    await page.emulateMedia({ media: "screen", reducedMotion: "reduce" });
+    assert.equal(await figure.locator("[data-note]:visible").count(), 1);
+    // The active column and keyboard focus can be on different steps.
+    await steps.nth(1).press("Tab");
+    const focusNumber = steps.nth(2).locator("span").first();
+    assert.equal(await figure.getAttribute("data-step"), "1");
+    assert.equal(await steps.nth(2).evaluate(el => el.matches(":focus-visible")), true);
+    const ringFits = await focusNumber.evaluate((n) => {
+      const style = getComputedStyle(n);
+      const width = Number.parseFloat(style.outlineWidth);
+      const gap = width + Number.parseFloat(style.outlineOffset);
+      const { left, right } = n.getBoundingClientRect();
+      const column = n.parentElement.getBoundingClientRect();
+      return style.outlineStyle === "solid" && width >= 2 && left - gap >= column.left && right + gap <= column.right;
+    });
+    assert.ok(ringFits);
+    for (const [key, next] of [
+      ["ArrowLeft", 1], ["ArrowLeft", 0], ["ArrowLeft", 0],
+      ["ArrowRight", 1], ["ArrowRight", 2], ["ArrowRight", 3],
+      ["ArrowRight", 4], ["ArrowRight", 4], ["Shift+ArrowLeft", 4],
+    ]) {
+      await page.keyboard.press(key);
+      assert.equal(await steps.nth(next).evaluate((b) => b === document.activeElement), true, key);
+      assert.equal(await figure.getAttribute("data-step"), "1");
+    }
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Enter");
+    assert.equal(await figure.getAttribute("data-step"), "3");
+    await steps.last().click();
+    assert.equal(await figure.getAttribute("data-step"), "4");
   });
 
   test("project Wiki navigation and search, " + lang, async (t) => {

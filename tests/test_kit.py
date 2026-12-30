@@ -120,6 +120,8 @@ class Kit(unittest.TestCase):
             self.assertIn('href="duet-lab/docs/flow.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/route.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/guide.html?lang=' + lang + '"', page)
+            rollout = "#Client-rollout-KO" if suffix else "#Client-rollout"
+            self.assertIn(f'href="duet-lab/docs/guide.html?lang={lang}{rollout}"', page)
             self.assertIn('href="duet-lab/docs/pilot.html?lang=' + lang + '"', page)
             self.assertNotIn("<script", page)
             self.assertNotIn("unsafe-inline", page)
