@@ -32,7 +32,7 @@ class ShiftNotes(unittest.TestCase):
         for control in re.findall(r'aria-controls="([^"]+)"', text):
             self.assertIn(control, names)
         self.assertIn("r-003", text)
-        for phrase in ("교대 수첩", "Shift notes", "28번", "File 28", "01:53:43"):
+        for phrase in ("교대 수첩", "Shift notes", "28번", "File 28", "03:55:24"):
             self.assertIn(phrase, text)
 
     def test_each_expanded_record_uses_the_checked_input(self):

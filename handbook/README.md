@@ -83,8 +83,13 @@ At [step four](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4) A
 - After changing the [exercise](../examples/approved_route/README.md), run both versions in isolation. Compare both `--report` files with the [recorded observations](../examples/approved_route/observed.json). Explain each change in the PR. Updating hashes alone leaves the results unverified.
 - When the picture changes, install the browser test dependencies and run `node tests/browser/route-preview.cjs` to refresh both previews. Check links in the saved HTML file and the extracted guide separately. Print on A4 and check steps 1–4 on the front and 5–8 on the back.
 
+The [late commit](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-en) uses a fresh pair. [Run both versions](../examples/approved_route/README.md#commit-after-revoking-access)
+and compare with [the observations](../examples/approved_route/drain.json) using `handbook.drain`.
+Use orders seen from another connection in the drawing. The original transaction can already see its own insert.
+
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*route.py'
+python3 -B -m unittest discover -s tests -p 'test_drain*.py'
 npm --prefix tests/browser test
 ```
 

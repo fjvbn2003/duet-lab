@@ -22,6 +22,11 @@ the app grant. All 35 attempts to connect through the proxy closed.
 [This HAProxy example](../examples/approved_route/README.md) keeps the route closed after a detected failure.
 You must stop direct database sessions separately.
 
+After revoking writes on A, a pending order can still commit.
+[See when order 2 appears](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-en). The `--check-drain` option was added
+after RC2. On earlier versions, [count connections and prepared transactions](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md)
+on both nodes.
+
 ## Before the incident
 
 1. Name the service owner, the operator with independent access to each
@@ -52,7 +57,7 @@ start with a stopped A. The other three require management access to
 | [Valkey](https://github.com/fjvbn2003/valkeyduet/blob/main/docs/recovery.md) | Verify A is off, check replication history, ID and offset. Return A privately with no published ports. | [Replica](https://fjvbn2003.github.io/duet-lab/manual.html?engine=valkey) |
 | [etcd](https://github.com/fjvbn2003/etcdduet/blob/main/docs/recovery.md) | Check cluster, member, generation and revision on the surviving learner. Preserve the old data before rejoining. | [Learner](https://fjvbn2003.github.io/duet-lab/manual.html?engine=etcd) |
 | [ClickHouse](https://github.com/fjvbn2003/clickduet/blob/main/docs/recovery.md) | Review Keeper generation, log positions, replication queues and table data. Keep the old Keeper isolated. | [Follower](https://fjvbn2003.github.io/duet-lab/manual.html?engine=clickhouse) |
-| [PostgreSQL](https://github.com/fjvbn2003/pgduet/blob/main/docs/operations.md#one-application-writer) | Remove application write grants on both. Run `pgduet check --app-role orders_app --writer none --json` with the real role name. Check grants, owners and privileged routines. | [Role grants](https://fjvbn2003.github.io/duet-lab/manual.html?engine=postgres) |
+| [PostgreSQL](https://github.com/fjvbn2003/pgduet/blob/main/docs/operations.md#one-application-writer) | Remove application write grants on both. Run `pgduet check --app-role orders_app --writer none --check-drain --json` with the real role name. Check grants, owners and privileged routines. | [Role grants](https://fjvbn2003.github.io/duet-lab/manual.html?engine=postgres) |
 | [MariaDB](https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.md#one-application-writer) | Start both with `--read-only`. Verify `mariaduet check --writer none --json` and a denied application INSERT on each. Exclude [accounts with bypass privileges](https://mariadb.com/docs/server/ha-and-performance/standard-replication/read-only-replicas). | [Read-only restart](https://fjvbn2003.github.io/duet-lab/manual.html?engine=mariadb) |
 | [SeaweedFS](https://github.com/fjvbn2003/weedduet/blob/main/docs/s3.md) | Restrict clients to the S3 gateway. Revoke old keys and verify signed PUT and DELETE fail with the read-only keys. Retain only the peer and host paths to the writable filers. | [Key rotation](https://fjvbn2003.github.io/duet-lab/manual.html?engine=seaweedfs) |
 

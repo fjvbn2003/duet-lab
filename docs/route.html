@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HK7koawU14e7FbgHuuulT+MmFdA8BMvv/cbT3vwRxuU='; style-src 'sha256-+s6VeXi8piLvjxSrSxh9Cn/uFsvQ+xVZLlZekqdaGUQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f2BhbEp5UCDnv1zCeJgaTlyfbo5NN+/rce8Tbru7Fso='; style-src 'sha256-Ez5QFjU/JN79igCtx7GyMueZCg7HaCpZzmWBs7Zl14A='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Where does the next order go? · A가 돌아오면 주문은 어디로 갈까? · Duet Lab</title>
@@ -180,7 +180,8 @@ h2 { line-height: 1.27; font-size: clamp(1.27rem, 2vw, 1.62rem); color: var(--in
 .play .stop, .playing .play .go { display: none; }
 .playing .play .stop { display: inline; }
 .hint, .detail, .context { font-size: .88rem; color: var(--slate); }
-.detail span { display: block; }\n.hint { white-space: pre; }
+.detail span { display: block; }
+.hint { white-space: pre; }
 .jump .short { display: none; }
 .jump { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; margin-left: auto; font-weight: 665; font-size: .91rem; text-decoration: none; }
 .context { margin: 15px 0 0; }
@@ -192,6 +193,30 @@ th, td { text-align: left; padding: 8px 7px; border-bottom: 1px solid var(--line
 thead th { color: var(--slate); border-bottom: 1px solid #768da5; }
 code { font-size: .93em; }
 .links { gap: .9em 1.6em; flex-wrap: wrap; }
+.late { max-width: 78ch; }
+.late code { display: inline-block; white-space: nowrap; }
+.after-revoke { margin-top: 1.2rem; }
+.after-revoke summary {
+  cursor: pointer; color: var(--blue); border-block: 1px solid var(--line);
+  padding: .8rem 0; font-weight: 700; text-underline-offset: .22em;
+}
+.after-revoke summary:hover { text-decoration: underline; }
+.after-revoke summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.after-revoke table { table-layout: fixed; margin: 1.25rem 0; }
+.after-revoke th:first-child { width: 38%; }
+.after-revoke td, .after-revoke thead th:not(:first-child) { text-align: center; }
+.after-revoke .pass, .after-revoke .hold { font-weight: 750; }
+.after-revoke .pass { color: var(--green); }
+.after-revoke .hold { color: var(--rust); }
+.after-revoke td span {
+  display: inline-block; min-width: 1.36em; border: 1px solid var(--slate);
+  font: 600 1em/1.55 var(--mono); background: white;
+}
+.after-revoke caption {
+  caption-side: bottom; text-align: left; margin-top: .8em;
+  font-size: .88rem; color: var(--slate); overflow-wrap: anywhere;
+}
+.after-revoke tbody tr:nth-child(4) { background: #ffeddc; }
 .sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
@@ -753,6 +778,25 @@ code { font-size: .93em; }
 <p class="links"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.md">Run the exercise ↗</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/observed.json">Recorded JSON ↗</a>
 <a href="flow.html?tool=pgduet&amp;lang=en&amp;step=1">When counts agree but IDs differ</a></p></section>
+<section class="notes late" id="drain-en">
+<h2>Can another order land after we revoke writes?</h2>
+<p>Start again with two fresh databases and no proxy. Both show order 1. The app inserts order 2 on A. Before it commits, an administrator revokes write access.</p>
+<p>Both nodes reject a new order 3 on a fresh connection. What if the original connection sends
+<code>COMMIT</code>?</p>
+<details class="after-revoke">
+<summary>See the orders from another connection</summary>
+<p>Order 2 reached A and replicated to B. The app stayed connected to A after committing.</p>
+<table>
+<caption>We saw the same results on PostgreSQL 16.16 and 19.0. B had no app sessions at any check.</caption>
+<thead><tr><th scope="col">Action on A</th><th scope="col">Orders on both</th>
+<th scope="col">App sessions on A</th><th scope="col">Drain check</th></tr></thead>
+<tbody><tr><th scope="row">Revoke writes</th><td><span>1</span></td><td>1</td><td class="hold">Hold</td></tr><tr><th scope="row">Commit 2 and wait for B</th><td><span>1</span> <span>2</span></td><td>1</td><td class="hold">Hold</td></tr><tr><th scope="row">Disconnect</th><td><span>1</span> <span>2</span></td><td>0</td><td class="pass">Pass</td></tr><tr><th scope="row">Reconnect</th><td><span>1</span> <span>2</span></td><td>1</td><td class="hold">Hold</td></tr><tr><th scope="row">Disconnect again</th><td><span>1</span> <span>2</span></td><td>0</td><td class="pass">Pass</td></tr></tbody>
+</table>
+<p>The grants check <code>--writer none</code> passed every time.
+The extra check <code>--check-drain</code> failed as soon as the app reconnected. The orders stayed the same. Block reconnects and compare the app’s receipts with both copies.</p>
+<p class="links"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.md#commit-after-revoking-access">Repeat on a disposable pair ↗</a>
+<a href="https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md">Count remaining connections in SQL ↗</a></p>
+</details></section>
 <p class="paper source"><a href="https://fjvbn2003.github.io/duet-lab/route.html?lang=en">fjvbn2003.github.io/duet-lab/route.html?lang=en</a><b>2 / 2</b></p>
 </div></article><article lang="ko" id="story-ko" data-title="A가 돌아오면 주문은 어디로 갈까?">
 <header><div class="width bar">
@@ -1210,13 +1254,32 @@ code { font-size: .93em; }
 <p class="links"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.ko.md">직접 따라 하기 ↗</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/observed.json">측정값 JSON ↗</a>
 <a href="flow.html?tool=pgduet&amp;lang=ko&amp;step=1">주문 개수만 같다면?</a></p></section>
+<section class="notes late" id="drain-ko">
+<h2>권한을 회수했는데 주문이 늘어날 수 있을까?</h2>
+<p>이번에는 프록시 없이 새 DB 두 대에서 시작합니다. A와 B에는 1번 주문이 있습니다. 앱이 A에서 2번을 입력한 직후, 커밋하기 전에 관리자가 쓰기 권한을 회수했습니다.</p>
+<p>새 연결에서 3번 주문을 넣어 보니 두 곳 모두 거절했습니다. 앱이 원래 연결에서
+<code>COMMIT</code>을 보내면 어떻게 될까요?</p>
+<details class="after-revoke">
+<summary>다른 연결에서 읽은 주문 번호 보기</summary>
+<p>2번은 A에 저장되고 B에도 복제됐습니다. 커밋을 끝낸 앱은 여전히 A에 연결돼 있었습니다.</p>
+<table>
+<caption>PostgreSQL 16.16과 19.0에서 같은 결과가 나왔습니다. B에 남은 앱 연결은 매번 0개였습니다.</caption>
+<thead><tr><th scope="col">A에서 한 일</th><th scope="col">양쪽 주문</th>
+<th scope="col">A의 앱 연결</th><th scope="col">추가 검사</th></tr></thead>
+<tbody><tr><th scope="row">권한을 회수했다</th><td><span>1</span></td><td>1</td><td class="hold">보류</td></tr><tr><th scope="row">2번을 커밋하고 복제를 기다렸다</th><td><span>1</span> <span>2</span></td><td>1</td><td class="hold">보류</td></tr><tr><th scope="row">앱 연결을 닫았다</th><td><span>1</span> <span>2</span></td><td>0</td><td class="pass">통과</td></tr><tr><th scope="row">다시 접속했다</th><td><span>1</span> <span>2</span></td><td>1</td><td class="hold">보류</td></tr><tr><th scope="row">다시 닫았다</th><td><span>1</span> <span>2</span></td><td>0</td><td class="pass">통과</td></tr></tbody>
+</table>
+<p>권한 검사 <code>--writer none</code>은 매번 통과했습니다.
+추가 검사 <code>--check-drain</code>는 앱이 재접속하자 다시 실패했습니다. 주문 번호는 그대로입니다. 재접속을 막은 뒤 앱의 응답 기록을 양쪽과 대조하세요.</p>
+<p class="links"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.ko.md#권한-회수-뒤에-커밋하기">임시 DB 두 대에서 재현하기 ↗</a>
+<a href="https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md">남은 연결을 세는 SQL ↗</a></p>
+</details></section>
 <p class="paper source"><a href="https://fjvbn2003.github.io/duet-lab/route.html?lang=ko">fjvbn2003.github.io/duet-lab/route.html?lang=ko</a><b>2 / 2</b></p>
 </div></article></main>
 <script>(() => {
   "use strict";
   const pages = Array.from(document.querySelectorAll("article"));
   const url = new URL(location.href);
-  const target = /^#(?:record|story)-(en|ko)$/.exec(url.hash);
+  const target = /^#(?:record|story|drain)-(en|ko)$/.exec(url.hash);
   const lang = target ? target[1] : url.searchParams.get("lang");
   // Keep the kit's relative links. A single saved file has no sibling pages.
   if (url.protocol === "file:" && !url.pathname.endsWith("/docs/route.html")) {
@@ -1302,6 +1365,12 @@ code { font-size: .93em; }
     el(".previous").addEventListener("click", () => select(index - 1));
     el(".next").addEventListener("click", () => select(index + 1));
     el(".play").addEventListener("click", play);
+    el(".after-revoke").addEventListener("toggle", event => {
+      if (timer && article === page && event.target.open) {
+        pause();
+        update("#drain-" + page.lang);
+      }
+    });
     el(".jump").addEventListener("click", () => select(index));
     // Some browsers leave focus on the document after a pointer click.
     // Keep the arrow keys working when the reader switches to the keyboard.

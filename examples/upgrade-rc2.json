@@ -1,11 +1,11 @@
 {
-  "started": "2026-12-30T16:53:09+00:00",
-  "finished": "2026-12-30T16:54:00+00:00",
+  "started": "2026-12-30T18:54:42+00:00",
+  "finished": "2026-12-30T18:55:47+00:00",
   "scope": "client selection and synthetic SQLite restores",
   "synthetic": true,
   "archive_sha256": {
     "RC2": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
-    "candidate": "0bed76924f5315be4371941b9e9bedf2167222c5b359e1310e92f180fe0766c3"
+    "candidate": "21926003fb9689d1d80e81e90da2cd4860e5fe1736e9c53b879a7250f49c2afc"
   },
   "checked_per_guest": {
     "RC2": {
@@ -45,35 +45,35 @@
         "RC2",
         "RC2"
       ],
-      "checked": "2026-12-30T16:53:25+00:00"
+      "checked": "2026-12-30T18:55:10+00:00"
     },
     {
       "selected": [
         "RC2",
         "candidate"
       ],
-      "checked": "2026-12-30T16:53:43+00:00"
+      "checked": "2026-12-30T18:55:24+00:00"
     },
     {
       "selected": [
         "candidate",
         "candidate"
       ],
-      "checked": "2026-12-30T16:53:50+00:00"
+      "checked": "2026-12-30T18:55:31+00:00"
     },
     {
       "selected": [
         "RC2",
         "candidate"
       ],
-      "checked": "2026-12-30T16:53:55+00:00"
+      "checked": "2026-12-30T18:55:36+00:00"
     },
     {
       "selected": [
         "RC2",
         "RC2"
       ],
-      "checked": "2026-12-30T16:53:58+00:00"
+      "checked": "2026-12-30T18:55:40+00:00"
     }
   ],
   "refused_on_both": [

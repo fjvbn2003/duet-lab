@@ -21,6 +21,29 @@ def check(*args):
     return json.loads(output)
 
 
+def check_postgres_drain(folder, env):
+    # RC2 also reports 0.1.0. Both an unknown option and a failed health check
+    # exit 1, so inspect the actual report without configuring either endpoint.
+    result = subprocess.run(
+        [folder / "bin/pgduet", "--config", "/dev/null", "check", "--app-role", "orders_app",
+         "--writer", "none", "--check-drain", "--json"],
+        env=dict(env, PGDUET_PSQL="false"), cwd=folder.parent,
+        capture_output=True, text=True, timeout=15,
+    )
+    expected = {
+        "schema": 1, "tool": "pgduet", "healthy": False, "nodes": {"a": False, "b": False},
+        "reasons": ["a_unconfigured", "b_unconfigured"], "metrics": {},
+    }
+    reason = "The installed pgduet must accept --check-drain and report both unconfigured nodes."
+    try:
+        report = json.loads(result.stdout)
+    except ValueError:
+        raise SystemExit(reason) from None
+    if (result.returncode != 1 or result.stderr
+            or json.dumps(report, sort_keys=True) != json.dumps(expected, sort_keys=True)):
+        raise SystemExit(reason)
+
+
 def check_postgres_probe(folder, env):
     # --help is handled by Bash. Hold the port so the installed Python helper
     # must report the bind failure before starting its first PostgreSQL check.
@@ -167,6 +190,7 @@ def verify(output, origin):
             if not version.startswith(name + " "):
                 raise SystemExit("Unexpected driver version.")
             print(version.strip())
+        check_postgres_drain(folder, env)
         check_postgres_probe(folder, env)
         subprocess.run(
             [sys.executable, "-m", "duet_lab.copies", "--bundle-dir", folder, *pin],

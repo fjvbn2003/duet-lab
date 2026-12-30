@@ -50,6 +50,11 @@ of the path** printed just above it. If the approved tar is not active,
 `deploy path` fails without printing a path. Stop and compare the `active`
 field from `deploy status --json` with the change record.
 
+The same version string can hide a change in the available checks. In the verified directory,
+look for `--check-drain` in `bin/pgduet --config /dev/null check --help`.
+RC2 predates this option. See [the late order](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md) for a query to count
+sessions on each side.
+
 ### One host at a time
 
 **Moving from RC2 to a newer build with `pgduet serve`?** Use the newer

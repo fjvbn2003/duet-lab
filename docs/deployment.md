@@ -137,6 +137,11 @@ field from `deploy status --json` with the change record.
 
 `path` returns an absolute directory once it verifies the active files against the approved digest. Resolve it once per job. A later switch leaves the files at that path intact. The commands leave `PATH` and system files alone. Native Windows shells, shared filesystems and multi-user installations are outside the tested scope.
 
+The same version string can hide a change in the available checks. In the verified directory,
+look for `--check-drain` in `bin/pgduet --config /dev/null check --help`.
+RC2 predates this option. See [the late order](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md) for a query to count
+sessions on each side.
+
 ### Updating an existing installation
 
 [![A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel.](rollout.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)

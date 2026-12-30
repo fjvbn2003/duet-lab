@@ -69,16 +69,16 @@
     }
   },
   "pgduet": {
-    "commit": "f4aebd04291595232844bcf40f0be729141bb0bf",
+    "commit": "2f2f344259a765bc8b1cfa88d4e8bb856da5f3d1",
     "files": {
-      "bin/pgduet": "5dbc8316dc5a6442ea3d156e1707e99312acd66eb48c4b6f3fb71bae198be0c3",
+      "bin/pgduet": "7ce84c87ff8ab8b910a2c2ec1729cc55e31e2a0ac8b23033f162c4b6acfeed69",
       "lib/serve.py": "120012270435c855321389bc08c58f158d5894cc7dbe6d4adb497df228f57a49",
       "sql/pgduet.sql": "eb9f9a2ee9c37203776c5f6e57d8443bfe5b10d4c29b6003025885cfbc4cba08"
     },
     "reports": {
-      "test/results/ubuntu/approved-route.json": "68624a7ca8d424aa0d85cb6b7f8001fdd567de0a92731a98cad6acd696c7e26b",
-      "test/results/ubuntu/rolling-reboot.json": "c4a39341f322cb23560274d09bf4c6afdf73b2b36573c6e0ac2c2bb4f49305f8",
-      "test/results/ubuntu/two-guest.json": "1b15dbd337e1d2ed04a5e6bc4beefd7caf20a1948d58ec6639c6989574455544"
+      "test/results/ubuntu/approved-route.json": "5bc0ac869aed74961ca40187574b8315d531d2295e2be10a15731a131d401637",
+      "test/results/ubuntu/rolling-reboot.json": "6e694a3a8dbecf02a6111492e9b195a37c80fa85a315a8f628e56245cab4f414",
+      "test/results/ubuntu/two-guest.json": "e033b657cc1d185df3fbcc17e73523dfa3ced942e18b816bcf162f98eec2595c"
     }
   },
   "s3duet": {

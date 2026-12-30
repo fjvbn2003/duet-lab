@@ -12,6 +12,13 @@
 
 [Repeat the exercise and review its limits](https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.md). This example was added after RC2.
 
+### A new order appeared after revoking writes
+
+An app can commit an earlier `INSERT` on the original connection.
+Compare rows 3 and 4 of [the late commit experiment](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-en).
+The grants check passed even after the app came back. Block reconnects and
+[inspect sessions and prepared transactions](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md) before reviewing the route.
+
 ### B still refuses writes after freeing disk space
 
 We filled a disposable 150 MiB filesystem on SeaweedFS 3.85. Sixty seconds after removing the filler, only 1,172 KiB was free. We restarted B and watched for another minute. A returned 200. B still returned `503 no: writes_failed`. Those times describe one run.

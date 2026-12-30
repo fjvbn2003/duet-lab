@@ -148,8 +148,11 @@ jobs:
           for version in 16 19; do
             "$py" -B examples/approved_route/postgres.py --pgduet "$EXERCISE/pgduet" \
               --major "$version" --report "$EXERCISE/$version.json"
+            "$py" -B examples/approved_route/check_drain.py --pgduet "$EXERCISE/pgduet" \
+              --major "$version" --report "$EXERCISE/drain-$version.json"
           done
           "$py" -B -m handbook.route "$EXERCISE/16.json" "$EXERCISE/19.json"
+          "$py" -B -m handbook.drain "$EXERCISE/drain-16.json" "$EXERCISE/drain-19.json"
   bundle:
     name: Verified offline tools
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'fjvbn2003/duet-lab'

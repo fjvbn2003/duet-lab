@@ -137,6 +137,11 @@ tar와 다르면 경로를 출력하지 않고 실패합니다. 그때는 작업
 
 `path`는 현재 선택과 승인한 해시가 일치하고 파일 검증이 끝나면 절대 경로를 출력합니다. 한 작업에서 경로를 한 번만 구해 두세요. 도중에 다른 사람이 선택을 바꿔도 이미 받은 경로에는 같은 파일이 남습니다. 시스템 파일과 `PATH`는 바뀌지 않습니다. Windows 기본 셸, 공유 파일시스템과 다중 사용자 설치는 시험하지 않았습니다.
 
+이름과 버전이 같아도 점검 항목은 달라집니다. 위에서 확인한 경로에서
+`bin/pgduet --config /dev/null check --help`를 열어 `--check-drain`을 찾아보세요.
+RC2에는 이 옵션이 없습니다. 양쪽의 연결을 직접 세는 방법은
+[권한을 회수한 뒤 확정된 주문](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)에 있습니다.
+
 ### 기존 설치를 업데이트할 때
 
 [![2단계와 4단계 모두 A는 RC2, B는 새 버전입니다. 작업 기록에서 업데이트와 롤백을 구분합니다.](rollout.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)

@@ -20,6 +20,11 @@ Tab으로 이동하고 Enter로 선택하세요. 언어를 바꿔도 진행 중�
 [승인이 필요한 HAProxy 예제](../examples/approved_route/README.ko.md)는 장애를 감지한 뒤 연결을 닫아 둡니다.
 DB에 직접 연결한 세션은 따로 막아야 합니다.
 
+A에서 쓰기 권한을 회수해도 앱이 이미 입력해 둔 주문은 뒤늦게 확정될 수 있습니다.
+[주문 2번이 언제 보이는지](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko) 확인하세요.
+`--check-drain`은 RC2 이후에 추가됐습니다. 이전 버전에서는
+[양쪽의 연결과 준비된 거래를 직접 조회](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)하세요.
+
 ## 장애 전에 준비할 일
 
 1. 서비스 담당자, 두 호스트에 독립적으로 접근할 수 있는 운영자, 손실을
@@ -48,7 +53,7 @@ DB에 직접 연결한 세션은 따로 막아야 합니다.
 | [Valkey](https://github.com/fjvbn2003/valkeyduet/blob/main/docs/recovery.ko.md) | A의 전원 차단, 복제 이력과 ID, 오프셋을 확인합니다. A가 돌아오면 공개 포트 없이 격리된 상태로 점검합니다. | [복제본](https://fjvbn2003.github.io/duet-lab/manual.html?engine=valkey&lang=ko) |
 | [etcd](https://github.com/fjvbn2003/etcdduet/blob/main/docs/recovery.ko.md) | 살아 있는 학습 멤버에서 클러스터, 멤버, 세대와 리비전을 확인합니다. 기존 데이터를 보존한 뒤 재합류시킵니다. | [학습 멤버](https://fjvbn2003.github.io/duet-lab/manual.html?engine=etcd&lang=ko) |
 | [ClickHouse](https://github.com/fjvbn2003/clickduet/blob/main/docs/recovery.ko.md) | Keeper 세대, 로그 위치, 복제 큐와 테이블 데이터를 확인합니다. 기존 Keeper의 격리를 유지합니다. | [팔로워](https://fjvbn2003.github.io/duet-lab/manual.html?engine=clickhouse&lang=ko) |
-| [PostgreSQL](https://github.com/fjvbn2003/pgduet/blob/main/docs/operations.ko.md) | 양쪽 앱 변경 권한을 회수합니다. `pgduet check --app-role orders_app --writer none --json`에서 실제 역할명을 사용합니다. 부여 권한, 소유자와 높은 권한으로 실행되는 함수도 검사합니다. | [권한 회수](https://fjvbn2003.github.io/duet-lab/manual.html?engine=postgres&lang=ko) |
+| [PostgreSQL](https://github.com/fjvbn2003/pgduet/blob/main/docs/operations.ko.md) | 양쪽 앱 변경 권한을 회수합니다. `pgduet check --app-role orders_app --writer none --check-drain --json`에서 실제 역할명을 사용합니다. 부여 권한, 소유자와 높은 권한으로 실행되는 함수도 검사합니다. | [권한 회수](https://fjvbn2003.github.io/duet-lab/manual.html?engine=postgres&lang=ko) |
 | [MariaDB](https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.ko.md) | 양쪽에 `--read-only`로 기동합니다. `mariaduet check --writer none --json`과 양쪽 앱 계정의 INSERT 거부를 확인합니다. [제한을 우회할 수 있는 계정](https://mariadb.com/docs/server/ha-and-performance/standard-replication/read-only-replicas)은 제외합니다. | [읽기 전용 재시작](https://fjvbn2003.github.io/duet-lab/manual.html?engine=mariadb&lang=ko) |
 | [SeaweedFS](https://github.com/fjvbn2003/weedduet/blob/main/docs/s3.ko.md) | 앱은 S3 게이트웨이로만 연결합니다. 기존 키를 폐기하고 읽기 전용 키로 서명한 PUT과 DELETE가 거부되는지 확인합니다. 쓰기가 가능한 파일러는 해당 호스트와 상대 복제 노드만 접근하게 합니다. | [키 교체](https://fjvbn2003.github.io/duet-lab/manual.html?engine=seaweedfs&lang=ko) |
 

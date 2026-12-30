@@ -2,7 +2,7 @@
   "use strict";
   const pages = Array.from(document.querySelectorAll("article"));
   const url = new URL(location.href);
-  const target = /^#(?:record|story)-(en|ko)$/.exec(url.hash);
+  const target = /^#(?:record|story|drain)-(en|ko)$/.exec(url.hash);
   const lang = target ? target[1] : url.searchParams.get("lang");
   // Keep the kit's relative links. A single saved file has no sibling pages.
   if (url.protocol === "file:" && !url.pathname.endsWith("/docs/route.html")) {
@@ -88,6 +88,12 @@
     el(".previous").addEventListener("click", () => select(index - 1));
     el(".next").addEventListener("click", () => select(index + 1));
     el(".play").addEventListener("click", play);
+    el(".after-revoke").addEventListener("toggle", event => {
+      if (timer && article === page && event.target.open) {
+        pause();
+        update("#drain-" + page.lang);
+      }
+    });
     el(".jump").addEventListener("click", () => select(index));
     // Some browsers leave focus on the document after a pointer click.
     // Keep the arrow keys working when the reader switches to the keyboard.

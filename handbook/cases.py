@@ -190,7 +190,11 @@ class Edition:
         native = e(row["alternative"])
         rejoin = byte = ""
         more = ""
-        if name == "weedduet":
+        if name == "pgduet":
+            link = f"{self.root}route.html?lang={self.lang}#drain-{self.lang}"
+            label = t("쓰기 권한을 회수한 뒤에 커밋하면?", "Can the app commit after we revoke writes?")
+            more = f'<p class="note"><a href="{link}">{label} →</a></p>'
+        elif name == "weedduet":
             rejoin = fieldnotes.rejoin(self.lang)
             byte = fieldnotes.one_byte(self.lang)
             more = (

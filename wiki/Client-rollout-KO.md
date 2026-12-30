@@ -50,6 +50,11 @@ RC2와 이번 시험에 쓴 새 묶음에서 모두 `pgduet 0.1.0`이 나왔습�
 tar와 다르면 경로를 출력하지 않고 실패합니다. 그때는 작업을 멈추고
 `deploy status --json`의 `active` 값과 승인 기록을 대조하세요.
 
+이름과 버전이 같아도 점검 항목은 달라집니다. 위에서 확인한 경로에서
+`bin/pgduet --config /dev/null check --help`를 열어 `--check-drain`을 찾아보세요.
+RC2에는 이 옵션이 없습니다. 양쪽의 연결을 직접 세는 방법은
+[권한을 회수한 뒤 확정된 주문](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)에 있습니다.
+
 ### 한 대씩 검증하기
 
 **RC2에서 `pgduet serve`가 들어 있는 묶음으로 옮기고 있나요?** 업데이트와

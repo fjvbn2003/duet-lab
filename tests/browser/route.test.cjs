@@ -194,3 +194,27 @@ test("One downloaded file keeps both languages and eight steps, with links back 
   const local = await bundled.locator("article:visible .guide").evaluate(a => a.href);
   assert.equal(local, new URL("guide.html?lang=ko", url).href);
 });
+
+test("Read a late commit in a separate trial, with and without page scripts", async t => {
+  for (const lang of ["ko", "en"]) {
+    for (const javaScriptEnabled of [true, false]) {
+      const page = await open(t, 320, "?lang=en#drain-" + lang, { javaScriptEnabled });
+      const section = page.locator("#drain-" + lang);
+      const summary = section.locator("summary");
+      await summary.waitFor({ timeout: 1500 });
+      if (javaScriptEnabled) assert.equal(await page.locator("html").getAttribute("lang"), lang);
+      await summary.focus();
+      await summary.press("Enter");
+      const body = section.locator("tbody");
+      await body.waitFor();
+      assert.deepEqual(await body.locator("tr td:nth-child(3)").allTextContents(), ["1", "1", "0", "1", "0"]);
+      const hold = lang === "ko" ? "보류" : "Hold";
+      const pass = lang === "ko" ? "통과" : "Pass";
+      assert.deepEqual(await body.locator("tr td:last-child").allTextContents(), [hold, hold, pass, hold, pass]);
+      assert.equal(await section.locator("table").evaluate(el => el.getBoundingClientRect().right <= 320), true);
+      await summary.press("Space");
+      assert.equal(await body.isVisible(), false);
+      if (javaScriptEnabled) assert.equal(await page.locator(".stage:visible").count(), 1);
+    }
+  }
+});

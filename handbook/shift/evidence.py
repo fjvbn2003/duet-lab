@@ -9,7 +9,7 @@ from ..sources import ROOT, require
 
 KST = timezone(timedelta(hours=9))
 ARCHIVE = ROOT / "examples/upgrade-rc2.json"
-TRIAL_SHA256 = "cb23e0b909823485628b23e10a356e7622597b0fd5214a596485cc82dbbab9f3"
+TRIAL_SHA256 = "4a6cf0fdb5f31c04460c956b875a08daebf4e85025a9aa49e4ebdfb50247f379"
 
 
 def installation(pair):
@@ -29,7 +29,7 @@ def installation(pair):
     times = [datetime.fromisoformat(entry["checked"]).astimezone(KST) for entry in stages]
     require(
         all(t.date().isoformat() == "2026-12-31" for t in times)
-        and times[1].strftime("%H:%M:%S") == "01:53:43"
+        and times[1].strftime("%H:%M:%S") == "03:55:24"
         and times[3] - times[1] == timedelta(seconds=12),
         "Check the timestamps against both translations of the change log.",
     )

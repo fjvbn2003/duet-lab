@@ -83,8 +83,14 @@ node --test tests/browser/receipts.test.cjs
 - [재현 코드](../examples/approved_route/README.ko.md)를 바꿨다면 격리된 환경에서 두 버전을 모두 실행하세요. `--report`로 생성한 두 파일과 [기존 기록](../examples/approved_route/observed.json)을 대조합니다. 달라진 값과 이유를 PR에 적어 주세요. 기존 기록에서 해시만 고치면 실험 결과를 확인할 수 없습니다.
 - 그림이 달라졌다면 브라우저 의존성을 설치한 뒤 `node tests/browser/route-preview.cjs`로 한·영 미리보기를 다시 만듭니다. 저장한 HTML 한 파일과 압축을 푼 안내서에서 각각 링크를 열고, A4 첫 장에 1~4번, 뒷장에 5~8번이 나오는지 봅니다.
 
+아래쪽 [권한 회수 실습](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko)은 별도 DB 두 대의 기록입니다.
+[두 버전에서 예제를 실행](../examples/approved_route/README.ko.md#권한-회수-뒤에-커밋하기)한 뒤
+`handbook.drain`으로 [조회 기록](../examples/approved_route/drain.json)과 비교하세요.
+그림의 주문 번호에는 새 연결에서 보인 값만 씁니다. 처음 입력한 연결이 보는 값은 다릅니다.
+
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*route.py'
+python3 -B -m unittest discover -s tests -p 'test_drain*.py'
 npm --prefix tests/browser test
 ```
 

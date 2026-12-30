@@ -98,6 +98,32 @@ docker pull postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3
 
 `--report`는 정리가 끝난 뒤 새 파일에만 씁니다. 다시 실행할 때는 다른 이름을 쓰세요. 비교할 때는 플랫폼에 따라 달라질 수 있는 이미지 ID를 따로 두고 실제 서버 버전, 도구와 코드 해시, 여덟 단계의 결과를 확인합니다.
 
+### 권한 회수 뒤에 커밋하기
+
+[다섯 번의 조회 결과를 먼저 예측해 보세요](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko).
+
+앱이 A에 2번 주문을 입력한 직후 관리자가 쓰기 권한을 회수합니다.
+그 앱이 원래 연결에서 `COMMIT`을 보내면 B에 몇 번까지 보일까요?
+위에서 준비한 `work`, `py`와 16.16 이미지를 그대로 씁니다.
+[이 실습](check_drain.py)은 매번 새 DB 두 개를 만들고 프록시를 거치지 않습니다.
+
+```sh
+"$py" -B examples/approved_route/check_drain.py --pgduet "$work/pgduet" \
+  --major 16 --lang ko --report "$work/drain-16.json"
+```
+
+2번이 양쪽에 보이는 순간에도 A에는 앱 연결이 하나 남습니다. 3번째 줄에서
+사라졌다가 4번째 줄에서 다시 생깁니다. 새로 넣는 3번 주문은 매번 양쪽에서
+`42501`로 거절됩니다. [그림과 운영 절차](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)를
+보며 `stages`의 `visible_orders`와 `login_sessions`를 비교하세요.
+19.0 이미지도 받았다면 `--major 19`와 새 보고서 이름으로 반복할 수 있습니다.
+
+두 버전의 결과를 [기록](drain.json)과 대조하려면 19.0의 보고서를 `drain-19.json`으로 저장하고 실행하세요.
+
+```sh
+"$py" -B -m handbook.drain "$work/drain-16.json" "$work/drain-19.json"
+```
+
 **정리** — 실행마다 컨테이너 두 개(각 512 MiB 제한)와 전용 네트워크 하나를 만들고 종료할 때 지웁니다. 기존 DB 주소나 데이터 폴더를 지정하는 옵션은 없습니다. 강제 종료로 `PASS · cleaned`를 못 봤다면 첫 줄 `Scratch label` 뒤의 값을 통째로 `label` 변수에 넣고 `docker ps -a --filter "label=$label"`과 `docker network ls --filter "label=$label"`로 그 실행만 확인하세요. 보고서를 보관한 뒤 `printf '%s\n' "$work"`로 위치를 확인하고 이번에 만든 빌드 폴더만 지우면 됩니다. 내려받은 이미지는 남습니다.
 
 ## 운영자가 직접 판단할 때

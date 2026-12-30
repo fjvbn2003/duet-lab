@@ -316,10 +316,10 @@
   },
   "pgduet": {
     "report": "approved-route.json",
-    "report_sha256": "68624a7ca8d424aa0d85cb6b7f8001fdd567de0a92731a98cad6acd696c7e26b",
+    "report_sha256": "5bc0ac869aed74961ca40187574b8315d531d2295e2be10a15731a131d401637",
     "form": "branches",
     "ko": {
-      "title": "프록시를 닫았는데 주문이 들어왔다",
+      "title": "앱이 DB에 직접 접속하면 쓸 수 있을까?",
       "finding": "PostgreSQL 16.16과 19.0에서 쓰기 경로를 닫고 버전별로 새 연결을 175번 시도했습니다. HAProxy는 전부 거절했습니다. 같은 계정으로 쓰기 권한이 남은 DB에 직접 접속하자 행이 들어갔습니다.",
       "action": "직접 넣은 행은 롤백했습니다. 실제 전환 전에는 이미 열린 세션과 배치 작업도 확인하세요.",
       "caption": "프록시를 닫은 동안",
@@ -335,7 +335,7 @@
       ]
     },
     "en": {
-      "title": "An order got through after we closed the proxy",
+      "title": "The app could still write directly to the database",
       "finding": "We held the write route on PostgreSQL 16.16 and again on 19.0. HAProxy rejected all 175 new connections on each version. The same login could still insert a row by connecting directly to the database that allowed writes.",
       "action": "We rolled back the insert. Before a real switch, check existing sessions and batch jobs too.",
       "caption": "While the route was on hold",

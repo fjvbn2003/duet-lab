@@ -179,8 +179,11 @@ test("Moving the complete docs folder keeps links offline. A standalone copy poi
       const page = await open(t, file, "en", 980);
       const want = local ? pathToFileURL(file).href : guide;
       if (name === "guide") {
-        const link = await page.locator('#Operations a[href*="route.html?"]').getAttribute("href");
-        assert.equal(new URL(link, page.url()).href, new URL("route.html?lang=en&step=4", want).href);
+        const links = await page.locator('#Operations a[href*="route.html?"]').evaluateAll(
+          anchors => anchors.map(a => a.href),
+        );
+        assert.deepEqual(links, ["route.html?lang=en&step=4", "route.html?lang=en#drain-en"]
+          .map(path => new URL(path, want).href));
       } else if (name === "recovery") {
         const kit = await page.locator("#kit").getAttribute("href");
         const path = local ? "guide.html?lang=en#First-restore" : "download.html?lang=en";
@@ -221,10 +224,22 @@ test("offline kit connects the demos and preserves standalone report links", asy
     await page.getAttribute("#valkeyduet-KO .online a", "href"),
     "https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html",
   );
-  const handoff = page.locator('#Operations-KO a[href*="route.html?"]');
+  const handoff = page.locator('#Operations-KO a[href$="route.html?lang=ko&step=4"]');
+  const afterRevoke = page.locator('#Operations-KO a[href$="route.html?lang=ko#drain-ko"]');
+  assert.equal(await afterRevoke.getAttribute("href"),
+    "https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko");
   assert.equal(await handoff.getAttribute("href"),
     "https://fjvbn2003.github.io/duet-lab/route.html?lang=ko&step=4");
   await page.goto(pathToFileURL(resolve(folder, "guide.html")).href + "#Operations-KO");
+  await page.locator("#Operations-KO").waitFor();
+  assert.equal(await afterRevoke.getAttribute("href"), "route.html?lang=ko#drain-ko");
+  assert.equal(await afterRevoke.getAttribute("target"), null);
+  await afterRevoke.press("Enter");
+  await page.waitForURL("**/route.html?*#drain-ko");
+  await page.locator("#drain-ko summary").press("Enter");
+  assert.equal(await page.locator("#drain-ko tbody tr").count(), 5);
+  assert.equal(await page.locator("#drain-ko tbody").isVisible(), true);
+  await page.goBack();
   await page.locator("#Operations-KO").waitFor();
   assert.equal(await handoff.getAttribute("href"), "route.html?lang=ko&step=4");
   assert.equal(await handoff.getAttribute("target"), null);

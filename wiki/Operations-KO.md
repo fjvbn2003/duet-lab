@@ -12,6 +12,13 @@
 
 [실습 방법과 한계](https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/README.ko.md)에서 두 서버를 직접 시험할 수 있습니다. 이 예제는 RC2 배포 뒤에 추가했습니다.
 
+### 권한을 회수한 뒤에도 주문이 늘었습니다
+
+같은 연결에서 이미 끝낸 `INSERT`는 나중에 커밋될 수 있습니다.
+[2번 주문을 입력해 둔 실험](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko)에서 세 번째와 네 번째 줄을 비교하세요.
+앱이 다시 접속해도 권한 검사는 통과했습니다. 새 연결을 막고
+[남은 세션과 준비된 거래](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)를 확인하세요. 점검에 통과해도 쓰기 경로는 운영자가 다시 검토합니다.
+
 ### B에서 공간을 비웠는데도 파일을 쓸 수 없습니다
 
 SeaweedFS 3.85에 150 MiB짜리 임시 디스크를 붙여 가득 채웠습니다. 시험 파일을 지우고 60초 뒤 남은 공간은 1,172 KiB였습니다. 서버를 다시 시작하고 60초를 더 기다려도 A는 200, B는 `503 no: writes_failed`였습니다. 이 시간은 그 시험에서 관찰한 값입니다.

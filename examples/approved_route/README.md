@@ -98,6 +98,32 @@ docker pull postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3
 
 `--report` writes a new file after cleanup. Pick fresh names for a second run. The comparison checks server versions, tools, source hashes and all eight results. It allows different local image IDs across platforms.
 
+### Commit after revoking access
+
+[Predict the result before you open the five observations](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-en).
+
+The app inserts order 2 on A. An administrator revokes writes. If the app
+now sends `COMMIT` on the original connection, which orders will B show?
+Use `work`, `py` and the 16.16 image from above. [This exercise](check_drain.py)
+starts a fresh pair and connects directly to the databases.
+
+```sh
+"$py" -B examples/approved_route/check_drain.py --pgduet "$work/pgduet" \
+  --major 16 --report "$work/drain-16.json"
+```
+
+When both copies show order 2, A still has one app connection. It disappears
+at step 3 and returns at step 4. Both nodes reject every fresh attempt to insert
+order 3 with `42501`. Compare `visible_orders` and `login_sessions` in `stages`
+with [the drawing and handoff procedure](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md).
+If you also pulled 19.0, repeat with `--major 19` and a fresh report name.
+
+Save the 19.0 run as `drain-19.json` to compare both reports with the [recording](drain.json).
+
+```sh
+"$py" -B -m handbook.drain "$work/drain-16.json" "$work/drain-19.json"
+```
+
 **Cleanup.** Each run creates and removes two containers (512 MiB limit each) and one dedicated network. There is no option for an existing database address or data directory. If you interrupt a run before `PASS · cleaned`, set `label` to the complete value following `Scratch label` on the first line. Inspect that run with `docker ps -a --filter "label=$label"` and `docker network ls --filter "label=$label"`. Save your reports, check the path with `printf '%s\n' "$work"` and remove only the temporary build folder from this run. The downloaded images remain available.
 
 ## Making the call yourself

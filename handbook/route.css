@@ -159,7 +159,8 @@ h2 { line-height: 1.27; font-size: clamp(1.27rem, 2vw, 1.62rem); color: var(--in
 .play .stop, .playing .play .go { display: none; }
 .playing .play .stop { display: inline; }
 .hint, .detail, .context { font-size: .88rem; color: var(--slate); }
-.detail span { display: block; }\n.hint { white-space: pre; }
+.detail span { display: block; }
+.hint { white-space: pre; }
 .jump .short { display: none; }
 .jump { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; margin-left: auto; font-weight: 665; font-size: .91rem; text-decoration: none; }
 .context { margin: 15px 0 0; }
@@ -171,6 +172,30 @@ th, td { text-align: left; padding: 8px 7px; border-bottom: 1px solid var(--line
 thead th { color: var(--slate); border-bottom: 1px solid #768da5; }
 code { font-size: .93em; }
 .links { gap: .9em 1.6em; flex-wrap: wrap; }
+.late { max-width: 78ch; }
+.late code { display: inline-block; white-space: nowrap; }
+.after-revoke { margin-top: 1.2rem; }
+.after-revoke summary {
+  cursor: pointer; color: var(--blue); border-block: 1px solid var(--line);
+  padding: .8rem 0; font-weight: 700; text-underline-offset: .22em;
+}
+.after-revoke summary:hover { text-decoration: underline; }
+.after-revoke summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+.after-revoke table { table-layout: fixed; margin: 1.25rem 0; }
+.after-revoke th:first-child { width: 38%; }
+.after-revoke td, .after-revoke thead th:not(:first-child) { text-align: center; }
+.after-revoke .pass, .after-revoke .hold { font-weight: 750; }
+.after-revoke .pass { color: var(--green); }
+.after-revoke .hold { color: var(--rust); }
+.after-revoke td span {
+  display: inline-block; min-width: 1.36em; border: 1px solid var(--slate);
+  font: 600 1em/1.55 var(--mono); background: white;
+}
+.after-revoke caption {
+  caption-side: bottom; text-align: left; margin-top: .8em;
+  font-size: .88rem; color: var(--slate); overflow-wrap: anywhere;
+}
+.after-revoke tbody tr:nth-child(4) { background: #ffeddc; }
 .sr {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
