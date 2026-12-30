@@ -123,6 +123,8 @@ class Kit(unittest.TestCase):
             self.assertIn('href="duet-lab/docs/pilot.html?lang=' + lang + '"', page)
             self.assertNotIn("<script", page)
             self.assertNotIn("unsafe-inline", page)
+            self.assertNotRegex(page, r"(?i)\s(?:style|on\w+)\s*=")
+            self.assertEqual(page.count('class="arrow"'), 12)
             self.assertIn("script-src 'none'", page)
             self.assertIn("style-src 'sha256-", page)
             self.assertIn('rel="icon" href="data:image/svg+xml,', page)

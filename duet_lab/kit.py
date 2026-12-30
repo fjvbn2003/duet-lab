@@ -357,7 +357,7 @@ def render(payload, lang, rev):
             + url("compare.html?tool=" + key)
             + '">'
             + esc(title)
-            + ' <span aria-hidden="true" style="display:inline;margin:0;color:inherit">→</span></a><span>'
+            + ' <span aria-hidden="true" class="arrow">→</span></a><span>'
             + esc(key)
             + "</span></th>"
         )
