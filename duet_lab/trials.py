@@ -23,6 +23,22 @@ def until(fn, label, timeout=90):
         time.sleep(0.5)
 
 
+def etcd_start_hint(result):
+    # Never relay a path, certificate diagnostic or a log line from the child.
+    for prefix, hint in (
+        ("could not start the container:", "container launch unconfirmed"),
+        ("could not prepare the new cluster:", "bootstrap failed"),
+        ("could not join the peer's cluster:", "learner join failed"),
+        ("the container stopped right after it started:", "member exited during startup"),
+        ("unexpected cluster membership.", "unexpected membership"),
+    ):
+        if result.stderr.startswith("etcdduet: " + prefix):
+            return ", " + hint
+    if result.stdout.startswith("the learner was started but has not caught up after "):
+        return ", learner catch-up unconfirmed"
+    return ""
+
+
 class Trial:
     def __init__(self, arena, binary, image):
         self.a = arena
@@ -32,10 +48,10 @@ class Trial:
         self.ports = {}
         self.cli = []
 
-    def tool(self, command, *args, **kwargs):
+    def tool(self, command, *args, purpose=None, **kwargs):
         return run(
             [str(self.binary), command, *args],
-            purpose=self.binary.name + " " + command,
+            purpose=purpose or self.binary.name + " " + command,
             env=self.a.env,
             cwd=self.a.root,
             **kwargs,
@@ -62,11 +78,25 @@ class Trial:
             a.claimed.extend(resources)
             if self.engine == "postgres":
                 self.postgres(node)
+            elif self.engine == "etcd":
+                self.start_etcd(node, peer)
             else:
                 self.tool("up", *self.up_args(node, peer), timeout=240)
             for container in resources:
                 a.identify(container)
         self.initialize()
+
+    def start_etcd(self, node, peer):
+        if node == "a":
+            # The tool normally removes this helper before starting the lead.
+            self.a.claimed.append(self.a.name("a-init"))
+            self.a.etcd_bootstrap_image = self.image
+        label = "etcdduet up on " + node.upper()
+        result = self.tool(
+            "up", *self.up_args(node, peer), purpose=label, timeout=240, accept=(0, 1, 2)
+        )
+        if result.returncode:
+            raise LabError(f"{label} failed (exit {result.returncode}{etcd_start_hint(result)})")
 
     def up_args(self, node, peer):
         a = self.a

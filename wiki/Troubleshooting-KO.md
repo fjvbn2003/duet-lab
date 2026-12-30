@@ -33,6 +33,28 @@ python3 -B duet-lab doctor --tool sqliteduet --json --lang ko
 | `deploy switch` 후에도 도구 선택이 그대로임 | 출력한 계획만 확인했는지, `--apply`까지 실행했는지 구분합니다. [현재 상태와 승인한 경로](https://github.com/fjvbn2003/duet-lab/wiki/Client-rollout-KO)를 다시 읽으세요. 다른 사람이 먼저 적용했다면 새 계획부터 검토합니다. |
 | S3용 Quadlet 생성 시 `plain absolute paths`가 나옴 | Python과 `weedduet`의 실제 절대 경로에 공백이나 `%` 등이 있는지 확인합니다. 고정된 설치 경로를 준비한 뒤 정책과 생성된 유닛을 검토하세요. |
 
+### `etcdduet up on A failed`가 나왔습니다
+
+`duet-lab run etcd`와 `duet-lab restore etcd`의 기동 오류입니다. A는 투표권이 있는 멤버이고 B는 복제본을 받는 learner입니다. 이 단계에서는 두 노드의 연결을 끊는 시험을 아직 시작하지 않았습니다.
+
+| 마지막 문구 | 확인할 일 |
+| --- | --- |
+| `container launch unconfirmed` | Docker의 응답이 사라져도 컨테이너가 만들어질 수 있습니다. 처음에 표시된 시험 이름으로 남은 자원을 확인하세요. |
+| `bootstrap failed` | A가 외부에 열리기 전에 새 클러스터를 준비하다 실패했습니다. 시험 호스트의 Docker와 로컬 저장 공간을 확인하세요. |
+| `learner join failed` 또는 `learner catch-up unconfirmed` | B가 참여하거나 따라잡는 단계에서 멈췄습니다. 이 메시지로는 A에 마지막으로 쓴 값이 B에 있는지 알 수 없습니다. |
+| `Cleanup incomplete` | 이름과 ID가 처음 표시된 시험에 속하는지 확인할 때까지 지우거나 다시 실행하지 마세요. |
+
+다음 명령은 목록만 읽습니다. `duet-lab-` 뒤 16자리는 처음 출력된 값으로 바꾸세요. 예전 버전에서 `etcdduet up failed (exit 1)`만 보이면 어느 노드에서 멈췄는지 알 수 없습니다.
+
+```sh
+run=duet-lab-0000000000000000
+docker container ls --all --no-trunc --filter "name=$run-"
+docker volume ls --filter "label=io.github.fjvbn2003.duet-lab=$run"
+docker network ls --filter "label=io.github.fjvbn2003.duet-lab=$run"
+```
+
+`-a-init`은 네트워크에 연결하지 않는 임시 컨테이너입니다. 이름이 같아도 이미지, 실행 명령, 설정 폴더, 해당 시험의 데이터 볼륨과 라벨을 확인할 수 없으면 Lab이 지우지 않습니다. 문의할 때는 실행한 버전과 짧은 오류 문구만 남기세요. 설정 파일, 키와 컨테이너 검사 결과 전체는 공개하지 마세요.
+
 ### 백업과 장애 시험을 실행한 뒤
 
 **SQLite 영수증이 거부됩니다.** [두 서버 실습](https://github.com/fjvbn2003/duet-lab/wiki/SQLite-transfer-KO)의 세 번째 단계에서만 의도한 오류입니다. 그 외에는 양쪽의 페어 이름, 인증 키 선택, B에 보관한 요청 번호, 시계와 허용 기간을 확인하세요. 검사를 끄거나 이전 요청 번호를 재사용하지 마세요.

@@ -33,6 +33,28 @@ python3 -B duet-lab doctor --tool sqliteduet --json --lang en
 | `deploy switch` left the same version selected | Check whether you reviewed a plan or ran `--apply`. Read [the current selection and approved path](https://github.com/fjvbn2003/duet-lab/wiki/Client-rollout) again. Review a fresh plan if another operator acted first. |
 | S3 Quadlet generation asks for `plain absolute paths` | Check the resolved paths of Python and `weedduet` for spaces, `%` and other unsupported characters. Use stable install locations and review the S3 policy and generated units. |
 
+### I got `etcdduet up on A failed`
+
+This error occurs during startup in `duet-lab run etcd` or `duet-lab restore etcd`. A is the voting member and B is its learner. The lab has yet to cut the link.
+
+| Last message | What to check |
+| --- | --- |
+| `container launch unconfirmed` | Docker can create a container even if the reply gets lost. Look for resources from the run printed at the start. |
+| `bootstrap failed` | A could not prepare its new cluster before accepting connections. Check Docker and local disk space on the test host. |
+| `learner join failed` or `learner catch-up unconfirmed` | B could not confirm a successful join or catch-up. You still need to verify which writes reached B. |
+| `Cleanup incomplete` | Leave the resources in place until you can match the names and IDs to the original run. |
+
+These commands only list resources. Replace the sixteen zeros with the suffix printed at the start. Older builds may report only `etcdduet up failed (exit 1)`, which leaves the failing node unknown.
+
+```sh
+run=duet-lab-0000000000000000
+docker container ls --all --no-trunc --filter "name=$run-"
+docker volume ls --filter "label=io.github.fjvbn2003.duet-lab=$run"
+docker network ls --filter "label=io.github.fjvbn2003.duet-lab=$run"
+```
+
+The temporary `-a-init` container has no network connection. Before removing it, the lab also checks its image, command, configuration directory, data volume and run label. When reporting a problem, share the version and short error message. Keep configuration files, keys and full container inspections private.
+
 ### After a backup or outage drill
 
 **SQLite rejects a receipt.** Expect this only in step three of the [two-host exercise](https://github.com/fjvbn2003/duet-lab/wiki/SQLite-transfer). Otherwise check the pair name, key selection, B's original challenge, clock and age budget. Keep verification enabled and use a fresh challenge for each request.

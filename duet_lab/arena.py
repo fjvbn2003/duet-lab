@@ -3,6 +3,7 @@
 import errno
 import json
 import os
+import re
 import secrets
 import signal
 import socket
@@ -74,6 +75,7 @@ class Arena:
         self.volumes = set()
         self.ids = {}
         self.claimed = []
+        self.etcd_bootstrap_image = None
         self.ports = set()
         self.label = "io.github.fjvbn2003.duet-lab=" + self.prefix
         self.env = {
@@ -93,8 +95,13 @@ class Arena:
             raise
         return self
 
-    def __exit__(self, *unused):
-        self.cleanup()
+    def __exit__(self, exc_type, exc, traceback):
+        try:
+            self.cleanup()
+        except LabError as cleanup:
+            if isinstance(exc, LabError):
+                raise LabError(f"{exc}. {cleanup}") from None
+            raise
 
     def name(self, node):
         return self.prefix + "-" + node
@@ -193,8 +200,46 @@ class Arena:
             pass
         raise LabError("Cannot confirm ownership of volume " + name)
 
+    def _owns_etcd_bootstrap(self, info):
+        # The first, private etcd container has no run network. Match the exact
+        # launch and both mounts, then recheck the run label on its data volume.
+        if self.engine != "etcd" or not self.etcd_bootstrap_image:
+            return False
+        volume = self.name("a-data")
+        host = info.get("HostConfig") or {}
+        config = info.get("Config") or {}
+        mounts = info.get("Mounts")
+        if not (
+            volume in self.volumes
+            and isinstance(host, dict) and isinstance(config, dict)
+            and isinstance(info.get("Id"), str) and re.fullmatch("[0-9a-f]{64}", info["Id"])
+            and config.get("Image") == self.etcd_bootstrap_image
+            and info.get("Path") == "etcd"
+            and info.get("Args") == ["--config-file", "/etc/etcdduet/init.json"]
+            and host.get("NetworkMode") == "none"
+            and host.get("Privileged") is False
+            and not host.get("PortBindings")
+            and isinstance(mounts, list) and len(mounts) == 2
+            and all(isinstance(m, dict) for m in mounts)
+        ):
+            return False
+        paths = {m.get("Destination"): m for m in mounts if isinstance(m.get("Destination"), str)}
+        data = paths.get("/etcd-data", {})
+        certs = paths.get("/etc/etcdduet", {})
+        source = self.root / "conf-a" / "mount"
+        if not (
+            data.get("Type") == "volume" and data.get("Name") == volume and data.get("RW") is True
+            and certs.get("Type") == "bind" and certs.get("RW") is False
+            and certs.get("Source") in (str(source), str(self.root.resolve() / "conf-a" / "mount"))
+        ):
+            return False
+        self.check_volume(volume)
+        return True
+
     def owns(self, info):
         name = info["Name"].lstrip("/")
+        if name == self.name("a-init"):
+            return self._owns_etcd_bootstrap(info)
         if name in (self.name("restore"), self.name("unpack")):
             host = info.get("HostConfig", {})
             labels = info.get("Config", {}).get("Labels") or {}
@@ -222,8 +267,14 @@ class Arena:
         )
 
     def identify(self, name):
-        info = json.loads(self.docker("container", "inspect", name))[0]
-        if not self.owns(info):
+        try:
+            records = json.loads(self.docker("container", "inspect", name))
+        except ValueError:
+            records = None
+        if not isinstance(records, list) or len(records) != 1 or not isinstance(records[0], dict):
+            raise LabError("Could not inspect %s" % name)
+        info = records[0]
+        if info.get("Name") != "/" + name or not self.owns(info):
             raise LabError("Could not confirm ownership of %s" % name)
         self.ids[name] = info["Id"]
 
