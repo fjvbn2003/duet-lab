@@ -112,6 +112,14 @@ follow the link to PostgreSQL. Choose **Rolled back**, then return to MariaDB.
 Both ledgers should show order 1 alone. Before the decision, the two MariaDB servers each
 reported one prepared transaction. Only A reported it in our PostgreSQL setup.
 
+Choose **Play** on [the first scene](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en&scene=1).
+The upper clock shows when we read the servers. The lower one tracks playback.
+The second trial starts from scratch at 17 seconds. [Compare the lists at 28 seconds](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en&scene=6).
+Seeking or switching languages pauses playback. Close the film and check that your original reading is still selected.
+
+- When editing the [six scenes](xa_film.py), check the [landscape layout](xa_film.css).
+  The recording supplies both the times and the tables. Keep each host’s count separate.
+  The commit used a new transaction in a separate trial.
 - Edit both translations in [xa.py](xa.py). Keep the [recording](xa.json) byte-for-byte identical
   to the pinned MariaDB `test/results/ubuntu/prepared-xa.json`. Leave out transaction IDs.
 - When the tables change, regenerate both previews in the order below. Use the Wiki build

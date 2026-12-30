@@ -158,6 +158,21 @@ test("Share a choice and download the whole bilingual file without a server depe
   assert.equal(page.url(), base + "?lang=ko&outcome=commit");
   await page.reload();
   await check(page, "ko", "commit");
+  // Copy the comparison link, then move back one scene and share that one.
+  await page.goto(base + "?lang=ko&outcome=commit&scene=6");
+  const film = page.locator("dialog[open]");
+  assert.equal(await film.locator("input").inputValue(), "28");
+  assert.equal(await film.locator("[data-play]").innerText(), "재생");
+  await film.locator("[data-prev]").press("Enter");
+  assert.equal(page.url(), base + "?lang=ko&outcome=commit&scene=5");
+  await page.reload();
+  assert.equal(await film.locator("input").inputValue(), "22");
+  assert.equal(await film.locator("[data-play]").innerText(), "재생");
+  await page.keyboard.press("Escape");
+  await film.waitFor({ state: "hidden" });
+  assert.equal(page.url(), base + "?lang=ko&outcome=commit");
+  await check(page, "ko", "commit");
+
   const [download] = await Promise.all([
     page.waitForEvent("download"), article.locator("[download]").press("Enter"),
   ]);
@@ -177,4 +192,120 @@ test("Share a choice and download the whole bilingual file without a server depe
     "https://fjvbn2003.github.io/duet-lab/route.html?lang=en&outcome=rollback#prepared-en");
   const links = await article.locator("a:not(.language):not([download])").evaluateAll(list => list.map(a => a.href));
   assert.ok(links.every(link => link.startsWith("https://")));
+});
+
+test("Open a scene paused. Keep the reading underneath it and the elapsed time across languages", async t => {
+  const page = await open(t, "?lang=ko&outcome=rollback&scene=4");
+  const film = page.locator("dialog[open]");
+  const current = film.locator("[data-scene]:visible");
+  const slider = film.locator("input[type=range]");
+  assert.equal(await film.count(), 1);
+  assert.equal(await film.getAttribute("lang"), "ko");
+  assert.equal(await current.getAttribute("data-scene"), "4");
+  assert.equal(await slider.inputValue(), "17");
+  assert.equal(await film.locator("[data-play]").textContent(), "재생");
+  assert.match(await current.innerText(), /두 번째/);
+  await slider.press("ArrowRight");
+  assert.equal(await slider.inputValue(), "18");
+  await film.locator("[data-translate]").press("Enter");
+  assert.equal(await film.getAttribute("lang"), "en");
+  assert.equal(await slider.inputValue(), "18");
+  assert.equal(await current.getAttribute("data-scene"), "4");
+  assert.equal(await film.locator("[data-play]").textContent(), "Play");
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  await film.locator("[data-next]").press("Enter");
+  assert.equal(await current.getAttribute("data-scene"), "5");
+  assert.equal(await slider.inputValue(), "22");
+  await page.reload();
+  assert.equal(await current.getAttribute("data-scene"), "5");
+  await page.keyboard.press("Escape");
+  assert.equal(await film.count(), 0);
+  await check(page, "en", "rollback");
+  assert.equal(await page.evaluate(() => document.activeElement.matches(".watch")), true);
+});
+
+test("Both lists come from the two trials. A new order needs a separate run", async t => {
+  const page = await open(t, "?lang=en");
+  const film = page.locator("dialog[open]");
+  const view = film.locator("[data-scene]:visible");
+  const raw = JSON.parse(readFileSync(resolve(__dirname, "../../handbook/xa.json"), "utf8"));
+  const [first, second] = raw.trials;
+  await page.setViewportSize({ width: 320, height: 568 });
+  const answers = [[first.pending], [first.pending], [first.settled],
+    [second.pending], [second.settled], [first.settled, second.settled]];
+  await page.evaluate(axe);
+  assert.equal(await page.locator(".watch:visible").count(), 1);
+  await page.locator(".watch:visible").press("Enter");
+  const play = film.locator("[data-play]");
+  const anchor = await play.boundingBox();
+  for (const [i, readings] of answers.entries()) {
+    if (i) await film.locator("[data-next]").press("Enter");
+    assert.equal(await view.getAttribute("data-scene"), String(i + 1));
+    assert.equal(await film.locator("[data-play]").textContent(), "Play");
+    const rows = view.locator("table tbody tr");
+    assert.equal(await rows.count(), 2);
+    for (const [k, node] of ["A", "B"].entries()) {
+      const row = rows.nth(k);
+      assert.equal(await row.locator("th").innerText(), node);
+      assert.equal(await row.locator("[data-orders]").count(), readings.length);
+      for (const [j, sample] of readings.entries()) {
+        const cell = row.locator("[data-orders]").nth(j);
+        assert.equal(await cell.getAttribute("data-orders"), sample.orders[node].join(","));
+        assert.deepEqual(await cell.locator(".ticket b").allInnerTexts(), sample.orders[node].map(String));
+        if (readings.length === 1) {
+          assert.equal(await row.locator("[data-count]").getAttribute("data-count"), String(sample.prepared[node]));
+        } else {
+          assert.equal(sample.prepared[node], 0);
+          assert.equal(await view.locator("thead time").nth(j).getAttribute("datetime"), sample.observed_at);
+        }
+      }
+    }
+    if (i === 0 || i === 5) {
+      const errors = await page.evaluate(async () => (await axe.run()).violations.map(v => v.id));
+      assert.deepEqual(errors, []);
+    }
+    const button = await play.boundingBox();
+    assert.ok(button.y + button.height <= 568 && Math.abs(button.y - anchor.y) < 1);
+    assert.ok(await film.evaluate(d => d.scrollWidth <= d.clientWidth + 1 && d.scrollHeight <= d.clientHeight + 1));
+  }
+  await film.locator("[data-prev]").press("Enter");
+  assert.equal(await view.getAttribute("data-scene"), "5");
+  await film.locator("[data-close]").press("Enter");
+  await check(page, "en", "pending");
+});
+
+test("The film stops at 36 seconds. Pausing the clock, closing or printing never changes an order", async t => {
+  const page = await open(t, "?lang=en&scene=1&outcome=commit");
+  const film = page.locator("dialog[open]");
+  const play = film.locator("[data-play]");
+  const elapsed = () => film.locator("input[type=range]").inputValue();
+  const scene = () => film.locator("[data-scene]:visible").getAttribute("data-scene");
+  assert.equal(await film.count(), 1);
+  await page.clock.install({time: new Date("2030-01-01T12:00:00Z")});
+  await page.clock.pauseAt(new Date("2030-01-01T12:00:05Z"));
+  await play.press("Enter");
+  await page.clock.runFor(6100);
+  assert.equal(await scene(), "2");
+  await play.press("Enter");
+  await page.clock.runFor(30000);
+  assert.equal(await elapsed(), "6");
+  await play.press("Enter");
+  for (const [seconds, n] of [[6, 3], [5, 4], [5, 5], [6, 6], [8, 6]]) {
+    await page.clock.runFor(seconds * 1000);
+    assert.equal(await scene(), String(n));
+  }
+  assert.equal(await elapsed(), "36");
+  assert.equal(await play.innerText(), "Replay");
+  await play.press("Enter");
+  assert.equal(await scene(), "1");
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  assert.equal(await play.innerText(), "Play");
+  await page.clock.runFor(40000);
+  assert.equal(await elapsed(), "0");
+  await page.keyboard.press("Escape");
+  await check(page, "en", "commit");
+  for (const suffix of ["&scene=0", "&scene=7", "&scene=1&scene=2", "&scene=3.5"]) {
+    await page.goto(url + "?lang=en" + suffix);
+    assert.equal(await film.count(), 0);
+  }
 });

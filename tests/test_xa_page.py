@@ -48,6 +48,33 @@ class TwoLedgers(unittest.TestCase):
         self.assertNotIn("XA COMMIT", page)
         self.assertNotIn("XA ROLLBACK", page)
 
+    def test_scene_links_open_the_same_observation_in_both_languages(self):
+        page = xa.render()
+        report = json.loads((ROOT / "handbook/xa.json").read_bytes())
+        first, second = report["trials"]
+        observations = [
+            first["pending"]["observed_at"], first["pending"]["checked_at"],
+            first["settled"]["observed_at"], second["pending"]["observed_at"],
+            second["settled"]["observed_at"],
+        ]
+        for lang in ("ko", "en"):
+            film = page.split(f'<dialog id="film-{lang}"', 1)[1].split("</dialog>", 1)[0]
+            self.assertEqual(film.count("<section data-scene="), 6)
+            for i, start in enumerate((0, 6, 12, 17, 22, 28), 1):
+                marker = f'data-scene="{i}" data-start="{start}"'
+                scene = film.split(marker, 1)[1].split("</section>", 1)[0]
+                if i <= 5:
+                    self.assertIn(f'datetime="{observations[i - 1]}"', scene)
+                else:
+                    for trial in (first, second):
+                        self.assertIn(f'datetime="{trial["settled"]["observed_at"]}"', scene)
+                    self.assertEqual(scene.count('data-orders="1"'), 2)
+                    self.assertEqual(scene.count('data-orders="1,2"'), 2)
+            for folder in (ROOT, ROOT / "handbook"):
+                file = folder / ("README.ko.md" if lang == "ko" else "README.md")
+                for scene in (1, 6):
+                    self.assertIn(f"({SITE}xa.html?lang={lang}&scene={scene})", file.read_text(encoding="utf-8"))
+
     def test_repository_previews_and_sitemap(self):
         page = xa.render()
         for lang in ("ko", "en"):

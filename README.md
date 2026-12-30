@@ -176,6 +176,8 @@ A still has order 2 and the app still has its write grant. All 35 connection att
 Both MariaDB servers showed one pending transaction. Compare the two outcomes.
 The count fell to zero in both trials. Where did order 2 end up?
 
+[Watch both trials in 36 seconds](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en&scene=1) · [Compare the final lists](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en&scene=6)
+
 [![Both servers listed order 1 after rollback and orders 1 and 2 after commit.](docs/xa-mariadb.en.png)](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en)
 
 [Try the four-decision exercise](https://fjvbn2003.github.io/duet-lab/manual.html).

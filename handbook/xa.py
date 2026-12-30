@@ -4,7 +4,7 @@ from hashlib import sha256
 from html import escape
 
 from duet_lab import catalog, clients
-from . import prepared, sources
+from . import prepared, sources, xa_film
 from .sources import OWNER, ROOT, SITE, require
 
 HERE = ROOT / "handbook"
@@ -124,6 +124,8 @@ def article(lang, maria, lock, versions, pg):
 <h1>{t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")}</h1>
 <p class="lead">{t("주문 2번은 A에 딱 한 번 보냈습니다. 결제를 기다리는 동안 목록엔 1번만 보였죠. 그런데 두 서버에 똑같이 ‘대기 1건’이 찍혔습니다.",
 "We sent order 2 to A once. While we waited for the payment decision, the order list showed only order 1. Yet A and B each reported one transaction awaiting a decision.")}</p>
+<button class="watch" hidden aria-haspopup="dialog" aria-controls="film-{lang}">
+<span aria-hidden="true">▶</span> {t("36초로 보는 두 실험", "Watch both trials · 36 s")}</button>
 <div class="bench">
 <div class="record">
 <h2>{t("두 서버에서 읽은 값", "Readings from both servers")}</h2>
@@ -192,7 +194,8 @@ def render():
     pg = prepared.validate(data, json.loads((prepared.EXAMPLE / "prepared.json").read_bytes()))
     versions = " · ".join(run["version"] for run in data["runs"])
     pages = "".join(article(lang, maria, lock, versions, pg) for lang in ("en", "ko"))
-    css = (HERE / "xa.css").read_text(encoding="utf-8")
+    films = "".join(xa_film.film(lang, maria, ledger, ticket) for lang in ("en", "ko"))
+    css = (HERE / "xa.css").read_text(encoding="utf-8") + (HERE / "xa_film.css").read_text(encoding="utf-8")
     js = (HERE / "xa.js").read_text(encoding="utf-8")
     return f'''<!doctype html>
 <html lang="en"><head>
@@ -215,6 +218,6 @@ def render():
 <meta property="og:image:alt" content="Both servers list only order 1 after rollback. Both list orders 1 and 2 after commit.">
 <meta name="twitter:card" content="summary_large_image">
 <style>{css}</style>
-</head><body><main>{pages}</main>
+</head><body><main>{pages}</main>{films}
 <script>{js}</script></body></html>
 '''

@@ -169,6 +169,8 @@ A에는 주문 2번이 있고 앱의 쓰기 권한도 그대로입니다. 그런
 MariaDB 두 대에서 같은 주문을 봤습니다. 취소와 확정 기록을 번갈아 열어 보세요.
 대기 건수는 둘 다 0이 됐습니다. 어느 쪽에 2번이 남았을까요?
 
+[36초로 보는 두 실험](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko&scene=1) · [마지막 장면에서 두 목록 비교하기](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko&scene=6)
+
 [![취소 뒤에는 양쪽 모두 1번, 확정 뒤에는 양쪽 모두 1번과 2번을 읽었습니다.](docs/xa-mariadb.ko.png)](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko)
 
 [네 가지 결정을 직접 내려 보세요](https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko).
