@@ -1,13 +1,18 @@
 """Check the two Wiki editions and the offline guide without making a network request."""
 
 import argparse
-import base64
 import hashlib
 import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from duet_lab import portable
+
+ICON_LINK = portable.ICON_LINK
+inline_hash = portable.inline_hash
+policy = portable.policy
 
 ROOT = Path(__file__).resolve().parents[1]
 WIKI = "https://github.com/fjvbn2003/duet-lab/wiki"
@@ -222,6 +227,8 @@ class Reader(HTMLParser):
         self.in_code = False
         self.titles = []
         self.csp = []
+        self.icons = []
+        self.canonical = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -237,7 +244,10 @@ class Reader(HTMLParser):
             require(a["id"] not in self.ids, "Duplicate anchor.")
             self.ids.add(a["id"])
         if tag == "link":
-            require(a == {"rel":"canonical", "href":SITE + "guide.html"}, "Check the canonical guide URL.")
+            if a.get("rel") == "icon":
+                self.icons.append(a)
+            else:
+                self.canonical.append(a)
         elif "href" in a:
             url = a["href"]
             self.links.add(url)
@@ -282,17 +292,6 @@ def preview_digest(page):
     return hashlib.sha256((start + cover + end).encode()).hexdigest()
 
 
-def inline_hash(text):
-    return base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii")
-
-
-def policy(js, css):
-    return (
-        f"default-src 'none';script-src 'sha256-{inline_hash(js)}';style-src 'sha256-{inline_hash(css)}';"
-        "object-src 'none';base-uri 'none';form-action 'none';connect-src 'none';frame-src 'none'"
-    )
-
-
 def check_render(pages, html, *, homes=None):
     validate(pages)
     homes = projects() if homes is None else homes
@@ -307,6 +306,8 @@ def check_render(pages, html, *, homes=None):
     reader = Reader()
     reader.feed(html)
     reader.close()
+    require(reader.icons == [{"rel": "icon", "href": portable.ICON}], "Check the embedded guide icon.")
+    require(reader.canonical == [{"rel": "canonical", "href": SITE + "guide.html"}], "Check the canonical guide URL.")
     code = []
     for tag, filename in [("script", "handbook.js"), ("style", "handbook.css")]:
         part = (ROOT / "handbook" / filename).read_text(encoding="utf-8")

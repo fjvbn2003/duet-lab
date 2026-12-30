@@ -18,6 +18,7 @@ from urllib.parse import unquote, urlparse
 
 from . import bundle, catalog, clients, sbom
 from .arena import LabError
+from .portable import ICON_LINK, prepare
 from .report import ROOT, atomic_output
 
 MAX_TREE = 16 << 20
@@ -159,7 +160,9 @@ def add_pages(payload, rev):
         page = render(payload, lang, rev)
         payload[filename] = (0o644, page.encode("utf-8"))
     for dest in ("START.html", "START.en.html"):
-        for href in re.findall('href="([^"]+)"', payload[dest][1].decode("utf-8")):
+        page = payload[dest][1].decode("utf-8")
+        require(page.count(ICON_LINK) == 1, "Check the embedded icon in " + dest)
+        for href in re.findall('href="([^"]+)"', page.replace(ICON_LINK, "")):
             parsed = urlparse(html.unescape(href))
             require(not parsed.scheme and not parsed.netloc)
             require(
@@ -470,7 +473,7 @@ def render(payload, lang, rev):
             "The first backup restores only order 42. A new one restores order 43 as well. The demo removes its temporary databases.",
         ),
     )
-    template = body(payload, "duet_lab/kit.html").decode("utf-8")
+    template = prepare(body(payload, "duet_lab/kit.html").decode("utf-8"), interactive=False)
     require(set(re.findall(r"@([a-z]+)@", template)) == set(labels))
     return re.sub(r"@([a-z]+)@", lambda m: labels[m[1]], template)
 

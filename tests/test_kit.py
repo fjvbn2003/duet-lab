@@ -3,11 +3,26 @@ import io
 import stat
 import unittest
 import zipfile
+from unittest.mock import patch
 
 from duet_lab import kit as make
+from duet_lab.portable import ICON_LINK
 
 
 class Kit(unittest.TestCase):
+    def test_only_the_exact_embedded_icon_is_exempt_from_local_link_checks(self):
+        for link in (
+            "",
+            ICON_LINK * 2,
+            '<link rel="icon" href="https://example.org/favicon.ico">',
+            '<link rel="icon" href="data:image/svg+xml,other">',
+            ICON_LINK + '<a href="data:text/plain,surprise">note</a>',
+            ICON_LINK + '<a href="//example.org/">site</a>',
+        ):
+            stub = patch.object(make, "render", return_value=link)
+            with self.subTest(link=link), stub, self.assertRaises(ValueError):
+                make.add_pages({}, "b" * 40)
+
     def test_directory_escape_unix_windows_and_dotfiles(self):
         for path in [
             "",
@@ -107,6 +122,10 @@ class Kit(unittest.TestCase):
             self.assertIn('href="duet-lab/docs/guide.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/pilot.html?lang=' + lang + '"', page)
             self.assertNotIn("<script", page)
+            self.assertNotIn("unsafe-inline", page)
+            self.assertIn("script-src 'none'", page)
+            self.assertIn("style-src 'sha256-", page)
+            self.assertIn('rel="icon" href="data:image/svg+xml,', page)
             self.assertIn("python3 -B duet-lab/duet-lab demo", page)
         incomplete = dict(files)
         del incomplete["duet-lab/docs/guide.html"]

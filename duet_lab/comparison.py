@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from . import catalog, controls
 from .arena import LabError
+from .portable import prepare
 from .protocol import parse_json
 from .report import ROOT, publish, read_recording
 from .sources import fetch, read_pins
@@ -832,7 +833,7 @@ def markdown(rows, lang):
 def html(rows):
     template = catalog.guide_template("comparison.html")
     require(template.count("@@ROWS@@") == 1)
-    return template.replace("@@ROWS@@", json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c"))
+    return prepare(template).replace("@@ROWS@@", json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c"))
 
 
 def main():

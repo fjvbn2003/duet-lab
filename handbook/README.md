@@ -40,6 +40,22 @@ Review the diff. The temporary directory contains the environment and can be dis
 
 If a chapter is hard to find, try a reader’s question in both languages. Add alternative questions to `questions` in [the guide script](handbook.js) only when the chapter answers them. They can appear in results. In the [browser test](../tests/browser/pages.test.cjs), phrase the question differently and check which article Enter opens. Read it to confirm that it answers the question. Use fictional addresses, accounts and orders.
 
+## Find a page that depends on a second file
+
+Opening an HTML file directly can hide a problem. Firefox may ask a web server for a tab icon
+at the site root and report a blocked request. Each page carries its own copy of the mark.
+The generator hashes each script and stylesheet before inserting the report data.
+After changing either one, rebuild the page from its source.
+
+The first test checks the hashes and icon in each page. The second opens every page on a
+temporary loopback server and fails on extra requests or console errors. It uses Node.js 20+
+and Chrome. Install the browser dependencies as described in the drills below.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_page_icon.py
+node --test tests/browser/site.test.cjs
+```
+
 ## Update the handoff between orders 2 and 3
 
 At [step four](https://fjvbn2003.github.io/duet-lab/route.html?lang=en&step=4) A accepts a direct write from the app. The proxy closes the connection. Keep both observations visible. B acknowledges order 3, and A's copy stays unconfirmed until the final read.

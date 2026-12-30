@@ -484,6 +484,7 @@ def render():
 <meta http-equiv="Content-Security-Policy" content="{sources.policy(js, css)}">
 <title>Recovery in four steps · 그림으로 보는 복구 판단 · Duet Lab</title>
 <meta name="description" content="Follow a write, compare the two copies and decide whether to recover. Illustrated, offline drills for twelve tools. 두 노드의 기록을 비교하고 복구 여부를 결정해 보세요.">
+{sources.ICON_LINK}
 <link rel="canonical" href="{SITE}flow.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Duet Lab · Recovery in four steps">

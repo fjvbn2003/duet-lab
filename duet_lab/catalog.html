@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+@@HEAD@@
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Duet Lab · Two-node field guide</title>
 <meta name="description" content="Choose a two-host recovery drill. Inspect twelve recorded database, backup and transfer checks with commands, limits and source commits.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 @@GUIDE_CSS@@
+#source-icon { --top:#f0f6ff; --edge:#b5d2fb; --bottom:#84aae4; }
+#destination-icon { --top:var(--surface); --edge:var(--side); --bottom:var(--shade); }
 .mast {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(250px, 40%);
@@ -477,8 +478,8 @@ footer {
 <path id="joined" d="M114 87H215m-10-7 8 7-8 7"/>
 <path id="cut" d="M114 87H144m39 0H215M157 80l14 14m0-14-14 14"/>
 </g>
-<g id="source-icon" transform="translate(1 32)" style="--top:#f0f6ff;--edge:#b5d2fb;--bottom:#84aae4"><use href="#stack"/></g>
-<g transform="translate(207 32)" style="--top:var(--surface);--edge:var(--side);--bottom:var(--shade)"><use href="#stack"/></g>
+<g id="source-icon" transform="translate(1 32)"><use href="#stack"/></g>
+<g transform="translate(207 32)" id="destination-icon"><use href="#stack"/></g>
 <g text-anchor="middle"><text x="61" y="20" class="label">A</text><text x="267" y="20" class="label">B</text>
 <text x="61" y="65" class="val" id="left"></text><text x="267" y="65" class="val" id="right"></text></g>
 </svg>

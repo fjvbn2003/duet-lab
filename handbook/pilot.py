@@ -1,11 +1,10 @@
 """Build a private, offline worksheet from the two reviewed Pilot tables."""
 
-import base64
-import hashlib
 import json
 import re
 
 from duet_lab import catalog
+from duet_lab.portable import prepare
 
 from .sources import ROOT, require
 
@@ -37,25 +36,15 @@ def scenarios(pages):
     return result
 
 
-def digest(text):
-    return base64.b64encode(hashlib.sha256(text.encode()).digest()).decode()
-
-
 def render(pages):
     def read(ext):
         return (HERE / ("pilot." + ext)).read_text(encoding="utf-8")
 
     data = json.dumps(scenarios(pages), ensure_ascii=True, separators=(",", ":"))
-    js = read("js").replace("@@SCENARIOS@@", data)
-    css = read("css")
     template = read("html")
-    for key, value in (
-        ("STYLE_DIGEST", digest(css)),
-        ("SCRIPT_DIGEST", digest(js)),
-        ("STYLE", css),
-        ("SCRIPT", js),
-    ):
+    for key, value in (("STYLE", read("css")), ("SCRIPT", read("js"))):
         token = "@@" + key + "@@"
         require(template.count(token) == 1, "Review the worksheet template.")
         template = template.replace(token, value)
-    return template
+    require(template.count("@@SCENARIOS@@") == 1, "Review the worksheet data block.")
+    return prepare(template).replace("@@SCENARIOS@@", data.replace("<", "\\u003c"))

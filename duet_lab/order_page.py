@@ -5,6 +5,7 @@ import json
 import sys
 
 from .arena import LabError
+from .portable import prepare
 from .recovery_view import exact
 from .report import ROOT, publish, read_recording
 from .reservations import validate
@@ -29,14 +30,13 @@ def html():
     if any(not exact(covered, observed[0]) for covered in observed[1:]):
         raise LabError("Reservations disagree across the three recordings.")
     template = (ROOT / "duet_lab/orders.html").read_text(encoding="utf-8")
-    for marker, replacement in (
-        ("@@GUIDE_CSS@@", (ROOT / "duet_lab/guide.css").read_text(encoding="utf-8")),
-        ("@@OBSERVATIONS@@", json.dumps(observed[0], ensure_ascii=False).replace("<", "\\u003c")),
-    ):
+    for marker in ("@@GUIDE_CSS@@", "@@OBSERVATIONS@@"):
         if template.count(marker) != 1:
             raise LabError("Missing or repeated order template marker.")
-        template = template.replace(marker, replacement)
-    return template
+    css = (ROOT / "duet_lab/guide.css").read_text(encoding="utf-8")
+    page = prepare(template.replace("@@GUIDE_CSS@@", css))
+    data = json.dumps(observed[0], ensure_ascii=False).replace("<", "\\u003c")
+    return page.replace("@@OBSERVATIONS@@", data)
 
 
 def main():

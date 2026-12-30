@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const scenarios = @@SCENARIOS@@;
+  const scenarios = JSON.parse(document.getElementById("scenarios").textContent);
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const chosen = params.get("tool");

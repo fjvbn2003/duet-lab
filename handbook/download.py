@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from .sources import ROOT, SITE, policy, require
+from .sources import ICON_LINK, ROOT, SITE, policy, require
 
 HERE = ROOT / "handbook"
 
@@ -73,6 +73,7 @@ def render():
         "site": SITE,
         "repo": "https://github.com/fjvbn2003/duet-lab",
         "policy": policy(js, css),
+        "icon": ICON_LINK,
         "style": css,
         "script": js,
     }

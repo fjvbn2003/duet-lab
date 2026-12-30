@@ -47,6 +47,8 @@ class Reports(unittest.TestCase):
         data["docker"] = "</script><script>die()</script>"
         html = render(data)
         self.assertNotIn(data["docker"], html)
+        # The report data must not change which JS the browser can run.
+        self.assertEqual(html.split("</head>", 1)[0], render(recording()).split("</head>", 1)[0])
         self.assertNotIn("https://cdn", html)
         self.assertIn('id="recording"', html)
         self.assertIn("peer_unavailable", html)

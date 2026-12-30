@@ -10,6 +10,7 @@ from datetime import datetime
 
 from . import incident
 from .arena import LabError
+from .portable import prepare
 from .protocol import TOOLS, parse_json
 from .recovery_view import exact
 from .report import ROOT, publish, read_recording
@@ -256,7 +257,8 @@ def render(records):
     for engine, drill in incident.replay(read_recording(incident.SAMPLE)).items():
         cases[engine]["incident"] = drill
     facts = json.dumps(cases, sort_keys=True).replace("<", "\\u003c")
-    return (ROOT / "duet_lab/tabletop.html").read_text(encoding="utf-8").replace("@@CASES@@", facts)
+    template = (ROOT / "duet_lab/tabletop.html").read_text(encoding="utf-8")
+    return prepare(template).replace("@@CASES@@", facts)
 
 
 def main():

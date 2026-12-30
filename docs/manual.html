@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JdAL/0iUsFEMLB8KiSt4BJpHiEom72Hh4SUnN+Td5OA='; style-src 'sha256-/kil3s8MVIiyqNGVaRRhBas//Krpl1ASHZgqFA52NQg='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="description" content="Practice four recovery decisions using recorded results from two servers. Switch between six engines, English and Korean.">
 <title>When can B take writes? · Duet Lab</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root {
   --ink:#102743;--muted:#52657b;--blue:#154dcd;--line:#d3ddeb;--paper:#f4f7fb;
@@ -339,9 +340,10 @@ footer a {color:var(--blue);font-weight:600}
 </section>
 </main>
 <footer><span id="privacy"></span><a id="handbook"></a></footer>
+<script type="application/json" id="observations">{"clickhouse": {"commit": "883c8fd6effcb27b92a0e37eba8d5dd04b64ac56", "file": "manual-recovery", "matched": 3, "tool": "clickduet", "writes": [21.43, 21.21]}, "etcd": {"commit": "1641d807751e4ea7a44733e86206c7ea67d004aa", "file": "manual-recovery", "matched": 3, "tool": "etcdduet", "writes": [26.98, 26.8]}, "mariadb": {"commit": "e06f6717d951a83ab1c9c7901caeb0634c3bc645", "file": "application-writer", "incident": {"acknowledged": 12, "final": 13, "missing": 10, "rejoined": 12, "survivor": 2}, "matched": 2, "tool": "mariaduet"}, "postgres": {"commit": "d74633660f4ecbe3fd4bf659d893af1697ab3def", "file": "application-writer", "incident": {"acknowledged": 12, "final": 13, "missing": 10, "rejoined": 12, "survivor": 2}, "matched": 2, "tool": "pgduet"}, "seaweedfs": {"commit": "3ef5ce00812f95dcff68b0c29eeac3e5ca22d081", "file": "s3-access", "incident": {"acknowledged": 12, "final": 13, "missing": 10, "rejoined": 12, "survivor": 2}, "matched": 3, "tool": "weedduet"}, "valkey": {"commit": "49603164562df1a22ace9bb188bbe26217671e5a", "file": "manual-recovery", "matched": 3, "tool": "valkeyduet", "writes": [7.88, 7.61]}}</script>
 <script>
 "use strict";
-const cases = {"clickhouse": {"commit": "883c8fd6effcb27b92a0e37eba8d5dd04b64ac56", "file": "manual-recovery", "matched": 3, "tool": "clickduet", "writes": [21.43, 21.21]}, "etcd": {"commit": "1641d807751e4ea7a44733e86206c7ea67d004aa", "file": "manual-recovery", "matched": 3, "tool": "etcdduet", "writes": [26.98, 26.8]}, "mariadb": {"commit": "e06f6717d951a83ab1c9c7901caeb0634c3bc645", "file": "application-writer", "incident": {"acknowledged": 12, "final": 13, "missing": 10, "rejoined": 12, "survivor": 2}, "matched": 2, "tool": "mariaduet"}, "postgres": {"commit": "d74633660f4ecbe3fd4bf659d893af1697ab3def", "file": "application-writer", "incident": {"acknowledged": 12, "final": 13, "missing": 10, "rejoined": 12, "survivor": 2}, "matched": 2, "tool": "pgduet"}, "seaweedfs": {"commit": "3ef5ce00812f95dcff68b0c29eeac3e5ca22d081", "file": "s3-access", "incident": {"acknowledged": 12, "final": 13, "missing": 10, "rejoined": 12, "survivor": 2}, "matched": 3, "tool": "weedduet"}, "valkey": {"commit": "49603164562df1a22ace9bb188bbe26217671e5a", "file": "manual-recovery", "matched": 3, "tool": "valkeyduet", "writes": [7.88, 7.61]}};
+const cases = JSON.parse(document.getElementById("observations").textContent);
 const names = {valkey:"Valkey",etcd:"etcd",clickhouse:"ClickHouse",postgres:"PostgreSQL",mariadb:"MariaDB",seaweedfs:"SeaweedFS"};
 const id = name => document.getElementById(name);
 const initial = new URLSearchParams(location.search);

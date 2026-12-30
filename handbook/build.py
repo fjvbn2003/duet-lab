@@ -195,6 +195,7 @@ def build(pages):
 <meta name="projects-sha256" content="{cases_digest}">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
+{sources.ICON_LINK}
 <link rel="canonical" href="{sources.SITE}guide.html">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Duet Lab 운영 가이드</title><style>{css}</style></head>

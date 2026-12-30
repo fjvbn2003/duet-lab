@@ -1,0 +1,62 @@
+// A file: URL hides automatic requests for /favicon.ico. Serve only the built HTML on loopback.
+const assert = require("node:assert/strict");
+const { readFileSync, readdirSync } = require("node:fs");
+const { createServer } = require("node:http");
+const { resolve } = require("node:path");
+const { test } = require("node:test");
+const engines = require("playwright-core");
+
+test("Every published HTML page loads without a secondary request or a blocked resource", async (t) => {
+  const root = resolve(__dirname, "../../docs");
+  const responses = new Map();
+  for (const dir of ["", "cases/", "cases/ko/"]) {
+    for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith(".html")) continue;
+      responses.set("/duet-lab/" + dir + entry.name, readFileSync(resolve(root, dir, entry.name)));
+    }
+  }
+  assert.ok(responses.has("/duet-lab/route.html") && responses.has("/duet-lab/cases/ko/index.html"));
+  const errors = [];
+  const server = createServer((req, res) => {
+    const path = req.url.split("?")[0];
+    if (req.method !== "GET" || !responses.has(path)) {
+      errors.push("Unexpected request for " + path);
+      return res.writeHead(404).end();
+    }
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(responses.get(path));
+  });
+  t.after(() => server.close());
+  await new Promise((ok, fail) => {
+    server.once("error", fail);
+    server.listen(0, "127.0.0.1", ok);
+  });
+  const engine = process.env.DUET_BROWSER || "chromium";
+  assert.ok(["chromium", "firefox", "webkit"].includes(engine));
+  const options = process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: "chrome" };
+  const browser = await engines[engine].launch(
+    engine === "chromium" ? { ...options, chromiumSandbox: true, headless: true } : { headless: true },
+  );
+  t.after(() => browser.close());
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const page = await browser.newPage({ serviceWorkers: "block", reducedMotion: "reduce" });
+  page.setDefaultTimeout(6000);
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", event => {
+    if (event.type() === "error") errors.push(page.url() + " " + event.text());
+  });
+  await page.route("**/*", route => {
+    const req = route.request();
+    if (req.url().startsWith(origin + "/duet-lab/") && req.isNavigationRequest()) return route.continue();
+    errors.push("Unexpected " + req.resourceType() + " request");
+    return route.abort();
+  });
+  for (const path of responses.keys()) {
+    const response = await page.goto(origin + path);
+    assert.equal(response.status(), 200);
+    const icon = await page.locator('link[rel="icon"]').getAttribute("href");
+    assert.ok(icon.startsWith("data:image/svg+xml,"), path);
+    assert.ok(await page.locator("main").isVisible(), path);
+  }
+  await page.close();
+  assert.deepEqual(errors, []);
+});

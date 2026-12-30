@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .arena import LabError
+from .portable import prepare
 from .protocol import TOOLS, parse_json, validate_check
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,7 +106,7 @@ def render(data):
         validate(data)
         name = "replay.html"
     template = (ROOT / "duet_lab" / name).read_text(encoding="utf-8")
-    return template.replace("@@RECORDING@@", json.dumps(data, allow_nan=False).replace("<", "\\u003c"))
+    return prepare(template).replace("@@RECORDING@@", json.dumps(data, allow_nan=False).replace("<", "\\u003c"))
 
 
 def publish(path, text, replace=False, mode=0o600):

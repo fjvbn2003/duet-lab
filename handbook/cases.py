@@ -75,10 +75,7 @@ class Edition:
         self.suffix = self.t("-KO", "")
         self.root = self.t("../../", "../")
         self.css = (HERE / "cases.css").read_text(encoding="utf-8")
-        self.policy = (
-            "default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; "
-            f"style-src 'sha256-{sources.inline_hash(self.css)}'"
-        )
+        self.policy = sources.policy(None, self.css)
 
     def t(self, ko, en):
         return ko if self.lang == "ko" else en
@@ -114,6 +111,7 @@ class Edition:
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
 <meta name="source-sha256" content="{identity}">
+{sources.ICON_LINK}
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="en" href="{en}">
 <link rel="alternate" hreflang="ko" href="{ko}">

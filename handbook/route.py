@@ -337,6 +337,7 @@ def render():
 <meta name="referrer" content="no-referrer">
 <title>Where does the next order go? · A가 돌아오면 주문은 어디로 갈까? · Duet Lab</title>
 <meta name="description" content="Follow two orders through a PostgreSQL outage and an operator-approved handoff. PostgreSQL 두 노드에서 주문 두 건으로 살펴본 수동 전환.">
+{sources.ICON_LINK}
 <link rel="canonical" href="{SITE}route.html">
 <meta property="og:title" content="A is back. Can it take the next order? · Duet Lab">
 <meta property="og:description" content="Two PostgreSQL nodes, two receipts and five intervals with the route closed. Replay the eight observations or read the test log.">

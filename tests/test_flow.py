@@ -8,6 +8,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree as xml
 
+from duet_lab.portable import ICON
 from handbook import sources
 
 ROOT = Path(__file__).parents[1]
@@ -50,7 +51,9 @@ class RecoveryGuide(unittest.TestCase):
             self.assertFalse(any(key.startswith("on") for key in attrs))
             if "href" in attrs:
                 url = attrs["href"]
-                if url.startswith("#"):
+                if tag == "link" and attrs.get("rel") == "icon":
+                    self.assertEqual(url, ICON)
+                elif url.startswith("#"):
                     self.assertIn(url[1:], ids)
                 elif url.startswith("https:"):
                     sources.link(url)

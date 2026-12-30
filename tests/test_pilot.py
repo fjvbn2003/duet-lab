@@ -81,7 +81,7 @@ class Worksheet(unittest.TestCase):
         )
 
     def test_included_data_is_only_the_published_table(self):
-        text = re.search(r"const scenarios = (\{.+\});", self.html)[1]
+        text, = re.findall(r'<script type="application/json" id="scenarios">(.+?)</script>', self.html)
         self.assertEqual(json.loads(text), pilot.scenarios(self.pages))
         self.assertNotIn("</", text)
         self.assertNotIn("{{", self.html)
