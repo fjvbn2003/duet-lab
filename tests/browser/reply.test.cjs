@@ -86,6 +86,14 @@ test("Printing at any step shows all three outcomes and the last line of each lo
   assert.deepEqual(await main.locator(".server strong:visible").allInnerTexts(), ["0", "0", "1", "1", "0", "0"]);
   assert.equal(await page.locator("button:visible").count(), 0);
   assert.equal(await main.locator(".record code:visible").count(), 3);
+  // Printing reveals results hidden on screen. Their key, count and unit must stay on one line.
+  const lines = await main.locator(".server [data-state='3']").evaluateAll(nodes =>
+    nodes.map(node => {
+      const rects = Array.from(node.children, part => part.getBoundingClientRect());
+      return Math.max(...rects.map(r => r.top)) < Math.min(...rects.map(r => r.bottom));
+    })
+  );
+  assert.deepEqual(lines, [true, true, true, true, true, true]);
   await page.emulateMedia({ media: "screen" });
   await check(page, "en", 3, 2);
 });
@@ -214,4 +222,20 @@ test("A shared lookup survives reload. The download contains every trial in both
     "https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en",
     "https://fjvbn2003.github.io/duet-lab/xa.html?lang=en"
   ]);
+});
+
+test("Printing from the page pauses playback without changing the lookup", async t => {
+  const page = await open(t, "?lang=ko&trial=1&step=2", { viewport: { width: 390, height: 800 } });
+  const main = page.locator(".sheet:visible");
+  await page.evaluate(() => {
+    window.print = () => {
+      const sheet = document.querySelector(".sheet:not([hidden])");
+      window.printed = [sheet.lang, sheet.dataset.stage, sheet.querySelector(".play").getAttribute("aria-pressed")];
+    };
+  });
+  await main.locator(".play").click();
+  assert.equal(await main.locator(".print-all").count(), 1);
+  await main.locator(".print-all").press("Enter");
+  assert.deepEqual(await page.evaluate(() => window.printed), ["ko", "2", "false"]);
+  await check(page, "ko", 1, 2);
 });

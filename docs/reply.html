@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QD1Ppk0eh0HTDfoj1fxu3IwNUAEQ8nVzA0mxgnnVIYE='; style-src 'sha256-k7UVFESpbYgxCbu+xCCtnEuI9ygZL1EqTq8VAMdQeaA='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uKsRmIEx2ALbtk6ACfcNLbDJfdn7o1TqUWklP9RaLxo='; style-src 'sha256-0VVpighABx+jNrWA5zgo0GOn991zwer5GeEEZFOnZ4o='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>After the last reply · 응답이 끊긴 다음 줄 · Duet Lab</title>
@@ -116,6 +116,9 @@ details p {max-width:82ch}
 details[open] {padding-bottom:16px}
 footer {border-top:2px solid var(--ink);padding:17px 0 24px;flex-wrap:wrap}
 footer a {padding-block:8px}
+.print-all {min-height:44px;border:1px solid var(--ink);padding:6px 13px;display:flex;align-items:center;gap:10px}
+.print-all:hover {background:#e7efea;border-color:var(--leaf)}
+.print-all svg {width:21px;height:21px}
 @media screen and (prefers-reduced-motion:no-preference) {
   @keyframes read-value {from {opacity:.18;transform:translateY(-5px)} to {opacity:1;transform:none}}
   @keyframes trace-wire {from {stroke-dashoffset:18} to {stroke-dashoffset:0}}
@@ -197,11 +200,11 @@ footer a {padding-block:8px}
   .mark svg {width:23px}
   .lead {margin:12px 0}
   h1 {font-size:21pt}
-  article[hidden],article [data-state="3"][hidden] {display:block!important}
+  article[hidden],article .readout[data-state="3"][hidden] {display:block!important}
+  .server [data-state="3"][hidden] {display:flex!important}
   article,article:not([hidden])+article {background:none;margin:0;padding:12px 0;break-inside:avoid;border-bottom:1px solid}
   article h2 {font-size:11pt}
   .readout {margin:6px 0}
-  .server div span {display:none}
   .readout p {margin-top:3px;font-size:10pt}
   .readout h3 {font-size:11pt}
   .workbench {grid-template-columns:1fr 2.2fr;gap:10px}
@@ -328,6 +331,10 @@ footer a {padding-block:8px}
 </details>
 <footer><a href="receipts.html?lang=en" data-local>A receipt without a row →</a>
 <a href="xa.html?lang=en" data-local>A transaction still pending →</a>
+<button class="print-all" type="button" hidden>
+<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+<path d="M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h2"/>
+</svg>Print all three trials</button>
 <a class="save" href="reply.html" download="Duet-Reply.html" hidden>Save offline</a></footer>
 <div class="print"><p>These keys were consecutive. For a real incident, use the original ID from the application.</p>
 <a href="https://fjvbn2003.github.io/duet-lab/reply.html?lang=en">https://fjvbn2003.github.io/duet-lab/reply.html?lang=en</a> ·
@@ -434,6 +441,10 @@ footer a {padding-block:8px}
 </details>
 <footer><a href="receipts.html?lang=ko" data-local>반대의 경우, 영수증만 남은 결제 →</a>
 <a href="xa.html?lang=ko" data-local>거래가 아직 끝나지 않았다면 →</a>
+<button class="print-all" type="button" hidden>
+<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+<path d="M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h2"/>
+</svg>세 실험 한 장에 인쇄</button>
 <a class="save" href="reply.html" download="Duet-Reply.html" hidden>실습 파일 저장</a></footer>
 <div class="print"><p>번호는 1번부터 차례로 보냈습니다. 실무에서는 앱의 원래 요청 번호를 확인하세요.</p>
 <a href="https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko">https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko</a> ·
@@ -523,6 +534,11 @@ footer a {padding-block:8px}
   for (const page of pages) {
     const $ = selector => page.querySelector(selector);
     $(".trials").hidden = $(".track").hidden = $(".action").hidden = false;
+    $(".print-all").hidden = false;
+    $(".print-all").addEventListener("click", () => {
+      pause();
+      window.print();
+    });
     if (standalone) {
       for (const a of page.querySelectorAll("[data-local]")) {
         a.href = new URL(a.getAttribute("href"), document.querySelector("link[rel=canonical]").href);

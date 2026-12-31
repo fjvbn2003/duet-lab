@@ -96,6 +96,9 @@ details p {max-width:82ch}
 details[open] {padding-bottom:16px}
 footer {border-top:2px solid var(--ink);padding:17px 0 24px;flex-wrap:wrap}
 footer a {padding-block:8px}
+.print-all {min-height:44px;border:1px solid var(--ink);padding:6px 13px;display:flex;align-items:center;gap:10px}
+.print-all:hover {background:#e7efea;border-color:var(--leaf)}
+.print-all svg {width:21px;height:21px}
 @media screen and (prefers-reduced-motion:no-preference) {
   @keyframes read-value {from {opacity:.18;transform:translateY(-5px)} to {opacity:1;transform:none}}
   @keyframes trace-wire {from {stroke-dashoffset:18} to {stroke-dashoffset:0}}
@@ -177,11 +180,11 @@ footer a {padding-block:8px}
   .mark svg {width:23px}
   .lead {margin:12px 0}
   h1 {font-size:21pt}
-  article[hidden],article [data-state="3"][hidden] {display:block!important}
+  article[hidden],article .readout[data-state="3"][hidden] {display:block!important}
+  .server [data-state="3"][hidden] {display:flex!important}
   article,article:not([hidden])+article {background:none;margin:0;padding:12px 0;break-inside:avoid;border-bottom:1px solid}
   article h2 {font-size:11pt}
   .readout {margin:6px 0}
-  .server div span {display:none}
   .readout p {margin-top:3px;font-size:10pt}
   .readout h3 {font-size:11pt}
   .workbench {grid-template-columns:1fr 2.2fr;gap:10px}

@@ -151,6 +151,10 @@ def article(lang, data, lock):
 </details>
 <footer><a href="receipts.html?lang={lang}" data-local>{t("반대의 경우, 영수증만 남은 결제", "A receipt without a row")} →</a>
 <a href="xa.html?lang={lang}" data-local>{t("거래가 아직 끝나지 않았다면", "A transaction still pending")} →</a>
+<button class="print-all" type="button" hidden>
+<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+<path d="M6 8V2h12v6M6 17H2V8h20v9h-4M6 14h12v8H6zM17 11h2"/>
+</svg>{t("세 실험 한 장에 인쇄", "Print all three trials")}</button>
 <a class="save" href="reply.html" download="Duet-Reply.html" hidden>{t("실습 파일 저장", "Save offline")}</a></footer>
 <div class="print"><p>{t("번호는 1번부터 차례로 보냈습니다. 실무에서는 앱의 원래 요청 번호를 확인하세요.",
        "These keys were consecutive. For a real incident, use the original ID from the application.")}</p>

@@ -83,6 +83,11 @@
   for (const page of pages) {
     const $ = selector => page.querySelector(selector);
     $(".trials").hidden = $(".track").hidden = $(".action").hidden = false;
+    $(".print-all").hidden = false;
+    $(".print-all").addEventListener("click", () => {
+      pause();
+      window.print();
+    });
     if (standalone) {
       for (const a of page.querySelectorAll("[data-local]")) {
         a.href = new URL(a.getAttribute("href"), document.querySelector("link[rel=canonical]").href);
