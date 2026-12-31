@@ -9,6 +9,7 @@ from contextlib import contextmanager, suppress
 from datetime import datetime
 from pathlib import Path
 
+from . import readings
 from .arena import LabError
 from .portable import prepare
 from .protocol import TOOLS, parse_json, validate_check
@@ -106,7 +107,9 @@ def render(data):
         validate(data)
         name = "replay.html"
     template = (ROOT / "duet_lab" / name).read_text(encoding="utf-8")
-    return prepare(template, portable_links=True).replace("@@RECORDING@@", json.dumps(data, allow_nan=False).replace("<", "\\u003c"))
+    page = prepare(readings.assemble(template), portable_links=True)
+    page = page.replace("@@READINGS@@", readings.sheet(data))
+    return page.replace("@@RECORDING@@", json.dumps(data, allow_nan=False).replace("<", "\\u003c"))
 
 
 def publish(path, text, replace=False, mode=0o600):

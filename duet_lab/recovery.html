@@ -235,6 +235,7 @@ footer {margin:6px 0 26px}
 @media print {
   #lookup {font-size:10pt}
 }
+@@READING_STYLE@@
 </style>
 </head>
 <body>
@@ -243,13 +244,14 @@ footer {margin:6px 0 26px}
   <path d="M4 5h9C29 5 27 31 40 31M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
   <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
  </svg>Duet Lab</a>
- <div class="menu">
+ <div class="menu" id="playback-actions" hidden>
   <a id="partition"></a>
   <a id="catalog"></a>
   <button id="language" type="button" lang="ko">한국어</button>
  </div>
 </div></header>
 <main>
+<div id="playback" hidden>
  <div class="heading">
   <div><h1 id="headline">Which writes survived?</h1><p id="subtitle"></p></div>
  </div>
@@ -287,6 +289,7 @@ footer {margin:6px 0 26px}
   <code id="command"></code>
   <a id="run"></a>
  </div>
+ @@READING_BUTTON@@
  <details>
    <summary id="expand"></summary>
    <p id="about"></p>
@@ -303,7 +306,8 @@ footer {margin:6px 0 26px}
  </section>
  <div id="print-record"></div>
  <footer id="limits"></footer>
- <noscript>Enable JavaScript to explore this local recording. 이 기록을 보려면 자바스크립트를 켜세요.</noscript>
+</div>
+@@READINGS@@
 </main>
 <script id="recording" type="application/json">@@RECORDING@@</script>
 <script>
@@ -514,7 +518,9 @@ el("fresh").onclick=()=>{paired=false;checkpoint=1;draw();};
 el("both").onclick=()=>{paired=true;draw();};
 el("paper").onclick=()=>window.print();
 el("download").href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
+@@READING_SCRIPT@@
 draw();
+enableReadings();
 </script>
 </body>
 </html>

@@ -118,6 +118,11 @@ cd duet-lab
 ./duet-lab replay --report report.html
 ```
 
+On `main`, open **View all readings** below the replay or the
+[restore drill](docs/recovery.html) to print the times for every engine in your file.
+Press Esc to return to the same step. If your browser blocks scripts, both
+reports open directly to the bilingual table. RC2 predates this view.
+
 ## Take the tools offline
 
 [Build or download a verified archive](docs/bundle.md) of the twelve tested

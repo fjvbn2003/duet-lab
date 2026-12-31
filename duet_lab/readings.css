@@ -1,0 +1,92 @@
+/* Both languages remain readable if the browser never runs the player. */
+html[data-playback][lang=en] :is(#readings,#show-readings) [lang=ko],
+html[data-playback][lang=ko] :is(#readings,#show-readings) [lang=en] {display:none}
+html:not([data-playback]) #readings span[lang] {display:block}
+#readings {margin:26px 0 42px;overflow-wrap:anywhere}
+#readings :lang(ko) {word-break:keep-all}
+#reading-title {font-size:clamp(1.85rem,4vw,2.85rem);line-height:1.16;text-wrap:balance}
+#reading-title [lang=ko] {letter-spacing:-.04em}
+html:not([data-playback]) #reading-title [lang=ko] {font-size:.78em;margin-top:.24em}
+.reading-lead {color:var(--muted);margin:12px 0 22px;font-size:1.09rem;max-width:55em}
+.reading-actions {display:flex;align-items:center;justify-content:space-between;gap:6px 22px;flex-wrap:wrap;margin:0 0 18px}
+#show-readings,.reading-actions button {font-weight:650;color:var(--blue);background:white;
+  border:1px solid #6f8ab1;border-radius:6px;padding:8px 16px;min-height:44px}
+#show-readings {margin:0 0 20px}
+#show-readings:hover,.reading-actions button:hover {background:#eaf1ff;color:#133d90}
+.reading-stages {list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  background:var(--ink);color:white;padding:22px 0;margin:0;border-radius:12px}
+.reading-stages li {padding:0 clamp(18px,3vw,38px)}
+.reading-stages li+li {border-left:1px solid #6682a3}
+.reading-stages p {font-weight:600;font-size:1rem;color:#dae7fb}
+.reading-pair,.reading-score {display:flex;align-items:center;gap:14px;margin-top:8px}
+.reading-pair b {font-weight:550;white-space:nowrap}
+.reading-pair strong,.reading-score strong {color:#7ae8cb;font-size:clamp(1.36rem,3.3vw,2rem);font-weight:650}
+.reading-pair i {flex:1;height:3px;background:#7ae8cb;min-width:28px;position:relative}
+.reading-cut .reading-pair :where(b:last-child) strong {color:#ffb489}
+.reading-cut i {background:linear-gradient(to right,#ffb489 35%,transparent 35% 65%,#ffb489 65%)}
+.reading-cut i::after {content:"";position:absolute;left:50%;top:-9px;height:21px;width:3px;
+  background:#ffb489;transform:rotate(25deg)}
+.reading-score {gap:clamp(16px,3.5vw,42px)}
+.reading-score div {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1}
+.reading-score i {height:18px;background:#7ae8cb;border-radius:2px;border:1px solid currentColor;color:#7ae8cb}
+.reading-score .absent {background:none;border:2px dashed #ffb489}
+#read-table {width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+#read-table caption {text-align:left;font-size:1.18rem;font-weight:700;padding:24px 0 10px;line-height:1.35}
+#read-table th,#read-table td {text-align:right;padding:10px 6px;border-bottom:1px solid var(--line)}
+#read-table thead th {color:var(--muted);font-size:.95rem;font-weight:620;border-bottom:2px solid var(--ink)}
+#read-table th:first-child {text-align:left;padding-left:0;width:26%}
+#read-table tbody tr:nth-child(odd) {background:#fff}
+#read-table tbody th {font-weight:650}
+.reading-note,.reading-stop {margin-top:18px}
+.reading-note {font-size:.95rem;color:var(--muted)}
+.reading-stop {border-left:4px solid var(--blue);padding:2px 0 2px 16px;font-weight:600}
+@media screen and (max-width:780px) {
+  .reading-stages {grid-auto-flow:row;padding:0 20px}
+  .reading-stages li {display:grid;grid-template-columns:1fr 1.5fr;align-items:center;gap:10px;padding:14px 0}
+  .reading-stages li+li {border-top:1px solid #6682a3;border-left:0}
+  .reading-pair,.reading-score {margin-top:0}
+}
+@media screen and (max-width:520px) {
+  #readings {margin-top:18px}
+  .reading-actions {margin-bottom:16px}
+  .reading-actions button {padding:8px 10px;font-size:.92rem}
+  .reading-lead,.reading-stop {font-size:1rem}
+  .reading-stages li {display:block;padding:12px 0}
+  .reading-stages p {font-size:.94rem}
+  .reading-stages strong {font-size:1.32rem}
+  html:not([data-playback]) .reading-stages p span[lang] {display:inline}
+  #read-table {font-size:.89rem}
+  #read-table caption {font-size:1.03rem}
+  #read-table th,#read-table td {padding:9px 2px}
+  #read-table th:first-child {width:30%}
+  #read-table thead th {font-size:.81rem;line-height:1.3;overflow-wrap:anywhere}
+}
+@media (forced-colors:active) {
+  .reading-pair i {border-top:2px solid}
+  .reading-cut i {border-top-style:dashed}
+  .reading-score i {border-width:4px}
+}
+@media print {
+  @page {margin:14mm}
+  #show-readings,.reading-actions {display:none}
+  #readings {color:#102644;margin:4mm 0 0;font:10.5pt/1.36 Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  html:has(#readings:not([hidden])) {background:white}
+  html:has(#readings:not([hidden])) :is(.top,main) {width:100%;height:auto;min-height:0}
+  #reading-title {font-size:19pt}
+  .reading-lead {font-size:10.5pt;margin:8pt 0 11pt}
+  .reading-stages {border-radius:0;border:1pt solid currentColor;padding:9pt 0;color:#102644;background:white}
+  .reading-stages li {padding:0 10pt}
+  .reading-stages p {font-size:10pt;color:inherit}
+  .reading-pair,.reading-score {gap:7pt}
+  .reading-stages .reading-pair strong,.reading-score strong {font-size:14pt;color:inherit}
+  .reading-pair i {border-top:2pt solid currentColor;background:none}
+  .reading-cut i {border-top-style:dashed}
+  .reading-cut i::after {border-left:2pt solid currentColor;background:none}
+  .reading-score i {color:inherit;height:10pt;background:none;border:3pt solid currentColor}
+  .reading-score .absent {border:1pt dashed currentColor}
+  #read-table caption {font-size:12pt;padding:11pt 0 4pt}
+  #read-table th,#read-table td {padding:5pt 3pt;border-bottom-color:#96a7b8}
+  #read-table thead th,.reading-note {font-size:10pt;color:inherit}
+  #read-table tr,.reading-stop {break-inside:avoid}
+  .reading-note,.reading-stop {margin-top:10pt}
+}

@@ -1946,3 +1946,90 @@ test("Compare both restores against the same four receipts and keep the engine w
   assert.equal(await page.locator("[data-state=missing]").count(), 0);
   await audit(page);
 });
+
+for (const [file, name, group, values, field] of [
+  ["index.html", "results.json", "runs", "steps", "elapsed_ms"],
+  ["recovery.html", "restores.json", "drills", "restores", "restore_ms"],
+]) {
+  test("all readings without a script, " + file, async t => {
+    const data = example(name)[group];
+    const expected = data.map(r => r[values].map(sample => sample[field].toLocaleString("en-US")));
+    const page = await browser.newPage({
+      javaScriptEnabled: false, offline: true, viewport: { width: 320, height: 800 },
+    });
+    t.after(() => page.close());
+    await page.goto(pathToFileURL(resolve(root, "docs", file)).href);
+    assert.equal(await page.locator("#readings").isVisible(), true);
+    assert.equal(await page.locator("button:visible").count(), 0);
+    assert.equal(await page.locator("#read-table tbody tr:visible").count(), data.length);
+    for (const lang of ["en", "ko"]) {
+      assert.equal(await page.locator('#reading-title [lang="' + lang + '"]').isVisible(), true);
+    }
+    for (const [i, row] of data.entries()) {
+      const cells = page.locator('#read-table tr[data-engine="' + row.engine + '"] td');
+      assert.deepEqual(await cells.allTextContents(), expected[i]);
+    }
+    await checkWidth(page);
+    const pdf = await page.pdf({ format: "A4", printBackground: true });
+    assert.equal(pdf.includes(Buffer.from("/URI (file:")), false);
+  });
+
+  test("a blocked player leaves the readings visible, " + file, async t => {
+    // Browsers that enforce script-src still consider scripting enabled.
+    const dir = mkdtempSync(resolve(tmpdir(), "duet-policy-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const source = readFileSync(resolve(root, "docs", file), "utf8");
+    const blocked = source.replace(/script-src '[^']+';/, "script-src 'none';");
+    assert.notEqual(blocked, source);
+    const target = resolve(dir, file);
+    writeFileSync(target, blocked);
+    const page = await browser.newPage({ offline: true });
+    t.after(() => page.close());
+    await page.goto(pathToFileURL(target).href);
+    assert.equal(await page.locator("#read-table tbody tr:visible").count(), example(name)[group].length);
+    assert.equal(await page.locator("button:visible").count(), 0);
+    await page.evaluate(axeScript);
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    await audit(page);
+  });
+
+  test("the readings keep the selected step and restore keyboard focus, " + file, async t => {
+    const page = await open(t, file, "ko", 360);
+    await page.locator("#engines button").nth(1).click();
+    await page.locator(group === "runs" ? "#steps button:last-child" : "#fresh").click();
+    const state = () => page.locator('#playback [aria-pressed="true"]').allTextContents();
+    const before = await state();
+    assert.ok(before.length);
+    const openReadings = page.locator("#show-readings");
+    assert.equal(await page.locator("#readings").isVisible(), false);
+    await openReadings.press("Enter");
+    assert.equal(await page.locator("#playback").isVisible(), false);
+    assert.equal(await page.locator("#back-to-replay").evaluate(el => el === document.activeElement), true);
+    for (const lang of ["ko", "en"]) {
+      assert.equal(await page.locator("#reading-title [lang]:visible").getAttribute("lang"), lang);
+      await audit(page);
+      await page.locator("#language").click();
+    }
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#readings").isVisible(), false);
+    assert.equal(await openReadings.evaluate(el => el === document.activeElement), true);
+    assert.deepEqual(await state(), before);
+    await openReadings.click();
+    await page.locator("#back-to-replay").click();
+    assert.deepEqual(await state(), before);
+  });
+}
+
+test("opening all readings pauses the clock before leaving the replay", async t => {
+  const page = await open(t, "index.html", "en", 1024);
+  await page.clock.install();
+  await page.click("#play");
+  await page.clock.fastForward(3500);
+  assert.equal(await page.textContent("#play-label"), "Pause");
+  await page.click("#show-readings");
+  await page.clock.fastForward(8000);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.textContent("#play-label"), "Replay");
+  assert.equal(await page.locator("#steps button").nth(1).getAttribute("aria-pressed"), "true");
+});
