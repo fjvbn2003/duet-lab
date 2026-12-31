@@ -6,6 +6,7 @@ from html import escape as e
 from html import unescape
 
 from duet_lab import catalog, comparison
+from duet_lab.portable import print_links
 
 from . import fieldnotes, sources
 from .sources import OWNER, ROOT, SITE, WIKI, require
@@ -155,6 +156,7 @@ class Edition:
 </nav></header>
 <main id="main" class="wrap">{article}</main>
 <footer><div class="wrap">
+<p class="address"><a href="{url}">{url}</a></p>
 <strong>{t("두 노드와 수동 복구", "Two nodes, manual recovery")}</strong>
 <p>{t("자동 승격은 없습니다. 운영자가 기존 쓰기 경로의 차단을 확인하고 승인한 요청과 실제 데이터를 대조한 뒤 복구를 결정합니다.", "No automatic promotion. An operator verifies that the old writer is isolated, compares stored data against accepted requests and decides how to recover.")}</p>
 <div class="refs"><a href="{self.guide("Pilot")}">{t("팀 도입 시험", "Team pilot")}</a><a href="{self.guide("Contributing")}">{t("문서 고치기", "Improve these docs")}</a><a href="{OWNER}/duet-lab">GitHub</a></div>
@@ -162,6 +164,7 @@ class Edition:
 </body></html>
 '''
 
+        page = print_links(page, url, interactive=False)
         digest = sources.preview_digest(page)
         return page.replace("<style>", f'<meta name="preview-sha256" content="{digest}">\n<style>')
 

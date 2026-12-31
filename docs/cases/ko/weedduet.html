@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>SeaweedFS · 하트비트가 돌아온 뒤에도 파일 28개가 빠졌다 | Duet Lab</title>
 <meta name="description" content="동기화 재개 뒤 읽은 파일. A · 전송 중단 72개 · B · 원본 100개.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="SeaweedFS · 하트비트가 돌아온 뒤에도 파일 28개가 빠졌다 | Duet Lab · 동기화 재개 뒤 읽은 파일. A · 전송 중단 72개 · B · 원본 100개.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="8112b9da85d44e367f493353d63281731e43e48750c12cca6b18f1aaab24d63e">
+<meta name="preview-sha256" content="ffa6c16da6536e463d5e9c79bd3d1a7bbd6e69bcf31bde9658dd696e74fcc696">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -556,7 +556,22 @@ footer .refs {
     font-size: 1.6rem;
   }
 }
+.address {
+  display: none;
+}
+@media not print {
+  a[data-paper] {
+    display: none !important;
+  }
+}
 @media print {
+  /* These pages work without scripts. Use the public link on paper. */
+  a[href]:not([href^="https:"]):not([href^="#"]) {
+    display: none;
+  }
+  .address {
+    display: block;
+  }
   nav .library,
   nav .language,
   .actions,
@@ -660,6 +675,8 @@ html[data-preview] .lead > div > h1 + p {
 <header><nav class="wrap" aria-label="페이지 이동">
 <a class="brand" href="../../index.html?lang=ko"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
 <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a><a class="brand" data-paper href="https://fjvbn2003.github.io/duet-lab/index.html?lang=ko"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
 <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a>
 <a class="library" href="index.html">사례 12개</a>
 <a class="language" hreflang="en" lang="en" href="../weedduet.html">English</a>
@@ -670,7 +687,7 @@ html[data-preview] .lead > div > h1 + p {
 <p class="kicker">SeaweedFS<span aria-hidden="true"> / </span><code>weedduet</code></p>
 <h1>하트비트가 돌아온 뒤에도 파일 28개가 빠졌다</h1>
 <div class="actions"><a class="primary" href="../../tools.html?tool=weedduet&amp;lang=ko">브라우저 실습 <span aria-hidden="true">→</span></a>
-<a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
+<a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
 </div>
 <figure><figcaption>동기화 재개 뒤 읽은 파일</figcaption>
 <dl class="pair"><div><dt>A · 전송 중단</dt><dd>72개</dd></div><div><dt>B · 원본</dt><dd>100개</dd></div></dl>
@@ -681,11 +698,11 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>실험에서 확인한 것</h2>
 <p>SeaweedFS 3.85에서 A가 변경 알림은 받지만 파일 본문은 가져오지 못하도록 막았습니다. 동기화를 재개한 뒤 하트비트가 돌아왔는데도 100개 중 A에는 72개만, B에는 100개가 모두 있었습니다. 앞서 실험한 네트워크 단절 때도 같은 숫자가 나왔지만 그때의 원인은 밝혀지지 않았습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
-<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="#rejoin">파일 50개를 다시 읽은 결과 ↓</a> · <a href="#one-byte">한 바이트 차이 ↓</a></p><p class="note"><a href="../../scans.html?lang=ko">반대 방향으로 12개를 보내면? →</a></p>
-<a href="../../flow.html?tool=weedduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="#rejoin">파일 50개를 다시 읽은 결과 ↓</a> · <a href="#one-byte">한 바이트 차이 ↓</a></p><p class="note"><a href="../../scans.html?lang=ko">반대 방향으로 12개를 보내면? →</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/scans.html?lang=ko">반대 방향으로 12개를 보내면? →</a></p>
+<a href="../../flow.html?tool=weedduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>원본이 한 곳에만 남았다면 그 사본을 보존하세요. 양쪽에서 쓰기와 동기화를 멈추고, 의도한 삭제를 걸러 낸 뒤 파일 경로와 해시를 별도 목록과 대조하세요. 전송 방향과 개수, 총 용량을 확인하기 전에는 복구를 승인하지 마세요.</p>
-<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
+<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">
 <h2>어떤 방식이 맞을까요?</h2>
@@ -695,7 +712,7 @@ html[data-preview] .lead > div > h1 + p {
 <div><dt>weedduet</dt><dd>weedduet은 독립된 두 사이트의 filer.sync에 상태 확인용 파일, 바이트 검증, 범위를 제한한 수리 미리보기를 더합니다. 경로별 쓰기 주체를 정하고 별도 저장한 해시로 양쪽이 함께 바뀐 경우도 확인하세요.</dd></div>
 </dl>
 <p><strong>고려할 제약</strong> 수리로 삭제된 파일이 되살아날 수 있습니다. 더 늦은 수정이 검토 전에 다른 내용을 덮을 수도 있습니다. 전체 본문을 검사하면 전송량이 늘어납니다. 복구용 버전 백업을 따로 보관하세요.</p>
-<a href="../../compare.html?tool=weedduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
+<a href="../../compare.html?tool=weedduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=weedduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
 </section>
 <section class="story" id="rejoin" aria-labelledby="rejoin-title">
 <div>
@@ -754,13 +771,14 @@ html[data-preview] .lead > div > h1 + p {
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/weedduet/blob/main/README.ko.md">로컬에서 시작하기</a>
-<a href="../../guide.html?lang=ko#weedduet-KO">검색 안내서</a>
+<a href="../../guide.html?lang=ko#weedduet-KO">검색 안내서</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#weedduet-KO">검색 안내서</a>
 <a href="https://github.com/fjvbn2003/weedduet/wiki">weedduet Wiki</a>
 <a href="https://github.com/fjvbn2003/weedduet/blob/main/CONTRIBUTING.ko.md">프로젝트에 기여하기</a>
 </div></main>
 <footer><div class="wrap">
+<p class="address"><a href="https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html">https://fjvbn2003.github.io/duet-lab/cases/ko/weedduet.html</a></p>
 <strong>두 노드와 수동 복구</strong>
 <p>자동 승격은 없습니다. 운영자가 기존 쓰기 경로의 차단을 확인하고 승인한 요청과 실제 데이터를 대조한 뒤 복구를 결정합니다.</p>
-<div class="refs"><a href="../../guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a href="../../guide.html?lang=ko#Contributing-KO">문서 고치기</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
+<div class="refs"><a href="../../guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a href="../../guide.html?lang=ko#Contributing-KO">문서 고치기</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Contributing-KO">문서 고치기</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
 </div></footer>
 </body></html>

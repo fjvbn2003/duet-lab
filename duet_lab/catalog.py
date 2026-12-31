@@ -533,7 +533,7 @@ def render(rows):
     for key, filename in (("@@COPY_SCRIPT@@", "copy-panel.js"), ("@@COPY_STYLE@@", "copy-panel.css")):
         require(page.count(key) == 1)
         page = page.replace(key + "\n", (ROOT / "duet_lab" / filename).read_text(encoding="utf-8"))
-    page = prepare(page).replace(
+    page = prepare(page, portable_links=True).replace(
         "@@COPY_DATA@@", json.dumps(example["receipts"], sort_keys=True).replace("<", "\\u003c")
     )
 

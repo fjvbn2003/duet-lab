@@ -33,14 +33,24 @@
       demos.push(prefix);
       for (const article of all("article[data-source][lang=en]")) demos.push(prefix + article.id + ".html");
     }
+    const offline = [];
     for (const a of all('article a[target="_blank"]')) {
       if (!a.href.startsWith(root)) continue;
       const url = new URL(a.href);
       const file = url.pathname.slice("/duet-lab/".length) || "index.html";
       if (!demos.includes(file)) continue;
-      a.href = (file.endsWith("/") ? file + "index.html" : file) + url.search + url.hash;
+      const path = (file.endsWith("/") ? file + "index.html" : file) + url.search + url.hash;
+      offline.push({ a, path, web: url.href });
+      a.href = path;
       a.removeAttribute("target");
     }
+    // PDF annotations outlive the folder and would include its full local path.
+    addEventListener("beforeprint", () => {
+      for (const { a, web } of offline) a.href = web;
+    });
+    addEventListener("afterprint", () => {
+      for (const { a, path } of offline) a.href = path;
+    });
   }
   // A deep link to an article always takes priority over the initial locale.
   const requested = new URLSearchParams(location.search).get("lang");

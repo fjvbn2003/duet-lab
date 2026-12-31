@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OY/JJWtqUDBn90eg291PJ8+TzroGhkKLoBs/20LcDs4='; style-src 'sha256-e+02QMg/IjXlM8+3weJ0NxHM3RgGkA8Syi+JW7APZJg='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-amy7jO6zPAXdTFF8nsvzfhBcCHpu4Q/UPUo3SFFZeRE='; style-src 'sha256-6DkXDQXjrMHv/sGnKuPNw49hgh+YSecTf7jnq4hoLPk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
@@ -435,6 +435,13 @@ footer { gap:22px; margin:32px auto 0; border-top:1px solid var(--line); padding
   .intro { padding:10px 0; }
   .risk, .comparison, #evidence { break-inside:avoid; }
 }
+
+@media not print {
+  a[data-paper] { display: none !important; }
+}
+@media print {
+  a[href]:not([href^="https:"]):not([href^="http:"]):not([href^="#"]) { display: none; }
+}
 </style>
 </head>
 <body>
@@ -442,8 +449,11 @@ footer { gap:22px; margin:32px auto 0; border-top:1px solid var(--line); padding
 <a class="brand" href="index.html" id="home"><svg aria-hidden="true" viewBox="0 0 44 36">
  <path d="M4 5h9c16 0 14 26 27 26M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
  <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
-</svg>Duet Lab</a>
-<div class="actions"><a id="drills" href="tools.html">Field guide</a><a id="github" href="https://github.com/fjvbn2003/duet-lab">GitHub</a><button id="language" type="button" lang="ko">한국어</button></div>
+</svg>Duet Lab</a><noscript><a class="brand" data-paper href="https://fjvbn2003.github.io/duet-lab/index.html"><svg aria-hidden="true" viewBox="0 0 44 36">
+ <path d="M4 5h9c16 0 14 26 27 26M4 31h9C29 31 27 5 40 5" fill="none" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+</svg>Duet Lab</a></noscript>
+<div class="actions"><a id="drills" href="tools.html">Field guide</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/tools.html">Field guide</a></noscript><a id="github" href="https://github.com/fjvbn2003/duet-lab">GitHub</a><button id="language" type="button" lang="ko">한국어</button></div>
 </div></header>
 <main>
 <div class="intro"><h1 id="heading">Do you need Duet?</h1><p id="intro"></p></div>
@@ -760,6 +770,27 @@ for (const key of ["need","prefer"]) {
 options(Object.fromEntries(Object.entries(projects).map(([key,icon]) =>
   [key,[rows[key].engine, icon, rows[key].live]])),choose);
 draw();
+
+// A paper copy may travel beyond the machine that opened the kit.
+(() => {
+  const original = new Map();
+  const folder = new URL(".", location.href).href;
+  const site = location.protocol === "file:" ? "https://fjvbn2003.github.io/duet-lab/" : folder;
+  addEventListener("beforeprint", () => {
+    for (const link of document.querySelectorAll("a[href]")) {
+      if (original.has(link) || !link.href.startsWith(folder)) continue;
+      const path = link.href.slice(folder.length);
+      if (link.getAttribute("href").startsWith("#")) continue;
+      if (!/^(?:cases\/(?:ko\/)?)?[a-z0-9-]+\.html(?:[?#]|$)/.test(path)) continue;
+      original.set(link, link.getAttribute("href"));
+      link.href = new URL(path, site).href;
+    }
+  });
+  addEventListener("afterprint", () => {
+    for (const [link, path] of original) link.setAttribute("href", path);
+    original.clear();
+  });
+})();
 </script>
 </body>
 </html>

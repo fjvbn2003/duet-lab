@@ -4,6 +4,13 @@
 
 To read offline, open the guide and choose **Save offline** near the title or **Save this guide** at the bottom. Open the saved HTML file. Try both backups, change the language, search and print without a server. Links marked ↗ require a connection. The single file contains the instructions and example. Download and verify the [prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) separately to run the tools.
 
+**Sharing a PDF?** Turn off **Headers and footers** in the print dialog.
+Otherwise your browser can print the path to your local folder.
+In Chrome, PDFs saved from the current `main` guide link to the public drills.
+Keep the original `docs` folder together to run them offline.
+If you printed from RC2, check the links before sharing or print again from the
+[latest guide](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en).
+
 Search for `gitduet` and open the first result. The [branch deletion case](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#gitduet) explains what each copy kept, when to stop and which alternative fits. The 12 cases, central chapters and example are available in both languages.
 
 If you don’t know the tool name, try a symptom or error code such as `missing order`, `switch writes` or `ClickHouse 319`. Words can appear in any order. Enter opens the first result. Escape clears the search. Type flags, metric names and versions as shown in the guide. Search runs in your browser.

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KUKcJNuTDlAUy6N9w6qHxJd9GImqx5D+zwB9u0oiwc8='; style-src 'sha256-GUbxqZNRkl0tfPglb0/OIoBTH6zBJ9UKgjBsTssrju8='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+8YW+TLMmzOz2FzoK9yG8avqfnmeb/NqpoVq+8pBkNw='; style-src 'sha256-lrxxan0kK2wiZUmsuqWEb8WqMsV/8mJfLGVCqKJShCQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Did order 2 go through twice? · 주문 2번이 두 번 들어갔나요? · Duet Lab</title>
@@ -367,9 +367,16 @@ footer button { margin-left: auto; }
 @media print {
   .film, .watch, .film::backdrop { display: none; }
 }
+
+@media not print {
+  a[data-paper] { display: none !important; }
+}
+@media print {
+  a[href]:not([href^="https:"]):not([href^="http:"]):not([href^="#"]) { display: none; }
+}
 </style>
 </head><body><main><article id="read-en" lang="en">
-<header><a href="index.html?lang=en">Duet Lab</a>
+<header><a href="index.html?lang=en">Duet Lab</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/index.html?lang=en">Duet Lab</a></noscript>
 <span>MariaDB 11.8.10</span>
 <a class="language" lang="ko" hreflang="ko" href="#read-ko">한국어</a></header>
 <h1>Did order 2 go through twice?</h1>
@@ -494,7 +501,7 @@ footer button { margin-left: auto; }
 <th scope="col">A pending</th><th scope="col">B pending</th></tr></thead>
 <tbody><tr><th scope="row">MariaDB 11.8.10</th><td>1</td><td>1</td></tr>
 <tr><th scope="row">PostgreSQL 16.16 · 19.0</th><td>1</td><td>0</td></tr></tbody></table>
-<a class="pg" href="route.html?lang=en#prepared-en">Follow order 2 on PostgreSQL →</a>
+<a class="pg" href="route.html?lang=en#prepared-en">Follow order 2 on PostgreSQL →</a><noscript><a class="pg" data-paper href="https://fjvbn2003.github.io/duet-lab/route.html?lang=en#prepared-en">Follow order 2 on PostgreSQL →</a></noscript>
 </section>
 <details>
 <summary>The command returned exit code 1</summary>
@@ -521,14 +528,14 @@ footer button { margin-left: auto; }
 </details>
 <footer>
 <a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/docs/xa.md">Check a MariaDB pair ↗</a>
-<a href="cases/mariaduet.html">Reboot both nodes in turn →</a>
-<a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>Save this page</a>
+<a href="cases/mariaduet.html">Reboot both nodes in turn →</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html">Reboot both nodes in turn →</a></noscript>
+<a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>Save this page</a><noscript><a class="save" data-paper href="https://fjvbn2003.github.io/duet-lab/xa.html">Save this page</a></noscript>
 <button class="print" type="button" hidden>Print all three readings</button>
-<a href="reply.html?lang=en">Should we send 169 again? →</a>
+<a href="reply.html?lang=en">Should we send 169 again? →</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/reply.html?lang=en">Should we send 169 again? →</a></noscript>
 </footer>
 <p class="paper"><a href="https://fjvbn2003.github.io/duet-lab/xa.html?lang=en">fjvbn2003.github.io/duet-lab/xa.html?lang=en</a></p>
 </article><article id="read-ko" lang="ko">
-<header><a href="index.html?lang=ko">Duet Lab</a>
+<header><a href="index.html?lang=ko">Duet Lab</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/index.html?lang=ko">Duet Lab</a></noscript>
 <span>MariaDB 11.8.10</span>
 <a class="language" lang="en" hreflang="en" href="#read-en">English</a></header>
 <h1>주문 2번이 두 번 들어갔나요?</h1>
@@ -653,7 +660,7 @@ footer button { margin-left: auto; }
 <th scope="col">A 대기</th><th scope="col">B 대기</th></tr></thead>
 <tbody><tr><th scope="row">MariaDB 11.8.10</th><td>1</td><td>1</td></tr>
 <tr><th scope="row">PostgreSQL 16.16 · 19.0</th><td>1</td><td>0</td></tr></tbody></table>
-<a class="pg" href="route.html?lang=ko#prepared-ko">PostgreSQL에서 2번 따라가기 →</a>
+<a class="pg" href="route.html?lang=ko#prepared-ko">PostgreSQL에서 2번 따라가기 →</a><noscript><a class="pg" data-paper href="https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko">PostgreSQL에서 2번 따라가기 →</a></noscript>
 </section>
 <details>
 <summary>명령을 실행했더니 종료 코드가 1입니다</summary>
@@ -680,10 +687,10 @@ footer button { margin-left: auto; }
 </details>
 <footer>
 <a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/docs/xa.ko.md">MariaDB에서 확인하는 순서 ↗</a>
-<a href="cases/ko/mariaduet.html">두 노드 재시작 기록 →</a>
-<a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>이 페이지 저장</a>
+<a href="cases/ko/mariaduet.html">두 노드 재시작 기록 →</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/cases/ko/mariaduet.html">두 노드 재시작 기록 →</a></noscript>
+<a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>이 페이지 저장</a><noscript><a class="save" data-paper href="https://fjvbn2003.github.io/duet-lab/xa.html">이 페이지 저장</a></noscript>
 <button class="print" type="button" hidden>세 장면을 한 장에 인쇄</button>
-<a href="reply.html?lang=ko">169번을 다시 보내도 될까요? →</a>
+<a href="reply.html?lang=ko">169번을 다시 보내도 될까요? →</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko">169번을 다시 보내도 될까요? →</a></noscript>
 </footer>
 <p class="paper"><a href="https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko">fjvbn2003.github.io/duet-lab/xa.html?lang=ko</a></p>
 </article></main><dialog id="film-en" class="film" lang="en" aria-labelledby="title-en" hidden>
@@ -1367,5 +1374,26 @@ footer button { margin-left: auto; }
     if (reduced.addEventListener) reduced.addEventListener("change", pause);
     if (/^[1-6]$/.test(initial)) openFilm(starts[Number(initial) - 1], "[data-play]");
   }
+})();
+
+// A paper copy may travel beyond the machine that opened the kit.
+(() => {
+  const original = new Map();
+  const folder = new URL(".", location.href).href;
+  const site = location.protocol === "file:" ? "https://fjvbn2003.github.io/duet-lab/" : folder;
+  addEventListener("beforeprint", () => {
+    for (const link of document.querySelectorAll("a[href]")) {
+      if (original.has(link) || !link.href.startsWith(folder)) continue;
+      const path = link.href.slice(folder.length);
+      if (link.getAttribute("href").startsWith("#")) continue;
+      if (!/^(?:cases\/(?:ko\/)?)?[a-z0-9-]+\.html(?:[?#]|$)/.test(path)) continue;
+      original.set(link, link.getAttribute("href"));
+      link.href = new URL(path, site).href;
+    }
+  });
+  addEventListener("afterprint", () => {
+    for (const [link, path] of original) link.setAttribute("href", path);
+    original.clear();
+  });
 })();
 </script></body></html>

@@ -9,7 +9,7 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
 
 from handbook import cases, sources
@@ -120,15 +120,36 @@ class CasePages(unittest.TestCase):
             for name, count in (("pgduet", 1), ("mariaduet", 2)):
                 page = (DOCS / folder / (name + ".html")).read_text(encoding="utf-8")
                 suffix = "-KO" if lang == "ko" else ""
-                headings = re.findall(r"^### (.+)$", self.cases[name + suffix][1], re.M)
+                headings = re.findall(r"^### (.+)$", self.cases[name + suffix][1], re.MULTILINE)
                 self.assertEqual(len(headings), count)
                 for heading in headings:
                     self.assertIn(f"<summary>{heading}</summary>", page)
                 if name == "mariaduet":
-                    self.assertIn("xa.html?lang=" + lang, page)
-                    self.assertNotIn(SITE + "xa.html", page)
-                    self.assertIn("reply.html?lang=" + lang, page)
-                    self.assertNotIn(SITE + "reply.html", page)
+                    anchors = Page(DOCS / folder / (name + ".html")).tags["a"]
+                    screen = [a["href"] for a in anchors if "data-paper" not in a]
+                    paper = [a["href"] for a in anchors if "data-paper" in a]
+                    for demo in ("xa", "reply"):
+                        path = demo + ".html?lang=" + lang
+                        self.assertIn("../" * folder.count("/") + path, screen)
+                        self.assertFalse(any(href.startswith(SITE + demo + ".html") for href in screen))
+                        self.assertIn(SITE + path, paper)
+
+    def test_every_printed_case_link_matches_its_offline_destination(self):
+        for folder in LOCALES.values():
+            for tool in (*TOOLS, "index"):
+                name = folder + tool + ".html"
+                anchors = Page(DOCS / name).tags["a"]
+                shown = [
+                    urljoin(SITE + name, a["href"]) for a in anchors
+                    if not a["href"].startswith(("https:", "#"))
+                    and a.get("class") not in ("language", "library", "primary")
+                ]
+                printed = [a["href"] for a in anchors if "data-paper" in a]
+                self.assertTrue(shown, name)
+                self.assertEqual(printed, shown, name)
+        for bad in ('<a href="../../../outside.html">x</a>', '<a href="x.html"><b id="a">x</b></a>'):
+            with self.assertRaises(ValueError):
+                cases.print_links(bad, SITE + "cases/index.html")
 
     def test_publication_rejects_linked_directories_and_stale_output(self):
         with (
@@ -176,7 +197,7 @@ class CasePages(unittest.TestCase):
                         & page.tags.keys()
                     )
                     self.assertEqual(len(page.tags["style"]), 1)
-                    style = re.findall(r"<style>(.*?)</style>", page.html, re.S)[0]
+                    style = re.findall(r"<style>(.*?)</style>", page.html, re.DOTALL)[0]
                     self.assertNotRegex(style, r"@import|url\s*\(")
                     self.assertIn("default-src 'none'", page.meta["Content-Security-Policy"])
                     self.assertIn(sources.inline_hash(style), page.meta["Content-Security-Policy"])

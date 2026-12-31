@@ -82,6 +82,63 @@ async function checkWidth(page) {
   assert.deepEqual(overflow, []);
 }
 
+test("printed demos keep their links portable when opened from disk", async (t) => {
+  const site = "https://fjvbn2003.github.io/duet-lab/";
+  const files = ["index", "tools", "manual", "compare", "orders", "pilot", "download", "xa"];
+  const leaks = [];
+  for (const javaScriptEnabled of [true, false]) {
+    const page = await browser.newPage({ offline: true, serviceWorkers: "block", javaScriptEnabled });
+    t.after(() => page.close());
+    const targets = files.map((file) => file + ".html");
+    if (!javaScriptEnabled) targets.push("cases/index.html", "cases/ko/mariaduet.html");
+    for (const name of targets) {
+      await page.goto(pathToFileURL(resolve(root, "docs", name)).href);
+      const links = () => page.locator("a[href]").evaluateAll((items) => items.map((a) => a.getAttribute("href")));
+      const original = await links();
+      assert.equal(await page.locator("a[data-paper]:visible").count(), 0, name);
+      if (javaScriptEnabled) {
+        await page.evaluate(() => {
+          dispatchEvent(new Event("beforeprint"));
+          dispatchEvent(new Event("beforeprint"));
+          dispatchEvent(new Event("afterprint"));
+          dispatchEvent(new Event("afterprint"));
+        });
+        assert.deepEqual(await links(), original);
+      }
+      const pdf = await page.pdf({ format: "A4", printBackground: true, displayHeaderFooter: false });
+      if (pdf.includes(Buffer.from("/URI (file:"))) leaks.push({ name, javaScriptEnabled });
+      assert.deepEqual(await links(), original);
+      const carries = (path) => assert.ok(pdf.includes(Buffer.from("/URI (" + site + path)), name + " to " + path);
+      if (javaScriptEnabled && ["index.html", "tools.html"].includes(name)) {
+        carries("cases/");
+        carries("guide.html?lang=");
+      }
+      if (!javaScriptEnabled) {
+        const required = {
+          "compare.html": ["index.html"],
+          "download.html": ["index.html", "guide.html", "guide.html#First-restore", "route.html", "recovery.html"],
+          "manual.html": ["index.html", "recovery.html", "manual.md"],
+          "orders.html": ["index.html", "compare.html?tool=pgduet"],
+          "pilot.html": ["guide.html?lang=en#Pilot", "guide.html?lang=ko#Pilot-KO"],
+          "tools.html": ["index.html", "flow.html"],
+          "xa.html": ["index.html?lang=en", "index.html?lang=ko"],
+        };
+        for (const path of required[name] || []) carries(path + ")");
+      }
+      if (name.startsWith("cases/")) {
+        carries(name.replace(/index\.html$/, "") + ")");
+        if (name === "cases/index.html") {
+          for (const tool of Object.keys(example("fieldwork.json"))) carries("cases/" + tool + ".html)");
+        } else {
+          carries("compare.html?tool=mariaduet&lang=ko)");
+          carries("guide.html?lang=ko#mariaduet-KO)");
+        }
+      }
+    }
+  }
+  assert.deepEqual(leaks, []);
+});
+
 test("read the three SQLite copies without scripts or a connection", async (t) => {
   const page = await browser.newPage({
     viewport: { width: 320, height: 800 }, javaScriptEnabled: false, offline: true,
@@ -363,6 +420,29 @@ test("offline kit connects the demos and preserves standalone report links", asy
 });
 
 for (const [lang, width] of layouts) {
+  test("print the offline guide without exposing local paths, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const chapter = "#Operations" + (lang === "ko" ? "-KO" : "");
+    await page.goto(page.url() + chapter);
+    await page.locator(chapter).waitFor();
+    const path = `route.html?lang=${lang}#drain-${lang}`;
+    const link = page.locator(`${chapter} a[href$="${path}"]`).first();
+    const online = "https://fjvbn2003.github.io/duet-lab/" + path;
+    assert.equal(await link.getAttribute("href"), path);
+    const pdf = await page.pdf({ format: "A4", printBackground: true, displayHeaderFooter: false });
+    assert.equal(pdf.includes(Buffer.from("/URI (file:")), false);
+    assert.ok(pdf.includes(Buffer.from("/URI (" + online + ")")));
+    assert.equal(await link.getAttribute("href"), path);
+    // Opening and dismissing preview can dispatch the print events more than once.
+    await page.evaluate(() => {
+      dispatchEvent(new Event("beforeprint"));
+      dispatchEvent(new Event("beforeprint"));
+    });
+    assert.equal(await link.getAttribute("href"), online);
+    await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+    assert.equal(await link.getAttribute("href"), path);
+  });
+
   test("standalone cases, " + lang, async (t) => {
     const folder = lang === "ko" ? "cases/ko/" : "cases/";
     const page = await open(t, folder + "index.html", lang, width);

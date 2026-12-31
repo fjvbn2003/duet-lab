@@ -34,7 +34,7 @@ def html():
         if template.count(marker) != 1:
             raise LabError("Missing or repeated order template marker.")
     css = (ROOT / "duet_lab/guide.css").read_text(encoding="utf-8")
-    page = prepare(template.replace("@@GUIDE_CSS@@", css))
+    page = prepare(template.replace("@@GUIDE_CSS@@", css), portable_links=True)
     data = json.dumps(observed[0], ensure_ascii=False).replace("<", "\\u003c")
     return page.replace("@@OBSERVATIONS@@", data)
 

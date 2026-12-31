@@ -528,7 +528,22 @@ footer .refs {
     font-size: 1.6rem;
   }
 }
+.address {
+  display: none;
+}
+@media not print {
+  a[data-paper] {
+    display: none !important;
+  }
+}
 @media print {
+  /* These pages work without scripts. Use the public link on paper. */
+  a[href]:not([href^="https:"]):not([href^="#"]) {
+    display: none;
+  }
+  .address {
+    display: block;
+  }
   nav .library,
   nav .language,
   .actions,

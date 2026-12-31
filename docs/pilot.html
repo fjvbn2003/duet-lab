@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LjO4PWiVtAQlfnelcGjgwiu3RadlnfkCDEBMCEz/Cyk='; style-src 'sha256-kVu6Z/SKIF58sZWBUZIQUQ8SeylKgOCXMmodnBXEGjY='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U/17Tw/zKS7UNlguMlwPb4gCAgOQKyI8/ibefmCxj64='; style-src 'sha256-jJyI49wyS7pjVf93VEH2h1olXD1sM7j7VTw9UvqjtiE='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Compare a two-node recovery drill with your loss and time limits. Open it offline and export a private checklist.">
@@ -194,13 +194,20 @@ input { scroll-margin: calc(95px - var(--jump-space)); }
   #paper small { display: block; padding-top: 18pt; }
   @page { margin: 15mm; }
 }
+
+@media not print {
+  a[data-paper] { display: none !important; }
+}
+@media print {
+  a[href]:not([href^="https:"]):not([href^="http:"]):not([href^="#"]) { display: none; }
+}
 </style>
 </head>
 <body>
 <noscript>
   <h1>Duet Lab</h1>
-  <p>Scripts are off. Use the printable <a href="guide.html?lang=en#Pilot">English pilot checklist</a>.</p>
-  <p lang="ko">스크립트 없이 <a href="guide.html?lang=ko#Pilot-KO">한국어 도입 시험표</a>를 볼 수 있습니다.</p>
+  <p>Scripts are off. Use the printable <a href="guide.html?lang=en#Pilot">English pilot checklist</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Pilot">English pilot checklist</a>.</p>
+  <p lang="ko">스크립트 없이 <a href="guide.html?lang=ko#Pilot-KO">한국어 도입 시험표</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Pilot-KO">한국어 도입 시험표</a>를 볼 수 있습니다.</p>
 </noscript>
 <div id="app" hidden>
 <a class="skip" href="#verdict" id="skip"></a>
@@ -211,7 +218,12 @@ input { scroll-margin: calc(95px - var(--jump-space)); }
         <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
         <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
       </svg>Duet Lab
-    </a>
+    </a><noscript><a class="brand" data-paper href="https://fjvbn2003.github.io/duet-lab/index.html">
+      <svg width="37" height="32" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+        <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+      </svg>Duet Lab
+    </a></noscript>
     <nav><a id="guide" target="_blank" rel="noopener noreferrer"></a><button type="button" id="language"></button></nav>
   </div>
 </header>
@@ -679,6 +691,27 @@ input { scroll-margin: calc(95px - var(--jump-space)); }
   $("sheet").reset();
   render();
   $("app").hidden = false;
+})();
+
+// A paper copy may travel beyond the machine that opened the kit.
+(() => {
+  const original = new Map();
+  const folder = new URL(".", location.href).href;
+  const site = location.protocol === "file:" ? "https://fjvbn2003.github.io/duet-lab/" : folder;
+  addEventListener("beforeprint", () => {
+    for (const link of document.querySelectorAll("a[href]")) {
+      if (original.has(link) || !link.href.startsWith(folder)) continue;
+      const path = link.href.slice(folder.length);
+      if (link.getAttribute("href").startsWith("#")) continue;
+      if (!/^(?:cases\/(?:ko\/)?)?[a-z0-9-]+\.html(?:[?#]|$)/.test(path)) continue;
+      original.set(link, link.getAttribute("href"));
+      link.href = new URL(path, site).href;
+    }
+  });
+  addEventListener("afterprint", () => {
+    for (const [link, path] of original) link.setAttribute("href", path);
+    original.clear();
+  });
 })();
 </script>
 </body>

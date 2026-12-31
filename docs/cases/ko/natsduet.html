@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>NATS JetStream · 지연이 0인 두 미러, 2번 메시지는 한쪽에만 | Duet Lab</title>
 <meta name="description" content="두 미러의 지연이 0일 때 메시지 2번. 기존 미러 있음 · 새 미러 없음.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="NATS JetStream · 지연이 0인 두 미러, 2번 메시지는 한쪽에만 | Duet Lab · 두 미러의 지연이 0일 때 메시지 2번. 기존 미러 있음 · 새 미러 없음.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="aeaf3790d42ccc50973b52a376be7b3369e2ce1a0940b1d16d306b9f3b133d03">
+<meta name="preview-sha256" content="15dde400f195bf35c8bd6b3b88e0bedcfa22de497301c8d2037def5357f47080">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -556,7 +556,22 @@ footer .refs {
     font-size: 1.6rem;
   }
 }
+.address {
+  display: none;
+}
+@media not print {
+  a[data-paper] {
+    display: none !important;
+  }
+}
 @media print {
+  /* These pages work without scripts. Use the public link on paper. */
+  a[href]:not([href^="https:"]):not([href^="#"]) {
+    display: none;
+  }
+  .address {
+    display: block;
+  }
   nav .library,
   nav .language,
   .actions,
@@ -660,6 +675,8 @@ html[data-preview] .lead > div > h1 + p {
 <header><nav class="wrap" aria-label="페이지 이동">
 <a class="brand" href="../../index.html?lang=ko"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
 <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a><a class="brand" data-paper href="https://fjvbn2003.github.io/duet-lab/index.html?lang=ko"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
 <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a>
 <a class="library" href="index.html">사례 12개</a>
 <a class="language" hreflang="en" lang="en" href="../natsduet.html">English</a>
@@ -670,7 +687,7 @@ html[data-preview] .lead > div > h1 + p {
 <p class="kicker">NATS JetStream<span aria-hidden="true"> / </span><code>natsduet</code></p>
 <h1>지연이 0인 두 미러, 2번 메시지는 한쪽에만</h1>
 <div class="actions"><a class="primary" href="../../tools.html?tool=natsduet&amp;lang=ko">브라우저 실습 <span aria-hidden="true">→</span></a>
-<a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
+<a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
 </div>
 <figure><figcaption>두 미러의 지연이 0일 때 메시지 2번</figcaption>
 <dl class="pair"><div><dt>기존 미러</dt><dd>있음</dd></div><div><dt>새 미러</dt><dd>없음</dd></div></dl>
@@ -682,10 +699,10 @@ html[data-preview] .lead > div > h1 + p {
 <p>기존 JetStream 미러에는 <code>1, 2, 3, 5, 6</code>이, 새 미러에는 <code>1, 3, 5, 6</code>이 남았습니다. 두 미러의 지연은 모두 0이었습니다. 2번은 기존 미러가 먼저 받은 뒤 지워졌고, 4번은 B가 멈춘 사이에 들어왔다가 지워졌습니다. 별도 스트림에서 natsduet는 원본의 빈 순번을 확인하고 처음 세 건만 남겼습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
 <a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
-<a href="../../flow.html?tool=natsduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
+<a href="../../flow.html?tool=natsduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=natsduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>원본 순번에 빈 구간이 있으면 재전송을 멈추세요. 앞서 받은 메시지의 순번과 본문을 대조하고, 소비자가 어디까지 처리했는지도 따로 확인하세요.</p>
-<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
+<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">
 <h2>어떤 방식이 맞을까요?</h2>
@@ -695,7 +712,7 @@ html[data-preview] .lead > div > h1 + p {
 <div><dt>natsduet</dt><dd>격리된 대상에서 기존 메시지의 순번, 주제, 본문, 지원하는 헤더를 전부 대조합니다. 빠진 마지막 구간만 승인하고 쓰면서 기대 순번을 확인합니다.</dd></div>
 </dl>
 <p><strong>고려할 제약</strong> 첫 순번부터 빠짐없이 이어져야 합니다. 중간 누락이나 삭제 이력, 대상 소비자가 있으면 재생을 거절합니다. 소비자 위치, 타임스탬프, 정책과 정확히 한 번의 처리는 보장 범위 밖입니다.</p>
-<a href="../../compare.html?tool=natsduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
+<a href="../../compare.html?tool=natsduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=natsduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
 </section>
 <section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
@@ -712,13 +729,14 @@ html[data-preview] .lead > div > h1 + p {
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/natsduet/blob/main/README.ko.md">로컬에서 시작하기</a>
-<a href="../../guide.html?lang=ko#natsduet-KO">검색 안내서</a>
+<a href="../../guide.html?lang=ko#natsduet-KO">검색 안내서</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#natsduet-KO">검색 안내서</a>
 <a href="https://github.com/fjvbn2003/natsduet/wiki">natsduet Wiki</a>
 <a href="https://github.com/fjvbn2003/natsduet/blob/main/CONTRIBUTING.ko.md">프로젝트에 기여하기</a>
 </div></main>
 <footer><div class="wrap">
+<p class="address"><a href="https://fjvbn2003.github.io/duet-lab/cases/ko/natsduet.html">https://fjvbn2003.github.io/duet-lab/cases/ko/natsduet.html</a></p>
 <strong>두 노드와 수동 복구</strong>
 <p>자동 승격은 없습니다. 운영자가 기존 쓰기 경로의 차단을 확인하고 승인한 요청과 실제 데이터를 대조한 뒤 복구를 결정합니다.</p>
-<div class="refs"><a href="../../guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a href="../../guide.html?lang=ko#Contributing-KO">문서 고치기</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
+<div class="refs"><a href="../../guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a href="../../guide.html?lang=ko#Contributing-KO">문서 고치기</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Contributing-KO">문서 고치기</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
 </div></footer>
 </body></html>

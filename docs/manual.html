@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JdAL/0iUsFEMLB8KiSt4BJpHiEom72Hh4SUnN+Td5OA='; style-src 'sha256-/kil3s8MVIiyqNGVaRRhBas//Krpl1ASHZgqFA52NQg='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SP2JJb8RkPefClPvMcweHWoUuQYTGhn+UZ48mkWvB9o='; style-src 'sha256-G5MdIWPfNCsgMQ+Yz85KyWGCV3aGBLqr/5h2/EZVIu0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -228,6 +228,13 @@ footer a {color:var(--blue);font-weight:600}
   .pill {font-size:12px}
   .more {gap:14px;font-size:14px}
 }
+
+@media not print {
+  a[data-paper] { display: none !important; }
+}
+@media print {
+  a[href]:not([href^="https:"]):not([href^="http:"]):not([href^="#"]) { display: none; }
+}
 </style>
 </head>
 <body>
@@ -237,9 +244,9 @@ footer a {color:var(--blue);font-weight:600}
   <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
  </svg>Duet Lab</a>
 <div class="links">
-<a id="partition" href="index.html">Partition</a>
-<a id="restore" href="recovery.html">Backups</a>
-<a id="catalog" href="tools.html">12 tools</a>
+<a id="partition" href="index.html">Partition</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/index.html">Partition</a></noscript>
+<a id="restore" href="recovery.html">Backups</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/recovery.html">Backups</a></noscript>
+<a id="catalog" href="tools.html">12 tools</a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/tools.html">12 tools</a></noscript>
 <button id="language" lang="ko" type="button">한국어</button>
 </div>
 </header>
@@ -248,7 +255,7 @@ footer a {color:var(--blue);font-weight:600}
 <h1 id="title">When can B take writes?</h1>
 <p id="dek">Four decisions, two servers. Practice with real test results. This page cannot reach your servers.</p>
 </div></div>
-<noscript>This exercise needs JavaScript. Read the <a href="manual.md">operator guide</a> offline.</noscript>
+<noscript>This exercise needs JavaScript. Read the <a href="manual.md">operator guide</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/manual.md">operator guide</a> offline.</noscript>
 <div class="strip">
 <nav class="engines" id="engines" aria-label="Select an engine"></nav>
 <button class="again" id="start" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg><span id="reset">Restart</span></button>
@@ -763,6 +770,27 @@ id("next").addEventListener("click",()=>{
   document.querySelector(".exercise").scrollIntoView({block:"nearest"});
 });
 render();
+
+// A paper copy may travel beyond the machine that opened the kit.
+(() => {
+  const original = new Map();
+  const folder = new URL(".", location.href).href;
+  const site = location.protocol === "file:" ? "https://fjvbn2003.github.io/duet-lab/" : folder;
+  addEventListener("beforeprint", () => {
+    for (const link of document.querySelectorAll("a[href]")) {
+      if (original.has(link) || !link.href.startsWith(folder)) continue;
+      const path = link.href.slice(folder.length);
+      if (link.getAttribute("href").startsWith("#")) continue;
+      if (!/^(?:cases\/(?:ko\/)?)?[a-z0-9-]+\.html(?:[?#]|$)/.test(path)) continue;
+      original.set(link, link.getAttribute("href"));
+      link.href = new URL(path, site).href;
+    }
+  });
+  addEventListener("afterprint", () => {
+    for (const [link, path] of original) link.setAttribute("href", path);
+    original.clear();
+  });
+})();
 </script>
 </body>
 </html>

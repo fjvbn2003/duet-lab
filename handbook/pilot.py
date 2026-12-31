@@ -47,4 +47,4 @@ def render(pages):
         require(template.count(token) == 1, "Review the worksheet template.")
         template = template.replace(token, value)
     require(template.count("@@SCENARIOS@@") == 1, "Review the worksheet data block.")
-    return prepare(template).replace("@@SCENARIOS@@", data.replace("<", "\\u003c"))
+    return prepare(template, portable_links=True).replace("@@SCENARIOS@@", data.replace("<", "\\u003c"))

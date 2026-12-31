@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>etcd · etcd 학습자에 남지 않은 쓰기 228건 | Duet Lab</title>
 <meta name="description" content="Rocky Linux · A가 멈춘 뒤. A에서 쓰기 성공 487건 · B에 없는 요청 228건.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="etcd · etcd 학습자에 남지 않은 쓰기 228건 | Duet Lab · Rocky Linux · A가 멈춘 뒤. A에서 쓰기 성공 487건 · B에 없는 요청 228건.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="9615f4bf87eefdc37ff27424f227ffaa01f7570b2e88715955662951ac58f78c">
+<meta name="preview-sha256" content="37b47fbeaf1fb1083875a311ff8233a11e5e37f42f5d6d148327a03443463e0e">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -556,7 +556,22 @@ footer .refs {
     font-size: 1.6rem;
   }
 }
+.address {
+  display: none;
+}
+@media not print {
+  a[data-paper] {
+    display: none !important;
+  }
+}
 @media print {
+  /* These pages work without scripts. Use the public link on paper. */
+  a[href]:not([href^="https:"]):not([href^="#"]) {
+    display: none;
+  }
+  .address {
+    display: block;
+  }
   nav .library,
   nav .language,
   .actions,
@@ -660,6 +675,8 @@ html[data-preview] .lead > div > h1 + p {
 <header><nav class="wrap" aria-label="페이지 이동">
 <a class="brand" href="../../index.html?lang=ko"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
 <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a><a class="brand" data-paper href="https://fjvbn2003.github.io/duet-lab/index.html?lang=ko"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
 <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a>
 <a class="library" href="index.html">사례 12개</a>
 <a class="language" hreflang="en" lang="en" href="../etcdduet.html">English</a>
@@ -670,7 +687,7 @@ html[data-preview] .lead > div > h1 + p {
 <p class="kicker">etcd<span aria-hidden="true"> / </span><code>etcdduet</code></p>
 <h1>etcd 학습자에 남지 않은 쓰기 228건</h1>
 <div class="actions"><a class="primary" href="../../tools.html?tool=etcdduet&amp;lang=ko">브라우저 실습 <span aria-hidden="true">→</span></a>
-<a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
+<a href="../../guide.html?lang=ko#Engine-versions-KO">시험한 버전</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Engine-versions-KO">시험한 버전</a></div>
 </div>
 <figure><figcaption>Rocky Linux · A가 멈춘 뒤</figcaption>
 <dl class="pair"><div><dt>A에서 쓰기 성공</dt><dd>487건</dd></div><div><dt>B에 없는 요청</dt><dd>228건</dd></div></dl>
@@ -682,10 +699,10 @@ html[data-preview] .lead > div > h1 + p {
 <p>투표자 두 대로 시험했을 때는 한 대만 멈춰도 쓰기가 중단됐습니다. 투표자 A와 학습자 B를 둔 경우에는 B가 멈춰도 A가 계속 쓸 수 있었습니다. 별도 Rocky Linux 시험에서 복제를 끊고 A를 중단하자 성공한 쓰기 487건 중 228건이 B에 없었습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
 <a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
-<a href="../../flow.html?tool=etcdduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
+<a href="../../flow.html?tool=etcdduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>A를 격리할 수 없거나 필요한 리비전이 B에 없다면 쓰기를 재개하지 마세요. 두 데이터 디렉터리를 보존하고 격리된 환경에서 스냅샷을 확인하세요. 앱을 다시 연결하기 전에는 리스(lease), 변경 구독(watch), 캐시도 점검하세요.</p>
-<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
+<a href="../../guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Recovery-decisions-KO">복구 전 확인 순서 <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">
 <h2>어떤 방식이 맞을까요?</h2>
@@ -695,7 +712,7 @@ html[data-preview] .lead > div > h1 + p {
 <div><dt>etcdduet</dt><dd>투표자 A와 비투표 복제본 B로 구성하면 B를 잃어도 A는 쓸 수 있습니다. 같은 리비전에서 두 사본을 비교하고 백업을 오프라인으로 점검합니다. A 장애 시 A를 먼저 격리하고 B 복구를 검토합니다.</dd></div>
 </dl>
 <p><strong>고려할 제약</strong> B는 뒤처질 수 있고 스스로 리더가 되지 못합니다. B에서 복구하면 이미 승인된 쓰기가 빠질 수 있습니다. 세 투표자처럼 어느 한 대의 장애든 견디는 구조는 아닙니다.</p>
-<a href="../../compare.html?tool=etcdduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
+<a href="../../compare.html?tool=etcdduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=etcdduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
 </section>
 <section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
@@ -712,13 +729,14 @@ html[data-preview] .lead > div > h1 + p {
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/etcdduet/blob/main/README.ko.md">로컬에서 시작하기</a>
-<a href="../../guide.html?lang=ko#etcdduet-KO">검색 안내서</a>
+<a href="../../guide.html?lang=ko#etcdduet-KO">검색 안내서</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#etcdduet-KO">검색 안내서</a>
 <a href="https://github.com/fjvbn2003/etcdduet/wiki">etcdduet Wiki</a>
 <a href="https://github.com/fjvbn2003/etcdduet/blob/main/CONTRIBUTING.ko.md">프로젝트에 기여하기</a>
 </div></main>
 <footer><div class="wrap">
+<p class="address"><a href="https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html">https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html</a></p>
 <strong>두 노드와 수동 복구</strong>
 <p>자동 승격은 없습니다. 운영자가 기존 쓰기 경로의 차단을 확인하고 승인한 요청과 실제 데이터를 대조한 뒤 복구를 결정합니다.</p>
-<div class="refs"><a href="../../guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a href="../../guide.html?lang=ko#Contributing-KO">문서 고치기</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
+<div class="refs"><a href="../../guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Pilot-KO">팀 도입 시험</a><a href="../../guide.html?lang=ko#Contributing-KO">문서 고치기</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Contributing-KO">문서 고치기</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
 </div></footer>
 </body></html>

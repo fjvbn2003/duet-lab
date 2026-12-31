@@ -258,7 +258,7 @@ def render(records):
         cases[engine]["incident"] = drill
     facts = json.dumps(cases, sort_keys=True).replace("<", "\\u003c")
     template = (ROOT / "duet_lab/tabletop.html").read_text(encoding="utf-8")
-    return prepare(template).replace("@@CASES@@", facts)
+    return prepare(template, portable_links=True).replace("@@CASES@@", facts)
 
 
 def main():

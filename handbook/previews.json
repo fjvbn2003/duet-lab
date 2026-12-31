@@ -1,106 +1,106 @@
 {
   "cases/previews/index-en.png": {
-    "cover": "374aa9173bd82275a95b82fe23fa5c478a1606f2aa5f16d764918a92028197bb",
+    "cover": "3ad79709211ebdae09b656a7b454eccbafde05910ad856b9e1d68ef9329d1f88",
     "png": "9990f75edf16b4aad13123228596d61c4540b85beaf2a0e1451df8ed31c80260"
   },
   "cases/previews/clickduet-en.png": {
-    "cover": "5f0c39b88ceaaeaa701bf01b532e5c8167c88bbb51af67a92e0ed8ae54bf0ba0",
+    "cover": "f2078ff361fe74e5d472f2f6d62244f251c19c10871daf4e530d67b026b2bef6",
     "png": "d02f73e7254ff797fa3d0ed72137b4f842caf42f18eeaa9069a63477bfd17621"
   },
   "cases/previews/couchduet-en.png": {
-    "cover": "0d2fbbe9803fe457949e3aab38f775bf999ed18168729f692d5699638d50ef8b",
+    "cover": "d5c9841734ba161d68ff67d6ecbfd1513bcdcfabe3559fbf10193fdfbfa8201d",
     "png": "2703c85e88d67b83310e0ec2c2bca40d111a52853a0f3583107c6353e1a360d2"
   },
   "cases/previews/etcdduet-en.png": {
-    "cover": "30b4f6d46c91762ef282d6467a81bca392c52d50cb084a8354c7991d82c695f6",
+    "cover": "db9ef1e38daad951823d772563b09bacbd32e42ec950270830a23dcc811f6427",
     "png": "3505f3ddad475e09595fc1d841dc7ec77d58d154684f0a58e6291663fceace9a"
   },
   "cases/previews/gitduet-en.png": {
-    "cover": "c3951d007531b548725cf728c208831cd837193859f855bea22148d338287242",
+    "cover": "b1df61750a5950b94e3bb33745856109c03af6189b65296f404ea2abed8c24f4",
     "png": "a75c3b26b8993a981a28e389ac63874c8b847854e268ec77d38bcd6c83520977"
   },
   "cases/previews/mariaduet-en.png": {
-    "cover": "00b448eb965dc0549bc7c7d38ae574382bbaddeaac516f20d17bacbb1e4d0dcc",
+    "cover": "9090dbf129a925ad52c161902cdced4c35e9b50dcb12e35bcf360cbf48765b0b",
     "png": "71e08ecd2e80e62e6bc623757c7f89b76b9ecded837d91b3d5aaca726ed4784d"
   },
   "cases/previews/natsduet-en.png": {
-    "cover": "aa92e739d88026793ed8b5b9632c664930bd94db6580df1e7da6465301ca8987",
+    "cover": "4370c245dc65ff29e5c0951fc10b8cbd98a0aa3639527ee1e5a9848b1d90a264",
     "png": "c37a52b2e2c6663402228c05571a89f69985c52de9222537342f7bb52151c5a5"
   },
   "cases/previews/ociduet-en.png": {
-    "cover": "d0cf41a302703b49705901942eacf8ceb7548735dced0c2ba32cf955b3574ed9",
+    "cover": "ee0a4bc255bf0269d7832e72c48f5aa46673b33e624d22805b5d9544ae3c2f55",
     "png": "1a9724aaf7b4dd462195eeab30b6c2ff3dfadc0d51adab5f78c25e9206318174"
   },
   "cases/previews/pgduet-en.png": {
-    "cover": "aff4af87d989fd893a2cef7dc572162c42a08df336e4837addc3c992654b82bd",
+    "cover": "bc80f3317ac054f2ab99c5a68bb37d1139c0093ba9657e6de964c7042b8f7ddb",
     "png": "d2439f3ccbc0eb5e80b76036ceac2ddfa1ea278acdfa097c23f5fffe7f13d5dd"
   },
   "cases/previews/s3duet-en.png": {
-    "cover": "99ad869a3be8e15525f5580f0777dfd7573092b379f00bda5e45c77f78b0bb12",
+    "cover": "5a2a3055e78539a8a09172c8aa535b2e9489fbff83e13ac6b1e56e911484cd8e",
     "png": "1d9a4aaee980bde81868c12ad518537ff04ddfc508a052d1183c1f13d2ccbfd8"
   },
   "cases/previews/sqliteduet-en.png": {
-    "cover": "4c361fea60e84714686b2e7b6729cfe651d897403694e6816974fdafa993b079",
+    "cover": "45759e161a8e6b057d6935df0d4529cdb3a029a7c4de4c3a33ce9526e97d2b56",
     "png": "d397f8846329bb099834f5fac54c52f6c0823559036e289b8b1e0af7af1b916e"
   },
   "cases/previews/valkeyduet-en.png": {
-    "cover": "c4c8d258177f22b999a5fbde4fce60a211ea9298918dadd2562c570974c1f7f9",
+    "cover": "d796ddc44870b823596b632ae47fd2a95596765cd8e88f508d8fe9da318e92b6",
     "png": "5cb75e2604caff5ccfd6f9e3251fc7d5d653a315dbd5300671bb85d7c6ee0c51"
   },
   "cases/previews/weedduet-en.png": {
-    "cover": "593734725a4b3b7915124fdd511e51a397cf0fbdcec21c064166fa1d7ac04cb6",
+    "cover": "893e0b89b1ede6030a833fee2b86c5f4c1ecac4138594a4b1600e5825a5de57c",
     "png": "5b843c764a81a62f7a87b13b88a40aae4e5452b4fd4611f6e6b01029f2684deb"
   },
   "cases/previews/index-ko.png": {
-    "cover": "634d8824d72722b8c5f4fa15c56e5542f237fc24aa2b723e8162db652ac26d4f",
+    "cover": "eb28c78cc56ce8f0ba9342d1f6e00530ff4d708f1b7329d338b85cc3db9692a5",
     "png": "fa299cb5a6905aa695e2ec3e30f90c6b6f15c9311cb1d236f62c27dcf2f1e20c"
   },
   "cases/previews/clickduet-ko.png": {
-    "cover": "a12edb4e1595afcdae003cb895f027a2b3a410b1305253edeb3acf9ebbc496ea",
+    "cover": "93acb3c985a281b5e5d2f144bcaa57e542022c0daa891d5ae65539fe1712cb5b",
     "png": "16eb8df1b2a2b1f4199f17843e4b8c1a78726f322b3189373c8a99c8b992ec3e"
   },
   "cases/previews/couchduet-ko.png": {
-    "cover": "d1388599a1e65a7bc9cd912376139338a96650f200e1f423aed461f12aeae1e4",
+    "cover": "82ff8ea2ad318c7859288727a59a6b7184ad024ce7b8f9fbe973d6fa34094cdb",
     "png": "1147f05a0b1df74ff2c6c1a5d2efaded996dbb15b0ce2eaced0ea049d5900de3"
   },
   "cases/previews/etcdduet-ko.png": {
-    "cover": "9615f4bf87eefdc37ff27424f227ffaa01f7570b2e88715955662951ac58f78c",
+    "cover": "37b47fbeaf1fb1083875a311ff8233a11e5e37f42f5d6d148327a03443463e0e",
     "png": "784662026409f4b91f43675b4953e626fc648fc3467167e0ec8df623889bd485"
   },
   "cases/previews/gitduet-ko.png": {
-    "cover": "9928e68ad1cccd49eef0a0e96714d88a7ce4704332bca96fd7a07a3976984279",
+    "cover": "b41413c5044ced1cd04c30aeacc33c289ddf6dc6a827273b6df1a4a514cd6fab",
     "png": "be58f3f1996ffe8c91c3675b4f0038d5ba6169f020b1e60d2325b4026a9806aa"
   },
   "cases/previews/mariaduet-ko.png": {
-    "cover": "70236971f3b7ed7f1a6a6ce8bdd122f3b9f33b136f30529d7d6f07a12a32a3b1",
+    "cover": "99ca4718257f87ae28c58abc2e242aaf6b64e46f28b118cf6785050d2c5df8a6",
     "png": "a238e367cc543d1b4e279d14c1338828f4b4f1824c3c3392bfe43ca0644973e2"
   },
   "cases/previews/natsduet-ko.png": {
-    "cover": "aeaf3790d42ccc50973b52a376be7b3369e2ce1a0940b1d16d306b9f3b133d03",
+    "cover": "15dde400f195bf35c8bd6b3b88e0bedcfa22de497301c8d2037def5357f47080",
     "png": "c51d55f3a0626eaa460a6168055b296214076e7fcb0f571a24b55eba099bb9df"
   },
   "cases/previews/ociduet-ko.png": {
-    "cover": "2c83a206fb3cb3c04113884eab065412b58cf286a5ea7269bb1ba682f1b07b58",
+    "cover": "f2c44e80552a7a864392c0de0772ea3931f59717d69be4f1c6022113d18893c7",
     "png": "ca7feb7fd1f0518cad0be8b27192c54356a1c654268ac24d279c2d1417a4feab"
   },
   "cases/previews/pgduet-ko.png": {
-    "cover": "fe279b4dad853411147aa913a1ffa0ae5c5eda34e5c3ac4ca282dffed55af435",
+    "cover": "a56fe80b8ec0d2bb7041a1e837460b8c5506e23c87329018b9e5b42250ab8957",
     "png": "9aa6cd6789bcdbf190c8b261b097f3f4ff14f69c3049ce2d932410c8a6941a41"
   },
   "cases/previews/s3duet-ko.png": {
-    "cover": "050eb2812d351912a195bb00b63454f86cc2586481f480587e19bf8a44b6bace",
+    "cover": "73bf83db28f4f09c982e1f5903072e97a7eaa428cdf9e93e6d63784963ec4eaf",
     "png": "291614b5810a2ba35bba9e8508a1c3f843cdfc48e01060e9a5ea3873a2117f51"
   },
   "cases/previews/sqliteduet-ko.png": {
-    "cover": "057129a1036129ebf55eca3a9d5fedebf2fa01990d993e6f3c1ffa93334123a5",
+    "cover": "24282d1421d12e036ee69ed19d9743867d2a2db20dccfd11bb32c0d0584e3970",
     "png": "23d0e84ffd2c7841a92f8b5b187226a927db207dafed2e339165132cfd0f0ab0"
   },
   "cases/previews/valkeyduet-ko.png": {
-    "cover": "ae9b4ce7bf32ac64ba3bb5246c3da47acbcb423c5883ae60044251d71fbc1d99",
+    "cover": "f13a56e1cd3c9518f377a88939fbc073d0d1287824822090a8b71e2ded29aa0f",
     "png": "ae34facfd4db6b8052221e5b05a797f0b40b103a3975c9e694d0075fd9cff8b6"
   },
   "cases/previews/weedduet-ko.png": {
-    "cover": "8112b9da85d44e367f493353d63281731e43e48750c12cca6b18f1aaab24d63e",
+    "cover": "ffa6c16da6536e463d5e9c79bd3d1a7bbd6e69bcf31bde9658dd696e74fcc696",
     "png": "1c98751d67fe66130183caa7510ef6b40d3ef7a46d1f0bd9c5ae53bd689adac0"
   }
 }

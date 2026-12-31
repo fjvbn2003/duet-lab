@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+from duet_lab.portable import print_links, printable
+
 from .sources import ICON_LINK, ROOT, SITE, policy, require
 
 HERE = ROOT / "handbook"
@@ -61,6 +63,7 @@ def render():
     previous = data["previous"]
     css = (HERE / "download.css").read_text(encoding="utf-8")
     js = (HERE / "download.js").read_text(encoding="utf-8")
+    js, css = printable(js, css)
     html = (HERE / "download.html").read_text(encoding="utf-8")
     values = {
         **current,
@@ -80,7 +83,7 @@ def render():
     for key, value in values.items():
         html = html.replace("@@" + key + "@@", str(value))
     require("@@" not in html, "Unresolved download field.")
-    return html
+    return print_links(html)
 
 
 def main():

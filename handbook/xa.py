@@ -4,6 +4,7 @@ from hashlib import sha256
 from html import escape
 
 from duet_lab import catalog, clients
+from duet_lab.portable import print_links, printable
 from . import prepared, sources, xa_film
 from .sources import OWNER, ROOT, SITE, require
 
@@ -198,7 +199,8 @@ def render():
     films = "".join(xa_film.film(lang, maria, ledger, ticket) for lang in ("en", "ko"))
     css = (HERE / "xa.css").read_text(encoding="utf-8") + (HERE / "xa_film.css").read_text(encoding="utf-8")
     js = (HERE / "xa.js").read_text(encoding="utf-8")
-    return f'''<!doctype html>
+    js, css = printable(js, css)
+    return print_links(f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{sources.policy(js, css)}">
@@ -221,4 +223,4 @@ def render():
 <style>{css}</style>
 </head><body><main>{pages}</main>{films}
 <script>{js}</script></body></html>
-'''
+''')

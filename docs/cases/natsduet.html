@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-W5GuJoqGDQqQxDIwHKymyuZ/nMAHS5Xh7fuCHwhDEZQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>NATS JetStream · Two mirrors at zero lag disagree on message 2 | Duet Lab</title>
 <meta name="description" content="Message 2 when both lags were zero. Existing mirror Present · New mirror Absent.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="NATS JetStream · Two mirrors at zero lag disagree on message 2 | Duet Lab · Message 2 when both lags were zero. Existing mirror Present · New mirror Absent.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="aa92e739d88026793ed8b5b9632c664930bd94db6580df1e7da6465301ca8987">
+<meta name="preview-sha256" content="4370c245dc65ff29e5c0951fc10b8cbd98a0aa3639527ee1e5a9848b1d90a264">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -556,7 +556,22 @@ footer .refs {
     font-size: 1.6rem;
   }
 }
+.address {
+  display: none;
+}
+@media not print {
+  a[data-paper] {
+    display: none !important;
+  }
+}
 @media print {
+  /* These pages work without scripts. Use the public link on paper. */
+  a[href]:not([href^="https:"]):not([href^="#"]) {
+    display: none;
+  }
+  .address {
+    display: block;
+  }
   nav .library,
   nav .language,
   .actions,
@@ -660,6 +675,8 @@ html[data-preview] .lead > div > h1 + p {
 <header><nav class="wrap" aria-label="Site navigation">
 <a class="brand" href="../index.html?lang=en"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
 <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a><a class="brand" data-paper href="https://fjvbn2003.github.io/duet-lab/index.html?lang=en"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
 <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a>
 <a class="library" href="index.html">12 cases</a>
 <a class="language" hreflang="ko" lang="ko" href="ko/natsduet.html">한국어</a>
@@ -670,7 +687,7 @@ html[data-preview] .lead > div > h1 + p {
 <p class="kicker">NATS JetStream<span aria-hidden="true"> / </span><code>natsduet</code></p>
 <h1>Two mirrors at zero lag disagree on message 2</h1>
 <div class="actions"><a class="primary" href="../tools.html?tool=natsduet&amp;lang=en">Open the drill <span aria-hidden="true">→</span></a>
-<a href="../guide.html?lang=en#Engine-versions">Tested versions</a></div>
+<a href="../guide.html?lang=en#Engine-versions">Tested versions</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Engine-versions">Tested versions</a></div>
 </div>
 <figure><figcaption>Message 2 when both lags were zero</figcaption>
 <dl class="pair"><div><dt>Existing mirror</dt><dd>Present</dd></div><div><dt>New mirror</dt><dd>Absent</dd></div></dl>
@@ -682,10 +699,10 @@ html[data-preview] .lead > div > h1 + p {
 <p>In the JetStream trial the existing mirror returned 1, 2, 3, 5, 6. The new mirror returned 1, 3, 5, 6. Both reported zero lag. Message 4 arrived and was deleted while B was down. In a separate stream natsduet detected gaps on A and kept only the first three messages.</p>
 <p class="note">This is one observation with test data. Results and recovery times can vary.
 <a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
-<a href="../flow.html?tool=natsduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
+<a href="../flow.html?tool=natsduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=natsduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If the source has gaps, stop replay. Compare the sequence numbers and bodies of the existing messages, then check how far each consumer has processed the stream.</p>
-<a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
+<a href="../guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Recovery-decisions">Review the recovery checks <span aria-hidden="true">→</span></a></section>
 </div>
 <section class="choice">
 <h2>Which approach fits?</h2>
@@ -695,7 +712,7 @@ html[data-preview] .lead > div > h1 + p {
 <div><dt>natsduet</dt><dd>On an isolated target, compare every sequence, subject, body and supported header in the existing prefix. Approve the missing suffix only and check the expected sequence while appending.</dd></div>
 </dl>
 <p><strong>Trade-off</strong> The entire prefix must be contiguous from sequence 1. Gaps, purges and consumers block the replay. Consumer positions, timestamps, policies and exactly-once processing are outside this copy.</p>
-<a href="../compare.html?tool=natsduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
+<a href="../compare.html?tool=natsduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=natsduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
 </section>
 <section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
@@ -712,13 +729,14 @@ html[data-preview] .lead > div > h1 + p {
 </section>
 <div class="refs">
 <a href="https://github.com/fjvbn2003/natsduet/blob/main/README.md">Start locally</a>
-<a href="../guide.html?lang=en#natsduet">Searchable guide</a>
+<a href="../guide.html?lang=en#natsduet">Searchable guide</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#natsduet">Searchable guide</a>
 <a href="https://github.com/fjvbn2003/natsduet/wiki">natsduet Wiki</a>
 <a href="https://github.com/fjvbn2003/natsduet/blob/main/CONTRIBUTING.md">Contribute</a>
 </div></main>
 <footer><div class="wrap">
+<p class="address"><a href="https://fjvbn2003.github.io/duet-lab/cases/natsduet.html">https://fjvbn2003.github.io/duet-lab/cases/natsduet.html</a></p>
 <strong>Two nodes, manual recovery</strong>
 <p>No automatic promotion. An operator verifies that the old writer is isolated, compares stored data against accepted requests and decides how to recover.</p>
-<div class="refs"><a href="../guide.html?lang=en#Pilot">Team pilot</a><a href="../guide.html?lang=en#Contributing">Improve these docs</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
+<div class="refs"><a href="../guide.html?lang=en#Pilot">Team pilot</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Pilot">Team pilot</a><a href="../guide.html?lang=en#Contributing">Improve these docs</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Contributing">Improve these docs</a><a href="https://github.com/fjvbn2003/duet-lab">GitHub</a></div>
 </div></footer>
 </body></html>

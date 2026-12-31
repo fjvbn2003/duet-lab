@@ -106,7 +106,7 @@ def render(data):
         validate(data)
         name = "replay.html"
     template = (ROOT / "duet_lab" / name).read_text(encoding="utf-8")
-    return prepare(template).replace("@@RECORDING@@", json.dumps(data, allow_nan=False).replace("<", "\\u003c"))
+    return prepare(template, portable_links=True).replace("@@RECORDING@@", json.dumps(data, allow_nan=False).replace("<", "\\u003c"))
 
 
 def publish(path, text, replace=False, mode=0o600):

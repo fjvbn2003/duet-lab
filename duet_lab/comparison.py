@@ -833,7 +833,7 @@ def markdown(rows, lang):
 def html(rows):
     template = catalog.guide_template("comparison.html")
     require(template.count("@@ROWS@@") == 1)
-    return prepare(template).replace("@@ROWS@@", json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c"))
+    return prepare(template, portable_links=True).replace("@@ROWS@@", json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c"))
 
 
 def main():

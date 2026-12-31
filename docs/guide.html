@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lFu8ATmK+ug4JUfrNtum/xJXIZRBIA2gbqchkF+qEEI='; style-src 'sha256-yl1CM00t5N2vFKOAac7w9xamkn5C7l8dJuQtECyhX/o='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2K/y8oLOf+u2GH4q30ymkdaW8AVOVzdmkDRTGCXI+mo='; style-src 'sha256-yl1CM00t5N2vFKOAac7w9xamkn5C7l8dJuQtECyhX/o='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="wiki-sha256" content="c6f6b22c2087fd23665cc3a7ce7b0cb52f9187f84bc41d5ae98b28b4f23e44e3">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
@@ -4820,14 +4820,24 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       demos.push(prefix);
       for (const article of all("article[data-source][lang=en]")) demos.push(prefix + article.id + ".html");
     }
+    const offline = [];
     for (const a of all('article a[target="_blank"]')) {
       if (!a.href.startsWith(root)) continue;
       const url = new URL(a.href);
       const file = url.pathname.slice("/duet-lab/".length) || "index.html";
       if (!demos.includes(file)) continue;
-      a.href = (file.endsWith("/") ? file + "index.html" : file) + url.search + url.hash;
+      const path = (file.endsWith("/") ? file + "index.html" : file) + url.search + url.hash;
+      offline.push({ a, path, web: url.href });
+      a.href = path;
       a.removeAttribute("target");
     }
+    // PDF annotations outlive the folder and would include its full local path.
+    addEventListener("beforeprint", () => {
+      for (const { a, web } of offline) a.href = web;
+    });
+    addEventListener("afterprint", () => {
+      for (const { a, path } of offline) a.href = path;
+    });
   }
   // A deep link to an article always takes priority over the initial locale.
   const requested = new URLSearchParams(location.search).get("lang");
