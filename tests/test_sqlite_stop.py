@@ -59,20 +59,25 @@ class StopExample(unittest.TestCase):
             name = "SQLite-transfer" + suffix
             file = f"interrupted.{lang}.svg"
             url = sources.SITE + file
-            target = sources.SITE + "guide.html?lang=" + lang + "#" + name
+            target = sources.SITE + "guide.html?lang=" + lang + "#SQLite-stop" + suffix
             self.assertEqual(pages[name].count(f"]({url})]({target})"), 1)
             self.assertNotIn(url, guide)
             article = guide.split(f'id="{name}"', 1)[1].split("</article>", 1)[0]
-            sheets = article.split('<h2 class="sheet">')
+            sheets = article.split('<h2 class="sheet"')
             self.assertEqual(len(sheets), 4)
-            self.assertTrue(sheets[1].startswith("2. "))
-            self.assertTrue(sheets[2].startswith("3. "))
+            self.assertTrue(sheets[1].startswith(">2. "))
+            self.assertTrue(sheets[2].startswith(">3. "))
+            self.assertIn(f'id="SQLite-stop{suffix}"', sheets[3])
+            self.assertIn(f'href="#SQLite-stop{suffix}"', sheets[0])
             self.assertIn('class="interruption"', sheets[3])
             self.assertEqual(article.count("data-stop="), 3)
             self.assertEqual(article.count('type="radio"'), 3)
             self.assertIn("receipt_invalid", article)
             self.assertIn(".sqliteduet-*", article)
-            self.assertIn("python3 -I -B examples/sqlite_stop.py ../sqliteduet/bin/sqliteduet", article)
+            self.assertIn("python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet", article)
+            self.assertIn("RC2", article)
+            readme = ROOT / ("README.ko.md" if lang == "ko" else "README.md")
+            self.assertIn(f"]({target})", readme.read_text(encoding="utf-8"))
             self.assertIn("B.db.duet.json", article)
             image = ElementTree.parse(ROOT / "docs" / file).getroot()
             self.assertEqual([node.get("data-exit") for node in image.iter() if "data-exit" in node.attrib], ["1", "1", "0"])

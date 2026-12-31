@@ -34,6 +34,8 @@ python3 -B duet-lab demo --fetch
 
 The second backup request carries a fresh ID. The old snapshot is bound to the first request, so it fails verification against the second. During recovery, also check the restored rows against the orders your application accepted.
 
+Both orders are visible. Can you restore the file? [Compare three moments in an interrupted transfer.](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#SQLite-stop) There’s a brief interval when the database opens but `restore` still refuses it.
+
 ### Run the exercise offline
 
 **[Get the offline kit](https://fjvbn2003.github.io/duet-lab/download.html?lang=en)** · [v0.1.0-rc.2 prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [Verify the files](docs/release.md) · [Step by step](https://github.com/fjvbn2003/duet-lab/wiki/First-restore)

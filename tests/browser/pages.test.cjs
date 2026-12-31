@@ -397,6 +397,35 @@ for (const [lang, width] of layouts) {
     }
   });
 
+  test("the Wiki link opens the interrupted transfer at the selected step, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const suffix = lang === "ko" ? "-KO" : "";
+    const other = suffix ? "" : "-KO";
+    const chapter = "#SQLite-transfer" + suffix;
+    const link = "#SQLite-stop" + suffix;
+    await page.goto(new URL(link, page.url()).href);
+    const heading = page.locator(link);
+    await heading.waitFor();
+    const y = (await heading.boundingBox()).y;
+    assert.ok(y >= (await page.locator("header").boundingBox()).height && y < 150);
+    assert.equal(await page.locator("#contents [aria-current]").getAttribute("href"), chapter);
+    assert.equal(await page.locator("#source").getAttribute("href"),
+      "https://github.com/fjvbn2003/duet-lab/wiki/" + chapter.slice(1));
+    await page.locator(chapter + " .interruption label").last().click();
+    await page.locator("#language").press("Enter");
+    await page.locator("#SQLite-stop" + other).waitFor();
+    assert.equal(await page.locator(".interruption [data-stop]:visible").getAttribute("data-stop"), "3");
+    await page.locator("#language").press("Enter");
+    await heading.waitFor();
+    if (width <= 880) await page.locator("#menu").press("Enter");
+    await page.locator("#contents [aria-current]").press("Enter");
+    await page.waitForURL("**" + chapter);
+    await page.locator(chapter + " h1:focus").waitFor();
+    await page.locator(chapter + ' a[href="' + link + '"]').click();
+    await page.locator(link + ":focus").waitFor();
+    assert.equal(await page.locator(".interruption [data-stop]:visible").getAttribute("data-stop"), "3");
+  });
+
   test("stop a SQLite backup before and after its receipt, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const slug = "SQLite-transfer" + (lang === "ko" ? "-KO" : "");
@@ -416,6 +445,8 @@ for (const [lang, width] of layouts) {
     }
     await trial.locator("label").first().click();
     assert.equal(await panel.getAttribute("data-stop"), "1");
+    const flip = "#SQLite-stop" + (lang === "ko" ? "" : "-KO");
+    assert.equal(await page.locator("#language").getAttribute("href"), flip);
     await audit(page);
     await page.emulateMedia({ media: "print" });
     assert.equal(await panel.count(), 3);
@@ -580,8 +611,8 @@ for (const [lang, width] of layouts) {
       ["sqliteduet", "Litestream이 필요한 경우", "compare Litestream with a snapshot"],
       ["s3duet", "rclone의 복사 동작 비교", "rclone copy if an object already exists"],
       ["ociduet", "Skopeo로 이미지 복사", "Skopeo copy image digest"],
-      ["SQLite-transfer", "copy.db만 남고 receipt_invalid가 나옵니다", "I see copy.db and receipt_invalid"],
-      ["SQLite-transfer", "copy.db.duet.json", "copy.db.duet.json"],
+      ["SQLite-stop", "copy.db만 남고 receipt_invalid가 나옵니다", "I see copy.db and receipt_invalid"],
+      ["SQLite-stop", "copy.db.duet.json", "copy.db.duet.json"],
       ["SQLite-transfer", "두 계정으로 SQLite 파일 복원", "transfer a SQLite snapshot over SSH"],
       ["valkeyduet", "Valkey 단절 중 저장한 키는 어떻게 되나요", "Valkey after a partition"],
       ["Client-rollout", "업데이트 후 롤백", "rollback an update"],

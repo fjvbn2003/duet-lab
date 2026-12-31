@@ -476,7 +476,9 @@
       const a = document.createElement("a"),
         heading = document.createElement("strong");
       a.className = "hit";
-      a.href = "#" + el.id;
+      const stop = el.querySelector("h2[data-section]");
+      const interrupted = stop && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
+      a.href = "#" + (interrupted ? stop.id : el.id);
       heading.textContent = (partial ? t("관련 문서 · ", "Related · ") : "") + label(el);
       a.append(heading);
       if (preview) a.append(snippet(preview));
@@ -513,10 +515,17 @@
       active.querySelector("h1").focus();
       return;
     }
-    const article = articles.find((a) => a.id === id) || document.getElementById(home());
+    const target = document.getElementById(id);
+    const section = target?.matches("article h2[data-section]") ? target : null;
+    const article = section?.closest("article") || articles.find((a) => a.id === id) || document.getElementById(home());
     const switched = active && article.id === other(active.id);
     if (switched && ["Home-KO", "Home"].includes(article.id)) {
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
+    }
+    if (switched && article.querySelector(".interruption")) {
+      const choice = active.querySelector(".interruption input:checked").value;
+      for (const option of article.querySelectorAll(".interruption input"))
+        if (option.value === choice) option.checked = true;
     }
     active = article;
     ko = article.lang === "ko";
@@ -526,7 +535,7 @@
     input.placeholder = t("문서 검색", "Search the guide");
     input.setAttribute("aria-label", input.placeholder);
     clear();
-    language.href = "#" + other(active.id);
+    language.href = "#" + other(section ? section.id : active.id);
     const sw = language.querySelector("span");
     sw.lang = t("en", "ko");
     sw.textContent = t("English", "한국어");
@@ -546,12 +555,19 @@
         pane = panel.getBoundingClientRect();
       if (rect.bottom > pane.bottom || rect.top < pane.top) panel.scrollTop += rect.top - pane.top - 75;
     }
-    if (!start) article.querySelector("h1").focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (!start) (section || article.querySelector("h1")).focus({ preventScroll: true });
+    if (section) section.scrollIntoView();
+    else window.scrollTo(0, 0);
   }
   function resetSearch() {
     clear();
     input.focus();
+  }
+  for (const trial of all(".interruption")) {
+    trial.addEventListener("change", () => {
+      const section = trial.closest("article").querySelector("h2[data-section]");
+      language.href = "#" + other(section.id);
+    });
   }
   input.addEventListener("input", search);
   reset.addEventListener("click", resetSearch);
@@ -594,12 +610,9 @@
   });
   document.addEventListener("click", async (event) => {
     const link = event.target.closest('a[href^="#"]');
-    if (link && link.hash === "#" + active.id && !event.metaKey && !event.ctrlKey) {
+    if (link && link.hash === location.hash && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
-      clear();
-      toggle(false, false);
-      active.querySelector("h1").focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      route();
       return;
     }
     const step = event.target.closest(".rollout [data-select]");

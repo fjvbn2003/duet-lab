@@ -115,7 +115,7 @@ B에서 `copy.db.duet.json`도 확인하세요. 두 파일은 차례로 생깁�
 
 그림의 `B.db`가 실습에서 받은 `copy.db`입니다. 이 시험에서 종료 코드 0은 성공, 1은 실패를 뜻합니다.
 
-[![두 주문을 읽을 수 있어도 검증 기록이 없으면 복원이 거부된다. 세 번째 시험에서만 복원됐다.](https://fjvbn2003.github.io/duet-lab/interrupted.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#SQLite-transfer-KO)
+[![두 주문을 읽을 수 있어도 검증 기록이 없으면 복원이 거부된다. 세 번째 시험에서만 복원됐다.](https://fjvbn2003.github.io/duet-lab/interrupted.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#SQLite-stop-KO)
 
 - **DB만 남았습니다.** 검증 기록을 직접 만들거나 다른 백업에서 가져오지 마세요. 원본을 확인하고 새 경로와 새 요청값으로 다시 받으세요.
 - **DB와 검증 기록이 있습니다.** 같은 키와 요청값으로 검증하고, 따로 승인한 해시와 대조하세요. 새 경로에 복원한 뒤 앱의 성공 기록과 비교하세요. 복원 결과인 `candidate.db` 옆에는 검증 기록이 생기지 않습니다.
@@ -123,7 +123,7 @@ B에서 `copy.db.duet.json`도 확인하세요. 두 파일은 차례로 생깁�
 
 [재현 코드](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [두 설치본의 관측값](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
 
-직접 해 보려면 오프라인 묶음의 `Duet/duet-lab`에서 `python3 -I -B examples/sqlite_stop.py ../sqliteduet/bin/sqliteduet`을 실행하세요. 기록에 있는 두 버전은 모두 `0.2.0`으로 표시돼 실행 파일 해시로 구분합니다.
+RC2 ZIP에는 이 실험 코드가 없습니다. [최신 소스](https://github.com/fjvbn2003/duet-lab) 폴더 `duet-lab`과 RC2 압축을 푼 `Duet` 폴더를 나란히 놓으세요. `duet-lab`에서 `python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet`을 실행합니다. 두 설치본 모두 `0.2.0`으로 표시돼 파일 해시로 구분합니다.
 
 한 컴퓨터에서 임시 DB를 만들고 `snapshot` 또는 `receive`를 실행하는 자식 프로세스에만 `SIGTERM`이나 `SIGHUP`을 보냅니다. 세 시점에서 각 조합을 한 번씩 시험해 `"runs": 12`가 나오면 끝입니다. 정전이나 디스크 고장은 시험하지 않았습니다.
 

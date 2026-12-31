@@ -220,7 +220,12 @@ def build(pages):
                 practice, question = render(before, lang).rsplit("<h3>", 1)
                 step = '<h2 class="sheet">'
                 practice = re.sub(r"<h3>(?=[23]\. )", step, practice)
-                doc = practice + step + question + interrupted.figure(lang) + render(after, lang)
+                section = "SQLite-stop" + suffix
+                jump = t("전송이 끊겼다면 남은 파일부터 확인하세요.", "Transfer interrupted? Check which files are on B.")
+                first, rest = practice.split("</p>", 1)
+                practice = first + f'</p><p class="online"><a href="#{section}">{jump}</a></p>' + rest
+                heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">'
+                doc = practice + heading + question + interrupted.figure(lang) + render(after, lang)
             else:
                 doc = render(sources.chapter_text(slug, text), lang)
             doc = doc.replace("<h3>", "<h2>").replace("</h3>", "</h2>")

@@ -115,17 +115,17 @@ Look for `copy.db.duet.json` on B. The two files appear in sequence. When we sto
 
 The diagram calls the backup `B.db`. In the exercise it’s `copy.db`. An exit code of 0 means success and 1 means failure in these runs.
 
-[![Both orders were visible, but restore refused the file without a receipt. Only the third run restored both orders.](https://fjvbn2003.github.io/duet-lab/interrupted.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#SQLite-transfer)
+[![Both orders were visible, but restore refused the file without a receipt. Only the third run restored both orders.](https://fjvbn2003.github.io/duet-lab/interrupted.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#SQLite-stop)
 
-- **Only the database appeared.** Never recreate the receipt or borrow one from a different backup. Check the source, then request another backup with a new challenge and a fresh path.
-- **Both files appeared.** Verify with the same key and challenge. Compare the digest with the separately approved value. Restore to a fresh path and reconcile the result with the application's acknowledgements. The restored `candidate.db` has no receipt of its own.
-- **A hidden directory remains.** In RC2 we could read both orders from `.sqliteduet-*/image`. Once `B.db` appeared, both names pointed to the same file. Leave them untouched. Check that the job has ended and protect the working directory along with the backup. If A streamed with `--out -`, also check A's temporary directory.
+- **Database only.** Don’t write a receipt or reuse one. Check the source, then request a fresh backup with a new challenge and path.
+- **Both files.** Verify with the original key and challenge. Check the approved digest, restore to a new path and compare the rows with orders the app accepted. The restored `candidate.db` has no receipt of its own.
+- **A hidden directory remains.** In RC2 we read both orders from `.sqliteduet-*/image`. Once `B.db` appeared, both names pointed to the same file. Leave them untouched. Check the job has ended and protect both paths. For `--out -`, check the temporary directory on A too.
 
 [Reproduce the experiment](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [Measurements for both builds](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
 
-To try this on one computer, run `python3 -I -B examples/sqlite_stop.py ../sqliteduet/bin/sqliteduet` from `Duet/duet-lab` in the offline kit. Both recorded clients report `0.2.0`, so the script checks their file digests.
+The RC2 ZIP predates this example. Place a [current checkout](https://github.com/fjvbn2003/duet-lab) named `duet-lab` beside the extracted RC2 `Duet` directory. In `duet-lab`, run `python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet`. The script checks file hashes because both builds report `0.2.0`.
 
-The script creates a temporary database and sends `SIGTERM` or `SIGHUP` only to its own `snapshot` or `receive` child. Look for `"runs": 12`, one run per command and signal at each stop. We did not test power loss or a failed disk.
+The script sends `SIGTERM` and `SIGHUP` to its own `snapshot` and `receive` processes using a temporary DB. Look for `"runs": 12` across the three stops. We did not test power loss or disk failure.
 
 ---
 

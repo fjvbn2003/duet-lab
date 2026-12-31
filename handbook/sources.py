@@ -185,7 +185,7 @@ def rollout_link(lang):
 
 def interrupted_link(lang):
     ko = lang == "ko"
-    chapter = "SQLite-transfer-KO" if ko else "SQLite-transfer"
+    chapter = "SQLite-stop-KO" if ko else "SQLite-stop"
     alt = (
         "두 주문을 읽을 수 있어도 검증 기록이 없으면 복원이 거부된다. 세 번째 시험에서만 복원됐다."
         if ko else
