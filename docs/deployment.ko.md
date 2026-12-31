@@ -9,6 +9,12 @@
 아래 업데이트 예제는 [검토한 main 커밋으로 만든 ZIP](bundle.ko.md#전체-zip-만들기)을 사용합니다.
 각 ZIP과 그 안에 들어 있는 Lab, 승인 기록을 함께 보관하세요.
 
+**Valkey 커밋이 두 개인 이유** — 받은 ZIP의 `Duet/duet-lab` 폴더를 확인하세요.
+[RC2의 `clients.lock.json`](../examples/rc2/clients.lock.json)에서 `valkeyduet`는 `16e3d9c`입니다.
+같은 ZIP의 `engines.lock.json`에는 초기 실험에 사용한 `4960316`과 Valkey 이미지 다이제스트가 있습니다.
+설치할 파일은 해당 묶음의 `clients.lock.json`과 대조하세요.
+[설치 전 검사](bundle.ko.md)에서 다른 버전의 파일을 섞지 마세요.
+
 ## HAProxy 설정은 따로 확인하세요
 
 RC2 ZIP에는 HAProxy 설정 파일이 없습니다. `main` 소스를 묶은 ZIP에서

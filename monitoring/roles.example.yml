@@ -1,0 +1,97 @@
+# Optional. Name the instance expected to report 1, independently of the two
+# duet_watch_target entries in pair.example.yml. Load these rules once.
+groups:
+  - name: duet-pair-roles
+    interval: 1m
+    rules:
+      - record: duet_role_owner
+        expr: vector(1)
+        labels:
+          job: duet-nodes
+          instance: duet-a.example:9100
+          pair: west
+          tool: valkeyduet
+
+      # Keep all labels, including the instance. A second copy of a role
+      # or a sample from outside the inventory must invalidate the count.
+      - record: duet:pair_role_flag
+        expr: |
+          (
+            duet_valkeyduet_local_primary{tool="valkeyduet"}
+            or duet_clickduet_local_lead{tool="clickduet"}
+            or duet_etcdduet_local_lead{tool="etcdduet"}
+          ) and on (job, pair, tool) (duet_role_owner == 1)
+
+      # Match the collector's fields on *all* labels. Scope the other
+      # matches to their own inventory and exporter labels. Duplicate
+      # scrape targets can give the same instance both up=1 and up=0.
+      - record: duet:pair_role_checked
+        expr: |
+          ((duet:pair_role_flag == 0) or (duet:pair_role_flag == 1))
+            and (duet_collector_success == 1)
+            and (duet_healthy == 1)
+            and (time() - duet_sample_timestamp_seconds <= 180)
+            and (duet_sample_timestamp_seconds - time() <= 60)
+            and on (job, instance, pair, tool) (duet_watch_target == 1)
+            and on (job, instance, pair, tool) (duet_expected == 1)
+            and on (job, instance) (count by (job, instance) (up) == 1)
+            and on (job, instance) (up == 1)
+            and on (job, instance) (count by (job, instance) (node_textfile_scrape_error) == 1)
+            and on (job, instance) (node_textfile_scrape_error == 0)
+
+      # Exactly two distinct instances with one usable flag each. An etcd
+      # report that includes "other" describes an expanded cluster, even if
+      # the third member is down. Compare completion times, not scrape times.
+      - record: duet:pair_roles_comparable
+        expr: |
+          (count by (job, pair, tool) (duet_role_owner) == 1)
+            and count by (job, pair, tool) (
+              (duet_role_owner == 1)
+                and on (job, instance, pair, tool) duet:pair_role_checked
+            )
+            and (count by (job, pair, tool) (duet_watch_target) == 2)
+            and (count by (job, pair, tool) (duet_expected) == 2)
+            and (count by (job, pair, tool) (duet_collector_success) == 2)
+            and (count by (job, pair, tool) (duet_healthy) == 2)
+            and (count by (job, pair, tool) (duet:pair_role_flag) == 2)
+            and (count by (job, pair, tool) (duet_sample_timestamp_seconds) == 2)
+            and (count by (job, pair, tool) (
+              count by (job, instance, pair, tool) (duet:pair_role_checked) == 1
+            ) == 2)
+            and (
+              max by (job, pair, tool) (duet_sample_timestamp_seconds)
+              - min by (job, pair, tool) (duet_sample_timestamp_seconds) <= 60
+            )
+            unless on (job, pair, tool) duet_node_up{tool="etcdduet",node="other"}
+
+      - alert: DuetPairRoleMismatch
+        expr: |
+          (
+            min by (job, pair, tool) (duet:pair_role_checked)
+            == max by (job, pair, tool) (duet:pair_role_checked)
+          ) and duet:pair_roles_comparable
+        labels:
+          severity: warning
+        annotations:
+          summary: "Both {{ $labels.tool }} checks for {{ $labels.pair }} report the same role flag ({{ $value }}). Hold writes and verify the two targets"
+
+      # Exactly one flag is set, but the declared instance reports zero.
+      # A swapped scrape mapping can look like a real change of roles.
+      - alert: DuetPairRoleReversed
+        expr: |
+          duet_role_owner
+            and on (job, instance, pair, tool) (duet:pair_role_checked == 0)
+            and on (job, pair, tool) (sum by (job, pair, tool) (duet:pair_role_checked) == 1)
+            and on (job, pair, tool) duet:pair_roles_comparable
+        labels:
+          severity: warning
+        annotations:
+          summary: "Expected {{ $labels.tool }} role flag 1 on {{ $labels.instance }} for {{ $labels.pair }}. Verify scrape targets and the approved change record"
+
+      - alert: DuetPairRoleUnverified
+        expr: count by (job, pair, tool) (duet_role_owner) unless duet:pair_roles_comparable
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cannot compare the two {{ $labels.tool }} roles for {{ $labels.pair }}. Check the target list, timestamps and samples"

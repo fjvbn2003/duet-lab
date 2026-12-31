@@ -505,8 +505,8 @@ pre:focus-visible {
   outline-color: var(--mint);
   outline-offset: -4px;
 }
-/* The same three stops as the Wiki illustration. Keep them all in the printout. */
-:is(.interruption, .signed-drill) {
+/* The radio groups also work offline with scripts disabled. Print every result. */
+:is(.interruption, .signed-drill, .role-drill) {
   min-inline-size: 0;
   margin: 1.5rem 0;
   padding: 0;
@@ -514,11 +514,11 @@ pre:focus-visible {
   line-height: 1.5;
   break-inside: avoid;
 }
-:is(.interruption, .signed-drill) legend {
+:is(.interruption, .signed-drill, .role-drill) legend {
   padding: 0 0 0.6em;
   font-weight: 700;
 }
-:is(.interruption, .signed-drill) .outcomes {
+:is(.interruption, .signed-drill, .role-drill) .outcomes {
   border-bottom: 1px solid var(--line);
 }
 .interruption [data-stop] {
@@ -548,19 +548,19 @@ pre:focus-visible {
   font-size: 0.95rem;
 }
 @media screen {
-  :is(.interruption, .signed-drill) {
+  :is(.interruption, .signed-drill, .role-drill) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: relative;
   }
-  :is(.interruption, .signed-drill) input {
+  :is(.interruption, .signed-drill, .role-drill) input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
     margin: 0;
   }
-  :is(.interruption, .signed-drill) label {
+  :is(.interruption, .signed-drill, .role-drill) label {
     display: grid;
     place-items: center;
     text-align: center;
@@ -573,16 +573,16 @@ pre:focus-visible {
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  :is(.interruption, .signed-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .role-drill) input:checked + label {
     color: #006650;
     background: #e1f1e9;
     border-bottom-color: currentColor;
   }
-  :is(.interruption, .signed-drill) input:focus-visible + label {
+  :is(.interruption, .signed-drill, .role-drill) input:focus-visible + label {
     outline: 3px solid #b34800;
     outline-offset: -3px;
   }
-  :is(.interruption, .signed-drill) .outcomes {
+  :is(.interruption, .signed-drill, .role-drill) .outcomes {
     display: grid;
     grid-column: 1 / -1;
   }
@@ -590,7 +590,7 @@ pre:focus-visible {
     grid-area: 1 / 1;
     visibility: hidden;
   }
-  :is(.interruption, .signed-drill) .when {
+  :is(.interruption, .signed-drill, .role-drill) .when {
     display: none;
   }
   .interruption input[value="1"]:checked ~ .outcomes [data-stop="1"],
@@ -607,7 +607,7 @@ pre:focus-visible {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  :is(.interruption, .signed-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .role-drill) input:checked + label {
     transition: background-color 180ms ease-out;
   }
 }
@@ -637,15 +637,15 @@ pre:focus-visible {
     line-height: 1.42;
     padding: 0.75rem;
   }
-  :is(.interruption, .signed-drill) {
+  :is(.interruption, .signed-drill, .role-drill) {
     margin: 0.9rem 0;
     line-height: 1.34;
   }
   .interruption svg {
     max-width: 17rem;
   }
-  :is(.interruption, .signed-drill) input,
-  :is(.interruption, .signed-drill) label {
+  :is(.interruption, .signed-drill, .role-drill) input,
+  :is(.interruption, .signed-drill, .role-drill) label {
     display: none;
   }
   .interruption [data-stop] {
@@ -654,7 +654,7 @@ pre:focus-visible {
     background: white;
     break-inside: avoid;
   }
-  :is(.interruption, .signed-drill) .when {
+  :is(.interruption, .signed-drill, .role-drill) .when {
     display: block;
     color: var(--quiet);
   }
@@ -797,6 +797,115 @@ pre:focus-visible {
   .signed-drill strong {
     display: block;
     margin-bottom: 0.2em;
+  }
+}
+/* Both targets can receive a perfectly healthy reply from the same server. */
+.role-drill [data-pair] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.2rem;
+  border-top: 1px solid var(--line);
+  background: #fbfaf4;
+  overflow-wrap: anywhere;
+}
+.role-drill svg {
+  width: 100%;
+  max-width: 21rem;
+  margin: auto;
+}
+.role-drill strong {
+  display: block;
+  font-size: 1.24em;
+  font-variant-numeric: tabular-nums;
+}
+.role-drill samp {
+  display: block;
+  color: #8f4110;
+  font-size: 0.92em;
+}
+.role-drill [data-pair="normal"] samp {
+  color: #006650;
+}
+.role-drill p {
+  margin: 0.4em 0 0;
+}
+@media screen {
+  .role-drill [data-pair] {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .role-drill input[value="normal"]:checked ~ .outcomes [data-pair="normal"],
+  .role-drill input[value="a_twice"]:checked ~ .outcomes [data-pair="a_twice"],
+  .role-drill input[value="b_twice"]:checked ~ .outcomes [data-pair="b_twice"],
+  .role-drill input[value="missing"]:checked ~ .outcomes [data-pair="missing"],
+  .role-drill input[value="swapped"]:checked ~ .outcomes [data-pair="swapped"],
+  .role-drill input[value="outage"]:checked ~ .outcomes [data-pair="outage"] {
+    visibility: visible;
+    --signal: trace-pair;
+  }
+}
+@media screen and (max-width: 680px) {
+  .role-drill label {
+    font-size: 0.94rem;
+  }
+  .role-drill [data-pair] {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.8rem;
+    padding: 1rem 0.7rem;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .role-drill .response {
+    stroke-dasharray: 11 105;
+    animation: var(--signal, none) 1.1s ease-in-out;
+  }
+  @keyframes trace-pair {
+    0% { stroke-dashoffset: 11; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { stroke-dashoffset: -100; opacity: 0; }
+  }
+}
+@media print {
+  article[id^="Operations"] {
+    line-height: 1.37;
+    font-size: 10.5pt;
+  }
+  article#Operations-KO {
+    line-height: 1.48;
+  }
+  article[id^="Operations"] h2 {
+    margin: 1.18rem 0 0.4rem;
+    font-size: 1.23rem;
+  }
+  article[id^="Operations"] > :is(p, ol, ul) {
+    margin-block: 0.65rem;
+    max-width: none;
+  }
+  article[id^="Operations"] li {
+    margin-block: 0.35rem;
+  }
+  article[id^="Operations"] .sheet {
+    break-before: page;
+    margin-top: 0;
+  }
+  .role-drill {
+    font-size: 9.5pt;
+    break-inside: auto;
+  }
+  .role-drill [data-pair] {
+    grid-template-columns: 15em minmax(0, 1fr);
+    gap: 1.4em;
+    padding: 0.36em 0;
+    background: white;
+    break-inside: avoid;
+  }
+  article .role-drill p {
+    font-size: inherit;
+    margin: 0.2em 0;
+    line-height: 1.27;
   }
 }
 /* Each column is one stop. The two rows stay aligned even on narrow screens. */

@@ -10,7 +10,7 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 from . import backup, cases, download, flow, interrupted, pilot, receipts, reply, rollouts, route
-from . import metric_gap, scans, seaweed, shift, sources, xa
+from . import metric_gap, role_flags, scans, seaweed, shift, sources, xa
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -241,6 +241,22 @@ def build(pages):
                 heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{signed_title}</h2>'
                 doc = (first + "</p>" + rollout(t) + intro + heading + story + "</p>"
                        + rollouts.signed(t, lang) + rest)
+            if key == "Operations":
+                # Keep the write-path incidents, the collector, the role drill
+                # and the rollout checks on matching sheets in both languages.
+                for page in (
+                    t("B에서 공간을 비웠는데도 파일을 쓸 수 없습니다", "B still refuses writes after freeing disk space"),
+                    t("지표 하나로 판단하기 어려운 세 가지 경우", "Three checks that need a closer look"),
+                ):
+                    cut = f"<h2>{page}</h2>"
+                    sources.require(doc.count(cut) == 1, "Check the Operations print layout.")
+                    doc = doc.replace(cut, f'<h2 class="sheet">{page}</h2>')
+                roles_title = t("두 서버가 모두 주 서버로 보입니다", "Both targets say primary")
+                intro, rest = doc.split(f"<h2>{roles_title}</h2>")
+                story, rest = rest.split("</p>", 1)
+                section = "Pair-roles" + suffix
+                heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{roles_title}</h2>'
+                doc = intro + heading + story + "</p>" + role_flags.drill(lang) + rest
             if slug in extra:
                 art = flow.diagram(key, drawings[key], question, lang, standalone=True, prefix=slug+"-")
                 quick, rest = doc.split("</p>", 1)
@@ -326,6 +342,7 @@ def main():
             files[f"receipts.{lang}.svg"] = receipts.diagram(lang)
             files[f"seaweed-scan.{lang}.svg"] = seaweed.diagram(lang)
             files[f"metric-gap.{lang}.svg"] = metric_gap.diagram(lang)
+            files[f"role-flags.{lang}.svg"] = role_flags.poster(lang)
         files["route.html"] = route.render()
         files["xa.html"] = xa.render()
         files["receipts.html"] = receipts.render()
@@ -347,7 +364,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two receipt diagrams, two SeaweedFS diagrams, two monitoring diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two receipt diagrams, two SeaweedFS diagrams, four monitoring diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

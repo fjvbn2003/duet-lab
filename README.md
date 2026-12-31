@@ -290,6 +290,9 @@ confirmed success even when both copies have the same data.
 `collect` runs a read-only Duet check and atomically publishes a Prometheus
 textfile. It reports a failed collector separately from a degraded pair.
 See the [collector and eleven tested alerts](monitoring/README.md).
+[Both targets say primary](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Pair-roles).
+Trace the two readings back to one Valkey host and try [three optional role alerts](monitoring/roles.md).
+
 [Both servers are up but a value is missing](docs/metric-gap.md) shows where to
 look for a dropped gauge. Filling the gap with zero can make a collection
 problem look like a replication failure.

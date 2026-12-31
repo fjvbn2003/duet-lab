@@ -209,6 +209,7 @@
       ],
     ],
     Operations: [
+      ["두 서버가 모두 주 서버로 보입니다. 역할 값이 같습니다.", "Both targets say primary. Both role flags are 1."],
       ["서버가 정상인데 연결이 끊겨요.", "Why does the server look healthy but disconnected from the app?"],
       ["서버가 돌아오면 HAProxy 승인이 다시 필요한가요?", "Do I need fresh HAProxy approval after a restart?"],
       ["서버 상태와 함께 어떤 데이터를 모니터링해야 하나요?", "What should I monitor beyond server health?"],
@@ -308,7 +309,7 @@
   const sections = articles.map((el) => {
     const id = el.id.replace(/-KO$/, "");
     const questionsForLanguage = (questions[id] || []).map((pair) => pair[el.lang === "ko" ? 0 : 1]);
-    const text = [...el.querySelectorAll("h1,h2,p,li,tr,pre")]
+    const text = [...el.querySelectorAll("h1,h2,p,li,tr,pre,.role-drill samp")]
       .filter((r) => !r.closest(".pager, .ledger .hosts"))
       .map((node) =>
         node.tagName === "TR"
@@ -498,7 +499,22 @@
       const interrupted = stop?.id.startsWith("SQLite-stop") && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
       const signed = stop?.id.startsWith("Signed-clients") &&
         /compare-signed|서명|요청 값|signed (?:client|report)|signer/i.test(value);
-      a.href = "#" + (interrupted || signed ? stop.id : el.id);
+      const roles = stop?.id.startsWith("Pair-roles") &&
+        /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
+      a.href = "#" + (interrupted || signed || roles ? stop.id : el.id);
+      // The same heading covers all six scenes. Take someone who pasted
+      // an alert name to the first observation that actually shows it.
+      if (roles) {
+        const signal = [...el.querySelectorAll(".role-drill samp")].find(
+          (item) => item.textContent.startsWith("DuetPair") && value.includes(item.textContent.toLowerCase()),
+        );
+        if (signal) {
+          const scene = signal.closest("[data-pair]").dataset.pair;
+          a.addEventListener("click", () => {
+            el.querySelector(`.role-drill input[value="${scene}"]`).checked = true;
+          });
+        }
+      }
       heading.textContent = (partial ? t("관련 문서 · ", "Related · ") : "") + label(el);
       a.append(heading);
       if (preview) a.append(snippet(preview));
@@ -543,7 +559,7 @@
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
     if (switched) {
-      for (const selector of [".interruption", ".signed-drill"]) {
+      for (const selector of [".interruption", ".signed-drill", ".role-drill"]) {
         const choice = active.querySelector(selector + " input:checked");
         if (!choice) continue;
         for (const option of article.querySelectorAll(selector + " input"))
@@ -586,7 +602,7 @@
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption, .signed-drill")) {
+  for (const trial of all(".interruption, .signed-drill, .role-drill")) {
     trial.addEventListener("change", () => {
       const section = trial.closest("article").querySelector("h2[data-section]");
       language.href = "#" + other(section.id);

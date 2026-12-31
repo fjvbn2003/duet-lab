@@ -69,6 +69,16 @@ A와 B의 `up`은 모두 1이었습니다. A에는 `duet_healthy`가 없었고 B
 
 두 모의 대상을 쓴 [Prometheus 시험 기록과 조회식](https://github.com/fjvbn2003/duet-lab/blob/main/docs/metric-gap.ko.md) · [두 경보를 대조한 그림](https://fjvbn2003.github.io/duet-lab/metric-gap.ko.svg). `DuetSampleIncomplete`는 RC2 공개 뒤에 추가했습니다.
 
+### 두 서버가 모두 주 서버로 보입니다
+
+Valkey의 `local_primary`는 주 서버에서 1, 복제본에서 0입니다. 대시(–)는 값이 없다는 뜻입니다. A와 B를 각각 한 번씩 읽던 수집 대상 a와 b에 같은 응답을 넣어 봤습니다.
+
+[![A의 역할은 1, B는 0이었다. 수집 대상 a와 b가 모두 A의 응답을 받아 두 곳에 1이 기록됐다.](https://fjvbn2003.github.io/duet-lab/role-flags.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Pair-roles-KO)
+
+앞의 다섯 장면에서 A와 B는 계속 작동했습니다. 마지막에만 A의 Valkey를 멈췄습니다. 두 서버의 수집기는 계속 응답했지만 역할 값은 둘 다 사라졌습니다. 원래 A를 다시 켠 뒤 두 서버에서 43번 주문의 값이 같은지 확인했습니다.
+
+쓰기 전환을 보류하고 수집 주소부터 확인하세요. 두 서버에 따로 접속해 역할과 마지막 요청을 대조합니다. [수집 실험과 선택 경보 세 가지](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/roles.ko.md)는 RC2 배포 뒤에 추가했습니다.
+
 ### 지표 하나로 판단하기 어려운 세 가지 경우
 
 - [MariaDB의 복제 지연이 사라졌습니다.](https://fjvbn2003.github.io/duet-lab/cases/ko/mariaduet.html#ubuntu) 연결을 끊자 지연 시간이 비었고 B에는 이전 값이 남았습니다. 빈칸을 0초로 채우지 마세요.

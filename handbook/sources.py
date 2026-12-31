@@ -194,9 +194,20 @@ def interrupted_link(lang):
     return f"[![{alt}]({SITE}interrupted.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
 
 
+def roles_link(lang):
+    ko = lang == "ko"
+    chapter = "Pair-roles-KO" if ko else "Pair-roles"
+    alt = (
+        "A의 역할은 1, B는 0이었다. 수집 대상 a와 b가 모두 A의 응답을 받아 두 곳에 1이 기록됐다."
+        if ko else
+        "A reported 1 and B reported 0. Both targets a and b got A’s response, so each recorded 1."
+    )
+    return f"[![{alt}]({SITE}role-flags.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
+
+
 def chapter_text(name, text):
     # The offline guide draws this sequence itself and never fetches the Wiki image.
-    diagrams = {"Client-rollout": rollout_link, "SQLite-transfer": interrupted_link}
+    diagrams = {"Client-rollout": rollout_link, "SQLite-transfer": interrupted_link, "Operations": roles_link}
     picture = diagrams.get(name.removesuffix("-KO"))
     if picture:
         link = picture("ko" if name.endswith("-KO") else "en")

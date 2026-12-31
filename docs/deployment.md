@@ -9,6 +9,11 @@ is RC2. Use its [installation guide](https://github.com/fjvbn2003/duet-lab/blob/
 for that ZIP. The upgrade below uses a [build from a reviewed main commit](bundle.md#build-the-whole-zip).
 Keep each ZIP with its Lab and approval record.
 
+**Why are there two Valkey commits?** Look in `Duet/duet-lab` inside the ZIP you received.
+[RC2’s `clients.lock.json`](../examples/rc2/clients.lock.json) selects `16e3d9c` for `valkeyduet`.
+The same ZIP’s `engines.lock.json` records `4960316` for the original experiment and pins the Valkey image.
+Match client files to the `clients.lock.json` from that kit. [Verify the kit](bundle.md) before staging it.
+
 ## Check the proxy separately
 
 The RC2 ZIP has no HAProxy configuration. If a ZIP built from `main` includes

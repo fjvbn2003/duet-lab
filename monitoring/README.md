@@ -104,7 +104,7 @@ in `rules.yml`. It does not ship in the RC2 archive.
    shows why coverage can return while `DuetSampleMissing` still fires.
 
 ```sh
-promtool check rules rules.yml pair.example.yml
+promtool check rules rules.yml pair.example.yml roles.example.yml
 promtool test rules rules.test.yml
 ```
 
@@ -112,6 +112,15 @@ In an isolated drill, confirm your on-call route receives a firing and a
 resolved notification for the correct node. A silent Prometheus server or
 failed delivery needs separate monitoring. A cleared alert does not prove that
 the sample is fresh, that both copies agree or that a write switch is safe.
+
+## Two healthy targets can be one machine
+
+In our Valkey drill two different scrape targets both received A’s response.
+Both collectors looked healthy, yet neither target showed B’s role.
+[Compare the readings](roles.md) ([한국어](roles.ko.md)) before enabling
+[three optional role alerts](roles.example.yml). Use an approved host list,
+the two-target inventory above and exactly two service nodes. Leave these
+rules disabled for other topologies.
 
 ## One gauge is missing
 

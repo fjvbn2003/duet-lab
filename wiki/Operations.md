@@ -71,6 +71,16 @@ Both targets showed `up=1`. A lacked `duet_healthy`. B lacked `duet_collector_su
 
 [Follow the Prometheus trial with synthetic targets](https://github.com/fjvbn2003/duet-lab/blob/main/docs/metric-gap.md) · [Compare the two alerts](https://fjvbn2003.github.io/duet-lab/metric-gap.en.svg). `DuetSampleIncomplete` was added after RC2.
 
+### Both targets say primary
+
+Valkey’s `local_primary` reads 1 on a primary and 0 on a replica. A dash (–) means the reading is missing. We started with target a reading A and b reading B, then sent the same response to both targets.
+
+[![A reported 1 and B reported 0. Both targets a and b got A’s response, so each recorded 1.](https://fjvbn2003.github.io/duet-lab/role-flags.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Pair-roles)
+
+Both servers ran throughout the first five scenes. Only the last one stopped Valkey on A. Both exporters still answered, but neither had a role reading. After restarting the original A we read the same value for order 43 on both servers.
+
+Hold the switch. Trace each target back to its host, connect to the two hosts separately and check their roles and last requests. We added the [experiment and three optional alerts](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/roles.md) after RC2.
+
 ### Three checks that need a closer look
 
 - [MariaDB stopped reporting replication lag.](https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html#ubuntu) During the cut, B still held the old value. Leave the gap in the graph instead of filling it with zero.

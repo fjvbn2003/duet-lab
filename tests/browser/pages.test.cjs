@@ -175,7 +175,7 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
   );
   // The only controls without JavaScript are the native, CSS-operated radios.
   const controls = page.locator("button:visible, input:visible");
-  assert.equal(await controls.count(), 2 * (3 + 4));
+  assert.equal(await controls.count(), 2 * (3 + 4 + 6));
   for (const suffix of ["", "-KO"]) {
     const stop = page.locator("#SQLite-transfer" + suffix + " .interruption");
     const radios = stop.getByRole("radio");
@@ -196,6 +196,16 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
       assert.equal(await signed.nth(i).isChecked(), true);
       assert.equal(await visible.getAttribute("id"), await signed.nth(i).getAttribute("aria-describedby"));
       assert.equal(await visible.getAttribute("data-verdict"), code);
+    }
+    const roles = page.locator("#Operations" + suffix + " .role-drill");
+    assert.equal(await roles.getByRole("radio").count(), 6);
+    assert.equal(await roles.locator("[data-pair]:visible").getAttribute("data-pair"), "a_twice");
+    for (const i of [0, 1, 2, 3, 4, 5]) {
+      await roles.locator("label").nth(i).click();
+      const selected = roles.locator("input:checked");
+      const answer = roles.locator("[data-pair]:visible");
+      assert.equal(await answer.getAttribute("id"), await selected.getAttribute("aria-describedby"));
+      assert.equal(await answer.getAttribute("data-pair"), await selected.inputValue());
     }
     const chart = page.locator("#Client-rollout" + suffix + " .rollout");
     assert.equal(await chart.locator("[data-note]:visible").count(), 5);
@@ -651,6 +661,56 @@ for (const [lang, width] of layouts) {
     assert.equal(await panel.count(), 3);
   });
 
+  test("pasting a role alert opens a matching observation, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    for (const suffix of ["Reversed", "Unverified", "Mismatch"]) {
+      const signal = "DuetPairRole" + suffix;
+      if (width <= 880) await page.locator("#menu").press("Enter");
+      await page.locator("#query").fill(signal);
+      await page.locator("#contents a.hit").first().press("Enter");
+      const drill = page.locator("article:visible .role-drill");
+      await drill.waitFor();
+      assert.equal(await drill.locator("[data-pair]:visible samp").textContent(), signal);
+      assert.equal(await page.inputValue("#query"), "");
+    }
+  });
+
+  test("match both targets to the measured Valkey role flags, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const link = "#Pair-roles" + (lang === "ko" ? "-KO" : "");
+    await page.goto(new URL(link, page.url()).href);
+    const drill = page.locator("article:visible .role-drill");
+    const radio = drill.getByRole("radio");
+    await drill.locator("label").first().click();
+    await radio.first().focus();
+    const rows = example("role-flags.json").samples.filter((s) => !["restored", "restart"].includes(s.scenario));
+    assert.equal(await radio.count(), rows.length);
+    const height = await drill.evaluate((el) => el.offsetHeight);
+    for (const [i, row] of rows.entries()) {
+      if (i) await page.keyboard.press("ArrowRight");
+      const answer = drill.locator("[data-pair]:visible");
+      assert.equal(await radio.nth(i).isChecked(), true);
+      assert.equal(await answer.getAttribute("data-pair"), row.scenario);
+      assert.equal(await answer.getAttribute("id"), await radio.nth(i).getAttribute("aria-describedby"));
+      const pair = row.flags.map((n, j) => "ab"[j] + " = " + (n ?? "–"));
+      assert.equal(await answer.locator("strong").textContent(), pair.join(" · "));
+      const alert = row.after.find((name) => name.startsWith("DuetPair"));
+      const verdict = await answer.locator("samp").textContent();
+      if (alert) assert.equal(verdict, alert);
+      else assert.doesNotMatch(verdict, /DuetPair/);
+      assert.equal(await answer.locator(".response").first().evaluate((p) => p.getAnimations().length), 0);
+      assert.equal(await drill.evaluate((el) => el.offsetHeight), height);
+      await checkWidth(page);
+    }
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await drill.locator("[data-pair]:visible").count(), 6);
+    await page.emulateMedia({ media: "screen", reducedMotion: "reduce" });
+    await page.locator("#language").press("Enter");
+    await page.waitForURL((url) => url.hash === (lang === "ko" ? "#Pair-roles" : "#Pair-roles-KO"));
+    assert.equal(await page.locator("article:visible .role-drill input:checked").inputValue(), "outage");
+  });
+
   test("the signed client handover keeps the request and key visible, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const slug = "Signed-clients" + (lang === "ko" ? "-KO" : "");
@@ -865,6 +925,10 @@ for (const [lang, width] of layouts) {
       ["Operations", "HAProxy 승인", "HAProxy approval"],
       ["Visual-drills", "주문 2번과 3번", "orders 2 and 3"],
       ["Operations", "DuetObservationGap", "DuetObservationGap"],
+      ["Pair-roles", "두 서버가 모두 주 서버로 보입니다", "both targets say primary"],
+      ["Pair-roles", "DuetPairRoleUnverified", "DuetPairRoleUnverified"],
+      ["Pair-roles", "DuetPairRoleReversed", "DuetPairRoleReversed"],
+      ["Pair-roles", "DuetPairRoleMismatch", "DuetPairRoleMismatch"],
       ["Operations", "node_textfile_scrape_error", "node_textfile_scrape_error"],
       ["Verify-data", "결제 내역과 영수증 비교", "payment receipts"],
       ["clickduet", "ClickHouse 쿼리 시간 초과", "ClickHouse query timeout"],

@@ -175,6 +175,12 @@ Check pending, firing and recovery with
 `(cd monitoring && promtool test rules rules.test.yml)`. Keep the recorded
 synthetic run in `metric-gap.json` separate from new measurements.
 
+For the [two role readings](monitoring/roles.md), test repeated responses, swapped
+targets and missing flags separately. The Valkey stop is in `examples/role-flags.json`.
+The six observations for etcd and ClickHouse are in `examples/voting-roles.json`.
+Keep the observations intact and add new cases to `monitoring/rules.test.yml`.
+When changing the rules, archive the previous files alongside their checksums so reviewers can still verify what ran.
+
 For the [reservation example](docs/reservations.md), keep both IDs and the
 quantity in every observation. Check each stock count inside the transaction
 and again after it closes. Run `python3 -m duet_lab.order_page` to recheck

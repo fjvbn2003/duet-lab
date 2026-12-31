@@ -1,0 +1,204 @@
+{
+  "collector": "v0.1.0-rc.2",
+  "kit_sha256": "f5b8e68e8b069fb6ad26aea69864a7309596a5ae66c68e449dbf6436ba6be5a1",
+  "valkeyduet": "16e3d9ce48f1461ae27cb1480da97a739ad1d496",
+  "valkey": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91",
+  "server_version": "9.2.2",
+  "node_exporter": "1.13.1",
+  "prometheus": "3.5.0",
+  "scrape_seconds": 2,
+  "evaluation_seconds": 60,
+  "checks_per_host": 279,
+  "polls": 278,
+  "rules_sha256": {
+    "roles.example.yml": "b3ec4b56f5df43fa603c257005acc3f6b0dd65b5d15d25bfd581b97355757c72",
+    "rules.yml": "c512e4b7bc45d5c30739389e277113bb83b2515e9624442ad1060e39d263a947",
+    "pair.example.yml": "7a00f1e305adab69ea3e2a2f0daf491ec0cd6481fa6e40fcb810bac537d61689"
+  },
+  "samples": [
+    {
+      "scenario": "normal",
+      "targets": [
+        "A",
+        "B"
+      ],
+      "flags": [
+        1,
+        0
+      ],
+      "healthy": [
+        1,
+        1
+      ],
+      "before": [],
+      "after": [],
+      "changed_utc": "2026-12-31T14:52:36.636+00:00",
+      "confirmed_utc": "2026-12-31T14:53:26.147+00:00"
+    },
+    {
+      "scenario": "a_twice",
+      "targets": [
+        "A",
+        "A"
+      ],
+      "flags": [
+        1,
+        1
+      ],
+      "healthy": [
+        1,
+        1
+      ],
+      "before": [],
+      "after": [
+        "DuetPairRoleMismatch"
+      ],
+      "changed_utc": "2026-12-31T14:53:26.147+00:00",
+      "confirmed_utc": "2026-12-31T14:54:26.982+00:00"
+    },
+    {
+      "scenario": "b_twice",
+      "targets": [
+        "B",
+        "B"
+      ],
+      "flags": [
+        0,
+        0
+      ],
+      "healthy": [
+        1,
+        1
+      ],
+      "before": [],
+      "after": [
+        "DuetPairRoleMismatch"
+      ],
+      "changed_utc": "2026-12-31T14:54:26.982+00:00",
+      "confirmed_utc": "2026-12-31T14:55:26.721+00:00"
+    },
+    {
+      "scenario": "missing",
+      "targets": [
+        "A",
+        "B"
+      ],
+      "flags": [
+        1,
+        null
+      ],
+      "healthy": [
+        1,
+        1
+      ],
+      "before": [],
+      "after": [
+        "DuetPairRoleUnverified"
+      ],
+      "changed_utc": "2026-12-31T14:55:26.722+00:00",
+      "confirmed_utc": "2026-12-31T14:58:26.816+00:00"
+    },
+    {
+      "scenario": "swapped",
+      "targets": [
+        "B",
+        "A"
+      ],
+      "flags": [
+        0,
+        1
+      ],
+      "healthy": [
+        1,
+        1
+      ],
+      "before": [],
+      "after": [
+        "DuetPairRoleReversed"
+      ],
+      "changed_utc": "2026-12-31T14:58:26.817+00:00",
+      "confirmed_utc": "2026-12-31T14:59:27.572+00:00"
+    },
+    {
+      "scenario": "restored",
+      "targets": [
+        "A",
+        "B"
+      ],
+      "flags": [
+        1,
+        0
+      ],
+      "healthy": [
+        1,
+        1
+      ],
+      "before": [],
+      "after": [],
+      "changed_utc": "2026-12-31T14:59:27.572+00:00",
+      "confirmed_utc": "2026-12-31T15:00:28.299+00:00"
+    },
+    {
+      "scenario": "outage",
+      "targets": [
+        "A",
+        "B"
+      ],
+      "flags": [
+        null,
+        null
+      ],
+      "healthy": [
+        0,
+        0
+      ],
+      "before": [
+        "DuetReplicationDegraded",
+        "DuetReplicationDegraded"
+      ],
+      "after": [
+        "DuetPairRoleUnverified",
+        "DuetReplicationDegraded",
+        "DuetReplicationDegraded"
+      ],
+      "changed_utc": "2026-12-31T15:00:31.827+00:00",
+      "confirmed_utc": "2026-12-31T15:04:30.081+00:00"
+    },
+    {
+      "scenario": "restart",
+      "targets": [
+        "A",
+        "B"
+      ],
+      "flags": [
+        1,
+        0
+      ],
+      "healthy": [
+        1,
+        1
+      ],
+      "before": [],
+      "after": [],
+      "changed_utc": "2026-12-31T15:04:31.863+00:00",
+      "confirmed_utc": "2026-12-31T15:06:30.056+00:00"
+    }
+  ],
+  "order_43": {
+    "before": [
+      "A",
+      "B"
+    ],
+    "after": [
+      "A",
+      "B"
+    ],
+    "during": [
+      "B"
+    ],
+    "b_role": [
+      "replica",
+      "replica"
+    ]
+  }
+}

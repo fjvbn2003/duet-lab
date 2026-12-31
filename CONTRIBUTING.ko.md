@@ -155,6 +155,13 @@ A의 `duet_healthy`를 빠뜨리고 B만 정상으로 둡니다. A에서 빠진 
 `(cd monitoring && promtool test rules rules.test.yml)`에서 발동 전후와
 정상 복귀를 모두 확인하세요. `metric-gap.json`은 모의 대상에서 관측한 기록입니다.
 
+[두 서버의 역할](monitoring/roles.ko.md)을 고칠 때는 한 서버를 두 번 읽은 경우,
+두 응답을 서로 바꾼 경우와 역할 값이 빠진 경우를 각각 시험하세요.
+실제 Valkey를 멈춘 기록은 `examples/role-flags.json`에 따로 남겼습니다.
+etcd와 ClickHouse의 투표권을 확인한 여섯 장면은 `examples/voting-roles.json`에 있습니다.
+기존 기록을 수정하지 말고 새 조건은 `monitoring/rules.test.yml`에 추가하세요.
+규칙을 바꾸면 어느 버전으로 관측했는지 검증할 수 있도록 이전 파일과 체크섬을 함께 보관하세요.
+
 [예약 예제](docs/reservations.ko.md)를 수정할 때는 요청 ID, 주문 ID와 수량을 모두
 기록하고 거래 안의 재고와 거래 종료 후의 양쪽 재고를 비교하세요.
 `python3 -m duet_lab.order_page`로 오프라인 데모를 검사하고 세 환경의 기록을

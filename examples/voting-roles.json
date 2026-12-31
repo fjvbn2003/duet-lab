@@ -1,0 +1,306 @@
+{
+  "lab": "1fdcc256b02d841dd969f83429944aaec9bb6d17",
+  "kit_sha256": "66853c3f746cb1226489a014c407a88d9218d023c63a5cdf639efd3a6f3f821d",
+  "node_exporter": "1.13.1",
+  "prometheus": "3.5.0",
+  "scrape_seconds": 2,
+  "evaluation_seconds": 60,
+  "trials": [
+    {
+      "tool": "etcdduet",
+      "client": "a309e3eb4487e40358a6f93e44db85520b344d37",
+      "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4",
+      "server_version": "3.7.4",
+      "role_metric": "duet_etcdduet_local_lead",
+      "checks_per_host": 165,
+      "polls": 164,
+      "rules_sha256": {
+        "roles.example.yml": "c6afd7d8ac7e88cf994e39e84bbee673e9c995df802460945cb806809606311e",
+        "rules.yml": "c512e4b7bc45d5c30739389e277113bb83b2515e9624442ad1060e39d263a947",
+        "pair.example.yml": "15459b61772f5c3998e93b397ac9f172d29def8f24d6efc1023bf48151c0d2a9"
+      },
+      "order_43": {
+        "before": [
+          "A",
+          "B"
+        ],
+        "after": [
+          "A",
+          "B"
+        ]
+      },
+      "samples": [
+        {
+          "scenario": "normal",
+          "targets": [
+            "A",
+            "B"
+          ],
+          "flags": [
+            1,
+            0
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [],
+          "changed_utc": "2026-12-31T15:34:07.844+00:00",
+          "confirmed_utc": "2026-12-31T15:35:25.656+00:00"
+        },
+        {
+          "scenario": "a_twice",
+          "targets": [
+            "A",
+            "A"
+          ],
+          "flags": [
+            1,
+            1
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [
+            "DuetPairRoleMismatch"
+          ],
+          "changed_utc": "2026-12-31T15:35:25.657+00:00",
+          "confirmed_utc": "2026-12-31T15:36:27.177+00:00"
+        },
+        {
+          "scenario": "b_twice",
+          "targets": [
+            "B",
+            "B"
+          ],
+          "flags": [
+            0,
+            0
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [
+            "DuetPairRoleMismatch"
+          ],
+          "changed_utc": "2026-12-31T15:36:27.178+00:00",
+          "confirmed_utc": "2026-12-31T15:37:27.781+00:00"
+        },
+        {
+          "scenario": "missing",
+          "targets": [
+            "A",
+            "B"
+          ],
+          "flags": [
+            1,
+            null
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [
+            "DuetPairRoleUnverified"
+          ],
+          "changed_utc": "2026-12-31T15:37:27.781+00:00",
+          "confirmed_utc": "2026-12-31T15:40:27.076+00:00"
+        },
+        {
+          "scenario": "swapped",
+          "targets": [
+            "B",
+            "A"
+          ],
+          "flags": [
+            0,
+            1
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [
+            "DuetPairRoleReversed"
+          ],
+          "changed_utc": "2026-12-31T15:40:27.077+00:00",
+          "confirmed_utc": "2026-12-31T15:41:27.077+00:00"
+        },
+        {
+          "scenario": "restored",
+          "targets": [
+            "A",
+            "B"
+          ],
+          "flags": [
+            1,
+            0
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [],
+          "changed_utc": "2026-12-31T15:41:27.077+00:00",
+          "confirmed_utc": "2026-12-31T15:42:26.406+00:00"
+        }
+      ]
+    },
+    {
+      "tool": "clickduet",
+      "client": "d377e6fe7bc7bea9a2e6d7aa778a2f450437dd1b",
+      "image": "clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6",
+      "server_version": "26.8.61.11",
+      "role_metric": "duet_clickduet_local_lead",
+      "checks_per_host": 128,
+      "polls": 127,
+      "rules_sha256": {
+        "roles.example.yml": "eff8f379ef708f69948536bf5e0591d1e0211c91bedcddd14e881ef6a884b4c8",
+        "rules.yml": "c512e4b7bc45d5c30739389e277113bb83b2515e9624442ad1060e39d263a947",
+        "pair.example.yml": "d711750323b15ba95ea55808aee40ede1b9021678ce3c34a58adaed182b96e04"
+      },
+      "order_43": {
+        "before": [
+          "A",
+          "B"
+        ],
+        "after": [
+          "A",
+          "B"
+        ]
+      },
+      "samples": [
+        {
+          "scenario": "normal",
+          "targets": [
+            "A",
+            "B"
+          ],
+          "flags": [
+            1,
+            0
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [],
+          "changed_utc": "2026-12-31T15:46:26.811+00:00",
+          "confirmed_utc": "2026-12-31T15:47:28.862+00:00"
+        },
+        {
+          "scenario": "a_twice",
+          "targets": [
+            "A",
+            "A"
+          ],
+          "flags": [
+            1,
+            1
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [
+            "DuetPairRoleMismatch"
+          ],
+          "changed_utc": "2026-12-31T15:47:28.862+00:00",
+          "confirmed_utc": "2026-12-31T15:48:30.019+00:00"
+        },
+        {
+          "scenario": "b_twice",
+          "targets": [
+            "B",
+            "B"
+          ],
+          "flags": [
+            0,
+            0
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [
+            "DuetPairRoleMismatch"
+          ],
+          "changed_utc": "2026-12-31T15:48:30.020+00:00",
+          "confirmed_utc": "2026-12-31T15:49:28.883+00:00"
+        },
+        {
+          "scenario": "missing",
+          "targets": [
+            "A",
+            "B"
+          ],
+          "flags": [
+            1,
+            null
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [
+            "DuetPairRoleUnverified"
+          ],
+          "changed_utc": "2026-12-31T15:49:28.884+00:00",
+          "confirmed_utc": "2026-12-31T15:52:29.647+00:00"
+        },
+        {
+          "scenario": "swapped",
+          "targets": [
+            "B",
+            "A"
+          ],
+          "flags": [
+            0,
+            1
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [
+            "DuetPairRoleReversed"
+          ],
+          "changed_utc": "2026-12-31T15:52:29.648+00:00",
+          "confirmed_utc": "2026-12-31T15:53:28.996+00:00"
+        },
+        {
+          "scenario": "restored",
+          "targets": [
+            "A",
+            "B"
+          ],
+          "flags": [
+            1,
+            0
+          ],
+          "healthy": [
+            1,
+            1
+          ],
+          "before": [],
+          "after": [],
+          "changed_utc": "2026-12-31T15:53:28.996+00:00",
+          "confirmed_utc": "2026-12-31T15:54:30.404+00:00"
+        }
+      ]
+    }
+  ]
+}
