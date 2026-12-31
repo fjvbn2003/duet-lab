@@ -46,6 +46,11 @@ late control timed out. Last scan on B read 10/12 matching bodies. IDs not found
 
 ## 종료 방식과 네트워크에 따른 차이
 
+[두 서버에서 읽은 파일을 한 칸씩 비교하기](https://fjvbn2003.github.io/duet-lab/scans.html?lang=ko) ·
+[오프라인 실습과 인쇄용 문제](scans.html?lang=ko)
+
+아래 실험에서는 파일이 A에서 B로 갑니다. [B에서 A로 파일 100개를 보낸 실험](https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&lang=ko&step=3)과 전송 방향이 반대입니다.
+
 [추가 시험 20건](../examples/seaweed-operations.json)도 두 파일을 공유한 상태에서 시작했습니다. 이때는 첫 두 파일 이름도 로그에 보이기 전에 중단한 조건을 포함했습니다. 표는 마지막 두 번의 검사에서 B에서 읽은 파일 수입니다. 위 세 줄은 수신 프로세스를 멈췄고, 마지막 줄은 프로세스를 켠 채 두 VM 사이의 통신을 끊었습니다.
 
 | 환경 | 계속 실행 | 초기 강제 종료 | 중간 강제 종료 | 후기 강제 종료 | 종료 요청 |

@@ -681,7 +681,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>What happened</h2>
 <p>In a controlled SeaweedFS 3.85 transfer, A received metadata changes but could not read the file bodies. After normal sync resumed, heartbeats worked. A still had 72 of 100 files. B had all 100. The cause of an earlier partition failure with the same counts remains unknown.</p>
 <p class="note">This is one observation with test data. Results and recovery times can vary.
-<a href="#ubuntu">See the separate trial on two VMs ↓</a></p><p class="note"><a href="#rejoin">Check all 50 reads ↓</a> · <a href="#one-byte">A one-byte change ↓</a></p>
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p><p class="note"><a href="#rejoin">Check all 50 reads ↓</a> · <a href="#one-byte">A one-byte change ↓</a></p><p class="note"><a href="../scans.html?lang=en">Send twelve files in the other direction →</a></p>
 <a href="../flow.html?tool=weedduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>Preserve both sites. Pause writes and sync before inspecting a repair. Compare every path and body with an independent record. Check intentional deletions first. Keep the only surviving copy intact until an operator reviews the scope, direction, byte limit and digest.</p>

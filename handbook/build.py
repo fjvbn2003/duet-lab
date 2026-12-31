@@ -10,7 +10,7 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 from . import backup, cases, download, flow, interrupted, pilot, receipts, reply, rollouts, route
-from . import seaweed, shift, sources, xa
+from . import scans, seaweed, shift, sources, xa
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -323,6 +323,7 @@ def main():
         files["backup.html"] = backup.render()
         files["reply.html"] = reply.render()
         files["shift.html"] = shift.render()
+        files["scans.html"] = scans.render()
         files["pilot.html"] = pilot.render(pages)
         files["download.html"] = download.render()
         sources.require(
@@ -337,7 +338,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two receipt diagrams, two SeaweedFS diagrams, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two receipt diagrams, two SeaweedFS diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

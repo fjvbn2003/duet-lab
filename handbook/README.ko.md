@@ -18,6 +18,14 @@
 
 수첩의 그림은 [설치 시험](../examples/upgrade-rc2.json), [프록시 시험](../examples/approved_route/observed.json), [이름으로 연결한 파일 전송 시험](../examples/weedduet/partition-rejoin.json), [영수증 예제](../examples/acknowledgements.py)에서 왔습니다. [두 언어의 설명](shift/scenes.py)을 수정할 때는 [그림에 쓰는 값](shift/evidence.py)도 대조하세요. 실측값이 달라졌다면 설명을 검토하고 원본을 남겨 주세요.
 
+## B에서 읽은 파일 번호 확인하기
+
+[두 가지 중단 방법 비교](https://fjvbn2003.github.io/duet-lab/scans.html?lang=ko)는 RC2 공개 뒤 추가했습니다. **오프라인 저장**을 누르거나 새로 만든 묶음의 `START.html`에서 **A에서 보낸 파일 12개**를 여세요. **인쇄**하면 문제와 해설이 한 장씩 나옵니다.
+
+[실험 20건의 기록](../examples/seaweed-operations.json)에서 첫 조회와 재조회를 따로 확인하세요. Rocky Linux 두 대에서 A를 일찍 강제 종료했을 때 동기화를 멈춘 쪽은 2개, 통신을 차단한 쪽은 12개였습니다. 파일 100개 실험과는 전송 방향이 반대입니다. 다시 시험한 결과가 다르면 이전 기록을 보존하고 새 기록을 별도로 남겨 주세요. [실습 원본](scans)을 바꾸기 전에 두 언어의 설명과 인쇄용 해설도 함께 대조합니다.
+
+다시 빌드한 뒤 `node --test tests/browser/scans.test.cjs`를 실행하세요. 파일 번호를 하나씩 비교하며 인터넷 연결 없이 키보드로도 실습할 수 있는지 확인합니다.
+
 ## PR로 수정 제안하기
 
 1. [포크](../BRANCHING.md)의 최신 `main`에서 작업용 브랜치를 만드세요. Wiki 저장소에 쓸 권한은 필요 없습니다.

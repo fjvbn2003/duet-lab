@@ -424,6 +424,7 @@ def render(payload, lang, rev):
         (url("reply.html"), t("169번을 다시 보내도 될까요?", "Should we send 169 again?")),
         (url("receipts.html"), t("결제 r-003 찾기", "Find payment r-003")),
         (url("shift.html"), t("교대 수첩과 인쇄용 해설", "Shift notes and printable answers")),
+        (url("scans.html"), t("A에서 보낸 파일 12개", "Twelve files sent from A")),
         (url("flow.html"), t("그림으로 보는 복구 판단", "Illustrated recovery decisions")),
         (url("pilot.html"), t("두 노드 복구 훈련표", "Two-node recovery worksheet")),
         (url("guide.html"), t("위키 검색과 도구별 사례", "Search the Wiki and tool cases")),

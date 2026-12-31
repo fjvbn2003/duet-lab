@@ -17,6 +17,7 @@ test("Every published HTML page loads without a secondary request or a blocked r
   }
   assert.ok(responses.has("/duet-lab/receipts.html"));
   assert.ok(responses.has("/duet-lab/shift.html"));
+  assert.ok(responses.has("/duet-lab/scans.html"));
   assert.ok(responses.has("/duet-lab/xa.html"));
   assert.ok(responses.has("/duet-lab/reply.html"));
   assert.ok(responses.has("/duet-lab/route.html") && responses.has("/duet-lab/cases/ko/index.html"));

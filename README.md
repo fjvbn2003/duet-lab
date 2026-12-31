@@ -99,6 +99,8 @@ order IDs individually.
 In the [SeaweedFS interruption test](docs/seaweed.md), B received new
 heartbeats but could read just 2 of 12 expected files in one case.
 Run `./duet-lab compare-seaweedfs` to try four interruption points.
+[Compare two VM trials](https://fjvbn2003.github.io/duet-lab/scans.html?lang=en) where we killed A early. After a sync pause B read two files.
+After a network cut B read twelve. Both trials used the same two hosts.
 
 ## Try it offline
 

@@ -43,11 +43,19 @@ Each link opens at the point where the records diverge. Select **1** to see the 
 
 ### Reading the two sides
 
-A and B identify the two copies. In the SQLite exercise they are files on one computer. In the SeaweedFS exercise B sends files to A. The first etcd diagram counts votes. Later diagrams count client writes.
+A and B identify the two copies. In the SQLite exercise they are files on one computer. In the 100-file SeaweedFS exercise above, B sends files to A. The first etcd diagram counts votes. Later diagrams count client writes.
 
 Arrows show the direction of a copy. A cross marks a blocked transfer, a question mark an unknown value and a pause symbol a hold. Seeing two equal values is insufficient to reopen writes.
 
 Next, [restore both backups](https://github.com/fjvbn2003/duet-lab/wiki/First-restore) and fill in the [team worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en). Keep real request IDs and data in internal records. If you cannot demonstrate that the old write path is closed, [hold writes](https://github.com/fjvbn2003/duet-lab/wiki/Recovery-decisions).
+
+### How much could B read after a restart?
+
+This time A sent twelve files to B. [Compare the two interruptions](https://fjvbn2003.github.io/duet-lab/scans.html?lang=en). Pause before the first read. If we kill A before any test filenames appear in its log, would you expect B to read the same files in both trials?
+
+In one trial B read two files. In the other it read twelve. The second read confirmed each result. [Try a stop request instead](https://fjvbn2003.github.io/duet-lab/scans.html?lang=en&mode=stop&step=2). With sync paused, A exited with code 0. Which files were still missing on B?
+
+Choose **Print** for three questions on the first page and the recorded results on the second. **Save offline** keeps the exercise in both languages.
 
 ### Order 2 goes to A and order 3 goes to B
 

@@ -32,6 +32,7 @@ DEMOS = (
     "backup.html",
     "reply.html",
     "shift.html",
+    "scans.html",
     "manual.html",
     "pilot.html",
     "download.html",

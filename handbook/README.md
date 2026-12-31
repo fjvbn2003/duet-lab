@@ -18,6 +18,14 @@ For a longer question, include the engine and the symptom. Try `SQLite backup pa
 
 The diagrams use the [installation trial](../examples/upgrade-rc2.json), [proxy trial](../examples/approved_route/observed.json), [file transfer with hostnames](../examples/weedduet/partition-rejoin.json) and [receipt example](../examples/acknowledgements.py). When editing the [two translations](shift/scenes.py), check the [inputs to the diagrams](shift/evidence.py). If a measurement changes, keep the original record and review the explanation.
 
+## Check which files B could read
+
+[Compare two interruptions](https://fjvbn2003.github.io/duet-lab/scans.html?lang=en) was added after RC2. Choose **Save offline** or open **Twelve files sent from A** from `START.en.html` in a new kit. **Print** separates the questions from the answers.
+
+The [recording](../examples/seaweed-operations.json) contains 20 trials. Check the two reads separately. In the early kill on the Rocky Linux pair, B read two files after the sync pause and twelve after the network cut. The 100-file exercise runs in the other direction. If a new run differs, keep this recording and add the new observations separately. Review both languages and the answer sheet before changing the example in [handbook/scans](scans).
+
+After rebuilding, run `node --test tests/browser/scans.test.cjs`. It checks each file ID and repeats the exercise offline with the keyboard.
+
 ## Correct a page in a pull request
 
 1. Create a short branch from the current `main` in your [fork](../BRANCHING.md). No access to the Wiki repository is required.

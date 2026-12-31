@@ -94,6 +94,8 @@ Litestream의 두 복구 지점에서 각각 실제 주문 번호를 확인했�
 [SeaweedFS 중단 시험](docs/seaweed.ko.md)에서는 새 하트비트를 받았는데도
 B에서 12개 중 2개만 읽힌 경우가 있었습니다. `./duet-lab compare-seaweedfs`로
 네 가지 조건을 직접 비교할 수 있습니다.
+[두 VM에서 실험한 기록](https://fjvbn2003.github.io/duet-lab/scans.html?lang=ko)에서는 A를 일찍 껐을 때
+동기화 중단과 통신 단절의 결과가 달랐습니다. B에서 읽힌 파일을 번호별로 비교해 보세요.
 
 ## 인터넷 연결 없이 재생하기
 

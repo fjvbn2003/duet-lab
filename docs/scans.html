@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/O9G+de4NoZQJUoaWc3k5duVKIZa/BNQMapSUTo/y/Y='; style-src 'sha256-cVQrHLCcIAWKT214x09+dhBxKS0oOFU6Gf0WlqjU7YA='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="description" content="Compare two reads after a SeaweedFS sync pause or network cut. 동기화를 멈춘 경우와 두 서버의 통신을 끊은 경우를 비교합니다.">
+<title>파일 12개 · Twelve files · Duet Lab</title>
+<link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/scans.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--ink:#132d40;--green:#006455;--rust:#993c24;--paper:#fcfaf4;--rule:#c7d0ca;--muted:#455e66;color:var(--ink);background:var(--paper);font:100%/1.58 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+[hidden],.print,.bar,.pause,.playing .go{display:none!important}
+.ready .bar{display:flex!important}
+.playing .pause{display:block!important}
+body,p,h1,h2,fieldset,legend{margin:0}
+button,input,legend{font:inherit;color:inherit}
+button,label,summary{cursor:pointer}
+button,.bar a{background:transparent;border:none;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:.45rem .8rem;min-height:44px;line-height:1.35;font-weight:640}
+a{color:var(--green);text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible,input:focus-visible+span{outline:3px solid #1658ce;outline-offset:4px}
+article{margin:0 auto;max-width:65rem;padding:0 clamp(16px,4%,44px) 2.5rem;overflow-wrap:anywhere;word-break:keep-all}
+header,header>a,.bar,.frame-head,.steps,.steps div,.key,.who{display:flex;align-items:center;gap:.6rem}
+header,.frame-head,.steps{justify-content:space-between;flex-wrap:wrap}
+header{min-height:75px;padding:.6rem 0;border-bottom:1px solid var(--rule)}
+header>a{font-size:1.17rem;letter-spacing:-.035em;text-decoration:none;color:var(--ink);font-weight:750}
+header svg{width:35px;height:32px}
+.bar{gap:.25rem;font-size:.93rem;flex-wrap:wrap}
+.bar button:hover,.bar a:hover,.steps button:hover,label:hover span{background:#e3eae6;color:var(--green)}
+.bar button:last-child{border:1px solid var(--rule);border-radius:5px}
+.overline{font-size:.94rem;color:var(--green);font-weight:680;letter-spacing:.025em;margin-top:1.9rem}
+.overline span{margin:0 .28em}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.19;letter-spacing:-.045em;margin:.4rem 0 .65rem;text-wrap:balance}
+h1:lang(ko){line-height:1.38}
+.lead{font-size:1.09rem;max-width:79ch;letter-spacing:-.013em}
+fieldset{margin:1.5rem 0 .9rem;padding:0;border:none;min-inline-size:0}
+legend{font-weight:700;padding:0;margin-bottom:.35rem}
+.modes{display:flex;flex-wrap:wrap;gap:.4rem}
+label{position:relative;display:flex;flex:1 1 auto}
+label span{border-radius:.35rem;background:#f0f1ec;padding:.45rem .6rem;display:flex;justify-content:center;align-items:center;text-align:center;min-height:44px;flex:1;line-height:1.3;font-size:.95rem;font-weight:600}
+input,.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
+label input:checked+span,.steps button[aria-pressed=true]{background:var(--ink);color:white}
+input+span:before{content:"";visibility:hidden;width:.36em;height:.64em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-.16em .68em 0 .25em;flex-shrink:0}
+input:checked+span:before{visibility:visible}
+.frame{border-top:3px solid var(--ink);border-bottom:1px solid var(--rule)}
+.frame-head{padding:.78rem 0;gap:.2rem .8rem}
+.log,.where,.key,footer p{color:var(--muted);font-size:.91rem}
+.lane{display:grid;align-items:center;grid-template-columns:minmax(164px,22%) minmax(0,1fr) 5.6rem;gap:1rem;padding:1.2rem 0;border-top:1px solid var(--rule)}
+.who{font-size:1rem;font-weight:690;line-height:1.3}
+.who svg{flex:none;width:52px}
+.break{stroke:var(--rust);stroke-width:3}
+.total,.file,td b{font-variant-numeric:tabular-nums}
+.total{font-size:clamp(1.4rem,2.7vw,1.85rem);line-height:1.2;text-align:right;letter-spacing:-.04em}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,.54vw,7px)}
+.file{display:grid;align-content:center;justify-content:center;position:relative;font-size:clamp(.88rem,1.8vw,1.15rem);font-weight:660;aspect-ratio:4/5;max-height:66px;min-height:31px;padding-top:.25em}
+.found{color:#fff;background:var(--green);clip-path:polygon(0 0,70% 0,100% 23%,100% 100%,0 100%)}
+.found:after{content:"";position:absolute;top:0;right:0;width:30%;height:23%;background:#98d3bc}
+.absent,.dash:before{color:var(--rust);border:1.5px dashed var(--rust);background:repeating-linear-gradient(135deg,transparent 0 6px,#eddcd1 6px 8px)}
+.absent{font-size:1rem}
+.key{gap:.5rem 1.45rem;flex-wrap:wrap;border-top:1px solid var(--rule);padding:.8rem 0;font-size:.88rem}
+.key span{display:flex;align-items:center;gap:.55rem}
+.key span:before{content:"";display:inline-block;width:.74rem;height:.93rem;box-sizing:border-box}
+.key span:first-child:before{background:var(--green);clip-path:polygon(0 0,70% 0,100% 23%,100% 100%,0 100%)}
+.steps{margin-top:1rem;gap:.7rem}
+.steps div{gap:.25rem;flex-wrap:wrap}
+.steps button{border-radius:.35rem}
+.steps .play{gap:.55rem;background:var(--green);color:white;min-width:7.1rem}
+.steps .play:hover{background:#014b40;color:white}
+.steps button[aria-pressed=true]{text-decoration:underline;text-underline-offset:.23em}
+.where{margin-top:.55rem}
+.note{font-size:1.12rem;font-weight:570;max-width:76ch;margin:1rem 0 .7rem;border-left:4px solid var(--green);padding-left:1rem}
+.hold{max-width:79ch}
+h2{font-size:1.34rem;letter-spacing:-.03em;line-height:1.3;margin:1.2rem 0 .5rem}
+.check{border-top:1px solid var(--rule);margin-top:1.2rem}
+.check p{max-width:78ch}
+.codes{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75em;margin:1.2rem 0 0;padding:0}
+.codes li{border-top:2px solid var(--ink);padding:.55em 0;line-height:1.35}
+.codes b{display:block;font-size:1.45em;font-variant-numeric:tabular-nums}
+.codes span{display:block;font-size:.92em;color:var(--muted)}
+.ready .answer-key{display:none}
+.answer-key p,details p{margin:.78em 0}
+details{padding:.38rem 0;border-block:1px solid var(--rule);margin-top:1.6rem}
+summary{padding:.55rem .15rem;min-height:44px;font-size:1.13rem;font-weight:680}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.95rem}
+caption{text-align:left;font-weight:670;margin-bottom:.66rem}
+th,td{padding:.6rem .35rem;font-variant-numeric:tabular-nums;text-align:center;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left;padding-left:0;max-width:18rem}
+td b{white-space:nowrap;font-weight:540}
+td[data-current]{background:#d8ece4}
+.compact{display:none}
+footer{padding:1.35rem 0 0}
+footer a{display:inline-block;margin-right:1.25rem;padding:.55rem 0;min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+ .ready .file{animation:show-result .25s ease-out}
+ @keyframes show-result{from{opacity:.62;transform:translateY(.15rem)}to{opacity:1;transform:none}}
+}
+@media screen and (max-width:820px){
+ .lane{grid-template-columns:minmax(0,1fr) auto;gap:.65rem;padding:.85rem 0}
+ .who svg{width:48px;height:27px}
+ .strip{grid-column:1/-1;grid-row:2;gap:5px}
+ .file{width:100%;font-size:clamp(.84rem,2.8vw,1.18rem)}
+ .modes{gap:.35rem}
+ .overline{margin-top:1.4rem}
+ .bar button,.bar a{padding:.4rem .55rem}
+ table,tbody,tr,th,td{display:block}
+ caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ th:first-child{max-width:none;background:#e8efea;padding:.55rem}
+ td{display:flex;justify-content:space-between;gap:.65rem;text-align:left;padding:.36rem .55rem}
+ .compact{display:inline}
+}
+@media screen and (max-width:650px){
+ .codes{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:570px){
+ h1{letter-spacing:-.035em}
+ header{gap:.25rem}
+ header svg{width:29px}
+ header>a{gap:.3rem;font-size:1.08rem}
+ .bar{gap:.1rem;font-size:.88rem}
+ .bar button,.bar a{padding:.35rem .47rem}
+ .lead{font-size:1rem}
+ .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .modes label:first-child{grid-column:1/-1}
+ label span{font-size:.94rem;padding:.3rem}
+ .strip{gap:3px}
+ .frame-head{flex-direction:column;align-items:start}
+ .key{display:grid;gap:.24rem}
+ .steps{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch}
+ .steps div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .steps button{padding:.4rem .24rem;font-size:.94rem}
+ .note{font-size:1.04rem}
+}
+@media screen and (max-width:439px){
+ .strip{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px 6px}
+ .file{font-size:1rem;max-height:49px;aspect-ratio:auto;min-height:44px}
+}
+@media print{
+ @page{margin:16mm}
+ :root{font-size:10.5pt;line-height:1.5;background:#fff}
+ article{max-width:none;padding:0;break-after:page}
+ article:last-child{break-after:auto}
+ .bar,.ready .bar,.exercise,summary,.compact,footer a:not(.print){display:none!important}
+ .ready .answer-key,.print{display:block!important}
+ .answer-key{break-before:page}
+ header{min-height:0}
+ .overline{margin-top:1.6em}
+ .lead{font-size:1.06rem}
+ h1{font-size:1.95rem}
+ h2{margin-top:1.7rem}
+ .answer-key h2{margin-top:0}
+ .answer{min-height:2.8em;border-bottom:1px solid var(--ink);font-size:.97em;padding-top:.45em}
+ table{font-size:.90rem}
+ th,td{padding:.45rem .24rem}
+ details{margin-top:1rem}
+ footer a.print{margin:0;min-height:0;padding:.2rem 0;font-size:.94em;overflow-wrap:anywhere}
+ .foot,.pick div{display:flex;align-items:center;justify-content:space-between}
+ .foot{margin:1.6em 0;color:var(--muted);border-top:1px solid var(--rule);padding-top:.65em}
+ .answer-key .foot{margin-top:0;padding:0 0 .65em;border-top:0;border-bottom:1px solid var(--rule)}
+ .pick{margin:1.4em 0}
+ .pick div{margin:.45em 0}
+ .pick span{border:1px solid #839198;width:6.9%;padding:.38em .18em;text-align:center}
+ .hint{margin-top:.6em}
+ .check h2{margin-top:1rem}
+ .codes{margin-top:.6em}
+ .codes li{padding-bottom:0}
+ .codes b{font-size:1.2em}
+ td[data-current]{background:transparent}
+}</style></head>
+<body><main><article lang="ko" data-title="B에서 몇 개를 읽었을까?">
+<header><a href="https://fjvbn2003.github.io/duet-lab/?lang=ko" aria-label="Duet Lab"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a>
+<div class="bar"><a class="save" href="scans.html" download="Duet-Files-12.html" hidden>오프라인 저장</a>
+<button type="button" class="paper">인쇄</button>
+<button type="button" class="lang" lang="en">English</button></div></header>
+<p class="overline">SeaweedFS 3.85 <span>·</span> 두 서버 실험</p>
+<h1>B에서 몇 개를 읽었을까?</h1>
+<p class="lead">한 번은 B의 동기화를 멈췄고, 다른 한 번은 두 서버의 통신을 끊었습니다. A에 파일 12개를 쓴 뒤, 다시 연결하기 전 B에서 읽힌 건 두 번 다 1번과 2번뿐이었습니다.</p>
+<section class="exercise" hidden aria-label="기록 비교">
+<fieldset><legend>A에서 한 일</legend><div class="modes"><label><input type="radio" name="condition-ko" value="live"><span>계속 실행</span></label><label><input type="radio" name="condition-ko" value="early" checked><span>초기 강제 종료</span></label><label><input type="radio" name="condition-ko" value="partial"><span>중간 강제 종료</span></label><label><input type="radio" name="condition-ko" value="late"><span>후기 강제 종료</span></label><label><input type="radio" name="condition-ko" value="stop"><span>종료 요청</span></label></div></fieldset>
+<div class="frame">
+<div class="frame-head"><b>A에 쓴 파일 12개</b><span class="log"></span></div>
+<div class="lane" data-row="0" aria-hidden="true">
+<div class="who"><svg aria-hidden="true" width="64" height="36" viewBox="0 0 64 36">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="1" y="9" width="13" height="18" rx="2"/><rect x="50" y="9" width="13" height="18" rx="2"/>
+<path d="M4 14h7m42 0h7M4 22h4m45 0h4"/><path d="M14 18h10m18 0h8"/><path class="break" d="M30 12v12m6-12v12"/></g></svg><span>B의 동기화 중단</span></div>
+<div class="strip"></div>
+<strong class="total"></strong>
+</div><div class="lane" data-row="1" aria-hidden="true">
+<div class="who"><svg aria-hidden="true" width="64" height="36" viewBox="0 0 64 36">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="1" y="9" width="13" height="18" rx="2"/><rect x="50" y="9" width="13" height="18" rx="2"/>
+<path d="M4 14h7m42 0h7M4 22h4m45 0h4"/><path d="M14 18h10m18 0h8"/><path class="break" d="m27 12 12 12m0-12L27 24"/></g></svg><span>두 서버 통신 단절</span></div>
+<div class="strip"></div>
+<strong class="total"></strong>
+</div>
+<div class="key"><span>번호가 보이면 본문을 읽은 파일</span><span class="dash">빗금은 읽지 못한 파일</span></div>
+</div>
+<div class="steps">
+<div role="group" aria-label="조회 시점"><button type="button" data-index="0" aria-pressed="false">재개 전</button><button type="button" data-index="1" aria-pressed="true">첫 조회</button><button type="button" data-index="2" aria-pressed="false">재조회</button></div>
+<button type="button" class="play" data-on="일시 정지" data-off="재생" data-resume="계속 재생" data-again="처음부터">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path class="go" d="M3 1l11 7-11 7z"/><path class="pause" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>
+<span>재생</span></button></div>
+<p class="where">Rocky Linux 9.8 두 대 · Podman 5.8.2 · 재생 간격은 설명용입니다.</p>
+<div aria-live="polite" aria-atomic="true" class="reading">
+<p class="sr"></p><p class="note"></p></div>
+<p class="hold">두 번 모두 12개가 읽혀도 자동으로 쓰기를 넘기지 않습니다. 운영자가 기존 쓰기 서버의 격리와 복구할 범위를 확인해야 합니다.</p>
+</section>
+<section class="print">
+<h2>첫 번째 질문</h2>
+<p>A를 일찍 강제 종료한 두 실험에서 직전 로그에는 시험 파일 이름이 하나도 보이지 않았습니다. B의 동기화만 멈췄을 때와 통신을 끊었을 때 같은 결과를 예상하나요? 그렇게 예상한 이유도 생각해 보세요.</p>
+<p class="hint">각 줄에서 B가 읽었을 번호에 동그라미를 치세요.</p>
+<div class="pick"><b>B의 동기화 중단</b><div><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div></div>
+<div class="pick"><b>두 서버 통신 단절</b><div><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div></div>
+<h2>두 번째 질문</h2>
+<p>이번에는 A에 종료를 요청했고 종료 코드는 0이었습니다. B에서 12개를 모두 읽을 수 있다고 판단하기 전에 무엇을 확인하겠습니까?</p>
+<div class="answer"></div><div class="answer"></div>
+<h2>세 번째 질문</h2>
+<p>재연결 뒤 같은 환경에서 수집기를 네 번 실행했습니다. 종료 코드는 차례로 1, 2, 2, 1입니다. 어느 실행에서 파일이 다르다고 판단할 수 있을까요? 2가 나온 두 번은 어떻게 보고할까요?</p>
+<div class="answer"></div><div class="answer"></div>
+<div class="foot"><span>다음 쪽에서 실제 결과를 확인하세요.</span><b>1 / 2</b></div>
+</section>
+<section class="answer-key"><div class="foot"><span>Duet Lab · SeaweedFS 3.85</span><b>2 / 2</b></div><h2>같은 두 서버, 달라진 결과</h2>
+<p>A를 일찍 강제 종료한 두 실험에서 직전 로그에 시험 파일 이름은 0개였습니다. 동기화를 멈춘 실험에서는 B에서 두 차례 모두 1번과 2번만 읽혔습니다. 통신을 끊은 실험에서는 두 차례 모두 12개를 읽었습니다. 왜 달랐는지는 확인하지 못했습니다.</p>
+<p>동기화를 멈추고 A에 종료를 요청한 별도 실험에서는 A의 종료 코드가 0이었어도 B에서 1번과 2번만 읽혔습니다. A를 다시 시작한 뒤 원본 12개는 모두 남아 있었습니다.</p>
+</section>
+<section class="check">
+<h2>검사 결과 1과 2는 어떻게 다를까요?</h2>
+<p>동기화를 멈추고 A에 종료를 요청한 실험을 봅시다. 재연결 뒤 수집기를 네 번 실행해 따로 보관한 파일 목록과 본문 해시를 대조했습니다. 서명을 확인한 두 번만 파일 차이가 드러났습니다. 나머지 두 번은 기준을 신뢰할 수 없어 판단을 보류했습니다.</p>
+<ol class="codes">
+<li><b>1</b>원본 목록<span>차이 확인</span></li>
+<li><b>2</b>폐기한 키<span>판단 보류</span></li>
+<li><b>2</b>바뀐 목록<span>판단 보류</span></li>
+<li><b>1</b>원본 재검사<span>차이 확인</span></li>
+</ol>
+</section>
+<details class="evidence" open>
+<summary>실험 20건의 결과표</summary>
+<table>
+<caption>B에서 읽은 파일 수 · 첫 조회 / 재조회</caption>
+<thead><tr><th scope="col">환경과 중단 방법</th><th scope="col">계속 실행</th><th scope="col">초기 강제 종료</th><th scope="col">중간 강제 종료</th><th scope="col">후기 강제 종료</th><th scope="col">종료 요청</th></tr></thead>
+<tbody><tr><th scope="row">Ubuntu 24.04 · Docker 29.1.3 · 동기화 중단</th><td data-set="0" data-mode="live" data-lang="ko" data-started="2026-12-15T07:22:39+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">계속 실행</span><b>12 / 12</b></td><td data-set="0" data-mode="early" data-lang="ko" data-started="2026-12-15T07:17:25+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">초기 강제 종료</span><b>2 / 2</b></td><td data-set="0" data-mode="partial" data-lang="ko" data-started="2026-12-15T07:20:55+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7]"><span class="compact">중간 강제 종료</span><b>7 / 7</b></td><td data-set="0" data-mode="late" data-lang="ko" data-started="2026-12-15T07:18:58+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"><span class="compact">후기 강제 종료</span><b>12 / 12</b></td><td data-set="0" data-mode="stop" data-lang="ko" data-started="2026-12-15T07:23:49+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">종료 요청</span><b>2 / 2</b></td></tr><tr><th scope="row">Ubuntu 24.04 · Podman 4.9.3 · 동기화 중단</th><td data-set="1" data-mode="live" data-lang="ko" data-started="2026-12-15T07:26:39+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">계속 실행</span><b>12 / 12</b></td><td data-set="1" data-mode="early" data-lang="ko" data-started="2026-12-15T07:19:49+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">초기 강제 종료</span><b>2 / 2</b></td><td data-set="1" data-mode="partial" data-lang="ko" data-started="2026-12-15T07:17:29+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7]"><span class="compact">중간 강제 종료</span><b>7 / 7</b></td><td data-set="1" data-mode="late" data-lang="ko" data-started="2026-12-15T07:24:23+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"><span class="compact">후기 강제 종료</span><b>12 / 12</b></td><td data-set="1" data-mode="stop" data-lang="ko" data-started="2026-12-15T07:21:54+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">종료 요청</span><b>2 / 2</b></td></tr><tr><th scope="row">Rocky Linux 9.8 · Podman 5.8.2 · 동기화 중단</th><td data-set="2" data-mode="live" data-lang="ko" data-started="2026-12-15T07:31:20+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">계속 실행</span><b>12 / 12</b></td><td data-set="2" data-mode="early" data-lang="ko" data-started="2026-12-15T07:27:21+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">초기 강제 종료</span><b>2 / 2</b></td><td data-set="2" data-mode="partial" data-lang="ko" data-started="2026-12-15T07:25:17+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7]"><span class="compact">중간 강제 종료</span><b>7 / 7</b></td><td data-set="2" data-mode="late" data-lang="ko" data-started="2026-12-15T07:29:11+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"><span class="compact">후기 강제 종료</span><b>12 / 12</b></td><td data-set="2" data-mode="stop" data-lang="ko" data-started="2026-12-15T07:32:49+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">종료 요청</span><b>2 / 2</b></td></tr><tr><th scope="row">Rocky Linux 9.8 · Podman 5.8.2 · 통신 단절</th><td data-set="3" data-mode="live" data-lang="ko" data-started="2026-12-15T07:20:05+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">계속 실행</span><b>12 / 12</b></td><td data-set="3" data-mode="early" data-lang="ko" data-started="2026-12-15T07:13:19+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">초기 강제 종료</span><b>12 / 12</b></td><td data-set="3" data-mode="partial" data-lang="ko" data-started="2026-12-15T07:17:49+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7]"><span class="compact">중간 강제 종료</span><b>7 / 7</b></td><td data-set="3" data-mode="late" data-lang="ko" data-started="2026-12-15T07:15:27+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"><span class="compact">후기 강제 종료</span><b>12 / 12</b></td><td data-set="3" data-mode="stop" data-lang="ko" data-started="2026-12-15T07:21:35+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">종료 요청</span><b>2 / 2</b></td></tr></tbody></table>
+<p>각 칸은 독립된 한 번의 실험입니다. 위 두 줄은 Ubuntu 한 대씩, 아래 두 줄은 같은 Rocky Linux 두 대입니다. 모든 실험에서 재개 전 B는 2개, 재개 후 A는 12개였습니다.</p>
+<p>두 번의 조회 결과만으로 영구 유실이나 복제에 걸리는 최대 시간을 알 수 없습니다. 원본과 앱의 성공 기록을 보존하고, 의도한 삭제가 있는지 확인한 뒤 두 서버에서 같은 경로를 읽어 본문을 대조하세요. 기존 쓰기 서버의 격리와 복구할 데이터 범위를 운영자가 확인할 때까지 전환을 보류하세요.</p>
+</details>
+<footer><p>2026년 12월 15일에 기록한 실습입니다. 실제 서버에 접속하거나 복구를 실행하지 않습니다. 아래 링크는 인터넷 연결이 필요합니다.</p>
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/seaweed-operations.json">원자료</a>
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/signed-window.ko.md">서명 확인 절차</a>
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/seaweed.ko.md">재현 절차와 한계</a>
+<a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&amp;lang=ko&amp;step=3">반대 방향으로 보낸 100개 보기</a>
+<a href="https://fjvbn2003.github.io/duet-lab/scans.html?lang=ko" class="print">https://fjvbn2003.github.io/duet-lab/scans.html?lang=ko</a></footer>
+</article><article lang="en" data-title="How many files could B read?">
+<header><a href="https://fjvbn2003.github.io/duet-lab/?lang=en" aria-label="Duet Lab"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</a>
+<div class="bar"><a class="save" href="scans.html" download="Duet-Files-12.html" hidden>Save offline</a>
+<button type="button" class="paper">Print</button>
+<button type="button" class="lang" lang="ko">한국어</button></div></header>
+<p class="overline">SeaweedFS 3.85 <span>·</span> Two-host trial</p>
+<h1>How many files could B read?</h1>
+<p class="lead">In one trial we paused sync on B. In another we cut the link between the servers. We wrote twelve files on A in each trial. Before reconnecting, B could read only files 1 and 2.</p>
+<section class="exercise" hidden aria-label="Compare recordings">
+<fieldset><legend>Action on A</legend><div class="modes"><label><input type="radio" name="condition-en" value="live"><span>Keep running</span></label><label><input type="radio" name="condition-en" value="early" checked><span>Kill early</span></label><label><input type="radio" name="condition-en" value="partial"><span>Kill midway</span></label><label><input type="radio" name="condition-en" value="late"><span>Kill late</span></label><label><input type="radio" name="condition-en" value="stop"><span>Request stop</span></label></div></fieldset>
+<div class="frame">
+<div class="frame-head"><b>12 files written on A</b><span class="log"></span></div>
+<div class="lane" data-row="0" aria-hidden="true">
+<div class="who"><svg aria-hidden="true" width="64" height="36" viewBox="0 0 64 36">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="1" y="9" width="13" height="18" rx="2"/><rect x="50" y="9" width="13" height="18" rx="2"/>
+<path d="M4 14h7m42 0h7M4 22h4m45 0h4"/><path d="M14 18h10m18 0h8"/><path class="break" d="M30 12v12m6-12v12"/></g></svg><span>Pause sync on B</span></div>
+<div class="strip"></div>
+<strong class="total"></strong>
+</div><div class="lane" data-row="1" aria-hidden="true">
+<div class="who"><svg aria-hidden="true" width="64" height="36" viewBox="0 0 64 36">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="1" y="9" width="13" height="18" rx="2"/><rect x="50" y="9" width="13" height="18" rx="2"/>
+<path d="M4 14h7m42 0h7M4 22h4m45 0h4"/><path d="M14 18h10m18 0h8"/><path class="break" d="m27 12 12 12m0-12L27 24"/></g></svg><span>Cut the link</span></div>
+<div class="strip"></div>
+<strong class="total"></strong>
+</div>
+<div class="key"><span>Numbered files were readable</span><span class="dash">Hatching marks unread files</span></div>
+</div>
+<div class="steps">
+<div role="group" aria-label="Reading"><button type="button" data-index="0" aria-pressed="false">Before</button><button type="button" data-index="1" aria-pressed="true">First read</button><button type="button" data-index="2" aria-pressed="false">Second read</button></div>
+<button type="button" class="play" data-on="Pause" data-off="Play" data-resume="Resume" data-again="Replay">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path class="go" d="M3 1l11 7-11 7z"/><path class="pause" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>
+<span>Play</span></button></div>
+<p class="where">Two Rocky Linux 9.8 hosts · Podman 5.8.2 · Playback is not to scale.</p>
+<div aria-live="polite" aria-atomic="true" class="reading">
+<p class="sr"></p><p class="note"></p></div>
+<p class="hold">Even two complete reads do not trigger a switch. An operator must confirm the original writer is isolated and decide which data to restore.</p>
+</section>
+<section class="print">
+<h2>First question</h2>
+<p>We killed A early in both trials. Neither log showed a test filename just before the kill. Do you expect the same result after a sync pause and a network cut? What led you to that prediction?</p>
+<p class="hint">Circle the file IDs you expect B to read in each trial.</p>
+<div class="pick"><b>Pause sync on B</b><div><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div></div>
+<div class="pick"><b>Cut the link</b><div><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div></div>
+<h2>Second question</h2>
+<p>In a new trial A received a stop request and exited with code 0. What would you check before concluding B has all twelve files?</p>
+<div class="answer"></div><div class="answer"></div>
+<h2>Third question</h2>
+<p>In that trial we ran the collector four times after reconnecting. Its exit codes were 1, 2, 2, 1. Which runs established a difference? How would you report the two runs that returned 2?</p>
+<div class="answer"></div><div class="answer"></div>
+<div class="foot"><span>Check your answers on the next page.</span><b>1 / 2</b></div>
+</section>
+<section class="answer-key"><div class="foot"><span>Duet Lab · SeaweedFS 3.85</span><b>2 / 2</b></div><h2>Same two hosts, different results</h2>
+<p>Just before each early kill, neither log showed any test filenames. After a sync pause B read only files 1 and 2 on both checks. After a network cut B read all twelve on both checks. We don’t know why these results differed.</p>
+<p>In a separate trial with sync paused, A exited with code 0 after a stop request. B could read only files 1 and 2. After restart we could still read all twelve originals on A.</p>
+</section>
+<section class="check">
+<h2>What do exit codes 1 and 2 mean?</h2>
+<p>Consider the stop request with sync paused. After reconnecting, we ran the collector four times against an independent list of paths and hashes. Two runs verified its signature and found a difference. In the other two runs we could not trust the list, so the result was unknown.</p>
+<ol class="codes">
+<li><b>1</b>Original list<span>Difference</span></li>
+<li><b>2</b>Revoked key<span>Unknown</span></li>
+<li><b>2</b>Altered list<span>Unknown</span></li>
+<li><b>1</b>Check original<span>Difference</span></li>
+</ol>
+</section>
+<details class="evidence" open>
+<summary>All 20 trials in four settings</summary>
+<table>
+<caption>Files read on B · First read / Second read</caption>
+<thead><tr><th scope="col">Environment and interruption</th><th scope="col">Keep running</th><th scope="col">Kill early</th><th scope="col">Kill midway</th><th scope="col">Kill late</th><th scope="col">Request stop</th></tr></thead>
+<tbody><tr><th scope="row">Ubuntu 24.04 · Docker 29.1.3 · Sync paused</th><td data-set="0" data-mode="live" data-lang="en" data-started="2026-12-15T07:22:39+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">Keep running</span><b>12 / 12</b></td><td data-set="0" data-mode="early" data-lang="en" data-started="2026-12-15T07:17:25+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">Kill early</span><b>2 / 2</b></td><td data-set="0" data-mode="partial" data-lang="en" data-started="2026-12-15T07:20:55+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7]"><span class="compact">Kill midway</span><b>7 / 7</b></td><td data-set="0" data-mode="late" data-lang="en" data-started="2026-12-15T07:18:58+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"><span class="compact">Kill late</span><b>12 / 12</b></td><td data-set="0" data-mode="stop" data-lang="en" data-started="2026-12-15T07:23:49+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">Request stop</span><b>2 / 2</b></td></tr><tr><th scope="row">Ubuntu 24.04 · Podman 4.9.3 · Sync paused</th><td data-set="1" data-mode="live" data-lang="en" data-started="2026-12-15T07:26:39+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">Keep running</span><b>12 / 12</b></td><td data-set="1" data-mode="early" data-lang="en" data-started="2026-12-15T07:19:49+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">Kill early</span><b>2 / 2</b></td><td data-set="1" data-mode="partial" data-lang="en" data-started="2026-12-15T07:17:29+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7]"><span class="compact">Kill midway</span><b>7 / 7</b></td><td data-set="1" data-mode="late" data-lang="en" data-started="2026-12-15T07:24:23+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"><span class="compact">Kill late</span><b>12 / 12</b></td><td data-set="1" data-mode="stop" data-lang="en" data-started="2026-12-15T07:21:54+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">Request stop</span><b>2 / 2</b></td></tr><tr><th scope="row">Rocky Linux 9.8 · Podman 5.8.2 · Sync paused</th><td data-set="2" data-mode="live" data-lang="en" data-started="2026-12-15T07:31:20+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">Keep running</span><b>12 / 12</b></td><td data-set="2" data-mode="early" data-lang="en" data-started="2026-12-15T07:27:21+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">Kill early</span><b>2 / 2</b></td><td data-set="2" data-mode="partial" data-lang="en" data-started="2026-12-15T07:25:17+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7]"><span class="compact">Kill midway</span><b>7 / 7</b></td><td data-set="2" data-mode="late" data-lang="en" data-started="2026-12-15T07:29:11+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"><span class="compact">Kill late</span><b>12 / 12</b></td><td data-set="2" data-mode="stop" data-lang="en" data-started="2026-12-15T07:32:49+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">Request stop</span><b>2 / 2</b></td></tr><tr><th scope="row">Rocky Linux 9.8 · Podman 5.8.2 · Link cut</th><td data-set="3" data-mode="live" data-lang="en" data-started="2026-12-15T07:20:05+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">Keep running</span><b>12 / 12</b></td><td data-set="3" data-mode="early" data-lang="en" data-started="2026-12-15T07:13:19+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[]"><span class="compact">Kill early</span><b>12 / 12</b></td><td data-set="3" data-mode="partial" data-lang="en" data-started="2026-12-15T07:17:49+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7]"><span class="compact">Kill midway</span><b>7 / 7</b></td><td data-set="3" data-mode="late" data-lang="en" data-started="2026-12-15T07:15:27+00:00" data-scans="[[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]" data-before="[1, 2]" data-log="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"><span class="compact">Kill late</span><b>12 / 12</b></td><td data-set="3" data-mode="stop" data-lang="en" data-started="2026-12-15T07:21:35+00:00" data-scans="[[1, 2], [1, 2]]" data-before="[1, 2]" data-log="[]"><span class="compact">Request stop</span><b>2 / 2</b></td></tr></tbody></table>
+<p>Each cell represents a separate experiment. The first two rows each used one Ubuntu host. The last two used the same pair of Rocky Linux hosts. In every trial B read two before resumption and A read twelve after it.</p>
+<p>Two reads cannot establish permanent loss or an upper bound on delay. Keep the originals and client acknowledgements. Check for intended deletes and compare the bodies at the same paths on both servers. Hold the cutover until an operator confirms the writer is isolated and agrees on the data to restore.</p>
+</details>
+<footer><p>Recorded on 15 December 2026. This exercise does not contact a server or perform recovery. The links below require internet access.</p>
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/seaweed-operations.json">Source data</a>
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/signed-window.md">Verify the reference</a>
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/seaweed.md">Method and limits</a>
+<a href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&amp;lang=en&amp;step=3">100 files in the other direction</a>
+<a href="https://fjvbn2003.github.io/duet-lab/scans.html?lang=en" class="print">https://fjvbn2003.github.io/duet-lab/scans.html?lang=en</a></footer>
+</article></main>
+<script>(() => {
+  "use strict";
+  const articles = [...document.querySelectorAll("main article")];
+  const modes = ["live", "early", "partial", "late", "stop"];
+  const local = location.protocol === "file:";
+  let lang, mode, step, timer, paused = false;
+  const active = () => articles.find(item => item.lang === lang);
+  const live = (selector) => active().querySelector(selector);
+  const t = (ko, en) => lang === "ko" ? ko : en;
+
+  function address() {
+    const params = new URLSearchParams(location.search);
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const read = key => hash.get(key) ?? params.get(key);
+    lang = ["ko", "en"].includes(read("lang")) ? read("lang") :
+      (/^ko\b/i.test(navigator.language) ? "ko" : "en");
+    mode = modes.includes(read("mode")) ? read("mode") : "early";
+    step = ["0", "1", "2"].includes(read("step")) ? Number(read("step")) : 1;
+  }
+
+  function remember() {
+    const params = new URLSearchParams({ lang, mode, step });
+    try {
+      history.replaceState(null, "", (local ? "#" : "?") + params);
+    } catch {
+      // File previews can disable access to history. Keep the controls usable.
+    }
+  }
+
+  function stop(keep = false) {
+    paused = keep;
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function playLabel() {
+    const button = live(".play");
+    button.classList.toggle("playing", !!timer);
+    button.querySelector("span").textContent = timer ? button.dataset.on :
+      (paused ? button.dataset.resume : step === 2 ? button.dataset.again : button.dataset.off);
+  }
+
+  function summary() {
+    if (step === 0) return t(
+      "두 실험 모두 B에서 1번과 2번만 읽혔습니다. 각각 동기화와 통신을 재개하면 결과가 같을까요?",
+      "B could read only files 1 and 2 in both trials. Will the two results still match after we resume?");
+    if (mode === "early") return t(
+      "직전 로그에 보인 파일 이름은 둘 다 0개였습니다. 통신을 끊은 실험에서 열 개가 더 읽혔습니다. 이유는 확인하지 못했습니다.",
+      "Neither log showed a test filename just before the kill. B could read ten more files after the network cut than after the sync pause. We don’t know why.");
+    if (mode === "stop") return t(
+      "동기화를 멈춘 쪽에서 A의 종료 코드는 0이었습니다. 재시작 뒤 A에 12개가 남았지만 B에서는 1번과 2번만 읽혔습니다.",
+      "With sync paused, A exited with code 0. After restart A retained all twelve files. B could read only 1 and 2.");
+    if (mode === "live") return t(
+      "A를 계속 켜 둔 경우입니다. 처음에 로그에서 파일 이름을 찾지 못했어도 B에서 12개를 모두 읽었습니다.",
+      "A kept running. We initially saw no filenames in the log, yet B could read all twelve files in both trials.");
+    if (mode === "partial") return t(
+      "A의 로그에는 7번까지 있었습니다. B에서는 8번부터 12번까지 다섯 개를 읽지 못했습니다.",
+      "A’s log listed files 1–7. B could not read files 8–12 in either trial.");
+    return t(
+      "12개 이름을 확인한 뒤 A를 강제 종료했습니다. 두 실험에서 B의 본문을 하나씩 읽어 12개를 모두 확인했습니다.",
+      "We killed A after finding all twelve names in its log. We then read all twelve file bodies on B in each trial.");
+  }
+
+  function show(save = true) {
+    document.documentElement.lang = lang;
+    for (const article of articles) article.hidden = article.lang !== lang;
+    document.title = active().dataset.title + " · Duet Lab";
+    const radio = live('input[value="' + mode + '"]');
+    radio.checked = true;
+    for (const button of active().querySelectorAll("[data-index]")) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.index) === step));
+    }
+    for (const cell of active().querySelectorAll("td[data-set]")) {
+      cell.toggleAttribute("data-current", step > 0 && cell.dataset.mode === mode && Number(cell.dataset.set) >= 2);
+    }
+    const log = live(".log");
+    const lines = [radio.parentElement.textContent, live('[data-index="' + step + '"]').textContent];
+    for (const lane of active().querySelectorAll(".lane")) {
+      const group = 2 + Number(lane.dataset.row);
+      const cell = live('td[data-mode="' + mode + '"][data-set="' + group + '"]');
+      const values = step ? JSON.parse(cell.dataset.scans)[step - 1] : JSON.parse(cell.dataset.before);
+      const logged = JSON.parse(cell.dataset.log).length;
+      log.textContent = t("A의 로그에 보인 이름 " + logged + "개", logged + " filenames in A’s log");
+      const strip = lane.querySelector(".strip");
+      strip.replaceChildren();
+      for (let i = 1; i <= 12; i++) {
+        const file = document.createElement("span");
+        file.className = values.includes(i) ? "file found" : "file absent";
+        file.textContent = values.includes(i) ? i : "–";
+        strip.append(file);
+      }
+      lane.querySelector(".total").textContent = values.length + "/12";
+      lines.push(lane.querySelector(".who").textContent + t(" · B가 읽은 파일 ", " · B read files ") + values.join(", "));
+    }
+    live(".sr").textContent = [lines[0], lines[1], log.textContent, ...lines.slice(2)].join(". ") + ".";
+    const again = step === 2 ? t("각 실험에서 재조회 결과는 첫 조회와 같았습니다. ", "In each trial the second read matched the first. ") : "";
+    live(".note").textContent = again + summary();
+    playLabel();
+    if (save) remember();
+  }
+
+  for (const article of articles) {
+    article.querySelector(".exercise").hidden = false;
+    article.querySelector(".save").hidden = local;
+    article.querySelector(".evidence").open = false;
+    article.querySelector(".lang").addEventListener("click", () => {
+      stop();
+      const expanded = live(".evidence").open;
+      lang = t("en", "ko");
+      show();
+      live(".evidence").open = expanded;
+      live(".lang").focus({ preventScroll: true });
+    });
+    article.querySelector(".paper").addEventListener("click", () => window.print());
+    for (const option of article.querySelectorAll("input")) {
+      option.addEventListener("change", () => {
+        stop();
+        mode = option.value;
+        show();
+      });
+    }
+    for (const button of article.querySelectorAll("[data-index]")) {
+      button.addEventListener("click", () => {
+        stop();
+        step = Number(button.dataset.index);
+        show();
+      });
+    }
+    article.querySelector(".play").addEventListener("click", () => {
+      if (timer) {
+        stop(true);
+        playLabel();
+        return;
+      }
+      if (!paused) step = 0;
+      paused = false;
+      timer = setInterval(() => {
+        step++;
+        if (step === 2) stop();
+        show();
+      }, 4000);
+      show();
+    });
+  }
+
+  let expanded;
+  window.addEventListener("beforeprint", () => {
+    stop();
+    playLabel();
+    expanded = live(".evidence").open;
+    live(".evidence").open = true;
+  });
+  window.addEventListener("afterprint", () => { live(".evidence").open = expanded; });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && timer) {
+      stop(true);
+      playLabel();
+    }
+  });
+  window.addEventListener("hashchange", () => { stop(); address(); show(false); });
+  address();
+  show(false);
+  document.body.classList.add("ready");
+})();</script></body></html>

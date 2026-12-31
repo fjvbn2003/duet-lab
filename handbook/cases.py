@@ -20,6 +20,7 @@ DEMOS = (
     "backup.html",
     "reply.html",
     "shift.html",
+    "scans.html",
     "manual.html",
     "pilot.html",
     "download.html",
@@ -238,9 +239,12 @@ class Edition:
         elif name == "weedduet":
             rejoin = fieldnotes.rejoin(self.lang)
             byte = fieldnotes.one_byte(self.lang)
+            pair = f"{self.root}scans.html?lang={self.lang}"
+            label = t("반대 방향으로 12개를 보내면?", "Send twelve files in the other direction")
             more = (
                 '<p class="note"><a href="#rejoin">' + t("파일 50개를 다시 읽은 결과", "Check all 50 reads")
                 + ' ↓</a> · <a href="#one-byte">' + t("한 바이트 차이", "A one-byte change") + ' ↓</a></p>'
+                + f'<p class="note"><a href="{pair}">{label} →</a></p>'
             )
         article = f'''
 <div class="lead">

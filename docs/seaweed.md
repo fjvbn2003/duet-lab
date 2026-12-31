@@ -46,6 +46,11 @@ Start with `late`. We killed A after all twelve names appeared in its log. In th
 
 ## Separate shutdown and network trials
 
+[Compare both reads file by file](https://fjvbn2003.github.io/duet-lab/scans.html?lang=en) ·
+[Offline exercise and printable questions](scans.html?lang=en)
+
+In these trials A sends twelve files to B. The [100-file drill](https://fjvbn2003.github.io/duet-lab/flow.html?tool=weedduet&lang=en&step=3) ran in the opposite direction, from B to A.
+
 [Twenty additional trials](../examples/seaweed-operations.json) started with the same two shared files. In these runs we could interrupt earlier, before even the first two names were visible. The table gives the number of files read on B at the last two checks. The first three groups stopped the receiver. The last blocked traffic between two guests while leaving the receiver running.
 
 | Environment | Live | Early kill | Midway kill | Late kill | Stop request |
