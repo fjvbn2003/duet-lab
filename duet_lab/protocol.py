@@ -78,8 +78,8 @@ REASONS = {
         "heartbeat_stale",
     },
     "mariaduet": UNAVAILABLE
-    | {"node_identity", "lag_exceeded"}
-    | per_node("local peer", "binlog_settings not_configured replication_stopped wrong_source lag_unknown")
+    | {"node_identity", "lag_exceeded", "history_unknown"}
+    | per_node("local peer", "binlog_settings not_configured replication_stopped wrong_source lag_unknown history_lost")
     | per_node("local peer", "writer_missing unexpected_writer writer_unknown conflict_policy"),
     "valkeyduet": UNAVAILABLE
     | {

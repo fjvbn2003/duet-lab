@@ -118,6 +118,21 @@ the sample is fresh, that both copies agree or that a write switch is safe.
 3. Keep writes on hold if ownership is uncertain. Save both histories, verify
    fencing, compare data and get operator approval before recovery.
 
+## MariaDB node with an older copy of its data
+
+A mariaduet version with this check compares the last change of each node with
+what the other node applied. An older Duet Lab rejects the new reasons with
+exit 2, so update the lab first.
+
+| Signal | Meaning |
+| --- | --- |
+| `reason="local_history_lost"` | This node came back empty or from an older copy. The peer skips its new writes without an error. Keep clients away from this node. |
+| `reason="peer_history_lost"` | The peer came back empty or from an older copy. Do not empty this node, because it can hold the only complete copy. |
+| `reason="history_unknown"` | A node stopped answering during the comparison. Run `mariaduet check` again. |
+
+After enough new writes the numbers match again and the check no longer sees
+the loss. Follow "Restoring a node from a backup" in the mariaduet operations guide.
+
 ## etcd with three voting members
 
 An etcdduet version with the `expand` command can turn a pair into three

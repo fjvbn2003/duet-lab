@@ -342,6 +342,7 @@ class Evidence(unittest.TestCase):
         for tool, role, codes in (
             ("valkeyduet", "local_primary", ("persistence_error", "memory_limit")),
             ("etcdduet", "local_lead", ("replication_stalled",)),
+            ("mariaduet", None, ("local_history_lost", "peer_history_lost", "history_unknown")),
         ):
             for code in codes:
                 with self.subTest(tool=tool, code=code):
@@ -350,7 +351,7 @@ class Evidence(unittest.TestCase):
                         tool=tool,
                         nodes={"local": True, "peer": True},
                         reasons=[code],
-                        metrics={role: 1},
+                        metrics={role: 1} if role else {},
                     )
                     self.assertEqual(observe(tool, 1, json.dumps(row)), row)
 
