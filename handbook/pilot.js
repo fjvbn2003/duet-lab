@@ -105,12 +105,127 @@
     return { value, error };
   }
 
+  // Durations are measured on one clock. A successful probe and the first
+  // observed failure may only bracket the start of the interruption.
+  const marks = () => [
+    ["point", t("Last consistent recovery point", "일관된 복구본의 기준 시각")],
+    ["earliest", t("Earliest possible interruption", "중단 시작 범위 · 이른 쪽")],
+    ["latest", t("Latest possible interruption", "중단 시작 범위 · 늦은 쪽")],
+    ["restored", t("Service criteria verified", "서비스 복구 기준 확인 시각")],
+  ];
+  const timed = () => !$("clock").hidden;
+  const rounded = () => t("Rounded upper bound", "상한 올림");
+  const seconds = ms => String(ms / 1000);
+
+  function showClock(active) {
+    $("clock").hidden = !active;
+    $("clock-mode").setAttribute("aria-expanded", String(active));
+    $("clock-inputs").replaceChildren();
+    if (active) {
+      for (const [key] of marks()) {
+        const label = node($("clock-inputs"), "label");
+        node(label, "span").id = key + "-name";
+        const input = node(label, "input");
+        input.type = "text";
+        input.id = key;
+        input.spellcheck = false;
+        input.autocomplete = "off";
+        input.setAttribute("autocapitalize", "off");
+        input.setAttribute("aria-describedby", "clock-help clock-format clock-error");
+      }
+    }
+    for (const key of ["rpo", "rto"]) {
+      const observed = $(key + "-observed");
+      observed.readOnly = active;
+      observed.value = "";
+    }
+    text("clock-error", "");
+    $("clock-results").hidden = true;
+  }
+
+  function utc(raw) {
+    // Reject offsets, invalid calendar dates and midnight rollover. Subtract
+    // integer milliseconds first, before rounding the final upper bound.
+    const match = /^([1-9][0-9]{3}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(?:\.([0-9]{1,3}))?Z$/.exec(raw);
+    if (!match) return null;
+    const stamp = match[1] + "." + (match[2] || "").padEnd(3, "0") + "Z";
+    const ms = Date.parse(stamp);
+    return Number.isFinite(ms) && new Date(ms).toISOString() === stamp ? ms : null;
+  }
+
+  function measureClock() {
+    if (!timed()) return null;
+    const inputs = marks().map(([key]) => $(key));
+    inputs.forEach(input => input.setAttribute("aria-invalid", "false"));
+    const times = inputs.map(input => utc(input.value));
+    const issue = inputs.findIndex((input, i) => input.value && times[i] === null);
+    if (issue >= 0) return {
+      focus: inputs[issue],
+      error: t("Use a valid UTC date ending in Z, with up to three decimal places.",
+        "Z로 끝나는 UTC 날짜와 시각을 입력하세요. 초는 소수 셋째 자리까지 적을 수 있습니다."),
+    };
+    const absent = times.indexOf(null);
+    if (absent >= 0) return { focus: inputs[absent] };
+    const [point, first, last, end] = times;
+    const reversed = times.findIndex((value, i) => i && value < times[i - 1]);
+    if (reversed >= 0) return {
+      focus: inputs[reversed - 1],
+      error: t("Check the order of these two times", "두 시각의 순서를 확인하세요") +
+        " · " + marks()[reversed - 1][1] + " → " + marks()[reversed][1],
+    };
+    const rpo = [first - point, last - point];
+    const rto = [end - last, end - first];
+    if (Math.max(rpo[1], rto[1]) > 999999999000) return {
+      focus: inputs[rpo[1] > 999999999000 ? 0 : 3],
+      error: t("Each duration must fit in 999999999 seconds.", "각 구간은 999999999초 이내여야 합니다."),
+    };
+    return { rpo, rto, span: end - point, width: last - first };
+  }
+
+  function timingNote(clock) {
+    if (!clock) return "";
+    if (clock.focus) return t("UTC calculation incomplete.", "UTC 시각 계산 미완료");
+    const range = ([lo, hi]) => (lo === hi ? seconds(lo) : seconds(lo) + "–" + seconds(hi)) + t(" s", "초");
+    return t("Data gap ", "데이터 공백 ") + range(clock.rpo) + t(" · Outage ", " · 중단 ") + range(clock.rto) +
+      t(" · Upper bounds rounded up for comparison.", " · 각 상한을 초 단위로 올려 비교했습니다.");
+  }
+
+  function updateClock(clock) {
+    if (!clock) return;
+    for (const key of ["rpo", "rto"]) {
+      $(key + "-observed").value = clock.focus ? "" : String(Math.ceil(clock[key][1] / 1000));
+    }
+    if (clock.error) clock.focus.setAttribute("aria-invalid", "true");
+    text("clock-error", clock.error || "");
+    $("clock-results").hidden = Boolean(clock.focus);
+    text("clock-ranges", timingNote(clock));
+    if (clock.focus) return;
+    const x = ms => clock.span ? 500 * ms / clock.span : 0;
+    const first = x(clock.rpo[0]);
+    const last = x(clock.rpo[1]);
+    $("clock-gap").setAttribute("width", first);
+    $("clock-delay").setAttribute("x", last);
+    $("clock-delay").setAttribute("width", x(clock.rto[0]));
+    $("clock-window").setAttribute("transform", "translate(" + first + " 0)");
+    for (const key of ["clock-band", "clock-stripes"]) $(key).setAttribute("width", last - first);
+    text("clock-caption", clock.width ?
+      t("Top · data gap. Bottom · service interruption. The striped " + seconds(clock.width) +
+        " s can count toward either limit. Do not add the upper bounds.",
+        "위는 데이터 공백, 아래는 서비스 중단입니다. 빗금 " + seconds(clock.width) +
+        "초는 어느 쪽에든 포함될 수 있어 두 상한을 더하면 안 됩니다.") :
+      t("Top · data gap. Bottom · service interruption. The start time is exact.",
+        "위는 데이터 공백, 아래는 서비스 중단입니다. 입력한 중단 시각이 같습니다."));
+  }
+
   function assess() {
+    const clock = measureClock();
+    updateClock(clock);
     const accepted = read("accepted");
     text("count-error", accepted.error);
     const faults = [];
     const unknown = [];
     const problems = [];
+    if (clock?.error) problems.push(clock.error);
     if (accepted.error) problems.push(countName());
     else if (accepted.value === null) unknown.push(countName());
     const rows = measures().map(([key, title, unit]) => {
@@ -135,7 +250,9 @@
       } else {
         status = "within";
       }
-      return { key, title, unit, bound, actual, status };
+      const range = clock?.[key];
+      const uncertain = status === "hold" && range && range[0] <= 1000 * bound.value;
+      return { key, title, unit, bound, actual, status, uncertain, range };
     });
     const records = checks().map(([key, label]) => {
       const value = $("sheet").elements.namedItem(key).value;
@@ -145,12 +262,16 @@
     });
     const confirmed = records.filter(c => c.value === "yes").length;
     const state = problems.length ? "invalid" : faults.length ? "hold" : unknown.length ? "incomplete" : "review";
-    return { accepted, rows, records, confirmed, faults, problems, unknown, state };
+    return { accepted, clock, rows, records, confirmed, faults, problems, unknown, state };
   }
 
   function describe(row) {
     if (row.status === "invalid") return t("Invalid", "입력 오류");
     if (row.status === "incomplete") return t("Pending", "미입력");
+    if (row.uncertain) return t("Uncertain", "판단 보류");
+    if (row.range && (row.range[0] !== row.range[1] || row.range[1] % 1000)) {
+      return row.status === "hold" ? t("Over limit", "한도 초과") : t("Within limit", "한도 이내");
+    }
     const margin = row.actual.value - row.bound.value;
     if (margin === 0) return t("At limit", "한도와 같음");
     const value = Math.abs(margin);
@@ -163,10 +284,14 @@
     for (const status of ["invalid", "hold", "incomplete"]) {
       if ((status === "invalid" && s.accepted.error) ||
           (status === "incomplete" && s.accepted.value === null)) return $("accepted");
+      if (status === "invalid" && s.clock?.error) return s.clock.focus;
       const row = s.rows.find(r => r.status === status);
       if (row) {
         const limit = status === "invalid" ? row.bound.error :
           status === "incomplete" && row.bound.value === null;
+        if (!limit && s.clock && row.key !== "lost") {
+          return s.clock.focus || $(row.key === "rpo" ? "latest" : "earliest");
+        }
         return $(row.key + (limit ? "-limit" : "-observed"));
       }
       if (status !== "invalid") {
@@ -180,11 +305,13 @@
   function update() {
     const s = assess();
     const next = s.problems.length ? t("Correct the highlighted fields.", "표시된 숫자를 고쳐 주세요.")
+      : s.rows.some(r => r.uncertain) ? t("The possible duration crosses a limit. Narrow the interruption window and check the evidence.",
+        "시간 범위가 한도에 걸칩니다. 중단 시각을 더 좁혀 보고 근거를 확인하세요.")
       : s.faults.length ? t("Review the failed checks and exceeded limits.", "실패한 항목과 초과한 수치를 점검하세요.")
       : s.unknown.length ? t("Complete the measurements and verify every check.", "실측값과 증거를 모두 확인하세요.")
       : t("All entries are within the stated limits. Review the evidence independently.", "작성한 수치는 한도 이내입니다. 근거 자료를 별도로 검토하세요.");
     const name = outcomes()[s.state];
-    if ($("outcome").textContent !== name) {
+    if ($("outcome").textContent !== name || $("next").textContent !== next) {
       $("verdict").dataset.state = s.state;
       text("outcome", name);
       text("next", next);
@@ -236,6 +363,7 @@
       node(line, "th", r.title + " (" + r.unit + ")").scope = "row";
       for (const cell of [value(r.bound), value(r.actual), describe(r)]) node(line, "td", cell);
     }
+    if (s.clock) node(container, "p", timingNote(s.clock), "time-note");
     node(container, "h2", t("Checks verified", "확인한 항목") + "   " + s.confirmed + " / " + s.records.length);
     const list = node(container, "ul");
     for (const r of s.records) {
@@ -259,6 +387,7 @@
       "", countName() + " — " + value(s.accepted), "",
       ...s.rows.map(r => "- " + r.title + " (" + r.unit + ") · " + limitName() + " " + value(r.bound) +
         " · " + observedName() + " " + value(r.actual) + " · " + describe(r)),
+      ...(s.clock ? ["", timingNote(s.clock)] : []),
       "", "## " + t("Evidence", "확인 기록"), "",
       ...s.records.map(r => "- " + answers()[r.value] + " — " + r.label),
       "", t("Self-reported test. Attach the version digests, clock readings, receipt comparison and independent review privately.",
@@ -292,6 +421,14 @@
     text("measure-help", t("Use whole numbers. Leave unknown values blank. Zero is a measurement.",
       "정수로 입력하세요. 모르는 값은 비워 두세요. 0은 측정값입니다."));
     text("count-label", countName());
+    text("clock-mode", timed() ? t("Enter seconds manually", "초 단위로 직접 입력") :
+      t("Calculate from UTC timestamps", "UTC 시각으로 계산"));
+    if (timed()) {
+      text("clock-help", t("Use one clock and one interruption. If its start is known, enter it twice. Leave unknown times blank.",
+        "같은 시계로 기록한 한 번의 장애만 입력하세요. 시작 시각을 안다면 같은 값을 두 번 넣으세요. 모르면 비워 두세요."));
+      text("clock-example", t("UTC example", "UTC 예시"));
+      for (const [key, label] of marks()) text(key + "-name", label);
+    }
     text("metric", t("Measure", "항목"));
     text("limit", limitName());
     text("observed", observedName());
@@ -299,9 +436,11 @@
       text(key + "-label", title);
       text(key + "-unit", unit);
       text(key + "-limit-name", limitName());
-      text(key + "-observed-name", observedName());
+      const label = timed() && key !== "lost" ? rounded() : observedName();
+      if (timed() && key !== "lost") text(key + "-unit", unit + " · " + label);
+      text(key + "-observed-name", label);
       $(key + "-limit").setAttribute("aria-label", title + " · " + limitName() + " (" + unit + ")");
-      $(key + "-observed").setAttribute("aria-label", title + " · " + observedName() + " (" + unit + ")");
+      $(key + "-observed").setAttribute("aria-label", title + " · " + label + " (" + unit + ")");
     }
     text("definitions", t("How do I measure these?", "어떻게 측정하나요?"));
     $("explain").replaceChildren();
@@ -341,6 +480,7 @@
     }
     tool = nextTool;
     $("sheet").reset();
+    showClock(false);
     render();
   }
 
@@ -348,6 +488,15 @@
   $("sheet").addEventListener("submit", event => event.preventDefault());
   $("sheet").addEventListener("input", event => {
     if (event.target !== $("tool")) update();
+  });
+  $("clock-mode").addEventListener("click", () => {
+    const hasTimes = timed() ? marks().some(([key]) => $(key).value) :
+      ["rpo", "rto"].some(key => $(key + "-observed").value);
+    if (hasTimes && !confirm(t("Clear the current time entries? Limits and other fields stay in place.",
+      "입력한 시각과 두 구간의 실측값을 지울까요? 한도와 다른 항목은 유지합니다."))) return;
+    showClock(!timed());
+    render();
+    $(timed() ? "point" : "rpo-observed").focus();
   });
   $("tool").addEventListener("change", () => reset($("tool").value));
   $("language").addEventListener("click", () => {

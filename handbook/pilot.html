@@ -33,7 +33,6 @@
     <h1 id="title"></h1>
     <p id="intro"></p>
   </div>
-  <a class="jump" href="#verdict" id="jump"></a>
   <div class="grid">
     <form id="sheet" method="dialog" autocomplete="off" novalidate>
       <section class="trial" aria-labelledby="tool-title">
@@ -61,6 +60,7 @@
           </svg>
         </div>
       </section>
+      <a class="jump" href="#verdict" id="jump"></a>
       <section aria-labelledby="numbers-title">
         <h2 id="numbers-title"><span aria-hidden="true">02</span><span id="measure"></span></h2>
         <p class="muted" id="measure-help"></p>
@@ -69,6 +69,30 @@
           <input id="accepted" type="text" inputmode="numeric" autocomplete="off" aria-describedby="measure-help count-error">
         </div>
         <div class="error" id="count-error"></div>
+        <button type="button" id="clock-mode" aria-expanded="false" aria-controls="clock"></button>
+        <div id="clock" hidden>
+          <p id="clock-help"></p>
+          <p id="clock-format"><span id="clock-example"></span> <code>2028-02-29T23:59:58.400Z</code></p>
+          <div id="clock-inputs"></div>
+          <p id="clock-error" class="error" role="status"></p>
+          <div id="clock-results" hidden>
+            <svg viewBox="0 0 500 42" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="clock-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+                  <path d="M-2 2 2-2M0 6 6 0M4 8 8 4" stroke="#96500c" stroke-width="1.6"/>
+                </pattern>
+              </defs>
+              <rect id="clock-gap" y="5" height="12" fill="#1b51b5"/>
+              <rect id="clock-delay" y="25" height="12" fill="#06695b"/>
+              <g id="clock-window">
+                <rect id="clock-band" height="42" fill="#fff0cd"/>
+                <rect id="clock-stripes" height="42" fill="url(#clock-hatch)"/>
+              </g>
+            </svg>
+            <p id="clock-caption"></p>
+            <p id="clock-ranges" aria-live="polite"></p>
+          </div>
+        </div>
         <div class="headings" aria-hidden="true">
           <span id="metric"></span><span id="limit"></span><span id="observed"></span>
         </div>

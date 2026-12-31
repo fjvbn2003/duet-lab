@@ -1510,6 +1510,120 @@ for (const [lang, width] of layouts) {
   });
 }
 
+test("the sticky worksheet result leaves the tool selector reachable", async (t) => {
+  const page = await open(t, "pilot.html", "en", 320);
+  await page.locator("#clock-mode").click();
+  await page.setViewportSize({ width: 320, height: 430 });
+  const select = page.locator("#tool");
+  await select.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - 6));
+  assert.ok(await select.evaluate(el => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  }));
+  await page.locator("#latest").scrollIntoViewIfNeeded();
+  await page.locator("#jump").click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), "verdict");
+});
+
+for (const [lang, width] of layouts) {
+  test("a bounded interruption on the rehearsal sheet, " + lang, async (t) => {
+    const page = await open(t, "pilot.html", lang, width);
+    const set = (id, val) => page.locator("#" + id).fill(val);
+    const state = () => page.getAttribute("#verdict", "data-state");
+    const pair = async () => Promise.all(["rpo", "rto"].map(k => page.inputValue("#" + k + "-observed")));
+    const mode = page.locator("#clock-mode");
+    assert.equal(await mode.count(), 1);
+    const start = page.url();
+    await set("accepted", "2");
+    await set("lost-limit", "0");
+    await set("lost-observed", "0");
+    await set("rpo-limit", "2");
+    await set("rto-limit", "5");
+    await set("rto-observed", "42");
+    page.once("dialog", d => d.dismiss());
+    await mode.click();
+    assert.deepEqual(await pair(), ["", "42"]);
+    page.once("dialog", d => d.accept());
+    await mode.click();
+    assert.equal(await mode.getAttribute("aria-expanded"), "true");
+    assert.equal(await page.isEditable("#rto-observed"), false);
+    for (const yes of await page.locator("#sheet input[value=yes]").all()) await yes.check();
+
+    // The upper outage time is 5.001 seconds. Rounding either timestamp first hides it.
+    const stamps = {
+      point: "2028-02-29T23:59:58.400Z", earliest: "2028-02-29T23:59:59.500Z",
+      latest: "2028-03-01T00:00:00Z", restored: "2028-03-01T00:00:04.501Z",
+    };
+    const article = readFileSync(resolve(root, "wiki", lang === "ko" ? "Pilot-KO.md" : "Pilot.md"), "utf8");
+    const timestamps = [...article.matchAll(/`(20[0-9-]+T[0-9:.]+Z)`/g)].map(m => m[1]);
+    assert.deepEqual(timestamps, Object.values(stamps));
+    for (const [key, value] of Object.entries(stamps)) await set(key, value);
+    assert.deepEqual(await pair(), ["2", "6"]);
+    assert.equal(await state(), "hold");
+    assert.match(await page.innerText("#summary-lines"), lang === "ko" ? /판단 보류/ : /Uncertain/);
+    assert.match(await page.innerText("#summary-lines"), lang === "ko" ? /한도 이내/ : /Within limit/);
+    await set("rpo-limit", "1");
+    assert.match(await page.innerText("#summary-lines"), lang === "ko" ? /한도 초과/ : /Over limit/);
+    await set("rpo-limit", "2");
+    assert.match(await page.innerText("#clock-results"), /4\.501.+5\.001/);
+    assert.equal(await page.getAttribute("#clock-band", "width") > 0, true);
+    await audit(page);
+    await page.locator("#resolve").click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "earliest");
+
+    const download = page.waitForEvent("download");
+    await page.locator("#save").click();
+    const md = readFileSync(await (await download).path(), "utf8");
+    for (const output of [md, await page.textContent("#paper")]) {
+      assert.match(output, /4\.501.+5\.001/);
+      assert.doesNotMatch(output, /2028-|23:59|00:00/);
+    }
+    await set("restored", "2028-03-01T00:00:04.5Z");
+    assert.deepEqual(await pair(), ["2", "5"]);
+    assert.equal(await state(), "review");
+    await page.locator("#language").click();
+    assert.equal(await page.inputValue("#earliest"), stamps.earliest);
+    assert.deepEqual(await pair(), ["2", "5"]);
+    for (const value of ["2027-02-29T23:59:58Z", "2028-02-29T24:00:00Z", "2028-02-29T23:59:59",
+      "2028-02-29T23:59:58.1234Z", "2028-02-29T23:59:58+01:00", "1900-01-01T00:00:00Z",
+      "2028-03-01T00:00:01Z", "<b>", stamps.point + "x"]) {
+      await set("point", value);
+      assert.equal(await state(), "invalid", value);
+      assert.deepEqual(await pair(), ["", ""]);
+      assert.equal(await page.isVisible("#clock-results"), false);
+      assert.doesNotMatch(await page.textContent("#paper"), /5\.001|4\.50|2028-|<b>/);
+    }
+    await page.locator("#resolve").click();
+    assert.equal(await page.evaluate(() => document.activeElement.id), "point");
+    await set("point", "");
+    assert.equal(await state(), "incomplete");
+    for (const key of Object.keys(stamps)) await set(key, stamps.point);
+    assert.deepEqual(await pair(), ["0", "0"]);
+    assert.equal(await state(), "review");
+    assert.equal(await page.getAttribute("#clock-band", "width"), "0");
+    await audit(page);
+
+    page.once("dialog", d => d.dismiss());
+    await mode.click();
+    assert.deepEqual(await pair(), ["0", "0"]);
+    page.once("dialog", d => d.accept());
+    await mode.click();
+    assert.equal(await page.isEditable("#rpo-observed"), true);
+    assert.deepEqual(await pair(), ["", ""]);
+    assert.equal(await state(), "incomplete");
+    assert.equal(await page.inputValue("#accepted"), "2");
+    assert.equal(await page.inputValue("#rpo-limit"), "2");
+    await mode.click();
+    await set("point", stamps.point);
+    page.once("dialog", d => d.accept());
+    await page.selectOption("#tool", "etcdduet");
+    assert.equal(await mode.getAttribute("aria-expanded"), "false");
+    assert.equal(await page.inputValue("#accepted"), "");
+    assert.equal(page.url(), start);
+    await audit(page);
+  });
+}
+
 for (const [lang, width] of layouts) {
   test("private rehearsal worksheet, " + lang, async (t) => {
     const page = await open(t, "pilot.html", lang, width);
