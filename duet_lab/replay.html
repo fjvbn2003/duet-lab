@@ -76,7 +76,7 @@ figure {margin:0;background:white;border:1px solid var(--line);border-radius:0 2
 .steps button[aria-pressed=true] {color:var(--blue)}
 .steps button[aria-pressed=true]:after {border-color:white;background:var(--blue);box-shadow:0 0 0 3px var(--blue)}
 .steps b {font-size:18px;position:relative;background:white;padding:0 10px 0 0;letter-spacing:-.025em}
-.steps small {font-size:14px;color:var(--muted);display:block;margin-top:3px}
+.steps small {font-size:14px;color:var(--muted);display:block;margin:3px 3px 0 0;overflow-wrap:anywhere}
 .detail {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:8%;padding:30px 3%}
 h2 {font-size:25px;line-height:1.25;letter-spacing:-.035em}
 .detail p {margin-top:9px;color:#3e546e;font-size:17px}
@@ -346,15 +346,17 @@ function draw() {
     t("Both nodes return v2", "두 노드 모두 v2를 반환합니다")][phase]);
   set("explanation", [t("The first write crossed the replication link. Both local reads returned v1 and the read-only health check passed.",
                          "첫 쓰기가 복제됐습니다. 두 노드의 로컬 읽기 결과가 v1으로 일치하고 읽기 전용 상태 점검도 통과했습니다."),
-    spec[ko ? 6 : 5], t("The link was restored. B caught up without a promotion. The final data comparison passed on this test dataset.",
-                       "연결을 복구하자 승격 없이 B에 변경 사항이 반영됐습니다. 실험 데이터의 최종 비교도 통과했습니다.")][phase]);
+    spec[ko ? 6 : 5], t("The link was restored. B caught up without a promotion. Both reads matched before the final check ran. That check passed on the test data.",
+                       "연결을 복구하자 승격 없이 B에 변경 사항이 반영됐습니다. 두 값이 일치한 뒤에 실행한 최종 검사도 통과했습니다.")][phase]);
   set("probe", sample.tool + " check");
   set("state", cut ? t("Degraded", "이상 감지") : t("Healthy", "정상"));
   byId("state").classList.toggle("warning", cut);
   byId("metrics").replaceChildren();
   if (cut) row(t("Signals", "감지 항목"), sample.reasons.join(", "));
   for (const [name, value] of Object.entries(sample.metrics)) row(name, value);
-  row(t("Final verification", "복구 후 검증"), t("Passed", "통과"));
+  const stamp = ms => ms.toLocaleString("en-US") + " ms";
+  row(t("Observation", "관측 시점"), stamp(step.elapsed_ms));
+  if (phase === 2) row(t("Verification complete", "검증 완료 시점"), stamp(run.duration_ms));
   set("expand", t("View recorded checks and source", "상태 점검 기록과 소스 보기"));
   set("about", t("Run started ", "실험 시작 시각 ") + run.observed_at + " (Docker " + data.docker + ")");
   const ref = /^[0-9a-f]{40}$/.test(run.source) ? run.source : "main";

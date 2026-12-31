@@ -22,11 +22,27 @@ a recording. Keep the checkout hash and original JSON with your results.
 
 ## What a time means
 
-The zero point is immediately before the first write. Each marker records
-the instant when the probe and both reads met that phase's conditions.
-Polling, startup of command-line clients, blocking timeouts and host load
-all contribute. The final duration includes verification. These measurements
-are unsuitable for ranking database performance or estimating your RTO.
+The [last Valkey scene](https://fjvbn2003.github.io/duet-lab/?engine=valkey&lang=en&step=2)
+shows two times. Find `steps[].elapsed_ms` and `duration_ms` in the
+[sample recording](../examples/results.json). Both clocks start just before the first write attempt.
+
+| Time since start | What the trial had observed |
+| ---: | --- |
+| 415 ms | Both nodes returned `v1`. |
+| 4,019 ms | With the link down, A returned `v2` and B still returned `v1`. |
+| 6,197 ms | After reconnecting, both returned `v2`. This was the last observation. |
+| 6,604 ms | The subsequent `verify` command passed. The trial recorded `duration_ms` here. |
+
+Each `elapsed_ms` marks the point when the probe and both reads met
+the conditions for that phase. [The trial](../duet_lab/trials.py) runs
+the final check after the last observation. The 2,178 ms between 4,019
+and 6,197 ms includes reconnecting the nodes, polling and command overhead.
+That interval cannot tell you service downtime or replication lag.
+
+In the [restore exercise](restore.md), `restore_ms` starts over for each
+backup. It includes file checks, starting and removing the isolated
+container and comparing the restored contents. Neither exercise can
+rank engines or predict a production recovery time.
 
 ## Two different test environments
 

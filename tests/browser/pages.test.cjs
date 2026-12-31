@@ -83,6 +83,31 @@ async function checkWidth(page) {
   assert.deepEqual(overflow, []);
 }
 
+test("the longest supported timeline fits on a narrow screen", async (t) => {
+  const directory = mkdtempSync(resolve(tmpdir(), "duet-timeline-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const file = resolve(directory, "timeline.html");
+  const render = `
+from duet_lab.report import ROOT, read_recording, render
+data = read_recording(ROOT / "examples/results.json")
+for run in data["runs"]:
+    run["duration_ms"] = 2**53 - 1
+    for i, step in enumerate(run["steps"]):
+        step["elapsed_ms"] = run["duration_ms"] - 3 + i
+print(render(data))
+`;
+  writeFileSync(file, execFileSync("python3", ["-B", "-c", render], { cwd: root }));
+  const page = await open(t, file, "ko", 320);
+  await page.locator("#steps button").last().click();
+  for (const lang of ["ko", "en"]) {
+    assert.equal(await page.getAttribute("html", "lang"), lang);
+    assert.deepEqual((await page.locator("#metrics dd").allTextContents()).slice(-2),
+      ["9,007,199,254,740,990 ms", "9,007,199,254,740,991 ms"]);
+    await checkWidth(page);
+    await page.locator("#language").click();
+  }
+});
+
 test("a printed kit index includes the filenames without the private extraction path", async (t) => {
   const directory = mkdtempSync(resolve(tmpdir(), "Duet local kit "));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -154,7 +179,7 @@ test("printed demos keep their links portable when opened from disk", async (t) 
         const required = {
           "compare.html": ["index.html"],
           "download.html": ["index.html", "guide.html", "guide.html#First-restore", "route.html", "recovery.html"],
-          "manual.html": ["index.html", "recovery.html", "manual.md"],
+          "manual.html": ["index.html", "recovery.html", "manual.md", "manual.ko.md"],
           "orders.html": ["index.html", "compare.html?tool=pgduet"],
           "pilot.html": ["guide.html?lang=en#Pilot", "guide.html?lang=ko#Pilot-KO"],
           "tools.html": ["index.html", "flow.html"],
@@ -1190,6 +1215,25 @@ for (const [lang, width] of layouts) {
       for (const [step, answer] of correct.entries()) {
         const choices = page.locator(".decision");
         assert.equal(await choices.count(), 3);
+        const sql = ["postgres", "mariadb"].includes(engine);
+        const check = engine === "postgres" ? "--check-drain" : "--check-xa";
+        const pending = page.locator("#prepared");
+        assert.equal(await pending.isVisible(), sql && step === 2);
+        if (sql && step === 2) {
+          assert.equal(await pending.getAttribute("target"), "_blank");
+          assert.equal(await pending.getAttribute("rel"), "noopener");
+          for (const locale of [lang, lang === "ko" ? "en" : "ko"]) {
+            assert.ok((await page.innerText("#context")).includes(check));
+            const drill = engine === "postgres" ? "route.html?lang=" + locale + "#prepared-" + locale
+                                               : "xa.html?lang=" + locale;
+            assert.equal(await pending.getAttribute("href"), drill);
+            assert.match(await choices.nth(answer).innerText(), /transactions|미결 거래/);
+            await page.click("#language");
+          }
+          await audit(page);
+        } else {
+          assert.equal(await pending.getAttribute("href"), null);
+        }
         for (const i of [0, 1, 2].filter((index) => index !== answer)) {
           await choices.nth(i).press("Enter");
           assert.equal(await next.isVisible(), false);
@@ -1200,6 +1244,10 @@ for (const [lang, width] of layouts) {
         await checkWidth(page);
         await choices.nth(answer).press("Space");
         assert.equal(await page.isVisible("#feedback.good"), true);
+        if (sql && step === 2) {
+          assert.match(await page.innerText("#feedback"), /coordinator|거래 관리자/);
+          assert.equal(await pending.isVisible(), true);
+        }
         assert.equal(await page.isVisible("#actions"), false);
         assert.equal(await page.evaluate(() => document.activeElement.id), "next");
         await page.keyboard.press("Enter");
@@ -1234,6 +1282,7 @@ for (const [lang, width] of layouts) {
       assert.equal(kit.hash, inside ? "#First-restore" + (lang === "ko" ? "-KO" : "") : "");
     }
     const reports = example("restores.json").drills;
+    const runs = example("results.json").runs;
     for (const [i, engine] of engines.entries()) {
       await replay.locator("#engines button").nth(i).click();
       await restore.locator("#engines button").nth(i).click();
@@ -1250,9 +1299,20 @@ for (const [lang, width] of layouts) {
         assert.equal(await restore.textContent("#found"), String(sample.records));
         assert.equal(await restore.locator("[data-state=missing]").count(), sample.missing);
       }
+      const run = runs.find((item) => item.engine === engine);
       for (const [step, pair] of [["v1", "v1"], ["v2", "v1"], ["v2", "v2"]].entries()) {
         await replay.locator("#steps button").nth(step).click();
         assert.deepEqual(await replay.locator(".node text").allTextContents(), pair);
+        const metrics = replay.locator("#metrics");
+        const elapsed = run.steps[step].elapsed_ms.toLocaleString("en-US") + " ms";
+        const read = metrics.locator("div").filter({hasText: /Observation|관측 시점/});
+        assert.equal(await read.locator("dd").innerText(), elapsed);
+        assert.doesNotMatch(await metrics.innerText(), /Final verification|복구 후 검증/);
+        const final = metrics.locator("div").filter({hasText: /Verification complete|검증 완료 시점/});
+        assert.equal(await final.count(), step === 2 ? 1 : 0);
+        if (step === 2) {
+          assert.equal(await final.locator("dd").innerText(), run.duration_ms.toLocaleString("en-US") + " ms");
+        }
       }
       await checkWidth(replay);
       await checkWidth(restore);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qIgQoMqLUxZAyiVxOO5ZWGohSjrbplfe+e4NaEftLYw='; style-src 'sha256-YIolHdCkTLpd9O1qmB7ZFhM/vqPyQGKNh9JQO6pT5QI='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-53FnW+DMHdyxDit+CgCu4iYxQ74FKLXSEh/9d20K258='; style-src 'sha256-DhGJ1DXT3eOs06XiS4mL2sE0vM5ObBTYJXj0BUrJHls='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duet Lab · One write, two reads</title>
@@ -77,7 +77,7 @@ figure {margin:0;background:white;border:1px solid var(--line);border-radius:0 2
 .steps button[aria-pressed=true] {color:var(--blue)}
 .steps button[aria-pressed=true]:after {border-color:white;background:var(--blue);box-shadow:0 0 0 3px var(--blue)}
 .steps b {font-size:18px;position:relative;background:white;padding:0 10px 0 0;letter-spacing:-.025em}
-.steps small {font-size:14px;color:var(--muted);display:block;margin-top:3px}
+.steps small {font-size:14px;color:var(--muted);display:block;margin:3px 3px 0 0;overflow-wrap:anywhere}
 .detail {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:8%;padding:30px 3%}
 h2 {font-size:25px;line-height:1.25;letter-spacing:-.035em}
 .detail p {margin-top:9px;color:#3e546e;font-size:17px}
@@ -333,7 +333,7 @@ html:not([data-playback]) #reading-title [lang=ko] {font-size:.78em;margin-top:.
   <thead><tr><th scope="col"><span lang="en">Engine</span> <span lang="ko">엔진</span></th><th scope="col"><span lang="en">Before</span> <span lang="ko">단절 전</span></th><th scope="col"><span lang="en">Link cut</span> <span lang="ko">단절 중</span></th><th scope="col"><span lang="en">Link back</span> <span lang="ko">재연결 후</span></th></tr></thead>
   <tbody><tr data-engine="valkey"><th scope="row">Valkey</th><td>415</td><td>4,<wbr>019</td><td>6,<wbr>197</td></tr><tr data-engine="postgres"><th scope="row">PostgreSQL</th><td>500</td><td>5,<wbr>760</td><td>13,<wbr>656</td></tr><tr data-engine="mariadb"><th scope="row">MariaDB</th><td>1,<wbr>501</td><td>2,<wbr>174</td><td>2,<wbr>857</td></tr><tr data-engine="seaweedfs"><th scope="row">SeaweedFS</th><td>3,<wbr>842</td><td>7,<wbr>728</td><td>10,<wbr>951</td></tr><tr data-engine="clickhouse"><th scope="row">ClickHouse</th><td>882</td><td>4,<wbr>568</td><td>7,<wbr>903</td></tr><tr data-engine="etcd"><th scope="row">etcd</th><td>423</td><td>3,<wbr>922</td><td>4,<wbr>339</td></tr></tbody>
  </table>
- <p class="reading-note"><span lang="en">Each test starts its clock at the first write attempt. These times include polling and command overhead. Service downtime is unknown. Only one test value was checked.</span> <span lang="ko">각 실험에서 첫 쓰기 시도부터 잰 시간입니다. 상태 점검과 명령 실행 시간도 들어 있어 서비스 중단 시간은 알 수 없습니다. 두 노드에서 대조한 값은 한 건입니다.</span></p>
+ <p class="reading-note"><span lang="en">Each time runs from the first write attempt to a matching observation, including polling. The final check ran afterwards. One test value cannot establish service downtime.</span> <span lang="ko">각 칸은 첫 쓰기 시도부터 조건에 맞는 값을 읽을 때까지 잰 시간입니다. 반복 점검 시간도 들어 있습니다. 최종 검사는 마지막 관측 뒤에 실행했습니다. 값 한 건으로 서비스 중단 시간을 알 수 없습니다.</span></p>
  <p class="reading-stop"><span lang="en">Keep automatic promotion off. Before switching writers, an operator must verify that the old writer is isolated and check both copies against client receipts.</span> <span lang="ko">자동 승격은 꺼 두세요. 쓰기 노드를 바꾸기 전에 운영자가 기존 노드의 격리를 확인하고 두 사본을 앱의 성공 기록과 대조해야 합니다.</span></p>
 </section>
 </main>
@@ -461,15 +461,17 @@ function draw() {
     t("Both nodes return v2", "두 노드 모두 v2를 반환합니다")][phase]);
   set("explanation", [t("The first write crossed the replication link. Both local reads returned v1 and the read-only health check passed.",
                          "첫 쓰기가 복제됐습니다. 두 노드의 로컬 읽기 결과가 v1으로 일치하고 읽기 전용 상태 점검도 통과했습니다."),
-    spec[ko ? 6 : 5], t("The link was restored. B caught up without a promotion. The final data comparison passed on this test dataset.",
-                       "연결을 복구하자 승격 없이 B에 변경 사항이 반영됐습니다. 실험 데이터의 최종 비교도 통과했습니다.")][phase]);
+    spec[ko ? 6 : 5], t("The link was restored. B caught up without a promotion. Both reads matched before the final check ran. That check passed on the test data.",
+                       "연결을 복구하자 승격 없이 B에 변경 사항이 반영됐습니다. 두 값이 일치한 뒤에 실행한 최종 검사도 통과했습니다.")][phase]);
   set("probe", sample.tool + " check");
   set("state", cut ? t("Degraded", "이상 감지") : t("Healthy", "정상"));
   byId("state").classList.toggle("warning", cut);
   byId("metrics").replaceChildren();
   if (cut) row(t("Signals", "감지 항목"), sample.reasons.join(", "));
   for (const [name, value] of Object.entries(sample.metrics)) row(name, value);
-  row(t("Final verification", "복구 후 검증"), t("Passed", "통과"));
+  const stamp = ms => ms.toLocaleString("en-US") + " ms";
+  row(t("Observation", "관측 시점"), stamp(step.elapsed_ms));
+  if (phase === 2) row(t("Verification complete", "검증 완료 시점"), stamp(run.duration_ms));
   set("expand", t("View recorded checks and source", "상태 점검 기록과 소스 보기"));
   set("about", t("Run started ", "실험 시작 시각 ") + run.observed_at + " (Docker " + data.docker + ")");
   const ref = /^[0-9a-f]{40}$/.test(run.source) ? run.source : "main";

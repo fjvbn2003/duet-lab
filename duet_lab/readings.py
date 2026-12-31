@@ -40,10 +40,10 @@ def partition(run):
         stages, labels, "steps", "elapsed_ms",
         text("Elapsed time at each check (ms)", "각 확인 시점까지의 경과 시간(ms)"),
         text(
-            "Each test starts its clock at the first write attempt. These times include polling and "
-            "command overhead. Service downtime is unknown. Only one test value was checked.",
-            "각 실험에서 첫 쓰기 시도부터 잰 시간입니다. 상태 점검과 명령 실행 시간도 들어 있어 "
-            "서비스 중단 시간은 알 수 없습니다. 두 노드에서 대조한 값은 한 건입니다.",
+            "Each time runs from the first write attempt to a matching observation, including polling. "
+            "The final check ran afterwards. One test value cannot establish service downtime.",
+            "각 칸은 첫 쓰기 시도부터 조건에 맞는 값을 읽을 때까지 잰 시간입니다. 반복 점검 시간도 들어 있습니다. "
+            "최종 검사는 마지막 관측 뒤에 실행했습니다. 값 한 건으로 서비스 중단 시간을 알 수 없습니다.",
         ),
     )
 

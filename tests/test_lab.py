@@ -447,6 +447,28 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(LabError):
             observe("valkeyduet", 0, text)
 
+    def test_last_read_precedes_completion_of_final_verification(self):
+        trial = Mock(spec=Trial)
+        trial.probe.side_effect = [sample(True), sample(False), sample(True)]
+        values = iter([("v1", "v1"), ("v2", "v1"), ("v2", "v2")])
+        clock = 10.0
+
+        def read():
+            nonlocal clock
+            clock += 0.25
+            return next(values)
+
+        def verify():
+            nonlocal clock
+            clock += 1
+
+        trial.read.side_effect = read
+        trial.verify.side_effect = verify
+        with patch("duet_lab.trials.time.monotonic", side_effect=lambda: clock):
+            run = Trial.exercise(trial)
+        self.assertEqual([step["elapsed_ms"] for step in run["steps"]], [250, 500, 750])
+        self.assertEqual(run["duration_ms"], 1750)
+
     def test_report_requires_observed_staleness_and_verified_recovery(self):
         trial = Mock(spec=Trial)
         trial.probe.side_effect = [sample(True), sample(False), sample(True)]

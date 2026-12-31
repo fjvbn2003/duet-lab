@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SP2JJb8RkPefClPvMcweHWoUuQYTGhn+UZ48mkWvB9o='; style-src 'sha256-G5MdIWPfNCsgMQ+Yz85KyWGCV3aGBLqr/5h2/EZVIu0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KqFUHG5eRS6H5K4YVfxnklqTuw0FnKchjc4y+Cttgwc='; style-src 'sha256-ocm11KHDkT4EXRHE+YHA82deShdsus4Gib8iVqvc5f4='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -108,6 +108,7 @@ g[data-light=idle] {color:#ffbf70!important}
 #prompt:focus {outline:none}
 #prompt:lang(ko) {letter-spacing:-.04em}
 #context {margin-top:9px;font-size:16px;line-height:1.52;color:var(--muted);text-wrap:pretty}
+#prepared {align-self:flex-start;margin-top:10px;padding:4px 0;color:var(--blue);font-weight:600}
 #actions {display:grid;gap:9px;margin-top:21px}
 .decision {
   display:flex;align-items:center;width:100%;gap:12px;padding:13px 15px;
@@ -255,7 +256,10 @@ footer a {color:var(--blue);font-weight:600}
 <h1 id="title">When can B take writes?</h1>
 <p id="dek">Four decisions, two servers. Practice with real test results. This page cannot reach your servers.</p>
 </div></div>
-<noscript>This exercise needs JavaScript. Read the <a href="manual.md">operator guide</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/manual.md">operator guide</a> offline.</noscript>
+<noscript>
+  Read the <a href="manual.md">operator guide</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/manual.md">operator guide</a> without JavaScript.
+  <span lang="ko">스크립트를 사용할 수 없으면 <a href="manual.ko.md">한국어 운영 안내서</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/manual.ko.md">한국어 운영 안내서</a>를 읽으세요.</span>
+</noscript>
 <div class="strip">
 <nav class="engines" id="engines" aria-label="Select an engine"></nav>
 <button class="again" id="start" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg><span id="reset">Restart</span></button>
@@ -323,6 +327,7 @@ footer a {color:var(--blue);font-weight:600}
 <div class="stephead"><p class="counter" id="counter"></p><div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>
 <h2 id="prompt" tabindex="-1"></h2>
 <p id="context"></p>
+<a id="prepared" target="_blank" rel="noopener" hidden></a>
 <div id="actions"></div>
 <div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="outcome" hidden></div>
@@ -465,7 +470,25 @@ function fencedSteps() {
     }
   ];
 }
+// The linked transaction drills use their own records. Do not infer an empty
+// prepared set from this older handoff's successful comparison.
+function pendingWork() {
+  if(engine==="mariadb") return {
+    url:"xa.html?lang="+lang,
+    label:t("One order on two waiting lists (new tab)","두 대에서 같은 주문이 대기한 이유 (새 탭)"),
+    check:t("An earlier XA transaction can still commit. With writes blocked, run check --writer none --check-xa on both hosts.",
+            "새 INSERT가 거부돼도 앞서 준비한 XA 거래는 남을 수 있습니다. 쓰기를 막은 채 양쪽에서 check --writer none --check-xa로 확인하세요.")
+  };
+  if(engine==="postgres") return {
+    url:"route.html?lang="+lang+"#prepared-"+lang,
+    label:t("A commit after disconnect (new tab)","연결이 끝난 뒤 주문이 확정된 과정 (새 탭)"),
+    check:t("A prepared transaction can outlive its session. With both writers closed, use --check-drain with --app-role and --writer none.",
+            "세션이 끝나도 준비된 거래는 남을 수 있습니다. 양쪽 쓰기를 막고 --app-role과 --writer none에 --check-drain을 더해 확인하세요.")
+  };
+  return null;
+}
 function applicationSteps() {
+  const pending = pendingWork();
   const objects = engine==="seaweedfs", maria = engine==="mariadb";
   const a = t("App writer","앱 쓰기"), b = t("App reader","앱 읽기");
   const locked = t("Writes denied","쓰기 거부"), paused = t("Clients paused","요청 중단");
@@ -533,19 +556,28 @@ function applicationSteps() {
       mode:"held",status:t("Both closed","양쪽 쓰기 차단"),hosts:[b,b,locked,locked],
       read:objects?t("Both keys refused PUT and DELETE. The previous A key also failed. The applications still cannot reach the filer.",
                      "양쪽 키에서 PUT과 DELETE가 거부됐고 이전 A 키도 거부됐습니다. 앱에서 파일러로 가는 경로도 계속 차단합니다.")
-                  :t("Both logins were denied. The link is restored and the expected writer setting is none.",
-                     "양쪽의 앱 쓰기가 거부됐고 연결이 복원됐습니다. 기대하는 쓰기 노드 설정은 none입니다."),
+                  :t("The link is back. Both hosts refused new writes from the app. Neither is selected as the writer.",
+                     "연결이 복원됐습니다. 양쪽에서 앱 쓰기가 거부됐고 어느 쪽도 쓰기 노드로 선택하지 않았습니다."),
       prompt:t("What evidence is enough to proceed?","어떤 근거가 있어야 계속할 수 있을까요?"),
-      context:t("A healthy link alone cannot establish that every client acknowledgement survived.",
-                "연결이 정상이어도 모든 성공 응답의 데이터가 남았는지는 따로 확인해야 합니다."),
+      pending,
+      context:pending ? pending.check :
+        t("A healthy link alone cannot establish that every client acknowledgement survived.",
+          "연결이 정상이어도 모든 성공 응답의 데이터가 남았는지는 따로 확인해야 합니다."),
       right:0,answers:[
-        [objects?t("Compare file bytes and the client record","실제 파일 내용과 성공 기록 대조하기")
-                :t("Compare both databases and client receipts","두 DB와 클라이언트 성공 기록 대조하기"),
-         t("Compare both copies with an independent record. If anything is missing, keep writes closed, preserve both versions and investigate.",
-           "양쪽 사본을 독립된 기록과 대조합니다. 누락이 있으면 쓰기를 열지 않고 두 버전을 보존한 채 조사합니다.")],
-        [t("Check that both ports respond","두 포트의 응답만 확인하기"),
-         t("A reachable process can serve stale data. Keep writes closed until you have verified the contents.",
-           "접속이 되더라도 오래된 데이터가 보일 수 있습니다. 내용을 확인하기 전까지 쓰기를 차단하세요.")],
+        [pending?t("Check pending transactions, both copies and receipts","미결 거래와 두 사본, 성공 기록 대조하기")
+                :t("Compare file bytes and the client record","실제 파일 내용과 성공 기록 대조하기"),
+         pending
+          ?t("Keep writes closed if the check is unavailable or work is pending. Match transaction IDs to the coordinator’s decisions, then check both copies against client receipts.",
+             "검사할 수 없거나 미결 거래가 있으면 쓰기를 계속 막습니다. 거래 ID로 거래 관리자의 결정을 찾은 뒤 두 사본과 앱의 성공 기록을 대조합니다.")
+          :t("Compare both copies with an independent record. If anything is missing, keep writes closed, preserve both versions and investigate.",
+             "양쪽 사본을 독립된 기록과 대조합니다. 누락이 있으면 쓰기를 열지 않고 두 버전을 보존한 채 조사합니다.")],
+        [pending?t("Proceed when the app has no connections","앱 연결이 0개면 진행하기")
+                :t("Check that both ports respond","두 포트의 응답만 확인하기"),
+         pending
+          ?t("Disconnecting does not settle prepared work. If its outcome is unknown, do not replay the request or choose a result yourself.",
+             "연결이 끝나도 거래는 남을 수 있습니다. 결과를 모르면 재시도를 멈추고 거래 관리자의 결정을 찾으세요.")
+          :t("A reachable process can serve stale data. Keep writes closed until you have verified the contents.",
+             "접속이 되더라도 오래된 데이터가 보일 수 있습니다. 내용을 확인하기 전까지 쓰기를 차단하세요.")],
         [t("Compare counts alone","개수만 비교하기"),
          t("The same count can hide missing or changed records. Reconcile identities and content hashes.",
            "개수가 같아도 누락되거나 바뀐 항목이 있을 수 있습니다. ID와 내용 해시를 대조하세요.")]
@@ -559,8 +591,11 @@ function applicationSteps() {
                   :t("The app was unable to insert on either side. Replication checks and a two-sided comparison passed.",
                      "양쪽 모두 앱 계정으로 행을 추가할 수 없습니다. 복제 점검과 두 사본 비교를 통과했습니다."),
       prompt:t("The operator approves. How do you resume?","운영자가 승인했습니다. 어떻게 재개할까요?"),
-      context:t("The copies match the known acknowledgements. Confirm exactly one application writer before resuming traffic.",
-                "두 사본이 확인한 성공 기록과 일치합니다. 트래픽을 열기 전에 앱의 쓰기 경로가 하나인지 확인합니다."),
+      context:pending
+        ? t("For this decision, assume the operator found no pending work, reconciled receipts with both copies and confirmed A still refuses writes.",
+            "다음 조건을 가정합니다. 미결 거래는 없고 성공 기록과 두 사본이 일치합니다. 운영자는 A가 여전히 쓰기를 거부하는지 확인했습니다.")
+        : t("The copies match the known acknowledgements. Confirm exactly one application writer before resuming traffic.",
+            "두 사본이 확인한 성공 기록과 일치합니다. 트래픽을 열기 전에 앱의 쓰기 경로가 하나인지 확인합니다."),
       right:2,answers:[
         [t("Enable both writers for the transition","전환하는 동안 두 곳 모두 쓰기 허용하기"),
          t("Even a short overlap can admit conflicting updates. Recheck the restriction on A before opening B.",
@@ -698,6 +733,13 @@ function render() {
   document.querySelectorAll(".progress span").forEach((el,i)=>el.classList.toggle("filled",i<=stage));
   text("prompt",step.prompt);
   text("context",step.context);
+  const prepared = id("prepared");
+  prepared.hidden = !step.pending;
+  if(step.pending) link("prepared",step.pending.label,step.pending.url);
+  else {
+    prepared.removeAttribute("href");
+    prepared.textContent = "";
+  }
   const choices = id("actions"), feedback = id("feedback"), result = id("outcome");
   choices.hidden = done || correct;
   choices.replaceChildren();

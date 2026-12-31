@@ -20,10 +20,23 @@ Tab으로 이동하고 Enter로 선택하세요. 언어를 바꿔도 진행 중�
 [승인이 필요한 HAProxy 예제](../examples/approved_route/README.ko.md)는 장애를 감지한 뒤 연결을 닫아 둡니다.
 DB에 직접 연결한 세션은 따로 막아야 합니다.
 
-A에서 쓰기 권한을 회수해도 앱이 이미 입력해 둔 주문은 뒤늦게 확정될 수 있습니다.
-[주문 2번이 언제 보이는지](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko) 확인하세요.
-`--check-drain`은 RC2 이후에 추가됐습니다. 이전 버전에서는
-[양쪽의 연결과 준비된 거래를 직접 조회](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)하세요.
+## 앱 연결은 0개인데 주문 한 건이 대기 중입니다
+
+새 주문을 거부하는지 확인했다면, 그전에 시작한 거래도 살펴보세요.
+앱 연결이 끝나도 확정이나 취소를 기다리는 거래가 남을 수 있습니다.
+[수동 전환 실습](https://fjvbn2003.github.io/duet-lab/manual.html?engine=mariadb&lang=ko)의 세 번째 질문에서 두 서버의 쓰기를 막은 채 아래 상황을 비교해 보세요.
+
+- **PostgreSQL**에서 [주문 2번은 연결이 끝난 뒤에 확정됐습니다](https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko).
+  앱의 실제 로그인 이름으로 [남은 세션과 준비된 거래](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.ko.md)를 확인합니다.
+- **MariaDB**의 [두 사본에서 각각 대기 1건](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko)이 나왔습니다.
+  [거래 식별자를 대조](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md)하니 같은 주문이었습니다.
+  건수만 보고 더하거나 같은 거래라고 단정하지 마세요.
+
+두 검사 옵션은 RC2 이후에 추가됐습니다. 아래 표의 명령을 쓰기 전 설치한 도구의
+`check --help`를 확인하세요. 옵션이 없거나 결과가 불분명하면 **양쪽 쓰기를 닫아 둡니다.**
+거래 관리자 기록에서 원래 결정을 확인하고 복구 절차에 따라 처리한 뒤 두 서버를 다시 검사하세요.
+대기가 0건이어도 주문이 확정됐는지 취소됐는지는 알 수 없습니다. 주문 내용과 앱의 응답 기록을 대조해야 합니다.
+거래 식별자는 공개 이슈에 올리지 마세요.
 
 ## 장애 전에 준비할 일
 
@@ -45,7 +58,7 @@ A에서 쓰기 권한을 회수해도 앱이 이미 입력해 둔 주문은 뒤�
 ## 엔진별 절차 선택
 
 설치 버전과 현재 설정, 서비스 관리자의 재시작 정책을 먼저 확인하세요.
-위의 세 실습은 A의 정지를 확인한 후에만 전환합니다. 아래 세 실습은
+표의 첫 세 실습은 A의 정지를 확인한 후에만 전환합니다. 나머지 세 실습은
 **양쪽 모두 관리 가능**하고 앱 쓰기가 양쪽에서 동시에 닫혀 있는 구간이 필요합니다.
 
 | 엔진 | B를 열기 전에 확인할 조건 | 실습 |
@@ -54,7 +67,7 @@ A에서 쓰기 권한을 회수해도 앱이 이미 입력해 둔 주문은 뒤�
 | [etcd](https://github.com/fjvbn2003/etcdduet/blob/main/docs/recovery.ko.md) | 살아 있는 학습 멤버에서 클러스터, 멤버, 세대와 리비전을 확인합니다. 기존 데이터를 보존한 뒤 재합류시킵니다. | [학습 멤버](https://fjvbn2003.github.io/duet-lab/manual.html?engine=etcd&lang=ko) |
 | [ClickHouse](https://github.com/fjvbn2003/clickduet/blob/main/docs/recovery.ko.md) | Keeper 세대, 로그 위치, 복제 큐와 테이블 데이터를 확인합니다. 기존 Keeper의 격리를 유지합니다. | [팔로워](https://fjvbn2003.github.io/duet-lab/manual.html?engine=clickhouse&lang=ko) |
 | [PostgreSQL](https://github.com/fjvbn2003/pgduet/blob/main/docs/operations.ko.md) | 양쪽 앱 변경 권한을 회수합니다. `pgduet check --app-role orders_app --writer none --check-drain --json`에서 실제 역할명을 사용합니다. 부여 권한, 소유자와 높은 권한으로 실행되는 함수도 검사합니다. | [권한 회수](https://fjvbn2003.github.io/duet-lab/manual.html?engine=postgres&lang=ko) |
-| [MariaDB](https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.ko.md) | 양쪽에 `--read-only`로 기동합니다. `mariaduet check --writer none --json`과 양쪽 앱 계정의 INSERT 거부를 확인합니다. [제한을 우회할 수 있는 계정](https://mariadb.com/docs/server/ha-and-performance/standard-replication/read-only-replicas)은 제외합니다. | [읽기 전용 재시작](https://fjvbn2003.github.io/duet-lab/manual.html?engine=mariadb&lang=ko) |
+| [MariaDB](https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.ko.md) | 양쪽에 `--read-only`로 기동합니다. 양쪽에서 앱 계정의 INSERT 거부를 확인하고 `mariaduet check --writer none --check-xa --json`으로 미결 거래를 검사합니다. [제한을 우회할 수 있는 계정](https://mariadb.com/docs/server/ha-and-performance/standard-replication/read-only-replicas)은 제외합니다. | [읽기 전용 재시작](https://fjvbn2003.github.io/duet-lab/manual.html?engine=mariadb&lang=ko) |
 | [SeaweedFS](https://github.com/fjvbn2003/weedduet/blob/main/docs/s3.ko.md) | 앱은 S3 게이트웨이로만 연결합니다. 기존 키를 폐기하고 읽기 전용 키로 서명한 PUT과 DELETE가 거부되는지 확인합니다. 쓰기가 가능한 파일러는 해당 호스트와 상대 복제 노드만 접근하게 합니다. | [키 교체](https://fjvbn2003.github.io/duet-lab/manual.html?engine=seaweedfs&lang=ko) |
 
 위 제한은 별도 설정이 필요합니다. 양방향 쓰기 환경이나 접근 제한이 없는

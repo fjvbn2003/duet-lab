@@ -22,10 +22,25 @@ the app grant. All 35 attempts to connect through the proxy closed.
 [This HAProxy example](../examples/approved_route/README.md) keeps the route closed after a detected failure.
 You must stop direct database sessions separately.
 
-After revoking writes on A, a pending order can still commit.
-[See when order 2 appears](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-en). The `--check-drain` option was added
-after RC2. On earlier versions, [count connections and prepared transactions](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md)
-on both nodes.
+## No app connections, one order still pending
+
+After you confirm that both hosts reject new writes, check the work that
+started earlier. A prepared transaction can outlive the connection that
+created it. At the third decision in the [operator drill](https://fjvbn2003.github.io/duet-lab/manual.html?engine=mariadb&lang=en),
+keep both writers closed and compare these cases.
+
+- In **PostgreSQL**, [order 2 committed after the app disconnected](https://fjvbn2003.github.io/duet-lab/route.html?lang=en#prepared-en).
+  Use the actual login when checking [remaining sessions and prepared transactions](https://github.com/fjvbn2003/pgduet/blob/main/docs/drain.md).
+- In **MariaDB**, [each copy reported one pending transaction](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en).
+  [Comparing the identifiers](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md) showed
+  it was the same order. Counts alone tell you neither identity nor outcome.
+
+Both options were added after RC2. Run `check --help` on the installed
+tool before using the commands below. **Keep both writers closed** if the
+option is missing or the result is unclear. Find the original decision
+in the coordinator’s log, follow its recovery procedure and check both
+hosts again. Even a count of zero cannot distinguish commit from rollback.
+Reconcile the orders with client receipts. Keep identifiers out of public issues.
 
 ## Before the incident
 
@@ -58,7 +73,7 @@ start with a stopped A. The other three require management access to
 | [etcd](https://github.com/fjvbn2003/etcdduet/blob/main/docs/recovery.md) | Check cluster, member, generation and revision on the surviving learner. Preserve the old data before rejoining. | [Learner](https://fjvbn2003.github.io/duet-lab/manual.html?engine=etcd) |
 | [ClickHouse](https://github.com/fjvbn2003/clickduet/blob/main/docs/recovery.md) | Review Keeper generation, log positions, replication queues and table data. Keep the old Keeper isolated. | [Follower](https://fjvbn2003.github.io/duet-lab/manual.html?engine=clickhouse) |
 | [PostgreSQL](https://github.com/fjvbn2003/pgduet/blob/main/docs/operations.md#one-application-writer) | Remove application write grants on both. Run `pgduet check --app-role orders_app --writer none --check-drain --json` with the real role name. Check grants, owners and privileged routines. | [Role grants](https://fjvbn2003.github.io/duet-lab/manual.html?engine=postgres) |
-| [MariaDB](https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.md#one-application-writer) | Start both with `--read-only`. Verify `mariaduet check --writer none --json` and a denied application INSERT on each. Exclude [accounts with bypass privileges](https://mariadb.com/docs/server/ha-and-performance/standard-replication/read-only-replicas). | [Read-only restart](https://fjvbn2003.github.io/duet-lab/manual.html?engine=mariadb) |
+| [MariaDB](https://github.com/fjvbn2003/mariaduet/blob/main/docs/operations.md#one-application-writer) | Start both with `--read-only`. On each host, confirm the app cannot INSERT and check for pending work with `mariaduet check --writer none --check-xa --json`. Exclude [accounts with bypass privileges](https://mariadb.com/docs/server/ha-and-performance/standard-replication/read-only-replicas). | [Read-only restart](https://fjvbn2003.github.io/duet-lab/manual.html?engine=mariadb) |
 | [SeaweedFS](https://github.com/fjvbn2003/weedduet/blob/main/docs/s3.md) | Restrict clients to the S3 gateway. Revoke old keys and verify signed PUT and DELETE fail with the read-only keys. Retain only the peer and host paths to the writable filers. | [Key rotation](https://fjvbn2003.github.io/duet-lab/manual.html?engine=seaweedfs) |
 
 These controls require configuration. A dual-writer installation or an
