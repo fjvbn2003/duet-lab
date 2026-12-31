@@ -81,6 +81,16 @@ Both servers ran throughout the first five scenes. Only the last one stopped Val
 
 Hold the switch. Trace each target back to its host, connect to the two hosts separately and check their roles and last requests. We added the [experiment and three optional alerts](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/roles.md) after RC2.
 
+### Mismatch closed. Is B back?
+
+At 16:42:23 UTC, Alertmanager reported the mismatch as resolved. B’s flag had disappeared. Both scrape targets still answered, but only one flag was available for comparison.
+
+[![Review remained open for the 118.8 seconds between Mismatch closing and Unverified firing.](https://fjvbn2003.github.io/duet-lab/notice.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Role-notices)
+
+In this simulation the next notification arrived 118.8 seconds later. A separate request to check both roles, `DuetPairRoleReview`, stayed open. Keep writes on hold while a reading is missing or the two readings have switched places.
+
+[Notification order and optional rule](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/notice.md) · [Receiver times](https://github.com/fjvbn2003/duet-lab/blob/main/examples/role-notices.json) · [What reached us when we stopped A on two VMs](https://github.com/fjvbn2003/duet-lab/blob/main/examples/notice-valkey.json)
+
 ### Three checks that need a closer look
 
 - [MariaDB stopped reporting replication lag.](https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html#ubuntu) During the cut, B still held the old value. Leave the gap in the graph instead of filling it with zero.

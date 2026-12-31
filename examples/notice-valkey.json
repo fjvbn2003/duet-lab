@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "environment": "KubeVirt",
+  "service_nodes": 2,
+  "architecture": "linux/amd64",
+  "collector": "0bd45ce46da08d99a8799f6ae7a48fc715bdcc8c",
+  "kit_sha256": "ae0a2bb5b9dc32b356077f90f6f54dc1c11cbb2db63f70b904c0605e1963733b",
+  "valkeyduet": "cec3ed2231343a2acc4c172723ea958e1e811055",
+  "valkey": "valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91",
+  "server_version": "9.2.2",
+  "node_exporter": "1.13.1",
+  "job": "duet-nodes",
+  "pair": "west",
+  "tool": "valkeyduet",
+  "owner": "duet-a.example:9100",
+  "prometheus": "3.5.0",
+  "alertmanager": "0.35.1",
+  "receiver": "loopback",
+  "scrape_seconds": 2,
+  "evaluate_seconds": 60,
+  "group_wait_seconds": 1,
+  "group_interval_seconds": 2,
+  "repeat_seconds": 3600,
+  "send_resolved": true,
+  "group_by": [
+    "alertname",
+    "job",
+    "tool",
+    "pair"
+  ],
+  "rules": {
+    "rules.yml": "c512e4b7bc45d5c30739389e277113bb83b2515e9624442ad1060e39d263a947",
+    "pair.example.yml": "7a00f1e305adab69ea3e2a2f0daf491ec0cd6481fa6e40fcb810bac537d61689",
+    "roles.example.yml": "b3ec4b56f5df43fa603c257005acc3f6b0dd65b5d15d25bfd581b97355757c72",
+    "notice.example.yml": "3197b136d7b9732232f81038564f8ae66c21d725cfaab51c334f8bed67c6614d"
+  },
+  "before": {
+    "checked_at": "2026-12-31T16:52:38+00:00",
+    "role_flags": [
+      1,
+      0
+    ],
+    "order_43": [
+      "received",
+      "received"
+    ],
+    "verified_identical": true
+  },
+  "observations": [
+    {
+      "step": "normal",
+      "observed_at": "2026-12-31T16:54:23.699+00:00",
+      "sources": [
+        "A",
+        "B"
+      ],
+      "up": [
+        1,
+        1
+      ],
+      "healthy_collector_flags": [
+        1,
+        0
+      ],
+      "checked_target_flags": [
+        1,
+        0
+      ],
+      "alerts_firing": []
+    },
+    {
+      "step": "both-a",
+      "observed_at": "2026-12-31T16:57:33.392+00:00",
+      "sources": [
+        "A",
+        "A"
+      ],
+      "up": [
+        1,
+        1
+      ],
+      "healthy_collector_flags": [
+        1,
+        0
+      ],
+      "checked_target_flags": [
+        1,
+        1
+      ],
+      "alerts_firing": [
+        "DuetPairRoleMismatch",
+        "DuetPairRoleReview"
+      ]
+    },
+    {
+      "step": "outage",
+      "observed_at": "2026-12-31T17:00:27.039+00:00",
+      "sources": [
+        "A",
+        "B"
+      ],
+      "up": [
+        1,
+        1
+      ],
+      "healthy_collector_flags": [
+        null,
+        null
+      ],
+      "checked_target_flags": [
+        null,
+        null
+      ],
+      "alerts_firing": [
+        "DuetPairRoleReview",
+        "DuetPairRoleUnverified",
+        "DuetReplicationDegraded"
+      ]
+    },
+    {
+      "step": "restored",
+      "observed_at": "2026-12-31T17:01:33.429+00:00",
+      "sources": [
+        "A",
+        "B"
+      ],
+      "up": [
+        1,
+        1
+      ],
+      "healthy_collector_flags": [
+        1,
+        0
+      ],
+      "checked_target_flags": [
+        1,
+        0
+      ],
+      "alerts_firing": []
+    }
+  ],
+  "deliveries": [
+    {
+      "step": "both-a",
+      "notified_at": "2026-12-31T16:55:23.343+00:00",
+      "alert": "DuetPairRoleMismatch",
+      "state": "firing"
+    },
+    {
+      "step": "both-a",
+      "notified_at": "2026-12-31T16:57:32.595+00:00",
+      "alert": "DuetPairRoleReview",
+      "state": "firing",
+      "target": "a"
+    },
+    {
+      "step": "outage",
+      "notified_at": "2026-12-31T16:58:23.507+00:00",
+      "alert": "DuetPairRoleMismatch",
+      "state": "resolved"
+    },
+    {
+      "step": "outage",
+      "notified_at": "2026-12-31T17:00:23.342+00:00",
+      "alert": "DuetPairRoleUnverified",
+      "state": "firing"
+    },
+    {
+      "step": "outage",
+      "notified_at": "2026-12-31T17:00:25.844+00:00",
+      "alert": "DuetReplicationDegraded",
+      "state": "firing",
+      "target": "a"
+    },
+    {
+      "step": "outage",
+      "notified_at": "2026-12-31T17:00:25.844+00:00",
+      "alert": "DuetReplicationDegraded",
+      "state": "firing",
+      "target": "b"
+    },
+    {
+      "step": "restored",
+      "notified_at": "2026-12-31T17:01:23.388+00:00",
+      "alert": "DuetPairRoleUnverified",
+      "state": "resolved"
+    },
+    {
+      "step": "restored",
+      "notified_at": "2026-12-31T17:01:25.895+00:00",
+      "alert": "DuetReplicationDegraded",
+      "state": "resolved",
+      "target": "a"
+    },
+    {
+      "step": "restored",
+      "notified_at": "2026-12-31T17:01:25.895+00:00",
+      "alert": "DuetReplicationDegraded",
+      "state": "resolved",
+      "target": "b"
+    },
+    {
+      "step": "restored",
+      "notified_at": "2026-12-31T17:01:32.791+00:00",
+      "alert": "DuetPairRoleReview",
+      "state": "resolved",
+      "target": "a"
+    }
+  ],
+  "seconds_mismatch_resolved_to_unverified_firing": 119.835,
+  "same_review_fingerprint_and_start": true,
+  "replica_checks": [
+    {
+      "checked_at": "2026-12-31T16:57:34.108+00:00",
+      "node": "B",
+      "role": "replica",
+      "order_43": "received",
+      "step": "before_stop"
+    },
+    {
+      "checked_at": "2026-12-31T16:57:35.502+00:00",
+      "node": "B",
+      "role": "replica",
+      "order_43": "received",
+      "step": "after_stop"
+    },
+    {
+      "checked_at": "2026-12-31T17:00:28.075+00:00",
+      "node": "B",
+      "role": "replica",
+      "order_43": "received",
+      "step": "before_restart"
+    },
+    {
+      "checked_at": "2026-12-31T17:01:34.405+00:00",
+      "node": "B",
+      "role": "replica",
+      "order_43": "received",
+      "step": "after_restart"
+    }
+  ],
+  "after": {
+    "checked_at": "2026-12-31T17:01:39+00:00",
+    "role_flags": [
+      1,
+      0
+    ],
+    "order_43": [
+      "received",
+      "received"
+    ],
+    "verified_identical": true
+  }
+}

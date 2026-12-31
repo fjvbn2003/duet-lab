@@ -212,7 +212,7 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
   );
   // The only controls without JavaScript are the native, CSS-operated radios.
   const controls = page.locator("button:visible, input:visible");
-  assert.equal(await controls.count(), 2 * (3 + 4 + 6));
+  assert.equal(await controls.count(), 2 * (3 + 4 + 6 + 4));
   for (const suffix of ["", "-KO"]) {
     const stop = page.locator("#SQLite-transfer" + suffix + " .interruption");
     const radios = stop.getByRole("radio");
@@ -243,6 +243,16 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
       const answer = roles.locator("[data-pair]:visible");
       assert.equal(await answer.getAttribute("id"), await selected.getAttribute("aria-describedby"));
       assert.equal(await answer.getAttribute("data-pair"), await selected.inputValue());
+    }
+    const notices = page.locator("#Operations" + suffix + " .notice-drill");
+    assert.equal(await notices.getByRole("radio").count(), 4);
+    for (const [i, event] of ["gap", "unknown", "reversed", "aligned"].entries()) {
+      await notices.locator("label").nth(i).click();
+      const selected = notices.locator("input:checked");
+      const answer = notices.locator("[data-receipt]:visible");
+      assert.equal(await answer.getAttribute("id"), await selected.getAttribute("aria-describedby"));
+      assert.equal(await answer.getAttribute("data-receipt"), event);
+      assert.equal(await notices.locator("[data-at]:visible").getAttribute("data-at"), event);
     }
     const chart = page.locator("#Client-rollout" + suffix + " .rollout");
     assert.equal(await chart.locator("[data-note]:visible").count(), 5);
@@ -748,6 +758,62 @@ for (const [lang, width] of layouts) {
     assert.equal(await page.locator("article:visible .role-drill input:checked").inputValue(), "outage");
   });
 
+  test("follow the receipt gap after Mismatch resolves, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const events = example("role-notices.json").with_review.stages.flatMap((row) => row.deliveries);
+    if (width <= 880) await page.locator("#menu").press("Enter");
+    await page.locator("#query").fill("DuetPairRoleReview");
+    const first = page.locator("#contents a.hit").first();
+    const link = "#Role-notices" + (lang === "ko" ? "-KO" : "");
+    await first.waitFor();
+    assert.equal(await first.getAttribute("href"), link);
+    await first.press("Enter");
+    await page.waitForURL((url) => url.hash === link);
+    const drill = page.locator("article:visible .notice-drill");
+    await drill.waitFor();
+    for (const query of ["DuetPairRoleReview · resolved", "resolved"]) {
+      if (width <= 880) await page.locator("#menu").press("Enter");
+      await page.locator("#query").fill(query);
+      assert.equal(await first.getAttribute("href"), link);
+      await first.press("Enter");
+      assert.equal(await drill.locator("input:checked").inputValue(), query === "resolved" ? "gap" : "aligned");
+    }
+    const radio = drill.getByRole("radio");
+    assert.equal(await radio.count(), 4);
+    const initial = await drill.evaluate((el) => el.offsetHeight);
+    await radio.first().focus();
+    const steps = [
+      ["Mismatch", "resolved"], ["Unverified", "firing"],
+      ["Reversed", "firing"], ["Review", "resolved"],
+    ];
+    for (const [i, [suffix, state]] of steps.entries()) {
+      if (i) await page.keyboard.press("ArrowRight");
+      const event = events.find((row) => row.alert === "DuetPairRole" + suffix && row.state === state);
+      const current = drill.locator("[data-receipt]:visible");
+      const chart = drill.locator("svg:visible");
+      assert.equal(await chart.count(), 1);
+      assert.equal(await chart.getAttribute("data-layout"), width < 680 ? "narrow" : "wide");
+      const dot = chart.locator("[data-at]:visible");
+      assert.equal(await dot.count(), 1);
+      assert.equal(await dot.getAttribute("data-at"), await radio.nth(i).inputValue());
+      assert.equal(await dot.evaluate((el) => el.getAnimations().length), 0);
+      assert.equal(await current.locator("samp").textContent(), event.alert + " · " + state);
+      const time = new Date(Math.round(Date.parse(event.notified_at) / 100) * 100);
+      assert.equal(await current.locator("time").textContent(), time.toISOString().slice(11, 21));
+      assert.equal(await drill.evaluate((el) => el.offsetHeight), initial);
+      await checkWidth(page);
+    }
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await drill.locator("[data-receipt]:visible").count(), 4);
+    assert.equal(await drill.locator("[data-at]:visible").count(), 0);
+    assert.equal(await drill.locator("svg:visible").getAttribute("data-layout"), "wide");
+    await page.emulateMedia({ media: "screen" });
+    await page.locator("#language").press("Enter");
+    await page.waitForURL((url) => url.hash === (lang === "ko" ? "#Role-notices" : "#Role-notices-KO"));
+    assert.equal(await page.locator("article:visible .notice-drill input:checked").inputValue(), "aligned");
+  });
+
   test("the signed client handover keeps the request and key visible, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const slug = "Signed-clients" + (lang === "ko" ? "-KO" : "");
@@ -966,6 +1032,9 @@ for (const [lang, width] of layouts) {
       ["Pair-roles", "DuetPairRoleUnverified", "DuetPairRoleUnverified"],
       ["Pair-roles", "DuetPairRoleReversed", "DuetPairRoleReversed"],
       ["Pair-roles", "DuetPairRoleMismatch", "DuetPairRoleMismatch"],
+      ["Role-notices", "DuetPairRoleReview", "DuetPairRoleReview"],
+      ["Role-notices", "경보 해제", "Mismatch resolved"],
+      ["Role-notices", "118.8", "118.8"],
       ["Operations", "node_textfile_scrape_error", "node_textfile_scrape_error"],
       ["Verify-data", "결제 내역과 영수증 비교", "payment receipts"],
       ["clickduet", "ClickHouse 쿼리 시간 초과", "ClickHouse query timeout"],

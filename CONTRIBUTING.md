@@ -181,6 +181,11 @@ The six observations for etcd and ClickHouse are in `examples/voting-roles.json`
 Keep the observations intact and add new cases to `monitoring/rules.test.yml`.
 When changing the rules, archive the previous files alongside their checksums so reviewers can still verify what ran.
 
+For [alert delivery](monitoring/notice.md), keep the simulated inputs in `examples/role-notices.json`
+separate from the two-VM trial in `examples/notice-valkey.json`. Use a local receiver.
+Record receipt times as well as alert transitions. Check which alert resolved, then confirm
+the same Review stayed open. Do not include webhook URLs or host credentials.
+
 For the [reservation example](docs/reservations.md), keep both IDs and the
 quantity in every observation. Check each stock count inside the transaction
 and again after it closes. Run `python3 -m duet_lab.order_page` to recheck

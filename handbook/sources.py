@@ -205,11 +205,25 @@ def roles_link(lang):
     return f"[![{alt}]({SITE}role-flags.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
 
 
+def notice_link(lang):
+    ko = lang == "ko"
+    chapter = "Role-notices-KO" if ko else "Role-notices"
+    alt = (
+        "불일치 해제와 확인 불가 알림 사이 118.8초 동안 두 노드의 검토 요청은 계속 열려 있었다."
+        if ko else
+        "Review remained open for the 118.8 seconds between Mismatch closing and Unverified firing."
+    )
+    return f"[![{alt}]({SITE}notice.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
+
+
 def chapter_text(name, text):
     # The offline guide draws this sequence itself and never fetches the Wiki image.
-    diagrams = {"Client-rollout": rollout_link, "SQLite-transfer": interrupted_link, "Operations": roles_link}
-    picture = diagrams.get(name.removesuffix("-KO"))
-    if picture:
+    diagrams = {
+        "Client-rollout": (rollout_link,),
+        "SQLite-transfer": (interrupted_link,),
+        "Operations": (roles_link, notice_link),
+    }
+    for picture in diagrams.get(name.removesuffix("-KO"), ()):
         link = picture("ko" if name.endswith("-KO") else "en")
         require(text.count(link + "\n\n") == 1, f"Check the illustration and destination in {name}.")
         text = text.replace(link + "\n\n", "")

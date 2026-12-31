@@ -31,6 +31,9 @@ The first two fire on the evaluation that detects them. The last starts its time
 on the first evaluation that cannot compare the pair. The group runs once a minute.
 Allow for collection delays, [missed evaluations and notification delivery](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/).
 
+**Got a resolved message?** If b loses its flag, Mismatch clears even when both targets still answer.
+[Follow the next two minutes](notice.md) before closing the incident.
+
 ## Start on an isolated Prometheus server
 
 We added these optional rules on `main` after RC2. Use them with **exactly two hosts**

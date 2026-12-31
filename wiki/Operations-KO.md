@@ -79,6 +79,16 @@ Valkey의 `local_primary`는 주 서버에서 1, 복제본에서 0입니다. 대
 
 쓰기 전환을 보류하고 수집 주소부터 확인하세요. 두 서버에 따로 접속해 역할과 마지막 요청을 대조합니다. [수집 실험과 선택 경보 세 가지](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/roles.ko.md)는 RC2 배포 뒤에 추가했습니다.
 
+### 불일치가 해제됐습니다. B는 돌아왔을까요?
+
+16시 42분 23초(UTC)에 Alertmanager에서 불일치가 해제됐다는 알림이 왔습니다. 수집 주소 두 곳은 여전히 응답했지만 B의 값이 사라져 A와 비교할 수 없었습니다.
+
+[![불일치 해제와 확인 불가 알림 사이 118.8초 동안 두 노드의 검토 요청은 계속 열려 있었다.](https://fjvbn2003.github.io/duet-lab/notice.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Role-notices-KO)
+
+모의 입력을 사용한 이 실험에서 다음 알림은 118.8초 뒤에 왔습니다. 그동안 두 노드의 역할을 확인해 달라는 `DuetPairRoleReview` 요청은 그대로 남았습니다. B의 값이 없을 때와 양쪽 값이 뒤바뀌었을 때 모두 쓰기 전환을 보류하세요.
+
+[알림이 도착한 순서와 선택 규칙](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/notice.ko.md) · [모의 입력과 수신 시각](https://github.com/fjvbn2003/duet-lab/blob/main/examples/role-notices.json) · [두 VM에서 A를 실제로 멈춘 기록](https://github.com/fjvbn2003/duet-lab/blob/main/examples/notice-valkey.json)
+
 ### 지표 하나로 판단하기 어려운 세 가지 경우
 
 - [MariaDB의 복제 지연이 사라졌습니다.](https://fjvbn2003.github.io/duet-lab/cases/ko/mariaduet.html#ubuntu) 연결을 끊자 지연 시간이 비었고 B에는 이전 값이 남았습니다. 빈칸을 0초로 채우지 마세요.

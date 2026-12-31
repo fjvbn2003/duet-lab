@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "job": "duet-nodes",
+  "pair": "west",
+  "tool": "valkeyduet",
+  "owner": "duet-a.example:9100",
+  "prometheus": "3.5.0",
+  "alertmanager": "0.35.1",
+  "receiver": "loopback",
+  "scrape_seconds": 2,
+  "evaluate_seconds": 60,
+  "group_wait_seconds": 1,
+  "group_interval_seconds": 2,
+  "repeat_seconds": 3600,
+  "send_resolved": true,
+  "group_by": [
+    "alertname",
+    "job",
+    "tool",
+    "pair"
+  ],
+  "rules": {
+    "pair.example.yml": "7a00f1e305adab69ea3e2a2f0daf491ec0cd6481fa6e40fcb810bac537d61689",
+    "roles.example.yml": "b3ec4b56f5df43fa603c257005acc3f6b0dd65b5d15d25bfd581b97355757c72",
+    "notice.example.yml": "3197b136d7b9732232f81038564f8ae66c21d725cfaab51c334f8bed67c6614d"
+  },
+  "diagnostics": {
+    "stages": [
+      {
+        "stage": "normal",
+        "input": [
+          1,
+          0
+        ],
+        "changed": "2026-12-31T16:33:05.030+00:00",
+        "deliveries": [],
+        "read_at": "2026-12-31T16:34:23.282+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          1,
+          0
+        ],
+        "firing": []
+      },
+      {
+        "stage": "both-a",
+        "input": [
+          1,
+          1
+        ],
+        "changed": "2026-12-31T16:34:23.282+00:00",
+        "deliveries": [
+          {
+            "alert": "DuetPairRoleMismatch",
+            "state": "firing",
+            "notified_at": "2026-12-31T16:35:23.336+00:00",
+            "start": "2026-12-31T16:35:22.323+00:00"
+          }
+        ],
+        "read_at": "2026-12-31T16:35:23.840+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          1,
+          1
+        ],
+        "firing": [
+          "DuetPairRoleMismatch"
+        ]
+      },
+      {
+        "stage": "b-missing",
+        "input": [
+          1,
+          null
+        ],
+        "changed": "2026-12-31T16:35:23.840+00:00",
+        "deliveries": [
+          {
+            "alert": "DuetPairRoleMismatch",
+            "state": "resolved",
+            "notified_at": "2026-12-31T16:36:23.378+00:00",
+            "start": "2026-12-31T16:35:22.323+00:00",
+            "end": "2026-12-31T16:36:22.323+00:00"
+          },
+          {
+            "alert": "DuetPairRoleUnverified",
+            "state": "firing",
+            "notified_at": "2026-12-31T16:38:23.335+00:00",
+            "start": "2026-12-31T16:38:22.323+00:00"
+          }
+        ],
+        "read_at": "2026-12-31T16:38:23.422+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          1,
+          null
+        ],
+        "firing": [
+          "DuetPairRoleUnverified"
+        ]
+      },
+      {
+        "stage": "restored",
+        "input": [
+          1,
+          0
+        ],
+        "changed": "2026-12-31T16:38:23.422+00:00",
+        "deliveries": [
+          {
+            "alert": "DuetPairRoleUnverified",
+            "state": "resolved",
+            "notified_at": "2026-12-31T16:39:23.383+00:00",
+            "start": "2026-12-31T16:38:22.323+00:00",
+            "end": "2026-12-31T16:39:22.323+00:00"
+          }
+        ],
+        "read_at": "2026-12-31T16:39:23.983+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          1,
+          0
+        ],
+        "firing": []
+      }
+    ],
+    "rule_files": [
+      "pair.example.yml",
+      "roles.example.yml"
+    ]
+  },
+  "with_review": {
+    "stages": [
+      {
+        "stage": "normal",
+        "input": [
+          1,
+          0
+        ],
+        "changed": "2026-12-31T16:36:42.296+00:00",
+        "deliveries": [],
+        "read_at": "2026-12-31T16:37:23.014+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          1,
+          0
+        ],
+        "firing": []
+      },
+      {
+        "stage": "both-a",
+        "input": [
+          1,
+          1
+        ],
+        "changed": "2026-12-31T16:37:23.018+00:00",
+        "deliveries": [
+          {
+            "alert": "DuetPairRoleMismatch",
+            "state": "firing",
+            "notified_at": "2026-12-31T16:38:23.335+00:00",
+            "start": "2026-12-31T16:38:22.323+00:00"
+          },
+          {
+            "alert": "DuetPairRoleReview",
+            "state": "firing",
+            "notified_at": "2026-12-31T16:40:32.586+00:00",
+            "start": "2026-12-31T16:40:31.579+00:00"
+          }
+        ],
+        "read_at": "2026-12-31T16:40:32.749+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          1,
+          1
+        ],
+        "firing": [
+          "DuetPairRoleMismatch",
+          "DuetPairRoleReview"
+        ]
+      },
+      {
+        "stage": "b-missing",
+        "input": [
+          1,
+          null
+        ],
+        "changed": "2026-12-31T16:40:32.749+00:00",
+        "deliveries": [
+          {
+            "alert": "DuetPairRoleMismatch",
+            "state": "resolved",
+            "notified_at": "2026-12-31T16:42:23.522+00:00",
+            "start": "2026-12-31T16:38:22.323+00:00",
+            "end": "2026-12-31T16:41:22.323+00:00"
+          },
+          {
+            "alert": "DuetPairRoleUnverified",
+            "state": "firing",
+            "notified_at": "2026-12-31T16:44:22.321+00:00",
+            "start": "2026-12-31T16:43:22.323+00:00"
+          }
+        ],
+        "read_at": "2026-12-31T16:44:22.782+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          1,
+          null
+        ],
+        "firing": [
+          "DuetPairRoleReview",
+          "DuetPairRoleUnverified"
+        ]
+      },
+      {
+        "stage": "reversed",
+        "input": [
+          0,
+          1
+        ],
+        "changed": "2026-12-31T16:44:22.782+00:00",
+        "deliveries": [
+          {
+            "alert": "DuetPairRoleReversed",
+            "state": "firing",
+            "notified_at": "2026-12-31T16:46:22.322+00:00",
+            "start": "2026-12-31T16:45:22.323+00:00"
+          },
+          {
+            "alert": "DuetPairRoleUnverified",
+            "state": "resolved",
+            "notified_at": "2026-12-31T16:46:22.425+00:00",
+            "start": "2026-12-31T16:43:22.323+00:00",
+            "end": "2026-12-31T16:45:22.323+00:00"
+          }
+        ],
+        "read_at": "2026-12-31T16:46:22.840+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          0,
+          1
+        ],
+        "firing": [
+          "DuetPairRoleReversed",
+          "DuetPairRoleReview"
+        ]
+      },
+      {
+        "stage": "restored",
+        "input": [
+          1,
+          0
+        ],
+        "changed": "2026-12-31T16:46:22.840+00:00",
+        "deliveries": [
+          {
+            "alert": "DuetPairRoleReversed",
+            "state": "resolved",
+            "notified_at": "2026-12-31T16:48:22.424+00:00",
+            "start": "2026-12-31T16:45:22.323+00:00",
+            "end": "2026-12-31T16:47:22.323+00:00"
+          },
+          {
+            "alert": "DuetPairRoleReview",
+            "state": "resolved",
+            "notified_at": "2026-12-31T16:48:32.954+00:00",
+            "start": "2026-12-31T16:40:31.579+00:00",
+            "end": "2026-12-31T16:47:31.579+00:00"
+          }
+        ],
+        "read_at": "2026-12-31T16:48:33.045+00:00",
+        "up": [
+          1,
+          1
+        ],
+        "roles": [
+          1,
+          0
+        ],
+        "firing": []
+      }
+    ],
+    "rule_files": [
+      "notice.example.yml",
+      "pair.example.yml",
+      "roles.example.yml"
+    ]
+  }
+}

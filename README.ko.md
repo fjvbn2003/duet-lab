@@ -286,6 +286,9 @@ ClickHouse가 삽입 결과를 알 수 없다고 응답한 뒤 A에서 행을 �
 [두 곳 모두 주 서버로 표시됐다면](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Pair-roles-KO) 먼저 수집 주소를 대조하세요.
 두 주소로 A의 응답을 한 번씩 받은 시험과 [선택 경보 세 가지](monitoring/roles.ko.md)를 확인할 수 있습니다.
 
+**불일치가 해제됐습니다. B는 돌아왔을까요?** [알림 네 통](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Role-notices-KO)을 순서대로 읽어 보세요.
+[두 VM에서 A의 Valkey를 중지했을 때](monitoring/notice.ko.md)도 두 수집 주소는 계속 응답했습니다.
+
 [두 서버가 응답해도 상태가 빠진다면](docs/metric-gap.ko.md) 수집 파일과
 Prometheus에서 같은 지표를 대조하세요. 빈칸을 0으로 채우면 수집 문제를 복제 이상으로 오인할 수 있습니다.
 

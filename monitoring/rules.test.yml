@@ -2,8 +2,15 @@ rule_files:
   - rules.yml
   - pair.example.yml
   - roles.example.yml
+  - notice.example.yml
 
 evaluation_interval: 1m
+# Use one ordering for the time-specific assertions. Rule groups run
+# independently in a live server, so the notice may trail by one interval.
+group_eval_order:
+  - duet-pair-west
+  - duet-pair-roles
+  - duet-role-notice
 tests:
   - name: A broken link, a failed probe, and a normal pair
     interval: 1m
@@ -990,3 +997,123 @@ tests:
       - eval_time: 5m
         alertname: DuetPairRoleMismatch
         exp_alerts: []
+
+  - name: Losing B after a duplicate A must not close the pair notification
+    interval: 1m
+    input_series:
+      - series: 'up{job="duet-nodes",instance="duet-a.example:9100"}'
+        values: "1x12"
+      - series: 'node_textfile_scrape_error{job="duet-nodes",instance="duet-a.example:9100"}'
+        values: "0x12"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-a.example:9100",tool="valkeyduet",pair="west"}'
+        values: "1x12"
+      - series: 'duet_collector_success{job="duet-nodes",instance="duet-a.example:9100",tool="valkeyduet",pair="west"}'
+        values: "1x12"
+      - series: 'duet_healthy{job="duet-nodes",instance="duet-a.example:9100",tool="valkeyduet",pair="west"}'
+        values: "1x12"
+      - series: 'duet_sample_timestamp_seconds{job="duet-nodes",instance="duet-a.example:9100",tool="valkeyduet",pair="west"}'
+        values: "0+60x12"
+      - series: 'duet_valkeyduet_local_primary{job="duet-nodes",instance="duet-a.example:9100",tool="valkeyduet",pair="west"}'
+        values: "1 1 1 1 1 1 1 0 0 1 1 1 1"
+      - series: 'up{job="duet-nodes",instance="duet-b.example:9100"}'
+        values: "1x12"
+      - series: 'node_textfile_scrape_error{job="duet-nodes",instance="duet-b.example:9100"}'
+        values: "0x12"
+      - series: 'duet_expected{job="duet-nodes",instance="duet-b.example:9100",tool="valkeyduet",pair="west"}'
+        values: "1x12"
+      - series: 'duet_collector_success{job="duet-nodes",instance="duet-b.example:9100",tool="valkeyduet",pair="west"}'
+        values: "1x12"
+      - series: 'duet_healthy{job="duet-nodes",instance="duet-b.example:9100",tool="valkeyduet",pair="west"}'
+        values: "1x12"
+      - series: 'duet_sample_timestamp_seconds{job="duet-nodes",instance="duet-b.example:9100",tool="valkeyduet",pair="west"}'
+        values: "0+60x12"
+      - series: 'duet_valkeyduet_local_primary{job="duet-nodes",instance="duet-b.example:9100",tool="valkeyduet",pair="west"}'
+        values: "0 1 1 1 stale _ _ 1 0 0 0 1 0"
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: DuetPairRoleReview
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: DuetPairRoleReview
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetPairRoleReview
+        exp_alerts:
+          - exp_labels: {job: duet-nodes, pair: west, tool: valkeyduet, severity: warning, instance: "duet-a.example:9100"}
+            exp_annotations:
+              summary: "Check both valkeyduet roles for west against the approved target duet-a.example:9100. Keep the write path unchanged"
+      - eval_time: 4m
+        alertname: DuetPairRoleReview
+        exp_alerts:
+          - exp_labels: {job: duet-nodes, pair: west, tool: valkeyduet, severity: warning, instance: "duet-a.example:9100"}
+            exp_annotations:
+              summary: "Check both valkeyduet roles for west against the approved target duet-a.example:9100. Keep the write path unchanged"
+      - eval_time: 5m
+        alertname: DuetPairRoleReview
+        exp_alerts:
+          - exp_labels: {job: duet-nodes, pair: west, tool: valkeyduet, severity: warning, instance: "duet-a.example:9100"}
+            exp_annotations:
+              summary: "Check both valkeyduet roles for west against the approved target duet-a.example:9100. Keep the write path unchanged"
+      - eval_time: 6m
+        alertname: DuetPairRoleReview
+        exp_alerts:
+          - exp_labels: {job: duet-nodes, pair: west, tool: valkeyduet, severity: warning, instance: "duet-a.example:9100"}
+            exp_annotations:
+              summary: "Check both valkeyduet roles for west against the approved target duet-a.example:9100. Keep the write path unchanged"
+      - eval_time: 7m
+        alertname: DuetPairRoleReview
+        exp_alerts:
+          - exp_labels: {job: duet-nodes, pair: west, tool: valkeyduet, severity: warning, instance: "duet-a.example:9100"}
+            exp_annotations:
+              summary: "Check both valkeyduet roles for west against the approved target duet-a.example:9100. Keep the write path unchanged"
+      - eval_time: 8m
+        alertname: DuetPairRoleReview
+        exp_alerts:
+          - exp_labels: {job: duet-nodes, pair: west, tool: valkeyduet, severity: warning, instance: "duet-a.example:9100"}
+            exp_annotations:
+              summary: "Check both valkeyduet roles for west against the approved target duet-a.example:9100. Keep the write path unchanged"
+      - eval_time: 9m
+        alertname: DuetPairRoleReview
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: DuetPairRoleReview
+        exp_alerts: []
+      # A second, one-minute mismatch never reaches the two-minute hold.
+      - eval_time: 11m
+        alertname: DuetPairRoleReview
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: DuetPairRoleReview
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: DuetPairRoleMismatch
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: DuetPairRoleUnverified
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: DuetPairRoleUnverified
+        exp_alerts:
+          - exp_labels: {job: duet-nodes, pair: west, tool: valkeyduet, severity: warning}
+            exp_annotations:
+              summary: "Cannot compare the two valkeyduet roles for west. Check the target list, timestamps and samples"
+    promql_expr_test:
+      - eval_time: 4m
+        expr: 'ALERTS{alertname="DuetPairRoleUnverified",alertstate="pending"}'
+        exp_samples:
+          - labels: 'ALERTS{alertname="DuetPairRoleUnverified",alertstate="pending",job="duet-nodes",pair="west",tool="valkeyduet",severity="warning"}'
+            value: 1
+
+      - eval_time: 11m
+        expr: 'ALERTS{alertname="DuetPairRoleReview"}'
+        exp_samples:
+          - labels: 'ALERTS{alertname="DuetPairRoleReview",alertstate="pending",job="duet-nodes",instance="duet-a.example:9100",pair="west",tool="valkeyduet",severity="warning"}'
+            value: 1
+      - eval_time: 12m
+        expr: 'ALERTS{alertname="DuetPairRoleReview"}'
+        exp_samples: []
+      - eval_time: 12m
+        expr: 'duet:pair_role_aligned'
+        exp_samples:
+          - labels: 'duet:pair_role_aligned{job="duet-nodes",instance="duet-a.example:9100",pair="west",tool="valkeyduet"}'
+            value: 1

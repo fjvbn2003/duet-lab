@@ -10,7 +10,7 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 from . import backup, cases, download, flow, interrupted, pilot, receipts, reply, rollouts, route
-from . import metric_gap, role_flags, scans, seaweed, shift, sources, xa
+from . import metric_gap, notices, role_flags, scans, seaweed, shift, sources, xa
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -242,8 +242,7 @@ def build(pages):
                 doc = (first + "</p>" + rollout(t) + intro + heading + story + "</p>"
                        + rollouts.signed(t, lang) + rest)
             if key == "Operations":
-                # Keep the write-path incidents, the collector, the role drill
-                # and the rollout checks on matching sheets in both languages.
+                # Keep the two diagrams and the rollout checklist on separate sheets.
                 for page in (
                     t("B에서 공간을 비웠는데도 파일을 쓸 수 없습니다", "B still refuses writes after freeing disk space"),
                     t("지표 하나로 판단하기 어려운 세 가지 경우", "Three checks that need a closer look"),
@@ -257,6 +256,12 @@ def build(pages):
                 section = "Pair-roles" + suffix
                 heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{roles_title}</h2>'
                 doc = intro + heading + story + "</p>" + role_flags.drill(lang) + rest
+                title_text = t("불일치가 해제됐습니다. B는 돌아왔을까요?", "Mismatch closed. Is B back?")
+                intro, rest = doc.split(f"<h2>{title_text}</h2>")
+                story, rest = rest.split("</p>", 1)
+                section = "Role-notices" + suffix
+                heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{title_text}</h2>'
+                doc = intro + heading + story + "</p>" + notices.drill(lang) + rest
             if slug in extra:
                 art = flow.diagram(key, drawings[key], question, lang, standalone=True, prefix=slug+"-")
                 quick, rest = doc.split("</p>", 1)
@@ -342,6 +347,7 @@ def main():
             files[f"receipts.{lang}.svg"] = receipts.diagram(lang)
             files[f"seaweed-scan.{lang}.svg"] = seaweed.diagram(lang)
             files[f"metric-gap.{lang}.svg"] = metric_gap.diagram(lang)
+            files[f"notice.{lang}.svg"] = notices.poster(lang)
             files[f"role-flags.{lang}.svg"] = role_flags.poster(lang)
         files["route.html"] = route.render()
         files["xa.html"] = xa.render()

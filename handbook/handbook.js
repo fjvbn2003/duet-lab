@@ -209,6 +209,7 @@
       ],
     ],
     Operations: [
+      ["Alertmanager에서 경보 해제(resolved) 알림을 받았습니다. B가 돌아왔나요?", "Alertmanager says Mismatch resolved. Is B back?"],
       ["두 서버가 모두 주 서버로 보입니다. 역할 값이 같습니다.", "Both targets say primary. Both role flags are 1."],
       ["서버가 정상인데 연결이 끊겨요.", "Why does the server look healthy but disconnected from the app?"],
       ["서버가 돌아오면 HAProxy 승인이 다시 필요한가요?", "Do I need fresh HAProxy approval after a restart?"],
@@ -309,7 +310,7 @@
   const sections = articles.map((el) => {
     const id = el.id.replace(/-KO$/, "");
     const questionsForLanguage = (questions[id] || []).map((pair) => pair[el.lang === "ko" ? 0 : 1]);
-    const text = [...el.querySelectorAll("h1,h2,p,li,tr,pre,.role-drill samp")]
+    const text = [...el.querySelectorAll("h1,h2,p,li,tr,pre,.role-drill samp,.notice-drill samp")]
       .filter((r) => !r.closest(".pager, .ledger .hosts"))
       .map((node) =>
         node.tagName === "TR"
@@ -499,9 +500,19 @@
       const interrupted = stop?.id.startsWith("SQLite-stop") && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
       const signed = stop?.id.startsWith("Signed-clients") &&
         /compare-signed|서명|요청 값|signed (?:client|report)|signer/i.test(value);
-      const roles = stop?.id.startsWith("Pair-roles") &&
+      const notice = el.querySelector('h2[id^="Role-notices"]');
+      const delivery = notice && /duetpairrolereview|alertmanager|\bresolved\b|경보 해제|알림 해제|118\.8|검토 요청/i.test(value);
+      const roles = !delivery && stop?.id.startsWith("Pair-roles") &&
         /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
-      a.href = "#" + (interrupted || signed || roles ? stop.id : el.id);
+      const target = interrupted || signed || roles ? stop : el;
+      a.href = "#" + (delivery ? notice : target).id;
+      if (delivery) {
+        a.addEventListener("click", () => {
+          const resolved = value.includes("resolved") && value.includes("duetpairrolereview");
+          const scene = resolved ? "aligned" : "gap";
+          el.querySelector(`.notice-drill input[value="${scene}"]`).checked = true;
+        });
+      }
       // The same heading covers all six scenes. Take someone who pasted
       // an alert name to the first observation that actually shows it.
       if (roles) {
@@ -559,7 +570,7 @@
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
     if (switched) {
-      for (const selector of [".interruption", ".signed-drill", ".role-drill"]) {
+      for (const selector of [".interruption", ".signed-drill", ".role-drill", ".notice-drill"]) {
         const choice = active.querySelector(selector + " input:checked");
         if (!choice) continue;
         for (const option of article.querySelectorAll(selector + " input"))
@@ -602,9 +613,11 @@
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption, .signed-drill, .role-drill")) {
+  for (const trial of all(".interruption, .signed-drill, .role-drill, .notice-drill")) {
     trial.addEventListener("change", () => {
-      const section = trial.closest("article").querySelector("h2[data-section]");
+      const section = trial.matches(".notice-drill")
+        ? trial.closest("article").querySelector('h2[id^="Role-notices"]')
+        : trial.closest("article").querySelector("h2[data-section]");
       language.href = "#" + other(section.id);
     });
   }

@@ -1,0 +1,28 @@
+# Optional. Load once, alongside pair.example.yml and roles.example.yml.
+# The final selector pins one pair to its independently approved owner.
+groups:
+  - name: duet-role-notice
+    interval: 1m
+    rules:
+      # A single flag of 1 must be on the declared owner. Only use a
+      # comparison from a recent evaluation of the two-node role rules.
+      - record: duet:pair_role_aligned
+        expr: |
+          (duet_role_owner == 1)
+            and on (job, instance, pair, tool) (duet:pair_role_checked == 1)
+            and on (job, pair, tool) (sum by (job, pair, tool) (duet:pair_role_checked) == 1)
+            and on (job, pair, tool) (duet:pair_roles_comparable == 1)
+            and on (job, pair, tool) (time() - timestamp(duet:pair_roles_comparable) <= 90)
+
+      # Repeat just the alert for each monitored pair. Keep all four exact
+      # matchers so absent() can keep the labels even if the owner disappears.
+      - alert: DuetPairRoleReview
+        expr: |
+          absent(duet:pair_role_aligned{
+            job="duet-nodes", pair="west", tool="valkeyduet", instance="duet-a.example:9100"
+          })
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Check both {{ $labels.tool }} roles for {{ $labels.pair }} against the approved target {{ $labels.instance }}. Keep the write path unchanged"

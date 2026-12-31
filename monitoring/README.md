@@ -122,6 +122,11 @@ Both collectors looked healthy, yet neither target showed B’s role.
 the two-target inventory above and exactly two service nodes. Leave these
 rules disabled for other topologies.
 
+**When Mismatch clears**, a missing role flag can look like recovery.
+[See what reached the receiver](notice.md) ([한국어](notice.ko.md)) in a two-VM outage.
+The [optional Review rule](notice.example.yml) keeps one request open through a sustained change
+in symptoms. It needs its own copy of the approved owner and has a two-minute timer.
+
 ## One gauge is missing
 
 A fresh timestamp alone does not establish that a check worked. `DuetSampleIncomplete`

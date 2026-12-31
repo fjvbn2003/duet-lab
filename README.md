@@ -293,6 +293,9 @@ See the [collector and eleven tested alerts](monitoring/README.md).
 [Both targets say primary](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Pair-roles).
 Trace the two readings back to one Valkey host and try [three optional role alerts](monitoring/roles.md).
 
+**Mismatch resolved. Is B back?** [Step through four messages](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Role-notices)
+or [read the two-VM log](monitoring/notice.md). Both scrape targets answered while Valkey on A was stopped.
+
 [Both servers are up but a value is missing](docs/metric-gap.md) shows where to
 look for a dropped gauge. Filling the gap with zero can make a collection
 problem look like a replication failure.

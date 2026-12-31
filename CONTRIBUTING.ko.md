@@ -162,6 +162,10 @@ etcd와 ClickHouse의 투표권을 확인한 여섯 장면은 `examples/voting-r
 기존 기록을 수정하지 말고 새 조건은 `monitoring/rules.test.yml`에 추가하세요.
 규칙을 바꾸면 어느 버전으로 관측했는지 검증할 수 있도록 이전 파일과 체크섬을 함께 보관하세요.
 
+[알림 전달](monitoring/notice.ko.md)을 시험할 때는 모의 입력(`examples/role-notices.json`)과
+두 VM의 기록(`examples/notice-valkey.json`)을 구분하세요. 로컬에서 알림을 받고 발생 시각과 수신 시각을 각각 기록합니다.
+어떤 경보가 해제됐는지, 같은 검토 요청이 남아 있었는지 확인하세요. 웹훅 주소나 접속 정보는 남기지 마세요.
+
 [예약 예제](docs/reservations.ko.md)를 수정할 때는 요청 ID, 주문 ID와 수량을 모두
 기록하고 거래 안의 재고와 거래 종료 후의 양쪽 재고를 비교하세요.
 `python3 -m duet_lab.order_page`로 오프라인 데모를 검사하고 세 환경의 기록을

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BNvwHoMvCDmvGtO15Qfes3VVtIKJdi2Yns2VoIuMCnk='; style-src 'sha256-oqKEHMciZzYWTHL6YBktss/0QQe8d+lHwJ6b2oQQ11g='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="63c17c2cfad5c336b85ba8c351abb5efb070bdd28847552e690102ae113c609e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eD5uOiRrTTZTHQFPC4HD8tNV/qVgp8WXhLbYxnaM6gs='; style-src 'sha256-6EXT3ky3Y0QuwBeu9uDR05cUIxMYZhdYbbigBUAvevg='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="c543b46f134beadad8e2d769c05b3958081f0a6431e17d06ddde9ee654d6deb2">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -516,7 +516,7 @@ pre:focus-visible {
   outline-offset: -4px;
 }
 /* The radio groups also work offline with scripts disabled. Print every result. */
-:is(.interruption, .signed-drill, .role-drill) {
+:is(.interruption, .signed-drill, .role-drill, .notice-drill) {
   min-inline-size: 0;
   margin: 1.5rem 0;
   padding: 0;
@@ -524,11 +524,11 @@ pre:focus-visible {
   line-height: 1.5;
   break-inside: avoid;
 }
-:is(.interruption, .signed-drill, .role-drill) legend {
+:is(.interruption, .signed-drill, .role-drill, .notice-drill) legend {
   padding: 0 0 0.6em;
   font-weight: 700;
 }
-:is(.interruption, .signed-drill, .role-drill) .outcomes {
+:is(.interruption, .signed-drill, .role-drill, .notice-drill) .outcomes {
   border-bottom: 1px solid var(--line);
 }
 .interruption [data-stop] {
@@ -558,19 +558,19 @@ pre:focus-visible {
   font-size: 0.95rem;
 }
 @media screen {
-  :is(.interruption, .signed-drill, .role-drill) {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: relative;
   }
-  :is(.interruption, .signed-drill, .role-drill) input {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
     margin: 0;
   }
-  :is(.interruption, .signed-drill, .role-drill) label {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) label {
     display: grid;
     place-items: center;
     text-align: center;
@@ -583,16 +583,16 @@ pre:focus-visible {
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  :is(.interruption, .signed-drill, .role-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:checked + label {
     color: #006650;
     background: #e1f1e9;
     border-bottom-color: currentColor;
   }
-  :is(.interruption, .signed-drill, .role-drill) input:focus-visible + label {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:focus-visible + label {
     outline: 3px solid #b34800;
     outline-offset: -3px;
   }
-  :is(.interruption, .signed-drill, .role-drill) .outcomes {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .outcomes {
     display: grid;
     grid-column: 1 / -1;
   }
@@ -600,7 +600,7 @@ pre:focus-visible {
     grid-area: 1 / 1;
     visibility: hidden;
   }
-  :is(.interruption, .signed-drill, .role-drill) .when {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .when {
     display: none;
   }
   .interruption input[value="1"]:checked ~ .outcomes [data-stop="1"],
@@ -617,7 +617,7 @@ pre:focus-visible {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  :is(.interruption, .signed-drill, .role-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:checked + label {
     transition: background-color 180ms ease-out;
   }
 }
@@ -647,15 +647,15 @@ pre:focus-visible {
     line-height: 1.42;
     padding: 0.75rem;
   }
-  :is(.interruption, .signed-drill, .role-drill) {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) {
     margin: 0.9rem 0;
     line-height: 1.34;
   }
   .interruption svg {
     max-width: 17rem;
   }
-  :is(.interruption, .signed-drill, .role-drill) input,
-  :is(.interruption, .signed-drill, .role-drill) label {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input,
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) label {
     display: none;
   }
   .interruption [data-stop] {
@@ -664,7 +664,7 @@ pre:focus-visible {
     background: white;
     break-inside: avoid;
   }
-  :is(.interruption, .signed-drill, .role-drill) .when {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .when {
     display: block;
     color: var(--quiet);
   }
@@ -809,6 +809,124 @@ pre:focus-visible {
     margin-bottom: 0.2em;
   }
 }
+/* Each receipt describes a point in the same two-node incident. */
+.notice-drill .outcomes svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.notice-drill .outcomes svg[data-layout="narrow"],
+.notice-drill [data-at] {
+  display: none;
+}
+@media screen {
+  .notice-drill .outcomes {
+    container: messages / inline-size;
+  }
+  @container messages (max-width: 33rem) {
+    .notice-drill .outcomes svg[data-layout="wide"] {
+      display: none;
+    }
+    .notice-drill .outcomes svg[data-layout="narrow"] {
+      display: block;
+      max-width: 23rem;
+    }
+  }
+  .notice-drill input[value="gap"]:checked ~ .outcomes [data-at="gap"],
+  .notice-drill input[value="unknown"]:checked ~ .outcomes [data-at="unknown"],
+  .notice-drill input[value="reversed"]:checked ~ .outcomes [data-at="reversed"],
+  .notice-drill input[value="aligned"]:checked ~ .outcomes [data-at="aligned"] {
+    display: inline;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .notice-drill [data-at] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: receipt-ring 240ms ease-out;
+  }
+  @keyframes receipt-ring {
+    from {
+      transform: scale(1.25);
+    }
+  }
+}
+.notice-drill [data-receipt] {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: center;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.notice-drill strong {
+  display: block;
+  color: var(--ink);
+  margin-top: 0.25em;
+}
+.notice-drill .readings {
+  color: var(--quiet);
+  font-size: 0.93em;
+}
+.notice-drill [data-receipt] p {
+  margin: 0.34em 0 0;
+}
+.notice-drill samp {
+  color: #144987;
+  font-weight: 650;
+}
+@media screen {
+  .notice-drill {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .notice-drill [data-receipt] {
+    grid-area: 2 / 1;
+    visibility: hidden;
+    background: var(--paper);
+  }
+  .notice-drill input[value="gap"]:checked ~ .outcomes [data-receipt="gap"],
+  .notice-drill input[value="unknown"]:checked ~ .outcomes [data-receipt="unknown"],
+  .notice-drill input[value="reversed"]:checked ~ .outcomes [data-receipt="reversed"],
+  .notice-drill input[value="aligned"]:checked ~ .outcomes [data-receipt="aligned"] {
+    visibility: visible;
+  }
+}
+@media screen and (max-width: 680px) {
+  .notice-drill {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .notice-drill [data-receipt] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+    align-content: start;
+    padding: 0.95rem 0.8rem;
+  }
+  .notice-drill strong {
+    display: inline-block;
+    margin: 0 0 0 0.75em;
+  }
+}
+@media print {
+  .notice-drill .outcomes svg {
+    max-width: 125mm;
+  }
+  .notice-drill [data-receipt] {
+    grid-template-columns: 28mm minmax(0, 1fr);
+    gap: 4mm;
+    padding: 2.2mm 1mm;
+    font-size: 9.5pt;
+    break-inside: avoid;
+  }
+  .notice-drill .when {
+    display: block;
+    font-weight: 700;
+  }
+}
+
 /* Both targets can receive a perfectly healthy reply from the same server. */
 .role-drill [data-pair] {
   display: grid;
@@ -1764,7 +1882,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 63c17c2cfad5c336b85ba8c351abb5efb070bdd28847552e690102ae113c609e"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 63c17c2cfa</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 c543b46f134beadad8e2d769c05b3958081f0a6431e17d06ddde9ee654d6deb2"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · c543b46f13</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2503,6 +2621,90 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 <p>Valkey의 <code>local_primary</code>는 주 서버에서 1, 복제본에서 0입니다. 대시(–)는 값이 없다는 뜻입니다. A와 B를 각각 한 번씩 읽던 수집 대상 a와 b에 같은 응답을 넣어 봤습니다.</p><fieldset class="role-drill"><legend>수집 대상을 바꾸면 어떻게 보일까요?</legend><input type="radio" name="roles-ko" id="roles-ko-normal" value="normal" aria-describedby="roles-ko-normal-answer"><label for="roles-ko-normal">각자 응답</label><input type="radio" name="roles-ko" id="roles-ko-a_twice" value="a_twice" checked aria-describedby="roles-ko-a_twice-answer"><label for="roles-ko-a_twice">A 두 번</label><input type="radio" name="roles-ko" id="roles-ko-b_twice" value="b_twice" aria-describedby="roles-ko-b_twice-answer"><label for="roles-ko-b_twice">B 두 번</label><input type="radio" name="roles-ko" id="roles-ko-missing" value="missing" aria-describedby="roles-ko-missing-answer"><label for="roles-ko-missing">b 값 누락</label><input type="radio" name="roles-ko" id="roles-ko-swapped" value="swapped" aria-describedby="roles-ko-swapped-answer"><label for="roles-ko-swapped">서로 교체</label><input type="radio" name="roles-ko" id="roles-ko-outage" value="outage" aria-describedby="roles-ko-outage-answer"><label for="roles-ko-outage">A 중단</label><div class="outcomes"><div data-pair="normal" id="roles-ko-normal-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">서버</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집한 응답</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집 대상</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 55C144 55 154 55 218 55" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#1857a0"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text><path d="M76 123C144 123 154 123 218 123" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#93451c"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">0</text></svg><div><span class="when">각자 응답</span><strong>a = 1 · b = 0</strong><samp>역할 경보 없음</samp><p>a는 A, b는 B에서 읽었습니다. 43번 주문은 두 서버에 있었습니다.</p></div></div><div data-pair="a_twice" id="roles-ko-a_twice-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">서버</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집한 응답</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집 대상</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 55C144 55 154 55 218 55" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#1857a0"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text><path d="M76 55C144 55 154 123 218 123" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#1857a0"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text></svg><div><span class="when">A 두 번</span><strong>a = 1 · b = 1</strong><samp>DuetPairRoleMismatch</samp><p>두 응답이 A에서 왔습니다. B에 직접 접속해 역할을 확인하세요.</p></div></div><div data-pair="b_twice" id="roles-ko-b_twice-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">서버</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집한 응답</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집 대상</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 123C144 123 154 55 218 55" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#93451c"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">0</text><path d="M76 123C144 123 154 123 218 123" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#93451c"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">0</text></svg><div><span class="when">B 두 번</span><strong>a = 0 · b = 0</strong><samp>DuetPairRoleMismatch</samp><p>두 응답이 B에서 왔습니다. A가 복제본이 됐다고 단정하지 마세요.</p></div></div><div data-pair="missing" id="roles-ko-missing-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">서버</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집한 응답</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집 대상</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 55C144 55 154 55 218 55" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#1857a0"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text><path d="M76 123C144 123 154 123 218 123" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#93451c"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">–</text></svg><div><span class="when">b 값 누락</span><strong>a = 1 · b = –</strong><samp>DuetPairRoleUnverified</samp><p>B의 응답에서 역할 값만 뺐습니다. 빈칸에 0을 넣으면 첫 장면과 같아집니다.</p></div></div><div data-pair="swapped" id="roles-ko-swapped-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">서버</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집한 응답</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집 대상</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 123C144 123 154 55 218 55" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#93451c"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">0</text><path d="M76 55C144 55 154 123 218 123" fill="none" stroke="#fbfaf4" stroke-width="12"/><path d="M76 55C144 55 154 123 218 123" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#1857a0"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text></svg><div><span class="when">서로 교체</span><strong>a = 0 · b = 1</strong><samp>DuetPairRoleReversed</samp><p>a는 B, b는 A에서 읽었습니다. 실제 역할은 그대로입니다. 주소와 변경 기록을 확인하세요.</p></div></div><div data-pair="outage" id="roles-ko-outage-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">서버</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집한 응답</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">수집 대상</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">–</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">–</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 55C144 55 154 55 218 55" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#1857a0"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">–</text><path d="M76 123C144 123 154 123 218 123" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#93451c"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">–</text></svg><div><span class="when">A 중단</span><strong>a = – · b = –</strong><samp>DuetPairRoleUnverified</samp><p>A의 Valkey를 끄자 복제 경보도 두 건 울렸습니다. B는 복제본을 유지했고 43번을 읽을 수 있었습니다.</p></div></div></div></fieldset>
 <p>앞의 다섯 장면에서 A와 B는 계속 작동했습니다. 마지막에만 A의 Valkey를 멈췄습니다. 두 서버의 수집기는 계속 응답했지만 역할 값은 둘 다 사라졌습니다. 원래 A를 다시 켠 뒤 두 서버에서 43번 주문의 값이 같은지 확인했습니다.</p>
 <p>쓰기 전환을 보류하고 수집 주소부터 확인하세요. 두 서버에 따로 접속해 역할과 마지막 요청을 대조합니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/roles.ko.md">수집 실험과 선택 경보 세 가지</a>는 RC2 배포 뒤에 추가했습니다.</p>
+<h2 class="sheet" id="Role-notices-KO" data-section tabindex="-1">불일치가 해제됐습니다. B는 돌아왔을까요?</h2>
+<p>16시 42분 23초(UTC)에 Alertmanager에서 불일치가 해제됐다는 알림이 왔습니다. 수집 주소 두 곳은 여전히 응답했지만 B의 값이 사라져 A와 비교할 수 없었습니다.</p><fieldset class="notice-drill"><legend>알림을 받은 순간에 a와 b가 보낸 값</legend><input type="radio" name="notice-ko" value="gap" id="notice-ko-gap" checked aria-describedby="notice-ko-gap-answer"><label for="notice-ko-gap">해제</label><input type="radio" name="notice-ko" value="unknown" id="notice-ko-unknown" aria-describedby="notice-ko-unknown-answer"><label for="notice-ko-unknown">확인 불가</label><input type="radio" name="notice-ko" value="reversed" id="notice-ko-reversed" aria-describedby="notice-ko-reversed-answer"><label for="notice-ko-reversed">뒤바뀜</label><input type="radio" name="notice-ko" value="aligned" id="notice-ko-aligned" aria-describedby="notice-ko-aligned-answer"><label for="notice-ko-aligned">다시 일치</label><div class="outcomes"><svg xmlns="http://www.w3.org/2000/svg" width="704" height="347" viewBox="0 0 704 347" data-layout="wide" role="img" xml:lang="ko" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<title>두 알림 사이 118.8초</title><desc>불일치 알림이 해제되고 확인 불가 알림을 기다리는 동안에도 두 노드 검토 요청이 남아 있습니다.</desc>
+<rect width="704" height="347" fill="#fff"/>
+<text x="24" y="43" text-anchor="start" fill="#142d43" font-size="29" font-weight="720">두 알림 사이 118.8초</text>
+<text x="678" y="42" text-anchor="end" fill="#465e6c" font-size="16" font-weight="600">수신 시각 · UTC</text>
+<path d="M24 64H680" stroke="#bacbd6"/>
+<rect x="359.3" y="106" width="100.6" height="181" fill="#ffedc7"/>
+<path d="M359.3 103V287M459.9 103V287" stroke="#93451c" stroke-dasharray="3 4"/>
+<text x="356.3" y="94" text-anchor="end" fill="#142d43" font-size="16" font-weight="600">16:42:23.5</text>
+<text x="462.9" y="94" text-anchor="start" fill="#142d43" font-size="16" font-weight="600">16:44:22.3</text>
+<path d="M359.3 88H459.9" stroke="#93451c" stroke-width="2"/>
+<text x="24" y="138" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">불일치</text>
+<path d="M156 132H672" stroke="#c0ced5"/>
+<path d="M156.0 132H359.3" stroke="#93451c" stroke-width="7"/>
+<circle cx="156.0" cy="132" r="7" fill="#93451c"/>
+<rect x="353.3" y="126" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="gap" cx="359.3" cy="132" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="24" y="183" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">확인 불가</text>
+<path d="M156 177H672" stroke="#c0ced5"/>
+<path d="M459.9 177H561.5" stroke="#93451c" stroke-width="7"/>
+<circle cx="459.9" cy="177" r="7" fill="#93451c"/>
+<rect x="555.5" y="171" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="unknown" cx="459.9" cy="177" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="24" y="228" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">위치 바뀜</text>
+<path d="M156 222H672" stroke="#c0ced5"/>
+<path d="M561.4 222H663.1" stroke="#93451c" stroke-width="7"/>
+<circle cx="561.4" cy="222" r="7" fill="#93451c"/>
+<rect x="657.1" y="216" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="reversed" cx="561.4" cy="222" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="24" y="273" text-anchor="start" fill="#1857a0" font-size="18" font-weight="690">검토 요청</text>
+<path d="M156 267H672" stroke="#c0ced5"/>
+<path d="M265.4 267H672.0" stroke="#1857a0" stroke-width="7"/>
+<circle cx="265.4" cy="267" r="7" fill="#1857a0"/>
+<rect x="666" y="261" width="12" height="12" fill="white" stroke="#1857a0" stroke-width="3"/>
+<circle data-at="aligned" cx="672.0" cy="267" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<circle cx="32" cy="317" r="6" fill="#142d43"/>
+<text x="48" y="323" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">발생</text>
+<rect x="152" y="311" width="12" height="12" fill="white" stroke="#142d43" stroke-width="2.5"/>
+<text x="176" y="323" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">해제</text>
+<text x="678" y="323" text-anchor="end" fill="#465e6c" font-size="15" font-weight="590">모의 입력 · Valkey</text>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="294" viewBox="0 0 320 294" data-layout="narrow" role="img" xml:lang="ko" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<title>두 알림 사이 118.8초</title><desc>불일치 알림이 해제되고 확인 불가 알림을 기다리는 동안에도 두 노드 검토 요청이 남아 있습니다.</desc>
+<rect width="320" height="294" fill="#fff"/>
+<text x="12" y="26" text-anchor="start" fill="#142d43" font-size="18" font-weight="720">두 알림 사이 118.8초</text>
+<rect x="184.6" y="65" width="37.5" height="181" fill="#ffedc7"/>
+<path d="M184.6 62V246M222.1 62V246" stroke="#93451c" stroke-dasharray="3 4"/>
+<text x="181.6" y="53" text-anchor="end" fill="#142d43" font-size="14" font-weight="600">16:42:23.5</text>
+<text x="225.1" y="53" text-anchor="start" fill="#142d43" font-size="14" font-weight="600">16:44:22.3</text>
+<path d="M184.6 47H222.1" stroke="#93451c" stroke-width="2"/>
+<text x="12" y="97" text-anchor="start" fill="#93451c" font-size="15" font-weight="690">불일치</text>
+<path d="M109 91H301" stroke="#c0ced5"/>
+<path d="M109.0 91H184.6" stroke="#93451c" stroke-width="7"/>
+<circle cx="109.0" cy="91" r="7" fill="#93451c"/>
+<rect x="178.6" y="85" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="gap" cx="184.6" cy="91" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="12" y="142" text-anchor="start" fill="#93451c" font-size="15" font-weight="690">확인 불가</text>
+<path d="M109 136H301" stroke="#c0ced5"/>
+<path d="M222.1 136H259.9" stroke="#93451c" stroke-width="7"/>
+<circle cx="222.1" cy="136" r="7" fill="#93451c"/>
+<rect x="253.9" y="130" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="unknown" cx="222.1" cy="136" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="12" y="187" text-anchor="start" fill="#93451c" font-size="15" font-weight="690">위치 바뀜</text>
+<path d="M109 181H301" stroke="#c0ced5"/>
+<path d="M259.9 181H297.7" stroke="#93451c" stroke-width="7"/>
+<circle cx="259.9" cy="181" r="7" fill="#93451c"/>
+<rect x="291.7" y="175" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="reversed" cx="259.9" cy="181" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="12" y="232" text-anchor="start" fill="#1857a0" font-size="15" font-weight="690">검토 요청</text>
+<path d="M109 226H301" stroke="#c0ced5"/>
+<path d="M149.7 226H301.0" stroke="#1857a0" stroke-width="7"/>
+<circle cx="149.7" cy="226" r="7" fill="#1857a0"/>
+<rect x="295" y="220" width="12" height="12" fill="white" stroke="#1857a0" stroke-width="3"/>
+<circle data-at="aligned" cx="301.0" cy="226" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<circle cx="20" cy="264" r="6" fill="#142d43"/>
+<text x="36" y="270" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">발생</text>
+<rect x="110" y="258" width="12" height="12" fill="white" stroke="#142d43" stroke-width="2.5"/>
+<text x="134" y="270" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">해제</text>
+<text x="306" y="270" text-anchor="end" fill="#465e6c" font-size="15" font-weight="590">UTC</text>
+</svg>
+<div data-receipt="gap" id="notice-ko-gap-answer"><div class="readings"><span class="when">해제</span><time>16:42:23.5</time> UTC<strong>a / b &nbsp; 1 / –</strong></div><div><samp>DuetPairRoleMismatch · resolved</samp><p>B의 값이 사라져 불일치를 판단할 수 없습니다. 두 수집 주소는 모두 응답했습니다.</p></div></div><div data-receipt="unknown" id="notice-ko-unknown-answer"><div class="readings"><span class="when">확인 불가</span><time>16:44:22.3</time> UTC<strong>a / b &nbsp; 1 / –</strong></div><div><samp>DuetPairRoleUnverified · firing</samp><p>B의 값은 여전히 비어 있습니다. 확인 불가 알림을 받을 때까지 검토 요청이 계속 열려 있었습니다.</p></div></div><div data-receipt="reversed" id="notice-ko-reversed-answer"><div class="readings"><span class="when">뒤바뀜</span><time>16:46:22.3</time> UTC<strong>a / b &nbsp; 0 / 1</strong></div><div><samp>DuetPairRoleReversed · firing</samp><p>값이 둘 다 돌아왔지만 위치가 바뀌었습니다. 두 수집 주소와 사전에 정한 주 서버를 대조하세요.</p></div></div><div data-receipt="aligned" id="notice-ko-aligned-answer"><div class="readings"><span class="when">다시 일치</span><time>16:48:33.0</time> UTC<strong>a / b &nbsp; 1 / 0</strong></div><div><samp>DuetPairRoleReview · resolved</samp><p>두 값이 처음과 같아졌습니다. 데이터가 맞는지, 기존 쓰기 경로를 막았는지는 따로 확인해야 합니다.</p></div></div></div></fieldset>
+<p>모의 입력을 사용한 이 실험에서 다음 알림은 118.8초 뒤에 왔습니다. 그동안 두 노드의 역할을 확인해 달라는 <code>DuetPairRoleReview</code> 요청은 그대로 남았습니다. B의 값이 없을 때와 양쪽 값이 뒤바뀌었을 때 모두 쓰기 전환을 보류하세요.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/notice.ko.md">알림이 도착한 순서와 선택 규칙</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/role-notices.json">모의 입력과 수신 시각</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/notice-valkey.json">두 VM에서 A를 실제로 멈춘 기록</a></p>
 <h2 class="sheet">지표 하나로 판단하기 어려운 세 가지 경우</h2>
 <ul>
 <li><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/mariaduet.html#ubuntu">MariaDB의 복제 지연이 사라졌습니다.</a> 연결을 끊자 지연 시간이 비었고 B에는 이전 값이 남았습니다. 빈칸을 0초로 채우지 마세요.</li>
@@ -4066,6 +4268,90 @@ the order list and the reply sent to the customer.</p>
 <p>Valkey’s <code>local_primary</code> reads 1 on a primary and 0 on a replica. A dash (–) means the reading is missing. We started with target a reading A and b reading B, then sent the same response to both targets.</p><fieldset class="role-drill"><legend>Which server answered each target?</legend><input type="radio" name="roles-en" id="roles-en-normal" value="normal" aria-describedby="roles-en-normal-answer"><label for="roles-en-normal">One each</label><input type="radio" name="roles-en" id="roles-en-a_twice" value="a_twice" checked aria-describedby="roles-en-a_twice-answer"><label for="roles-en-a_twice">A twice</label><input type="radio" name="roles-en" id="roles-en-b_twice" value="b_twice" aria-describedby="roles-en-b_twice-answer"><label for="roles-en-b_twice">B twice</label><input type="radio" name="roles-en" id="roles-en-missing" value="missing" aria-describedby="roles-en-missing-answer"><label for="roles-en-missing">No flag on b</label><input type="radio" name="roles-en" id="roles-en-swapped" value="swapped" aria-describedby="roles-en-swapped-answer"><label for="roles-en-swapped">Swap replies</label><input type="radio" name="roles-en" id="roles-en-outage" value="outage" aria-describedby="roles-en-outage-answer"><label for="roles-en-outage">Stop A</label><div class="outcomes"><div data-pair="normal" id="roles-en-normal-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Host</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Response</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Target</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 55C144 55 154 55 218 55" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#1857a0"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text><path d="M76 123C144 123 154 123 218 123" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#93451c"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">0</text></svg><div><span class="when">One each</span><strong>a = 1 · b = 0</strong><samp>No role alert</samp><p>Target a read A and b read B. We found order 43 on both servers.</p></div></div><div data-pair="a_twice" id="roles-en-a_twice-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Host</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Response</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Target</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 55C144 55 154 55 218 55" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#1857a0"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text><path d="M76 55C144 55 154 123 218 123" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#1857a0"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text></svg><div><span class="when">A twice</span><strong>a = 1 · b = 1</strong><samp>DuetPairRoleMismatch</samp><p>Both readings came from A. Check the role on B directly.</p></div></div><div data-pair="b_twice" id="roles-en-b_twice-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Host</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Response</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Target</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 123C144 123 154 55 218 55" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#93451c"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">0</text><path d="M76 123C144 123 154 123 218 123" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#93451c"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">0</text></svg><div><span class="when">B twice</span><strong>a = 0 · b = 0</strong><samp>DuetPairRoleMismatch</samp><p>Both readings came from B. We learned nothing about A’s role.</p></div></div><div data-pair="missing" id="roles-en-missing-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Host</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Response</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Target</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 55C144 55 154 55 218 55" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#1857a0"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text><path d="M76 123C144 123 154 123 218 123" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#93451c"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">–</text></svg><div><span class="when">No flag on b</span><strong>a = 1 · b = –</strong><samp>DuetPairRoleUnverified</samp><p>We left the role out of B’s response. Filling the gap with 0 would make this look normal.</p></div></div><div data-pair="swapped" id="roles-en-swapped-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Host</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Response</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Target</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">1</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">0</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 123C144 123 154 55 218 55" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#93451c"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">0</text><path d="M76 55C144 55 154 123 218 123" fill="none" stroke="#fbfaf4" stroke-width="12"/><path d="M76 55C144 55 154 123 218 123" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#1857a0"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">1</text></svg><div><span class="when">Swap replies</span><strong>a = 0 · b = 1</strong><samp>DuetPairRoleReversed</samp><p>Target a read B and b read A. The roles stayed put. Check the addresses and change log.</p></div></div><div data-pair="outage" id="roles-en-outage-answer"><svg aria-hidden="true" viewBox="0 0 304 150" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"><text x="40" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Host</text><text x="147" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Response</text><text x="266" y="17" text-anchor="middle" fill="#465e6c" font-size="15" font-weight="600">Target</text><rect x="3" y="32" width="69" height="46" rx="7" fill="#1857a0"/><text x="21" y="61" text-anchor="middle" fill="white" font-size="19" font-weight="700">A</text><path d="M38 42v26" stroke="white" opacity=".6"/><text x="55" y="62" text-anchor="middle" fill="white" font-size="21" font-weight="700">–</text><circle cx="76" cy="55" r="4" fill="#1857a0"/><rect x="3" y="100" width="69" height="46" rx="7" fill="#93451c"/><text x="21" y="129" text-anchor="middle" fill="white" font-size="19" font-weight="700">B</text><path d="M38 110v26" stroke="white" opacity=".6"/><text x="55" y="130" text-anchor="middle" fill="white" font-size="21" font-weight="700">–</text><circle cx="76" cy="123" r="4" fill="#93451c"/><path d="M76 55C144 55 154 55 218 55" fill="none" stroke="#1857a0" stroke-width="3"/><path class="response" pathLength="100" d="M76 55C144 55 154 55 218 55" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 49l12 6-12 6z" fill="#1857a0"/><rect x="230" y="32" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="61" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">a</text><path d="M264 42v26" stroke="#bdcad4"/><text x="282" y="62" text-anchor="middle" fill="#1857a0" font-size="21" font-weight="750">–</text><path d="M76 123C144 123 154 123 218 123" fill="none" stroke="#93451c" stroke-width="3"/><path class="response" pathLength="100" d="M76 123C144 123 154 123 218 123" fill="none" stroke-width="2.5" stroke-linecap="round" stroke="white" opacity="0"/><path d="M212 117l12 6-12 6z" fill="#93451c"/><rect x="230" y="100" width="70" height="46" rx="7" fill="white" stroke="#142d43" stroke-width="1.5"/><text x="247" y="129" text-anchor="middle" fill="#142d43" font-size="19" font-weight="600">b</text><path d="M264 110v26" stroke="#bdcad4"/><text x="282" y="130" text-anchor="middle" fill="#93451c" font-size="21" font-weight="750">–</text></svg><div><span class="when">Stop A</span><strong>a = – · b = –</strong><samp>DuetPairRoleUnverified</samp><p>We stopped Valkey on A. Two replication alerts also fired. B stayed a replica and still held order 43.</p></div></div></div></fieldset>
 <p>Both servers ran throughout the first five scenes. Only the last one stopped Valkey on A. Both exporters still answered, but neither had a role reading. After restarting the original A we read the same value for order 43 on both servers.</p>
 <p>Hold the switch. Trace each target back to its host, connect to the two hosts separately and check their roles and last requests. We added the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/roles.md">experiment and three optional alerts</a> after RC2.</p>
+<h2 class="sheet" id="Role-notices" data-section tabindex="-1">Mismatch closed. Is B back?</h2>
+<p>At 16:42:23 UTC, Alertmanager reported the mismatch as resolved. B’s flag had disappeared. Both scrape targets still answered, but only one flag was available for comparison.</p><fieldset class="notice-drill"><legend>Readings when each notification arrived</legend><input type="radio" name="notice-en" value="gap" id="notice-en-gap" checked aria-describedby="notice-en-gap-answer"><label for="notice-en-gap">Resolved</label><input type="radio" name="notice-en" value="unknown" id="notice-en-unknown" aria-describedby="notice-en-unknown-answer"><label for="notice-en-unknown">Unknown</label><input type="radio" name="notice-en" value="reversed" id="notice-en-reversed" aria-describedby="notice-en-reversed-answer"><label for="notice-en-reversed">Reversed</label><input type="radio" name="notice-en" value="aligned" id="notice-en-aligned" aria-describedby="notice-en-aligned-answer"><label for="notice-en-aligned">Aligned</label><div class="outcomes"><svg xmlns="http://www.w3.org/2000/svg" width="704" height="347" viewBox="0 0 704 347" data-layout="wide" role="img" xml:lang="en" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<title>118.8 s between notifications</title><desc>Review stayed open after Mismatch closed, through the gap and the two later alerts.</desc>
+<rect width="704" height="347" fill="#fff"/>
+<text x="24" y="43" text-anchor="start" fill="#142d43" font-size="29" font-weight="720">118.8 s between notifications</text>
+<text x="678" y="42" text-anchor="end" fill="#465e6c" font-size="16" font-weight="600">Received · UTC</text>
+<path d="M24 64H680" stroke="#bacbd6"/>
+<rect x="359.3" y="106" width="100.6" height="181" fill="#ffedc7"/>
+<path d="M359.3 103V287M459.9 103V287" stroke="#93451c" stroke-dasharray="3 4"/>
+<text x="356.3" y="94" text-anchor="end" fill="#142d43" font-size="16" font-weight="600">16:42:23.5</text>
+<text x="462.9" y="94" text-anchor="start" fill="#142d43" font-size="16" font-weight="600">16:44:22.3</text>
+<path d="M359.3 88H459.9" stroke="#93451c" stroke-width="2"/>
+<text x="24" y="138" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">Mismatch</text>
+<path d="M156 132H672" stroke="#c0ced5"/>
+<path d="M156.0 132H359.3" stroke="#93451c" stroke-width="7"/>
+<circle cx="156.0" cy="132" r="7" fill="#93451c"/>
+<rect x="353.3" y="126" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="gap" cx="359.3" cy="132" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="24" y="183" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">Unverified</text>
+<path d="M156 177H672" stroke="#c0ced5"/>
+<path d="M459.9 177H561.5" stroke="#93451c" stroke-width="7"/>
+<circle cx="459.9" cy="177" r="7" fill="#93451c"/>
+<rect x="555.5" y="171" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="unknown" cx="459.9" cy="177" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="24" y="228" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">Reversed</text>
+<path d="M156 222H672" stroke="#c0ced5"/>
+<path d="M561.4 222H663.1" stroke="#93451c" stroke-width="7"/>
+<circle cx="561.4" cy="222" r="7" fill="#93451c"/>
+<rect x="657.1" y="216" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="reversed" cx="561.4" cy="222" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="24" y="273" text-anchor="start" fill="#1857a0" font-size="18" font-weight="690">Review</text>
+<path d="M156 267H672" stroke="#c0ced5"/>
+<path d="M265.4 267H672.0" stroke="#1857a0" stroke-width="7"/>
+<circle cx="265.4" cy="267" r="7" fill="#1857a0"/>
+<rect x="666" y="261" width="12" height="12" fill="white" stroke="#1857a0" stroke-width="3"/>
+<circle data-at="aligned" cx="672.0" cy="267" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<circle cx="32" cy="317" r="6" fill="#142d43"/>
+<text x="48" y="323" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">Firing</text>
+<rect x="152" y="311" width="12" height="12" fill="white" stroke="#142d43" stroke-width="2.5"/>
+<text x="176" y="323" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">Resolved</text>
+<text x="678" y="323" text-anchor="end" fill="#465e6c" font-size="15" font-weight="590">Simulated inputs · Valkey</text>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="294" viewBox="0 0 320 294" data-layout="narrow" role="img" xml:lang="en" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<title>118.8 s between notifications</title><desc>Review stayed open after Mismatch closed, through the gap and the two later alerts.</desc>
+<rect width="320" height="294" fill="#fff"/>
+<text x="12" y="26" text-anchor="start" fill="#142d43" font-size="18" font-weight="720">118.8 s between notifications</text>
+<rect x="184.6" y="65" width="37.5" height="181" fill="#ffedc7"/>
+<path d="M184.6 62V246M222.1 62V246" stroke="#93451c" stroke-dasharray="3 4"/>
+<text x="181.6" y="53" text-anchor="end" fill="#142d43" font-size="14" font-weight="600">16:42:23.5</text>
+<text x="225.1" y="53" text-anchor="start" fill="#142d43" font-size="14" font-weight="600">16:44:22.3</text>
+<path d="M184.6 47H222.1" stroke="#93451c" stroke-width="2"/>
+<text x="12" y="97" text-anchor="start" fill="#93451c" font-size="15" font-weight="690">Mismatch</text>
+<path d="M109 91H301" stroke="#c0ced5"/>
+<path d="M109.0 91H184.6" stroke="#93451c" stroke-width="7"/>
+<circle cx="109.0" cy="91" r="7" fill="#93451c"/>
+<rect x="178.6" y="85" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="gap" cx="184.6" cy="91" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="12" y="142" text-anchor="start" fill="#93451c" font-size="15" font-weight="690">Unverified</text>
+<path d="M109 136H301" stroke="#c0ced5"/>
+<path d="M222.1 136H259.9" stroke="#93451c" stroke-width="7"/>
+<circle cx="222.1" cy="136" r="7" fill="#93451c"/>
+<rect x="253.9" y="130" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="unknown" cx="222.1" cy="136" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="12" y="187" text-anchor="start" fill="#93451c" font-size="15" font-weight="690">Reversed</text>
+<path d="M109 181H301" stroke="#c0ced5"/>
+<path d="M259.9 181H297.7" stroke="#93451c" stroke-width="7"/>
+<circle cx="259.9" cy="181" r="7" fill="#93451c"/>
+<rect x="291.7" y="175" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<circle data-at="reversed" cx="259.9" cy="181" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<text x="12" y="232" text-anchor="start" fill="#1857a0" font-size="15" font-weight="690">Review</text>
+<path d="M109 226H301" stroke="#c0ced5"/>
+<path d="M149.7 226H301.0" stroke="#1857a0" stroke-width="7"/>
+<circle cx="149.7" cy="226" r="7" fill="#1857a0"/>
+<rect x="295" y="220" width="12" height="12" fill="white" stroke="#1857a0" stroke-width="3"/>
+<circle data-at="aligned" cx="301.0" cy="226" r="13" fill="none" stroke="#142d43" stroke-width="2.5"/>
+<circle cx="20" cy="264" r="6" fill="#142d43"/>
+<text x="36" y="270" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">Firing</text>
+<rect x="110" y="258" width="12" height="12" fill="white" stroke="#142d43" stroke-width="2.5"/>
+<text x="134" y="270" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">Resolved</text>
+<text x="306" y="270" text-anchor="end" fill="#465e6c" font-size="15" font-weight="590">UTC</text>
+</svg>
+<div data-receipt="gap" id="notice-en-gap-answer"><div class="readings"><span class="when">Resolved</span><time>16:42:23.5</time> UTC<strong>a / b &nbsp; 1 / –</strong></div><div><samp>DuetPairRoleMismatch · resolved</samp><p>Both targets answered. Without B’s flag, the two readings could no longer be compared.</p></div></div><div data-receipt="unknown" id="notice-en-unknown-answer"><div class="readings"><span class="when">Unknown</span><time>16:44:22.3</time> UTC<strong>a / b &nbsp; 1 / –</strong></div><div><samp>DuetPairRoleUnverified · firing</samp><p>B’s flag was still missing. Review stayed open until this message arrived and beyond.</p></div></div><div data-receipt="reversed" id="notice-en-reversed-answer"><div class="readings"><span class="when">Reversed</span><time>16:46:22.3</time> UTC<strong>a / b &nbsp; 0 / 1</strong></div><div><samp>DuetPairRoleReversed · firing</samp><p>Both flags returned, but on opposite targets. Check each address against the approved owner.</p></div></div><div data-receipt="aligned" id="notice-en-aligned-answer"><div class="readings"><span class="when">Aligned</span><time>16:48:33.0</time> UTC<strong>a / b &nbsp; 1 / 0</strong></div><div><samp>DuetPairRoleReview · resolved</samp><p>The flags match the original pair again. Check the data and the old write path separately.</p></div></div></div></fieldset>
+<p>In this simulation the next notification arrived 118.8 seconds later. A separate request to check both roles, <code>DuetPairRoleReview</code>, stayed open. Keep writes on hold while a reading is missing or the two readings have switched places.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/notice.md">Notification order and optional rule</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/role-notices.json">Receiver times</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/notice-valkey.json">What reached us when we stopped A on two VMs</a></p>
 <h2 class="sheet">Three checks that need a closer look</h2>
 <ul>
 <li><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/mariaduet.html#ubuntu">MariaDB stopped reporting replication lag.</a> During the cut, B still held the old value. Leave the gap in the graph instead of filling it with zero.</li>
@@ -5113,6 +5399,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     Operations: [
+      ["Alertmanager에서 경보 해제(resolved) 알림을 받았습니다. B가 돌아왔나요?", "Alertmanager says Mismatch resolved. Is B back?"],
       ["두 서버가 모두 주 서버로 보입니다. 역할 값이 같습니다.", "Both targets say primary. Both role flags are 1."],
       ["서버가 정상인데 연결이 끊겨요.", "Why does the server look healthy but disconnected from the app?"],
       ["서버가 돌아오면 HAProxy 승인이 다시 필요한가요?", "Do I need fresh HAProxy approval after a restart?"],
@@ -5213,7 +5500,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
   const sections = articles.map((el) => {
     const id = el.id.replace(/-KO$/, "");
     const questionsForLanguage = (questions[id] || []).map((pair) => pair[el.lang === "ko" ? 0 : 1]);
-    const text = [...el.querySelectorAll("h1,h2,p,li,tr,pre,.role-drill samp")]
+    const text = [...el.querySelectorAll("h1,h2,p,li,tr,pre,.role-drill samp,.notice-drill samp")]
       .filter((r) => !r.closest(".pager, .ledger .hosts"))
       .map((node) =>
         node.tagName === "TR"
@@ -5403,9 +5690,19 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       const interrupted = stop?.id.startsWith("SQLite-stop") && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
       const signed = stop?.id.startsWith("Signed-clients") &&
         /compare-signed|서명|요청 값|signed (?:client|report)|signer/i.test(value);
-      const roles = stop?.id.startsWith("Pair-roles") &&
+      const notice = el.querySelector('h2[id^="Role-notices"]');
+      const delivery = notice && /duetpairrolereview|alertmanager|\bresolved\b|경보 해제|알림 해제|118\.8|검토 요청/i.test(value);
+      const roles = !delivery && stop?.id.startsWith("Pair-roles") &&
         /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
-      a.href = "#" + (interrupted || signed || roles ? stop.id : el.id);
+      const target = interrupted || signed || roles ? stop : el;
+      a.href = "#" + (delivery ? notice : target).id;
+      if (delivery) {
+        a.addEventListener("click", () => {
+          const resolved = value.includes("resolved") && value.includes("duetpairrolereview");
+          const scene = resolved ? "aligned" : "gap";
+          el.querySelector(`.notice-drill input[value="${scene}"]`).checked = true;
+        });
+      }
       // The same heading covers all six scenes. Take someone who pasted
       // an alert name to the first observation that actually shows it.
       if (roles) {
@@ -5463,7 +5760,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
     if (switched) {
-      for (const selector of [".interruption", ".signed-drill", ".role-drill"]) {
+      for (const selector of [".interruption", ".signed-drill", ".role-drill", ".notice-drill"]) {
         const choice = active.querySelector(selector + " input:checked");
         if (!choice) continue;
         for (const option of article.querySelectorAll(selector + " input"))
@@ -5506,9 +5803,11 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption, .signed-drill, .role-drill")) {
+  for (const trial of all(".interruption, .signed-drill, .role-drill, .notice-drill")) {
     trial.addEventListener("change", () => {
-      const section = trial.closest("article").querySelector("h2[data-section]");
+      const section = trial.matches(".notice-drill")
+        ? trial.closest("article").querySelector('h2[id^="Role-notices"]')
+        : trial.closest("article").querySelector("h2[data-section]");
       language.href = "#" + other(section.id);
     });
   }

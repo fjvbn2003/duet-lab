@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="704" height="347" viewBox="0 0 704 347" data-layout="wide" role="img" xml:lang="ko" font-family="system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<title>두 알림 사이 118.8초</title><desc>불일치 알림이 해제되고 확인 불가 알림을 기다리는 동안에도 두 노드 검토 요청이 남아 있습니다.</desc>
+<rect width="704" height="347" fill="#fff"/>
+<text x="24" y="43" text-anchor="start" fill="#142d43" font-size="29" font-weight="720">두 알림 사이 118.8초</text>
+<text x="678" y="42" text-anchor="end" fill="#465e6c" font-size="16" font-weight="600">수신 시각 · UTC</text>
+<path d="M24 64H680" stroke="#bacbd6"/>
+<rect x="359.3" y="106" width="100.6" height="181" fill="#ffedc7"/>
+<path d="M359.3 103V287M459.9 103V287" stroke="#93451c" stroke-dasharray="3 4"/>
+<text x="356.3" y="94" text-anchor="end" fill="#142d43" font-size="16" font-weight="600">16:42:23.5</text>
+<text x="462.9" y="94" text-anchor="start" fill="#142d43" font-size="16" font-weight="600">16:44:22.3</text>
+<path d="M359.3 88H459.9" stroke="#93451c" stroke-width="2"/>
+<text x="24" y="138" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">불일치</text>
+<path d="M156 132H672" stroke="#c0ced5"/>
+<path d="M156.0 132H359.3" stroke="#93451c" stroke-width="7"/>
+<circle cx="156.0" cy="132" r="7" fill="#93451c"/>
+<rect x="353.3" y="126" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<text x="24" y="183" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">확인 불가</text>
+<path d="M156 177H672" stroke="#c0ced5"/>
+<path d="M459.9 177H561.5" stroke="#93451c" stroke-width="7"/>
+<circle cx="459.9" cy="177" r="7" fill="#93451c"/>
+<rect x="555.5" y="171" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<text x="24" y="228" text-anchor="start" fill="#93451c" font-size="18" font-weight="690">위치 바뀜</text>
+<path d="M156 222H672" stroke="#c0ced5"/>
+<path d="M561.4 222H663.1" stroke="#93451c" stroke-width="7"/>
+<circle cx="561.4" cy="222" r="7" fill="#93451c"/>
+<rect x="657.1" y="216" width="12" height="12" fill="white" stroke="#93451c" stroke-width="3"/>
+<text x="24" y="273" text-anchor="start" fill="#1857a0" font-size="18" font-weight="690">검토 요청</text>
+<path d="M156 267H672" stroke="#c0ced5"/>
+<path d="M265.4 267H672.0" stroke="#1857a0" stroke-width="7"/>
+<circle cx="265.4" cy="267" r="7" fill="#1857a0"/>
+<rect x="666" y="261" width="12" height="12" fill="white" stroke="#1857a0" stroke-width="3"/>
+<circle cx="32" cy="317" r="6" fill="#142d43"/>
+<text x="48" y="323" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">발생</text>
+<rect x="152" y="311" width="12" height="12" fill="white" stroke="#142d43" stroke-width="2.5"/>
+<text x="176" y="323" text-anchor="start" fill="#142d43" font-size="16" font-weight="620">해제</text>
+<text x="678" y="323" text-anchor="end" fill="#465e6c" font-size="15" font-weight="590">모의 입력 · Valkey</text>
+</svg>
