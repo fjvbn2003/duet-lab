@@ -82,6 +82,29 @@ python3 -B duet-lab deploy compare ../duet-tools.tar \
 
 [시험 기록으로 먼저 해 보기](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md#두-서버가-모두-같은-버전인데-왜-멈춰야-할까요)에서 A에는 없고 B에는 있는 파일을 찾아보세요. 롤백을 검토할 때는 새 Lab에서 `--rc2`와 검증한 RC2 tar, RC2 승인 해시를 사용합니다. 이 명령은 어떤 서버도 변경하지 않습니다.
 
+[A의 서명이 B에 붙으면 어떻게 될까요?](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Signed-clients-KO)
+
+### 두 파일이 모두 A에서 왔다면
+
+`a.json`과 `b.json`이 같은 묶음을 가리킵니다. 그런데 수집 기록을 보니 누구도 B에 접속하지 않았습니다.
+A의 파일을 다른 이름으로 한 번 더 저장했다면 어떻게 알아낼까요?
+
+요청 값과 B의 서명자를 확인하세요.
+같은 tar가 적혀 있어도 지난 요청의 기록이거나 A의 서명을 복사했다면 결과는 2입니다.
+
+새 묶음에서 이 실습을 실행하면 임시 설치 두 개와 일회용 키를 사용합니다.
+OpenSSH의 `ssh-keygen -Y`가 필요합니다. 서버에 접속하지 않습니다.
+
+```sh
+python3 -B examples/signed_rollout.py ../duet-tools.tar \
+  "${APPROVED_SHA256:?approved tar digest required}"
+```
+
+실습의 대조 결과는 차례로 `1, 0, 2, 2`입니다.
+실제로 수집할 때는 매번 새 요청 값을 두 서버에 전달하고 각 설치 계정에서 `deploy capture`의 출력을 검토한 뒤 서명합니다.
+관리 장비에서 서로 다른 두 공개 키와 허용 시간을 지정해 `deploy compare-signed`를 실행합니다.
+[수집과 대조 절차](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md#두-파일이-모두-a에서-왔다면)에서 키와 요청 값의 출처를 확인하세요. 두 명령 모두 RC2 이후에 추가됐습니다.
+
 ### 한 대씩 검증하기
 
 **RC2에서 `pgduet serve`가 들어 있는 묶음으로 옮기고 있나요?** 업데이트와

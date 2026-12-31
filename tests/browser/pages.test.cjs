@@ -118,7 +118,7 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
   );
   // The only controls without JavaScript are the native, CSS-operated radios.
   const controls = page.locator("button:visible, input:visible");
-  assert.equal(await controls.count(), 6);
+  assert.equal(await controls.count(), 2 * (3 + 4));
   for (const suffix of ["", "-KO"]) {
     const stop = page.locator("#SQLite-transfer" + suffix + " .interruption");
     const radios = stop.getByRole("radio");
@@ -129,6 +129,16 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
       await stop.locator("label").nth(choice - 1).click();
       assert.equal(await radios.nth(choice - 1).isChecked(), true);
       assert.equal(await active.getAttribute("id"), await radios.nth(choice - 1).getAttribute("aria-describedby"));
+    }
+    const drill = page.locator("#Client-rollout" + suffix + " .signed-drill");
+    const signed = drill.getByRole("radio");
+    assert.equal(await signed.count(), 4);
+    for (const [i, code] of ["1", "0", "2", "2"].entries()) {
+      await drill.locator("label").nth(i).click();
+      const visible = drill.locator("[data-scene]:visible");
+      assert.equal(await signed.nth(i).isChecked(), true);
+      assert.equal(await visible.getAttribute("id"), await signed.nth(i).getAttribute("aria-describedby"));
+      assert.equal(await visible.getAttribute("data-verdict"), code);
     }
     const chart = page.locator("#Client-rollout" + suffix + " .rollout");
     assert.equal(await chart.locator("[data-note]:visible").count(), 5);
@@ -561,6 +571,45 @@ for (const [lang, width] of layouts) {
     assert.equal(await panel.count(), 3);
   });
 
+  test("the signed client handover keeps the request and key visible, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const slug = "Signed-clients" + (lang === "ko" ? "-KO" : "");
+    await page.goto(new URL("#" + slug, page.url()).href);
+    const drill = page.locator("article:visible .signed-drill");
+    assert.equal(
+      await page.locator("article:visible h1").textContent(),
+      await page.locator('#contents [aria-current="page"]').textContent(),
+    );
+    const radio = drill.getByRole("radio");
+    assert.equal(await radio.count(), 4);
+    const expected = [
+      ["1", "1", "1", "A", "B", "none", "pin"],
+      ["0", "2", "2", "A", "B", "pin", "pin"],
+      ["2", "3", "2", "A", "B", "pin", "pin"],
+      ["2", "3", "3", "A", "A", "pin", "pin"],
+    ];
+    await radio.first().focus();
+    for (const [i, row] of expected.entries()) {
+      if (i) await page.keyboard.press("ArrowRight");
+      assert.equal(await radio.nth(i).isChecked(), true);
+      const pair = drill.locator("[data-verdict]:visible");
+      assert.equal(await pair.count(), 1);
+      assert.deepEqual(await pair.evaluate((el) => [
+        el.dataset.verdict, el.dataset.request, el.dataset.report,
+        ...Array.from(el.querySelectorAll("[data-key]"), (item) => item.dataset.key),
+        ...Array.from(el.querySelectorAll("[data-toolset]"), (item) => item.dataset.toolset),
+      ]), row);
+      await checkWidth(page);
+    }
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await drill.locator("[data-verdict]:visible").count(), 4);
+    await page.emulateMedia({ media: "screen", reducedMotion: "reduce" });
+    await page.locator("#language").press("Enter");
+    await page.waitForURL((url) => url.hash === (lang === "ko" ? "#Signed-clients" : "#Signed-clients-KO"));
+    assert.equal(await page.locator("article:visible .signed-drill input:checked").inputValue(), "4");
+  });
+
   test("review the two hosts through an update and a rollback, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const slug = "Client-rollout" + (lang === "ko" ? "-KO" : "");
@@ -748,6 +797,8 @@ for (const [lang, width] of layouts) {
       ["SQLite-transfer", "두 계정으로 SQLite 파일 복원", "transfer a SQLite snapshot over SSH"],
       ["valkeyduet", "Valkey 단절 중 저장한 키는 어떻게 되나요", "Valkey after a partition"],
       ["Client-rollout", "업데이트 후 롤백", "rollback an update"],
+      ["Signed-clients", "서명한 파일 두 개", "verify signed client reports"],
+      ["Signed-clients", "deploy compare-signed", "deploy compare-signed"],
       ["Client-rollout", "승인한 tar와 두 서버 비교", "compare both servers with the approved tar"],
       ["clickduet", "ClickHouse 319", "319  ClickHouse"],
       ["pgduet", "복제 지연 Postgres", "Postgres replication lag"],

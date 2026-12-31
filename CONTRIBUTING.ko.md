@@ -197,6 +197,10 @@ main에서 다른 CI가 모두 통과한 경우에만
 `tests/test_first_run.py`, `tests/verify_bundle.py`를 함께 실행하세요. 준비와 미리보기로
 선택이 바뀌지 않는지, 해시가 틀리거나 이전 상태가 바뀌면 중단하는지 확인하세요.
 신규 사용자의 SQLite 실습에는 네트워크나 추가 프로그램이 필요하지 않아야 합니다.
+서명 대조는 OpenSSH의 `ssh-keygen -Y`가 필요합니다. `tests/test_deploy_signed.py`에서
+두 키를 바꾸거나 폐기했을 때 결과가 나오지 않는지 확인하세요. 전체 묶음 검증은
+[인수인계 실습](examples/signed_rollout.py)도 일회용 키 두 개로 실행합니다.
+차례로 B만 선택, 양쪽 선택, 지난 요청, A 파일 복사에 대한 종료 코드는 `1, 0, 2, 2`입니다.
 [배포 묶음 재현 방법](docs/release.ko.md)도 확인하세요.
 
 ### 결과를 확인하지 못한 요청 시험하기

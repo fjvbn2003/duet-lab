@@ -234,7 +234,13 @@ def build(pages):
             doc = doc.replace("<h3>", "<h2>").replace("</h3>", "</h2>")
             if key == "Client-rollout":
                 first, rest = doc.split("</p>", 1)
-                doc = first + "</p>" + rollout(t) + rest
+                signed_title = t("두 파일이 모두 A에서 왔다면", "What if both files came from A?")
+                intro, rest = rest.split(f"<h2>{signed_title}</h2>")
+                story, rest = rest.split("</p>", 1)
+                section = "Signed-clients" + suffix
+                heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{signed_title}</h2>'
+                doc = (first + "</p>" + rollout(t) + intro + heading + story + "</p>"
+                       + rollouts.signed(t, lang) + rest)
             if slug in extra:
                 art = flow.diagram(key, drawings[key], question, lang, standalone=True, prefix=slug+"-")
                 quick, rest = doc.split("</p>", 1)

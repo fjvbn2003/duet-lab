@@ -28,7 +28,7 @@ def check_postgres_drain(folder, env):
         [folder / "bin/pgduet", "--config", "/dev/null", "check", "--app-role", "orders_app",
          "--writer", "none", "--check-drain", "--json"],
         env=dict(env, PGDUET_PSQL="false"), cwd=folder.parent,
-        capture_output=True, text=True, timeout=15,
+        capture_output=True, check=False, text=True, timeout=15,
     )
     expected = {
         "schema": 1, "tool": "pgduet", "healthy": False, "nodes": {"a": False, "b": False},
@@ -59,6 +59,7 @@ def check_postgres_probe(folder, env):
             env=dict(env, PGDUET_A_DSN="unused", PGDUET_B_DSN="unused", PGDUET_PSQL="false"),
             cwd=folder.parent,
             capture_output=True,
+            check=False,
             text=True,
             timeout=15,
         )
@@ -150,6 +151,22 @@ def exercise_deploy(folder, archive, digest, tools):
     return complete
 
 
+def exercise_signed_rollout(archive, digest, env):
+    result = subprocess.run(
+        [sys.executable, "-B", ROOT / "examples/signed_rollout.py", archive, digest],
+        env=env,
+        cwd=ROOT,
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+        timeout=120,
+    )
+    codes = [line.split(" ", 1)[0] for line in result.stdout.splitlines()]
+    if codes != ["1", "0", "2", "2"]:
+        raise SystemExit("Review the signed rollout exercise and the two refusals.")
+    print("Signed rollout verified with two temporary keys.")
+
+
 def verify(output, origin):
     report = check("build", *origin, "--out", output)
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
@@ -179,6 +196,7 @@ def verify(output, origin):
         if report != check("verify", folder, *pin):
             raise SystemExit("The active selection did not verify.")
         env = {"HOME": temp, "PATH": os.environ["PATH"], "PYTHONDONTWRITEBYTECODE": "1", "LC_ALL": "C"}
+        exercise_signed_rollout(output, digest, env)
         for name in report["tools"]:
             program = folder / "bin" / name
             subprocess.run(

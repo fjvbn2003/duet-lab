@@ -202,6 +202,105 @@ python3 -B duet-lab deploy compare "${RC2_TAR:?verified RC2 tar required}" --rc2
 일부 도구만 든 tar는 `--tool pgduet --tool sqliteduet`처럼 포함된 도구를 빠짐없이 지정합니다.
 네트워크 연결, 압축 해제, 설치 변경은 일어나지 않습니다. 결과만으로 다음 서버나 쓰기 노드를 결정하지 마세요.
 
+### 두 파일이 모두 A에서 왔다면
+
+인수인계 폴더에 `a.json`과 `b.json`이 있습니다. 두 기록 모두 승인본과 같습니다.
+그런데 B에 접속한 사람은 없었습니다. A의 파일을 복사해 이름만 바꾼 겁니다.
+`deploy compare`는 이런 복사본을 구별할 수 없습니다.
+
+`main`의 `deploy capture`와 `deploy compare-signed`로 **이번 확인을 위해 서로 다른 키로 서명한 기록 두 개**를 대조할 수 있습니다.
+두 명령과 아래 예제는 RC2 공개 후 추가했습니다. 기존 `status` 출력과는 형식이 다릅니다.
+먼저 새 묶음의 `Duet/duet-lab`에서 [임시 실습](../examples/signed_rollout.py)을 실행해 보세요.
+전체 도구가 든 tar와 [OpenSSH의 서명·검증 기능](https://man.openbsd.org/ssh-keygen)이 필요합니다.
+실습은 임시 설치 경로와 일회용 키를 두 개씩 만들고 종료할 때 지웁니다. 서버에 접속하지 않습니다.
+
+```sh
+python3 -B examples/signed_rollout.py ../duet-tools.tar \
+  "${APPROVED_SHA256:?approved tar digest required}"
+```
+
+| 실습에서 한 일 | 대조 명령의 종료 코드 | 무엇을 확인했나 |
+| --- | ---: | --- |
+| B에만 새 묶음을 선택 | 1 | B만 승인본과 일치합니다. |
+| A도 선택한 뒤 새 요청으로 다시 수집 | 0 | 두 기록 모두 승인본과 일치합니다. |
+| 세 번째 요청에 두 번째 기록을 제출 | 2 | 이번 요청과 맞지 않습니다. |
+| B의 기록과 서명을 A의 것으로 덮어쓴 사본을 대조 | 2 | B가 서명한 기록을 확인할 수 없습니다. |
+
+위 숫자는 실습 안에서 실행한 네 번의 대조 결과입니다. 네 가지가 모두 예상대로 나오면 실습 프로그램은 0으로 끝납니다.
+
+#### 관리 장비에서 요청 만들기
+
+1. A와 B에 각각 별도 서명 키를 준비합니다. 배포 담당자가 각 키의 공개 키를 독립된 경로로 전달받아
+   `$HOME/duet-trust/a.pub`와 `b.pub`에 보관했다고 가정합니다. 보고서에 딸려 온 키를 신뢰 목록에 넣지 마세요.
+   파일 하나에는 OpenSSH 형식의 일반 공개 키 한 줄만 둡니다. Ed25519와 ECDSA, RSA를 받을 수 있습니다.
+2. 작업 기록에 대상 계정, 두 서버의 설치 경로, 쌍 이름과 승인한 tar 해시를 남깁니다.
+   예제의 쌍 이름은 `orders`입니다. **수집할 때마다** 관리 장비에서 새 요청 값을 만들어 기록합니다.
+
+```sh
+REQUEST=$(python3 -c 'import secrets; print(secrets.token_hex(32))') &&
+  printf '%s\n' "${REQUEST:?new request required}"
+```
+
+#### A와 B에서 각각 수집하기
+
+위에서 **같은 요청 값**을 두 서버에 전달하고 각각 `REQUEST`에 설정합니다.
+각 설치 계정에서 `NODE`는 A에서 `a`, B에서 `b`로 설정하세요.
+`SIGNING_KEY`는 해당 서버에서 관리하는 키의 경로입니다. 먼저 설치 경로와 계정을 확인합니다.
+
+```sh
+file=
+case "${NODE-}" in
+  a|b)
+    dir=$(mktemp -d "$HOME/duet-report.XXXXXXXX") &&
+      python3 -B duet-lab deploy capture --root "$HOME/duet-clients" \
+        --pair orders --node "$NODE" --challenge "${REQUEST:?use the recorded request}" \
+        > "$dir/$NODE.json" &&
+      cat "$dir/$NODE.json" &&
+      file="$dir/$NODE.json"
+    ;;
+  *) printf '%s\n' 'Set NODE to a or b.' >&2; false ;;
+esac
+```
+
+출력된 쌍과 노드 이름, 요청 값, `observed_at`(유닉스 시각, 초), 활성 tar와 파일 목록을 검토합니다.
+다른 노드의 기록이거나 예전 작업의 요청이면 멈추세요. 확인을 마친 경우에만 같은 셸에서 직접 서명합니다.
+
+```sh
+ssh-keygen -Y sign -n duet-client-status@fjvbn2003.github.io \
+  -f "${SIGNING_KEY:?local signing key required}" "${file:?review the local record first}"
+```
+
+각 서버에서 JSON과 그 옆의 `.sig` 파일만 관리 장비의 새 비공개 폴더에 모읍니다. 두 서버의 개인 키는 그대로 둡니다.
+전송 중에 JSON을 다시 저장하거나 개행을 바꾸면 검증할 수 없습니다.
+
+#### 관리 장비에서 대조하기
+
+`REPORTS`는 네 파일을 모은 폴더입니다. `REQUEST`에는 관리 장비가 기록한 원래 값을 사용하세요.
+아래 예는 검증이 끝나는 시점에 300초 이하인 기록만 받습니다. 운영 현장의 허용 시간을 정하고 세 장비의 시계를 맞추세요.
+
+```sh
+python3 -B duet-lab deploy compare-signed ../duet-tools.tar \
+  --expect-sha256 "${APPROVED_SHA256:?approved tar digest required}" \
+  --a "${REPORTS:?private folder required}/a.json" --b "${REPORTS:?private folder required}/b.json" \
+  --a-key "$HOME/duet-trust/a.pub" --b-key "$HOME/duet-trust/b.pub" \
+  --pair orders --challenge "${REQUEST:?use the recorded request}" \
+  --max-age-seconds 300 --json
+```
+
+폐기 목록을 관리한다면 `--revoked-keys`에 별도로 받은 공개 키 목록이나 OpenSSH KRL 경로를 지정합니다.
+RC2와 비교하려면 새 Lab에서 `--rc2`를 추가하고 tar와 해시를 모두 RC2의 것으로 바꾸세요.
+일부 도구만 묶었다면 `--tool`로 하나씩 지정합니다.
+
+- **0 또는 1**이면 두 서명을 확인했습니다. `nodes.a.signer`와 `nodes.b.signer`는 키 지문입니다.
+  `age_seconds`와 노드별 파일 차이를 읽으세요. 두 기록의 내용이 같아도 목표 tar와 다르면 1입니다.
+- **2**이면 판정할 수 없습니다. 결과 JSON이 없습니다. 키, 서명, 쌍, 노드, 요청 값과 시각을 다시 확인합니다.
+  미래 시각과 기한 초과, 같은 키 두 개는 거부합니다. 서명 없는 비교로 바꿔 진행하지 마세요.
+
+**서명자가 확인한 범위만큼만 알 수 있습니다.** 서명자는 다른 서버의 파일에도 서명할 수 있습니다.
+같은 요청 값을 다시 쓰면 기한 안의 이전 기록이 통과할 수 있습니다. 프로그램은 사용한 요청 목록을 저장하지 않습니다.
+수집 뒤 활성 경로가 바뀌었거나 기존 프로세스가 계속 실행 중일 수도 있습니다.
+작업 직전에 각 호스트의 실제 실행 경로, 복제와 쓰기 권한을 다시 확인하세요. 쓰기 전환은 별도로 승인합니다.
+
 ### 기존 설치를 업데이트할 때
 
 [![2단계와 4단계 모두 A는 RC2, B는 새 버전입니다. 작업 기록에서 업데이트와 롤백을 구분합니다.](rollout.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)

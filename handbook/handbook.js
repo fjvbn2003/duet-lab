@@ -167,6 +167,8 @@
       ],
     ],
     "Client-rollout": [
+      ["서명한 파일 두 개를 어떻게 확인하나요?", "How do I verify signed client reports?"],
+      ["요청 값이 다른 기록도 쓸 수 있나요?", "The signer on B is wrong"],
       [
         "승인한 tar와 두 서버의 설치 파일을 어떻게 비교하나요?",
         "How do I compare both servers with the approved tar?",
@@ -483,8 +485,10 @@
         heading = document.createElement("strong");
       a.className = "hit";
       const stop = el.querySelector("h2[data-section]");
-      const interrupted = stop && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
-      a.href = "#" + (interrupted ? stop.id : el.id);
+      const interrupted = stop?.id.startsWith("SQLite-stop") && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
+      const signed = stop?.id.startsWith("Signed-clients") &&
+        /compare-signed|서명|요청 값|signed (?:client|report)|signer/i.test(value);
+      a.href = "#" + (interrupted || signed ? stop.id : el.id);
       heading.textContent = (partial ? t("관련 문서 · ", "Related · ") : "") + label(el);
       a.append(heading);
       if (preview) a.append(snippet(preview));
@@ -528,10 +532,13 @@
     if (switched && ["Home-KO", "Home"].includes(article.id)) {
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
-    if (switched && article.querySelector(".interruption")) {
-      const choice = active.querySelector(".interruption input:checked").value;
-      for (const option of article.querySelectorAll(".interruption input"))
-        if (option.value === choice) option.checked = true;
+    if (switched) {
+      for (const selector of [".interruption", ".signed-drill"]) {
+        const choice = active.querySelector(selector + " input:checked");
+        if (!choice) continue;
+        for (const option of article.querySelectorAll(selector + " input"))
+          if (option.value === choice.value) option.checked = true;
+      }
     }
     active = article;
     ko = article.lang === "ko";
@@ -569,7 +576,7 @@
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption")) {
+  for (const trial of all(".interruption, .signed-drill")) {
     trial.addEventListener("change", () => {
       const section = trial.closest("article").querySelector("h2[data-section]");
       language.href = "#" + other(section.id);

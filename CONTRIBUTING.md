@@ -222,6 +222,10 @@ For [installation and rollback](docs/deployment.md), run `tests/test_deploy.py`,
 `tests/test_first_run.py` and `tests/verify_bundle.py`. Staging and preview
 must leave the selection unchanged. Test a bad digest and a stale expected
 selection. Keep first use of SQLite offline without extra programs.
+For signed reports, install OpenSSH with `ssh-keygen -Y`. See `tests/test_deploy_signed.py`
+for the swapped and revoked key cases. The bundle check runs the
+[handover exercise](examples/signed_rollout.py) with disposable keys. The four comparisons
+must return `1, 0, 2, 2` for B only, both hosts, an old request and a copy of A’s file.
 See [release reproduction](docs/release.md).
 
 ### Test missing client responses

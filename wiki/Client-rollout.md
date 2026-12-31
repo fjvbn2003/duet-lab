@@ -79,6 +79,29 @@ python3 -B duet-lab deploy compare ../duet-tools.tar \
 
 [Try the recorded reports](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md#both-servers-print-the-same-version-why-stop) and find the file that B has and A lacks. To review a rollback, use the new Lab with `--rc2`, the verified RC2 tar and its approved digest. The command leaves both hosts unchanged.
 
+[What happens if B’s file carries A’s signature?](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Signed-clients)
+
+### What if both files came from A?
+
+Both `a.json` and `b.json` point to the same archive. The log shows that nobody connected to B.
+How would you spot a second copy of A’s file under a different name?
+
+Look at the request and the signer in B’s column.
+A previous request or a copy of A’s signature gives exit code 2 even when the archive names match.
+
+Try this in the new kit with OpenSSH `ssh-keygen -Y`. The exercise uses two temporary installations and disposable keys.
+It never connects to a server.
+
+```sh
+python3 -B examples/signed_rollout.py ../duet-tools.tar \
+  "${APPROVED_SHA256:?approved tar digest required}"
+```
+
+The four comparisons return `1, 0, 2, 2` in that order.
+For a real check, give both hosts the same fresh challenge. Review and sign the output of `deploy capture` on each one.
+On the review machine, use `deploy compare-signed` with two distinct trusted public keys and an age limit.
+[Follow the collection procedure](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md#what-if-both-files-came-from-a) to check the keys and the origin of the request. Both commands arrived after RC2.
+
 ### One host at a time
 
 **Moving from RC2 to a newer build with `pgduet serve`?** Use the newer

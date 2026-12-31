@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1q56bllup9cievLqi4Orjke5uVVsNafp22QXS1+TGTk='; style-src 'sha256-8dJB/W9/rwDd5TB7ah+YKbCDmGeXt0EOzQEhL61BTOc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="96f221452987d002a81a4ec510541e0b70ce802cabe1009861dd5c6523ee2ee9">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lFu8ATmK+ug4JUfrNtum/xJXIZRBIA2gbqchkF+qEEI='; style-src 'sha256-yl1CM00t5N2vFKOAac7w9xamkn5C7l8dJuQtECyhX/o='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="c6f6b22c2087fd23665cc3a7ce7b0cb52f9187f84bc41d5ae98b28b4f23e44e3">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -516,7 +516,7 @@ pre:focus-visible {
   outline-offset: -4px;
 }
 /* The same three stops as the Wiki illustration. Keep them all in the printout. */
-.interruption {
+:is(.interruption, .signed-drill) {
   min-inline-size: 0;
   margin: 1.5rem 0;
   padding: 0;
@@ -524,11 +524,11 @@ pre:focus-visible {
   line-height: 1.5;
   break-inside: avoid;
 }
-.interruption legend {
+:is(.interruption, .signed-drill) legend {
   padding: 0 0 0.6em;
   font-weight: 700;
 }
-.interruption .outcomes {
+:is(.interruption, .signed-drill) .outcomes {
   border-bottom: 1px solid var(--line);
 }
 .interruption [data-stop] {
@@ -558,19 +558,19 @@ pre:focus-visible {
   font-size: 0.95rem;
 }
 @media screen {
-  .interruption {
+  :is(.interruption, .signed-drill) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: relative;
   }
-  .interruption input {
+  :is(.interruption, .signed-drill) input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
     margin: 0;
   }
-  .interruption label {
+  :is(.interruption, .signed-drill) label {
     display: grid;
     place-items: center;
     text-align: center;
@@ -583,16 +583,16 @@ pre:focus-visible {
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  .interruption input:checked + label {
+  :is(.interruption, .signed-drill) input:checked + label {
     color: #006650;
     background: #e1f1e9;
     border-bottom-color: currentColor;
   }
-  .interruption input:focus-visible + label {
+  :is(.interruption, .signed-drill) input:focus-visible + label {
     outline: 3px solid #b34800;
     outline-offset: -3px;
   }
-  .interruption .outcomes {
+  :is(.interruption, .signed-drill) .outcomes {
     display: grid;
     grid-column: 1 / -1;
   }
@@ -600,7 +600,7 @@ pre:focus-visible {
     grid-area: 1 / 1;
     visibility: hidden;
   }
-  .interruption .when {
+  :is(.interruption, .signed-drill) .when {
     display: none;
   }
   .interruption input[value="1"]:checked ~ .outcomes [data-stop="1"],
@@ -617,7 +617,7 @@ pre:focus-visible {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .interruption input:checked + label {
+  :is(.interruption, .signed-drill) input:checked + label {
     transition: background-color 180ms ease-out;
   }
 }
@@ -647,15 +647,15 @@ pre:focus-visible {
     line-height: 1.42;
     padding: 0.75rem;
   }
-  .interruption {
+  :is(.interruption, .signed-drill) {
     margin: 0.9rem 0;
     line-height: 1.34;
   }
   .interruption svg {
     max-width: 17rem;
   }
-  .interruption input,
-  .interruption label {
+  :is(.interruption, .signed-drill) input,
+  :is(.interruption, .signed-drill) label {
     display: none;
   }
   .interruption [data-stop] {
@@ -664,9 +664,149 @@ pre:focus-visible {
     background: white;
     break-inside: avoid;
   }
-  .interruption .when {
+  :is(.interruption, .signed-drill) .when {
     display: block;
     color: var(--quiet);
+  }
+}
+/* A file name, the request in that file and the key that actually signed it. */
+.signed-drill .key-note {
+  grid-column: 1 / -1;
+  font-size: 0.91rem;
+  color: var(--quiet);
+  padding-top: 0.6em;
+}
+.signed-drill [data-scene] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 0.8em clamp(0.6rem, 2vw, 1.4rem);
+  padding: 1em clamp(0.55rem, 4vw, 2rem);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.signed-drill :is(.request, .verdict) {
+  grid-column: 1 / -1;
+}
+.signed-drill .request {
+  font-weight: 700;
+  text-align: center;
+}
+.signed-drill .ticket {
+  display: grid;
+  justify-items: center;
+  row-gap: 0.25em;
+  padding: 0.5em 0.35em 0.75em;
+  background: white;
+  border: 1px solid #a8bcd5;
+  box-shadow: 0 3px 0 #d8e2ee;
+}
+.signed-drill samp {
+  text-align: center;
+  width: 100%;
+  padding-bottom: 0.4em;
+  margin-bottom: 0.2em;
+  font-weight: 700;
+  border-bottom: 1px dashed #a8bcd5;
+}
+.signed-drill [data-key] {
+  margin-top: 0.25em;
+  padding: 0.12em 0.45em;
+  font-size: 0.94em;
+  color: var(--blue);
+  border: 1.5px solid;
+  border-radius: 4px;
+}
+.signed-drill :is(.invalid, [data-toolset="none"]) {
+  color: #983e13;
+  text-decoration: underline double;
+  text-underline-offset: 0.18em;
+  font-weight: 700;
+}
+.signed-drill [data-key].invalid {
+  border: 3px double;
+  text-decoration: none;
+}
+.signed-drill .verdict {
+  margin-top: 0.35em;
+}
+.signed-drill strong {
+  margin-right: 0.35em;
+  color: #983e13;
+}
+.signed-drill [data-verdict="0"] strong {
+  color: #006650;
+}
+@media screen {
+  .signed-drill {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .signed-drill [data-scene] {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .signed-drill input[value="1"]:checked ~ .outcomes [data-scene="1"],
+  .signed-drill input[value="2"]:checked ~ .outcomes [data-scene="2"],
+  .signed-drill input[value="3"]:checked ~ .outcomes [data-scene="3"],
+  .signed-drill input[value="4"]:checked ~ .outcomes [data-scene="4"] {
+    visibility: visible;
+  }
+}
+@media screen and (max-width: 540px) {
+  .signed-drill {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 0.94rem;
+  }
+  .signed-drill strong {
+    display: block;
+  }
+}
+@media print {
+  article[id^="Client-rollout"] .listing {
+    break-inside: avoid;
+    margin: 0.85rem 0;
+  }
+  article[id^="Client-rollout"] pre {
+    line-height: 1.4;
+    padding: 0.8em;
+  }
+  article[id^="Client-rollout"] :is(li, p) {
+    line-height: 1.48;
+    margin-block: 0.6rem;
+    font-size: 10.5pt;
+  }
+  article[id^="Client-rollout"] p:has(+ .listing) {
+    break-after: avoid;
+  }
+  article[id^="Client-rollout"] .sheet {
+    break-before: page;
+    margin-top: 0;
+  }
+  .signed-drill {
+    margin: 0.85rem 0;
+    line-height: 1.28;
+    font-size: 10pt;
+  }
+  .signed-drill [data-scene] {
+    background: white;
+    gap: 0.4em;
+    padding: 1em 0;
+    break-inside: avoid;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    align-items: center;
+  }
+  .signed-drill .ticket {
+    padding: 0.3em;
+    box-shadow: none;
+  }
+  .signed-drill .verdict {
+    grid-column: 3;
+    padding-left: 0.5em;
+  }
+  .signed-drill strong {
+    display: block;
+    margin-bottom: 0.2em;
   }
 }
 /* Each column is one stop. The two rows stay aligned even on narrow screens. */
@@ -806,10 +946,52 @@ pre:focus-visible {
   .approval th, .approval td { padding: 0.4rem 0.22rem; }
 }
 @media print {
-  .rollout { break-inside: auto; }
+  .rollout {
+    break-inside: auto;
+    padding: 0.85rem 1rem;
+    margin-block: 0.7rem;
+  }
   .host-track { break-after: avoid; }
-  .approval { margin: 0.4rem 0; font-size: 0.8rem; }
+  .rollout [data-note] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 43%;
+    gap: 1.25rem;
+    align-items: center;
+    border-top: 1px solid #b1c3d7;
+    padding-block: 0.52rem;
+  }
+  .rollout .rollout-notes p {
+    max-width: none;
+    margin: 0;
+    line-height: 1.4;
+    font-size: 10pt;
+  }
+  .rollout .selected-paths {
+    margin-block: 0.28rem 0;
+    line-height: 1.28;
+  }
+  .approval {
+    margin: 0;
+    font-size: 9pt;
+  }
   .approval th, .approval td { padding: 0.16rem 0.4rem; }
+  .approval caption {
+    margin-bottom: 0.18rem;
+  }
+  article[id^="Client-rollout"] > h2 {
+    margin: 1rem 0 0.4rem;
+    font-size: 1.28rem;
+  }
+  article[id^="Client-rollout"] > :is(p, li, ol, ul) {
+    max-width: none;
+  }
+  /* Start preparation, unsigned comparison and the signed shell exercise on fresh sheets. */
+  article[id^="Client-rollout"] > h2:first-of-type,
+  article[id^="Client-rollout"] > h2:nth-of-type(3),
+  article[id^="Client-rollout"] > .signed-drill + p + p {
+    break-before: page;
+    margin-top: 0;
+  }
 }
 .rollout-notes strong {
   color: var(--blue);
@@ -1473,7 +1655,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 96f221452987d002a81a4ec510541e0b70ce802cabe1009861dd5c6523ee2ee9"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 96f2214529</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 c6f6b22c2087fd23665cc3a7ce7b0cb52f9187f84bc41d5ae98b28b4f23e44e3"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · c6f6b22c20</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -1934,6 +2116,20 @@ RC2에는 이 옵션이 없습니다. 양쪽의 연결을 직접 세는 방법�
 <li><code>2</code>이면 입력을 확인할 수 없습니다. 대조 결과는 나오지 않습니다.</li>
 </ul>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md#%EB%91%90-%EC%84%9C%EB%B2%84%EA%B0%80-%EB%AA%A8%EB%91%90-%EA%B0%99%EC%9D%80-%EB%B2%84%EC%A0%84%EC%9D%B8%EB%8D%B0-%EC%99%9C-%EB%A9%88%EC%B6%B0%EC%95%BC-%ED%95%A0%EA%B9%8C%EC%9A%94">시험 기록으로 먼저 해 보기</a>에서 A에는 없고 B에는 있는 파일을 찾아보세요. 롤백을 검토할 때는 새 Lab에서 <code>--rc2</code>와 검증한 RC2 tar, RC2 승인 해시를 사용합니다. 이 명령은 어떤 서버도 변경하지 않습니다.</p>
+<p><a href="#Signed-clients-KO">A의 서명이 B에 붙으면 어떻게 될까요?</a></p>
+<h2 class="sheet" id="Signed-clients-KO" data-section tabindex="-1">두 파일이 모두 A에서 왔다면</h2>
+<p><code>a.json</code>과 <code>b.json</code>이 같은 묶음을 가리킵니다. 그런데 수집 기록을 보니 누구도 B에 접속하지 않았습니다.
+A의 파일을 다른 이름으로 한 번 더 저장했다면 어떻게 알아낼까요?</p><fieldset class="signed-drill"><legend>두 서명이 이번 요청과 맞나요?</legend><input type="radio" name="signed-ko" id="signed-ko-1" value="1" checked aria-describedby="signed-ko-1-answer"><label for="signed-ko-1">B만 선택</label><input type="radio" name="signed-ko" id="signed-ko-2" value="2" aria-describedby="signed-ko-2-answer"><label for="signed-ko-2">둘 다 선택</label><input type="radio" name="signed-ko" id="signed-ko-3" value="3" aria-describedby="signed-ko-3-answer"><label for="signed-ko-3">지난 기록</label><input type="radio" name="signed-ko" id="signed-ko-4" value="4" aria-describedby="signed-ko-4-answer"><label for="signed-ko-4">A 복사</label><div class="outcomes" aria-live="polite" aria-atomic="true"><div data-scene="1" data-verdict="1" data-request="1" data-report="1" id="signed-ko-1-answer"><div class="request"><span class="when">B만 선택 · </span>이번 요청 1</div><div class="ticket"><samp>a.json</samp><span>요청 1</span><span data-toolset="none">미선택</span><b data-key="A">서명 A</b></div><div class="ticket"><samp>b.json</samp><span>요청 1</span><span data-toolset="pin">승인본</span><b data-key="B">서명 B</b></div><div class="verdict"><strong>1 · 다름</strong> A는 아직 선택한 도구가 없습니다.</div></div><div data-scene="2" data-verdict="0" data-request="2" data-report="2" id="signed-ko-2-answer"><div class="request"><span class="when">둘 다 선택 · </span>이번 요청 2</div><div class="ticket"><samp>a.json</samp><span>요청 2</span><span data-toolset="pin">승인본</span><b data-key="A">서명 A</b></div><div class="ticket"><samp>b.json</samp><span>요청 2</span><span data-toolset="pin">승인본</span><b data-key="B">서명 B</b></div><div class="verdict"><strong>0 · 일치</strong> 두 기록 모두 승인본과 같습니다.</div></div><div data-scene="3" data-verdict="2" data-request="3" data-report="2" id="signed-ko-3-answer"><div class="request"><span class="when">지난 기록 · </span>이번 요청 3</div><div class="ticket"><samp>a.json</samp><span class="invalid">요청 2</span><span data-toolset="pin">승인본</span><b data-key="A">서명 A</b></div><div class="ticket"><samp>b.json</samp><span class="invalid">요청 2</span><span data-toolset="pin">승인본</span><b data-key="B">서명 B</b></div><div class="verdict"><strong>2 · 판정 보류</strong> 요청 3에 요청 2의 기록이 왔습니다. 다시 수집하세요.</div></div><div data-scene="4" data-verdict="2" data-request="3" data-report="3" id="signed-ko-4-answer"><div class="request"><span class="when">A 복사 · </span>이번 요청 3</div><div class="ticket"><samp>a.json</samp><span>요청 3</span><span data-toolset="pin">승인본</span><b data-key="A">서명 A</b></div><div class="ticket"><samp>b.json</samp><span>요청 3</span><span data-toolset="pin">승인본</span><b data-key="A" class="invalid">서명 A</b></div><div class="verdict"><strong>2 · 판정 보류</strong> B의 파일에 A의 서명이 있습니다. B의 기록을 다시 받으세요.</div></div></div><div class="key-note">그림에서는 매번 새로 만드는 64자리 요청 값을 1, 2, 3으로 줄여 썼습니다.</div></fieldset>
+<p>요청 값과 B의 서명자를 확인하세요.
+같은 tar가 적혀 있어도 지난 요청의 기록이거나 A의 서명을 복사했다면 결과는 2입니다.</p>
+<p>새 묶음에서 이 실습을 실행하면 임시 설치 두 개와 일회용 키를 사용합니다.
+OpenSSH의 <code>ssh-keygen -Y</code>가 필요합니다. 서버에 접속하지 않습니다.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>python3 -B examples/signed_rollout.py ../duet-tools.tar \
+  &quot;${APPROVED_SHA256:?approved tar digest required}&quot;</code></pre></div>
+<p>실습의 대조 결과는 차례로 <code>1, 0, 2, 2</code>입니다.
+실제로 수집할 때는 매번 새 요청 값을 두 서버에 전달하고 각 설치 계정에서 <code>deploy capture</code>의 출력을 검토한 뒤 서명합니다.
+관리 장비에서 서로 다른 두 공개 키와 허용 시간을 지정해 <code>deploy compare-signed</code>를 실행합니다.
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md#%EB%91%90-%ED%8C%8C%EC%9D%BC%EC%9D%B4-%EB%AA%A8%EB%91%90-a%EC%97%90%EC%84%9C-%EC%99%94%EB%8B%A4%EB%A9%B4">수집과 대조 절차</a>에서 키와 요청 값의 출처를 확인하세요. 두 명령 모두 RC2 이후에 추가됐습니다.</p>
 <h2>한 대씩 검증하기</h2>
 <p><strong>RC2에서 <code>pgduet serve</code>가 들어 있는 묶음으로 옮기고 있나요?</strong> 업데이트와
 롤백 모두 새 묶음의 Lab에서 실행하세요. RC2의 Lab은 <code>lib/serve.py</code>가 들어간
@@ -3478,6 +3674,20 @@ and <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2
 <li><code>2</code> means an input could not be verified. No comparison result was produced.</li>
 </ul>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md#both-servers-print-the-same-version-why-stop">Try the recorded reports</a> and find the file that B has and A lacks. To review a rollback, use the new Lab with <code>--rc2</code>, the verified RC2 tar and its approved digest. The command leaves both hosts unchanged.</p>
+<p><a href="#Signed-clients">What happens if B’s file carries A’s signature?</a></p>
+<h2 class="sheet" id="Signed-clients" data-section tabindex="-1">What if both files came from A?</h2>
+<p>Both <code>a.json</code> and <code>b.json</code> point to the same archive. The log shows that nobody connected to B.
+How would you spot a second copy of A’s file under a different name?</p><fieldset class="signed-drill"><legend>Do both signatures belong to this request?</legend><input type="radio" name="signed-en" id="signed-en-1" value="1" checked aria-describedby="signed-en-1-answer"><label for="signed-en-1">B only</label><input type="radio" name="signed-en" id="signed-en-2" value="2" aria-describedby="signed-en-2-answer"><label for="signed-en-2">Both</label><input type="radio" name="signed-en" id="signed-en-3" value="3" aria-describedby="signed-en-3-answer"><label for="signed-en-3">Old files</label><input type="radio" name="signed-en" id="signed-en-4" value="4" aria-describedby="signed-en-4-answer"><label for="signed-en-4">Copy A</label><div class="outcomes" aria-live="polite" aria-atomic="true"><div data-scene="1" data-verdict="1" data-request="1" data-report="1" id="signed-en-1-answer"><div class="request"><span class="when">B only · </span>Requested now 1</div><div class="ticket"><samp>a.json</samp><span>Request 1</span><span data-toolset="none">None active</span><b data-key="A">Signed by A</b></div><div class="ticket"><samp>b.json</samp><span>Request 1</span><span data-toolset="pin">Approved</span><b data-key="B">Signed by B</b></div><div class="verdict"><strong>1 · Mismatch</strong> A has no active tools yet.</div></div><div data-scene="2" data-verdict="0" data-request="2" data-report="2" id="signed-en-2-answer"><div class="request"><span class="when">Both · </span>Requested now 2</div><div class="ticket"><samp>a.json</samp><span>Request 2</span><span data-toolset="pin">Approved</span><b data-key="A">Signed by A</b></div><div class="ticket"><samp>b.json</samp><span>Request 2</span><span data-toolset="pin">Approved</span><b data-key="B">Signed by B</b></div><div class="verdict"><strong>0 · Match</strong> Both records match the approved archive.</div></div><div data-scene="3" data-verdict="2" data-request="3" data-report="2" id="signed-en-3-answer"><div class="request"><span class="when">Old files · </span>Requested now 3</div><div class="ticket"><samp>a.json</samp><span class="invalid">Request 2</span><span data-toolset="pin">Approved</span><b data-key="A">Signed by A</b></div><div class="ticket"><samp>b.json</samp><span class="invalid">Request 2</span><span data-toolset="pin">Approved</span><b data-key="B">Signed by B</b></div><div class="verdict"><strong>2 · No verdict</strong> You asked for 3 and received records for 2. Collect both again.</div></div><div data-scene="4" data-verdict="2" data-request="3" data-report="3" id="signed-en-4-answer"><div class="request"><span class="when">Copy A · </span>Requested now 3</div><div class="ticket"><samp>a.json</samp><span>Request 3</span><span data-toolset="pin">Approved</span><b data-key="A">Signed by A</b></div><div class="ticket"><samp>b.json</samp><span>Request 3</span><span data-toolset="pin">Approved</span><b data-key="A" class="invalid">Signed by A</b></div><div class="verdict"><strong>2 · No verdict</strong> The file labelled B carries A’s signature. Collect B’s own report.</div></div></div><div class="key-note">The numbers 1, 2 and 3 stand for three different 64-character challenges.</div></fieldset>
+<p>Look at the request and the signer in B’s column.
+A previous request or a copy of A’s signature gives exit code 2 even when the archive names match.</p>
+<p>Try this in the new kit with OpenSSH <code>ssh-keygen -Y</code>. The exercise uses two temporary installations and disposable keys.
+It never connects to a server.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>python3 -B examples/signed_rollout.py ../duet-tools.tar \
+  &quot;${APPROVED_SHA256:?approved tar digest required}&quot;</code></pre></div>
+<p>The four comparisons return <code>1, 0, 2, 2</code> in that order.
+For a real check, give both hosts the same fresh challenge. Review and sign the output of <code>deploy capture</code> on each one.
+On the review machine, use <code>deploy compare-signed</code> with two distinct trusted public keys and an age limit.
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md#what-if-both-files-came-from-a">Follow the collection procedure</a> to check the keys and the origin of the request. Both commands arrived after RC2.</p>
 <h2>One host at a time</h2>
 <p><strong>Moving from RC2 to a newer build with <code>pgduet serve</code>?</strong> Use the newer
 Lab for both the update and the rollback. RC2 cannot read a selection that
@@ -4744,6 +4954,8 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     "Client-rollout": [
+      ["서명한 파일 두 개를 어떻게 확인하나요?", "How do I verify signed client reports?"],
+      ["요청 값이 다른 기록도 쓸 수 있나요?", "The signer on B is wrong"],
       [
         "승인한 tar와 두 서버의 설치 파일을 어떻게 비교하나요?",
         "How do I compare both servers with the approved tar?",
@@ -5060,8 +5272,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
         heading = document.createElement("strong");
       a.className = "hit";
       const stop = el.querySelector("h2[data-section]");
-      const interrupted = stop && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
-      a.href = "#" + (interrupted ? stop.id : el.id);
+      const interrupted = stop?.id.startsWith("SQLite-stop") && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
+      const signed = stop?.id.startsWith("Signed-clients") &&
+        /compare-signed|서명|요청 값|signed (?:client|report)|signer/i.test(value);
+      a.href = "#" + (interrupted || signed ? stop.id : el.id);
       heading.textContent = (partial ? t("관련 문서 · ", "Related · ") : "") + label(el);
       a.append(heading);
       if (preview) a.append(snippet(preview));
@@ -5105,10 +5319,13 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     if (switched && ["Home-KO", "Home"].includes(article.id)) {
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
-    if (switched && article.querySelector(".interruption")) {
-      const choice = active.querySelector(".interruption input:checked").value;
-      for (const option of article.querySelectorAll(".interruption input"))
-        if (option.value === choice) option.checked = true;
+    if (switched) {
+      for (const selector of [".interruption", ".signed-drill"]) {
+        const choice = active.querySelector(selector + " input:checked");
+        if (!choice) continue;
+        for (const option of article.querySelectorAll(selector + " input"))
+          if (option.value === choice.value) option.checked = true;
+      }
     }
     active = article;
     ko = article.lang === "ko";
@@ -5146,7 +5363,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption")) {
+  for (const trial of all(".interruption, .signed-drill")) {
     trial.addEventListener("change", () => {
       const section = trial.closest("article").querySelector("h2[data-section]");
       language.href = "#" + other(section.id);

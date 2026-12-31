@@ -55,6 +55,8 @@ python3 -B duet-lab/duet-lab demo --lang ko
 
 [두 서버 모두 같은 옛 버전이라면](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)에서 1번과 3번을 눌러 보세요. `main`의 `deploy compare`는 각 서버의 설치 기록을 승인한 tar와 대조합니다.
 
+[B의 파일에 A가 서명했다면](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Signed-clients-KO) 어떤 결과가 나올까요? 임시 키 두 개로 [인수인계 실습](docs/deployment.ko.md#두-파일이-모두-a에서-왔다면)을 해 보세요.
+
 팀에서 평가한다면 [두 노드 복구 훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)로 허용 손실과 복구 시간을 실측값과 대조하세요.
 
 RC1으로 두 호스트를 시험한다면 [Python 버전, ClickHouse 정지 순서, SeaweedFS 파일 대조](docs/release.ko.md#rc1-현장-주의사항)를 먼저 확인하세요.

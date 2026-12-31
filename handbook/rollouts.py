@@ -46,6 +46,59 @@ def comparison(t, active):
 </table>"""
 
 
+def signed(t, lang):
+    """Four checks from examples/signed_rollout.py, including two refusals."""
+    cases = [
+        (t("B만 선택", "B only"), 1, 1, 1, "B",
+         t("A는 아직 선택한 도구가 없습니다.", "A has no active tools yet.")),
+        (t("둘 다 선택", "Both"), 0, 2, 2, "B",
+         t("두 기록 모두 승인본과 같습니다.", "Both records match the approved archive.")),
+        (t("지난 기록", "Old files"), 2, 3, 2, "B",
+         t("요청 3에 요청 2의 기록이 왔습니다. 다시 수집하세요.",
+           "You asked for 3 and received records for 2. Collect both again.")),
+        (t("A 복사", "Copy A"), 2, 3, 3, "A",
+         t("B의 파일에 A의 서명이 있습니다. B의 기록을 다시 받으세요.",
+           "The file labelled B carries A’s signature. Collect B’s own report.")),
+    ]
+    fields, panels = [], []
+    group = f"signed-{lang}"
+    for i, (title, code, request, report, second_key, note) in enumerate(cases, 1):
+        name = f"{group}-{i}"
+        checked = " checked" if i == 1 else ""
+        fields.append(
+            f'<input type="radio" name="{group}" id="{name}" value="{i}"{checked} '
+            f'aria-describedby="{name}-answer"><label for="{name}">{title}</label>'
+        )
+        records = []
+        for node, key in (("A", "A"), ("B", second_key)):
+            selected = i != 1 or node == "B"
+            active = t("승인본", "Approved") if selected else t("미선택", "None active")
+            warning = ' class="invalid"' if report != request else ""
+            copied = ' class="invalid"' if node != key else ""
+            records.append(
+                f'<div class="ticket"><samp>{node.lower()}.json</samp>'
+                f'<span{warning}>{t("요청", "Request")} {report}</span>'
+                f'<span data-toolset="{"pin" if selected else "none"}">{active}</span>'
+                f'<b data-key="{key}"{copied}>{t("서명", "Signed by")} {key}</b></div>'
+            )
+        result = [t("일치", "Match"), t("다름", "Mismatch"), t("판정 보류", "No verdict")][code]
+        panels.append(
+            f'<div data-scene="{i}" data-verdict="{code}" data-request="{request}" '
+            f'data-report="{report}" id="{name}-answer">'
+            f'<div class="request"><span class="when">{title} · </span>'
+            f'{t("이번 요청", "Requested now")} {request}</div>'
+            f'{"".join(records)}<div class="verdict"><strong>{code} · {result}</strong> {note}</div></div>'
+        )
+    caption = t("두 서명이 이번 요청과 맞나요?", "Do both signatures belong to this request?")
+    hint = t("그림에서는 매번 새로 만드는 64자리 요청 값을 1, 2, 3으로 줄여 썼습니다.",
+             "The numbers 1, 2 and 3 stand for three different 64-character challenges.")
+    return (
+        f'<fieldset class="signed-drill"><legend>{caption}</legend>{"".join(fields)}'
+        f'<div class="outcomes" aria-live="polite" aria-atomic="true">{"".join(panels)}</div>'
+        f'<div class="key-note">{hint}</div></fieldset>'
+    )
+
+
 def diagram(lang):
     def t(ko, en):
         return ko if lang == "ko" else en

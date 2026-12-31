@@ -206,6 +206,103 @@ For a subset tar, name every tool it contains, for example `--tool pgduet --tool
 This check reads files offline without extracting them or changing an installation.
 Consult the change log before touching the other host. The output grants no permission to move writes.
 
+### What if both files came from A?
+
+The handover folder has `a.json` and `b.json`. Both match the approved archive.
+Nobody logged into B. Someone saved A’s report under both names. A plain `deploy compare` cannot tell those copies apart.
+
+Use `deploy capture` and `deploy compare-signed` to check **two different signing keys and one fresh request**.
+Both commands and the walkthrough arrived on `main` after RC2. The signed workflow uses a different format from `status`.
+Try [the walkthrough](../examples/signed_rollout.py) in `Duet/duet-lab` from the new kit.
+It needs the full tar and [OpenSSH signing and verification](https://man.openbsd.org/ssh-keygen).
+It creates two temporary installations and two disposable keys, then removes them on exit. It makes no network connections.
+
+```sh
+python3 -B examples/signed_rollout.py ../duet-tools.tar \
+  "${APPROVED_SHA256:?approved tar digest required}"
+```
+
+| Step | Comparison exit | What did the check establish? |
+| --- | ---: | --- |
+| Select the new tools on B only | 1 | Only B matches. |
+| Select them on A and collect both reports under a new request | 0 | Both match. |
+| Use the second pair of reports for a third request | 2 | The request differs. |
+| Copy A’s report and signature over B’s copies | 2 | There is no verified observation from B. |
+
+The four numbers are exit codes from the comparisons. The walkthrough exits 0 when it sees all four expected outcomes.
+
+#### Start on the review machine
+
+1. Give A and B separate signing keys. In this example the reviewer obtained each public key independently
+   and saved it as `$HOME/duet-trust/a.pub` or `b.pub`. Never trust a key simply because it arrived with a report.
+   Supply one plain OpenSSH public key per file. The verifier accepts Ed25519, ECDSA and RSA.
+2. Record the accounts, installation paths, pair name and approved tar digest.
+   The pair in this exercise is `orders`. Generate and record a **fresh value for every collection**.
+
+```sh
+REQUEST=$(python3 -c 'import secrets; print(secrets.token_hex(32))') &&
+  printf '%s\n' "${REQUEST:?new request required}"
+```
+
+#### Collect on A and B
+
+Give both hosts the **same** value and set `REQUEST` on each one.
+As the installation owner, set `NODE` to `a` on A and `b` on B.
+Set `SIGNING_KEY` to the path of that host’s signing key. Check the account and installation path first.
+
+```sh
+file=
+case "${NODE-}" in
+  a|b)
+    dir=$(mktemp -d "$HOME/duet-report.XXXXXXXX") &&
+      python3 -B duet-lab deploy capture --root "$HOME/duet-clients" \
+        --pair orders --node "$NODE" --challenge "${REQUEST:?use the recorded request}" \
+        > "$dir/$NODE.json" &&
+      cat "$dir/$NODE.json" &&
+      file="$dir/$NODE.json"
+    ;;
+  *) printf '%s\n' 'Set NODE to a or b.' >&2; false ;;
+esac
+```
+
+Read the pair, node, challenge, `observed_at` (Unix seconds), active archive and file list.
+Stop if the node or request belongs to another collection. After reviewing the output, sign it in the same shell.
+
+```sh
+ssh-keygen -Y sign -n duet-client-status@fjvbn2003.github.io \
+  -f "${SIGNING_KEY:?local signing key required}" "${file:?review the local record first}"
+```
+
+Transfer just the JSON file and its adjacent `.sig` from each host into a new private directory on the review machine.
+Keep each private key on its host. Reformatting JSON or changing line endings invalidates the signature.
+
+#### Compare on the review machine
+
+Set `REPORTS` to the directory holding those four files. Use the original `REQUEST` from the reviewer’s record.
+Here a report may be up to 300 seconds old at the end of verification. Choose your own limit and synchronize the three clocks.
+
+```sh
+python3 -B duet-lab deploy compare-signed ../duet-tools.tar \
+  --expect-sha256 "${APPROVED_SHA256:?approved tar digest required}" \
+  --a "${REPORTS:?private folder required}/a.json" --b "${REPORTS:?private folder required}/b.json" \
+  --a-key "$HOME/duet-trust/a.pub" --b-key "$HOME/duet-trust/b.pub" \
+  --pair orders --challenge "${REQUEST:?use the recorded request}" \
+  --max-age-seconds 300 --json
+```
+
+If you maintain a revocation list, pass an independently supplied public key list or OpenSSH KRL with `--revoked-keys`.
+For an RC2 target, use the new Lab, add `--rc2` and change both the archive and its digest.
+For a subset, list every included tool with `--tool`.
+
+- **0 or 1** means both signatures verified. Look at the fingerprints in `nodes.a.signer` and `nodes.b.signer`,
+  the `age_seconds` values and the file differences. Two identical reports still give 1 if they miss the approved target.
+- **2** means there is no verdict or JSON output. Check the keys, signatures, pair, node, request and clock.
+  Future times, expired reports and a shared key are rejected. Keep the signed check in place while investigating.
+
+**A signer can sign a file collected elsewhere.** Reusing a challenge can admit an earlier report within the time limit.
+The command keeps no history of requests. The selection could have changed since collection, or an existing process could
+still be using old files. Check both live paths, replication and write access before acting. Authorize any writer change separately.
+
 ### Updating an existing installation
 
 [![A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel.](rollout.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)

@@ -315,3 +315,16 @@ class Deployment(unittest.TestCase):
             self.switch(old, new, "--apply", code=1)
         self.assertEqual(self.call("status")["active"], old)
         self.assertEqual(set(self.root.iterdir()), {self.active, self.releases})
+
+    def test_second_destination_cannot_change_the_reviewed_switch(self):
+        old = self.install()
+        other = self.stage("b")
+        self.switch(old, old, "--to=" + other, "--apply", code=2)
+        self.assertEqual(self.active.read_text(), old + "\n")
+
+    def test_repeated_root_source_or_pin_is_rejected(self):
+        old = self.install()
+        self.switch("none", old, "--from", old, "--apply", code=2)
+        self.call("status", "--root", self.root, code=2)
+        self.call("path", "--expect-sha256", "0" * 64, "--expect-sha256", old, code=2, output=False)
+        self.assertEqual(self.active.read_text(), old + "\n")

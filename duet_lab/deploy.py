@@ -5,12 +5,14 @@ import json
 import os
 import re
 import stat
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import bundle, catalog, deploy_compare
+from . import bundle, catalog, deploy_compare, deploy_signed
 from .arena import LabError
 from .bundle import require
+from .deploy_compare import Once
 from .ledger import snapshot
 from .report import publish
 from .sources import client_paths
@@ -155,6 +157,7 @@ def options(sub):
     parser = sub.add_parser("deploy", help="stage, select, roll back or compare client tools")
     commands = parser.add_subparsers(dest="operation", required=True)
     deploy_compare.options(commands)
+    deploy_signed.options(commands)
     stage = commands.add_parser(
         "stage", help="verify a new archive and keep its bytes inactive", allow_abbrev=False
     )
@@ -167,13 +170,20 @@ def options(sub):
     )
     for cmd in (stage, status, switch, path):
         cmd.add_argument(
-            "--root", required=True, type=Path, help="deployment directory in a trusted local parent"
+            "--root",
+            action=Once,
+            required=True,
+            type=Path,
+            help="deployment directory in a trusted local parent",
         )
         if cmd is not path:
             cmd.add_argument("--json", action="store_true", help="print a machine-readable result")
         if cmd in (stage, path):
             cmd.add_argument(
-                "--expect-sha256", required=True, help="independently approved archive digest"
+                "--expect-sha256",
+                action=Once,
+                required=True,
+                help="independently approved archive digest",
             )
     stage.add_argument("input", type=Path, help="canonical client tar archive")
     stage.add_argument(
@@ -183,9 +193,14 @@ def options(sub):
         help="exact subset (repeat for each tool, default all)",
     )
     switch.add_argument(
-        "--from", dest="before", required=True, metavar="CURRENT", help="current digest or none"
+        "--from",
+        dest="before",
+        action=Once,
+        required=True,
+        metavar="CURRENT",
+        help="current digest or none",
     )
-    switch.add_argument("--to", required=True, help="staged digest, or none to deactivate")
+    switch.add_argument("--to", action=Once, required=True, help="staged digest, or none to deactivate")
     switch.add_argument("--apply", action="store_true", help="change ACTIVE after verification")
     switch.add_argument(
         "--allow-remove", action="store_true", help="approve tools leaving the active selection"
@@ -196,11 +211,15 @@ def command(args):
     op = args.operation
     if op == "compare":
         return deploy_compare.command(args)
+    if op == "compare-signed":
+        return deploy_compare.command(args, deploy_signed.compare)
     root = args.root.absolute()
     require(str(root).isprintable(), "Choose a printable deployment path.")
     if op == "stage":
         pin, files, hashes = prepare(args)
     with locked(root, create=op == "stage", write=op in ("stage", "switch")):
+        if op == "capture":
+            started = int(time.time())
         current = active(root)
         if op == "path":
             require(current == digest(args.expect_sha256), "The approved version is not active.")
@@ -216,6 +235,8 @@ def command(args):
         require(active(root) == result["active"], "Active version changed. Review status again.")
     if op == "path":
         print(root / "versions" / current)
+    elif op == "capture":
+        print(json.dumps(deploy_signed.observation(args, result, started), sort_keys=True))
     elif args.json:
         print(json.dumps(result, sort_keys=True))
     else:
