@@ -99,8 +99,20 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
     await page.locator("article[data-source]:visible").count(),
     2 * Object.keys(example("fieldwork.json")).length,
   );
-  assert.equal(await page.locator("button:visible, input:visible").count(), 0);
+  // The only controls without JavaScript are the native, CSS-operated radios.
+  const controls = page.locator("button:visible, input:visible");
+  assert.equal(await controls.count(), 6);
   for (const suffix of ["", "-KO"]) {
+    const stop = page.locator("#SQLite-transfer" + suffix + " .interruption");
+    const radios = stop.getByRole("radio");
+    const active = stop.locator("[data-stop]:visible");
+    assert.equal(await stop.locator('input[type="radio"]:visible').count(), 3);
+    assert.equal(await active.getAttribute("data-stop"), "2");
+    for (const choice of [3, 1, 2]) {
+      await stop.locator("label").nth(choice - 1).click();
+      assert.equal(await radios.nth(choice - 1).isChecked(), true);
+      assert.equal(await active.getAttribute("id"), await radios.nth(choice - 1).getAttribute("aria-describedby"));
+    }
     const chart = page.locator("#Client-rollout" + suffix + " .rollout");
     assert.equal(await chart.locator("[data-note]:visible").count(), 5);
     assert.equal(await chart.locator("[data-build]:visible").count(), 10);
@@ -385,6 +397,30 @@ for (const [lang, width] of layouts) {
     }
   });
 
+  test("stop a SQLite backup before and after its receipt, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const slug = "SQLite-transfer" + (lang === "ko" ? "-KO" : "");
+    await page.goto(new URL("#" + slug, page.url()).href);
+    const trial = page.locator("#" + slug + " .interruption");
+    const panel = trial.locator("[data-stop]:visible");
+    const radios = trial.getByRole("radio");
+    const stops = example("sqlite-stop.json").stops;
+    await radios.nth(1).focus();
+    for (const i of [1, 2, 0, 1]) {
+      assert.equal(await radios.nth(i).isChecked(), true);
+      assert.equal(await panel.count(), 1);
+      assert.equal(await panel.getAttribute("data-stop"), String(i + 1));
+      assert.equal(await panel.locator("samp").textContent(), "verify " + stops[i].verify + " · restore " + stops[i].restore);
+      await checkWidth(page);
+      await page.keyboard.press("ArrowRight");
+    }
+    await trial.locator("label").first().click();
+    assert.equal(await panel.getAttribute("data-stop"), "1");
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await panel.count(), 3);
+  });
+
   test("review the two hosts through an update and a rollback, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const slug = "Client-rollout" + (lang === "ko" ? "-KO" : "");
@@ -544,6 +580,8 @@ for (const [lang, width] of layouts) {
       ["sqliteduet", "Litestream이 필요한 경우", "compare Litestream with a snapshot"],
       ["s3duet", "rclone의 복사 동작 비교", "rclone copy if an object already exists"],
       ["ociduet", "Skopeo로 이미지 복사", "Skopeo copy image digest"],
+      ["SQLite-transfer", "copy.db만 남고 receipt_invalid가 나옵니다", "I see copy.db and receipt_invalid"],
+      ["SQLite-transfer", "copy.db.duet.json", "copy.db.duet.json"],
       ["SQLite-transfer", "두 계정으로 SQLite 파일 복원", "transfer a SQLite snapshot over SSH"],
       ["valkeyduet", "Valkey 단절 중 저장한 키는 어떻게 되나요", "Valkey after a partition"],
       ["Client-rollout", "업데이트 후 롤백", "rollback an update"],

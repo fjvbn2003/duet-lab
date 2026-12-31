@@ -2,7 +2,7 @@
 
 ## 두 서버에서 SQLite 복원하기
 
-**연습 목표**는 A에서 받은 주문 42와 43을 B의 새 파일에서 읽는 것입니다. 유효한 과거 백업을 이번 요청의 결과로 잘못 받아들이는 경우도 시험합니다. 쓰기 역할은 바뀌지 않습니다.
+A에서 주문 42번과 43번을 백업해 B의 새 파일에 복원합니다. 먼저 다른 요청 번호를 넣어 봅니다. 정상적인 백업이라도 요청 번호가 다르면 거절해야 지난번 사본을 잘못 복원하지 않습니다. 쓰기는 계속 A가 맡습니다.
 
 ### 준비물
 
@@ -103,9 +103,29 @@ PY
 
 마지막 줄이 `[(42,), (43,)]`인지 확인합니다. B의 `candidate.db`는 오프라인 검토용입니다. 이후 쓰기가 들어갔는지는 [요청 기록과 다시 대조](https://github.com/fjvbn2003/duet-lab/wiki/Verify-data-KO)하세요.
 
-**정리와 재시도** · 검토가 끝나면 양쪽에서 이번 실습으로 만든 `~/duet-order-drill` 안의 키와 합성 자료를 확인하고 이 실습 전용 폴더만 제거합니다. PC에서 `unset APPROVED_DB_SHA256`을 실행합니다. 중단되면 어느 쪽까지 생성됐는지 확인한 뒤 새 폴더와 새 요청으로 다시 시작합니다.
+### 실습을 마친 뒤
+
+검토가 끝나면 양쪽에서 이번 실습으로 만든 `~/duet-order-drill` 안의 키와 합성 자료를 확인하고 이 실습 전용 폴더만 제거합니다. PC에서 `unset APPROVED_DB_SHA256`을 실행합니다. 중단되면 어느 쪽까지 생성됐는지 확인한 뒤 새 폴더와 새 요청으로 다시 시작합니다.
 
 [두 호스트의 실제 운영 예제](https://github.com/fjvbn2003/sqliteduet/blob/bd1063e3334ea434763bd210501bb4c87934dc4a/README.ko.md)
+
+### `copy.db`만 생기고 전송이 멈췄다면
+
+B에서 `copy.db.duet.json`도 확인하세요. 두 파일은 차례로 생깁니다. 그사이에 전송을 멈추자 주문 42번과 43번은 보였고 `PRAGMA integrity_check(1)`도 `ok`였습니다. 그런데 `check`는 `receipt_invalid`를 반환했고 `restore`는 파일을 만들지 않았습니다.
+
+그림의 `B.db`가 실습에서 받은 `copy.db`입니다. 이 시험에서 종료 코드 0은 성공, 1은 실패를 뜻합니다.
+
+[![두 주문을 읽을 수 있어도 검증 기록이 없으면 복원이 거부된다. 세 번째 시험에서만 복원됐다.](https://fjvbn2003.github.io/duet-lab/interrupted.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#SQLite-transfer-KO)
+
+- **DB만 남았습니다.** 검증 기록을 직접 만들거나 다른 백업에서 가져오지 마세요. 원본을 확인하고 새 경로와 새 요청값으로 다시 받으세요.
+- **DB와 검증 기록이 있습니다.** 같은 키와 요청값으로 검증하고, 따로 승인한 해시와 대조하세요. 새 경로에 복원한 뒤 앱의 성공 기록과 비교하세요. 복원 결과인 `candidate.db` 옆에는 검증 기록이 생기지 않습니다.
+- **숨은 폴더가 있습니다.** RC2에서는 `.sqliteduet-*/image`에서도 두 주문을 읽었습니다. `B.db`가 생긴 뒤에는 두 이름이 같은 파일을 가리켰습니다. 어느 쪽도 수정하지 마세요. 작업이 끝났는지 확인하고, 작업 폴더도 백업과 함께 보호하세요. A에서 `--out -`을 썼다면 A의 임시 디렉터리도 확인하세요.
+
+[재현 코드](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [두 설치본의 관측값](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
+
+직접 해 보려면 오프라인 묶음의 `Duet/duet-lab`에서 `python3 -I -B examples/sqlite_stop.py ../sqliteduet/bin/sqliteduet`을 실행하세요. 기록에 있는 두 버전은 모두 `0.2.0`으로 표시돼 실행 파일 해시로 구분합니다.
+
+한 컴퓨터에서 임시 DB를 만들고 `snapshot` 또는 `receive`를 실행하는 자식 프로세스에만 `SIGTERM`이나 `SIGHUP`을 보냅니다. 세 시점에서 각 조합을 한 번씩 시험해 `"runs": 12`가 나오면 끝입니다. 정전이나 디스크 고장은 시험하지 않았습니다.
 
 ---
 

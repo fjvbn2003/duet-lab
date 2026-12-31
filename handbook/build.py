@@ -9,7 +9,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import cases, download, flow, pilot, receipts, reply, rollouts, route, shift, sources, xa
+from . import cases, download, flow, interrupted, pilot, receipts, reply, rollouts, route, shift, sources, xa
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -213,8 +213,17 @@ def build(pages):
             else:
                 top = pages[slug].split("\n\n", 2)
                 text = top[2].rsplit("\n\n---\n\n", 1)[0]
-            text = sources.chapter_text(slug, text)
-            doc = render(text, lang).replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+            if key == "SQLite-transfer":
+                before, after = text.split(sources.interrupted_link(lang))
+                # Start the long transfer, the two checks and the interruption diagram
+                # on fresh sheets so that a shell block never spans two pages.
+                practice, question = render(before, lang).rsplit("<h3>", 1)
+                step = '<h2 class="sheet">'
+                practice = re.sub(r"<h3>(?=[23]\. )", step, practice)
+                doc = practice + step + question + interrupted.figure(lang) + render(after, lang)
+            else:
+                doc = render(sources.chapter_text(slug, text), lang)
+            doc = doc.replace("<h3>", "<h2>").replace("</h3>", "</h2>")
             if key == "Client-rollout":
                 first, rest = doc.split("</p>", 1)
                 doc = first + "</p>" + rollout(t) + rest
@@ -299,6 +308,7 @@ def main():
         files.update(flow.render())
         for lang in ("en", "ko"):
             files[f"rollout.{lang}.svg"] = rollouts.diagram(lang)
+            files[f"interrupted.{lang}.svg"] = interrupted.diagram(lang)
             files[f"receipts.{lang}.svg"] = receipts.diagram(lang)
         files["route.html"] = route.render()
         files["xa.html"] = xa.render()
@@ -319,7 +329,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two receipt diagrams, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two receipt diagrams, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

@@ -183,11 +183,24 @@ def rollout_link(lang):
     return f"[![{alt}]({SITE}rollout.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
 
 
+def interrupted_link(lang):
+    ko = lang == "ko"
+    chapter = "SQLite-transfer-KO" if ko else "SQLite-transfer"
+    alt = (
+        "두 주문을 읽을 수 있어도 검증 기록이 없으면 복원이 거부된다. 세 번째 시험에서만 복원됐다."
+        if ko else
+        "Both orders were visible, but restore refused the file without a receipt. Only the third run restored both orders."
+    )
+    return f"[![{alt}]({SITE}interrupted.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
+
+
 def chapter_text(name, text):
     # The offline guide draws this sequence itself and never fetches the Wiki image.
-    if name in ("Client-rollout", "Client-rollout-KO"):
-        link = rollout_link("ko" if name.endswith("-KO") else "en")
-        require(text.count(link + "\n\n") == 1, "Check the rollout illustration and destination.")
+    diagrams = {"Client-rollout": rollout_link, "SQLite-transfer": interrupted_link}
+    picture = diagrams.get(name.removesuffix("-KO"))
+    if picture:
+        link = picture("ko" if name.endswith("-KO") else "en")
+        require(text.count(link + "\n\n") == 1, f"Check the illustration and destination in {name}.")
         text = text.replace(link + "\n\n", "")
     return text
 

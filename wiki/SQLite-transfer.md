@@ -2,7 +2,7 @@
 
 ## Restore SQLite across hosts
 
-**Goal** · Read orders 42 and 43 from a fresh file on B. Test whether an otherwise valid snapshot can be mistaken for the response to a different request. Both hosts retain their roles.
+Back up orders 42 and 43 on A and restore them to a fresh file on B. First, try the wrong request ID. Even a valid snapshot should fail this check, so an old backup cannot pass for today’s copy. A keeps serving writes.
 
 ### Prepare two accounts
 
@@ -103,9 +103,29 @@ PY
 
 Look for `[(42,), (43,)]` on the last line. Keep B's `candidate.db` offline. [Reconcile later writes](https://github.com/fjvbn2003/duet-lab/wiki/Verify-data) against the application ledger.
 
-**Cleanup and retries** · After review, inspect the exercise key and synthetic files in `~/duet-order-drill` on both hosts. Remove only those dedicated exercise directories. Run `unset APPROVED_DB_SHA256` on the workstation. If interrupted, check both sides before starting over with fresh directories and a new request.
+### After the exercise
+
+After review, inspect the exercise key and synthetic files in `~/duet-order-drill` on both hosts. Remove only those dedicated exercise directories. Run `unset APPROVED_DB_SHA256` on the workstation. If interrupted, check both sides before starting over with fresh directories and a new request.
 
 [Operational example for two hosts](https://github.com/fjvbn2003/sqliteduet/blob/bd1063e3334ea434763bd210501bb4c87934dc4a/README.md)
+
+### The transfer stopped after `copy.db` appeared
+
+Look for `copy.db.duet.json` on B. The two files appear in sequence. When we stopped the transfer between them, orders 42 and 43 were readable and `PRAGMA integrity_check(1)` returned `ok`. But `check` reported `receipt_invalid` and `restore` created no file.
+
+The diagram calls the backup `B.db`. In the exercise it’s `copy.db`. An exit code of 0 means success and 1 means failure in these runs.
+
+[![Both orders were visible, but restore refused the file without a receipt. Only the third run restored both orders.](https://fjvbn2003.github.io/duet-lab/interrupted.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#SQLite-transfer)
+
+- **Only the database appeared.** Never recreate the receipt or borrow one from a different backup. Check the source, then request another backup with a new challenge and a fresh path.
+- **Both files appeared.** Verify with the same key and challenge. Compare the digest with the separately approved value. Restore to a fresh path and reconcile the result with the application's acknowledgements. The restored `candidate.db` has no receipt of its own.
+- **A hidden directory remains.** In RC2 we could read both orders from `.sqliteduet-*/image`. Once `B.db` appeared, both names pointed to the same file. Leave them untouched. Check that the job has ended and protect the working directory along with the backup. If A streamed with `--out -`, also check A's temporary directory.
+
+[Reproduce the experiment](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [Measurements for both builds](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
+
+To try this on one computer, run `python3 -I -B examples/sqlite_stop.py ../sqliteduet/bin/sqliteduet` from `Duet/duet-lab` in the offline kit. Both recorded clients report `0.2.0`, so the script checks their file digests.
+
+The script creates a temporary database and sends `SIGTERM` or `SIGHUP` only to its own `snapshot` or `receive` child. Look for `"runs": 12`, one run per command and signal at each stop. We did not test power loss or a failed disk.
 
 ---
 

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PlCcFGF41L9vElGW7dldjAmepvV1f616xUu09OlOl40='; style-src 'sha256-FnL2opXgQmoQFPX4I/R5AVMrVoSF5bipbOPGcPb7PTc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="534c381747428f3c603604d806c92390b7e83a67170b9fbd55a6dce7c37d5142">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TQQEzlHXsAZSZn7y61nZ97TgZzZe4UkMNrsFGiK9QvA='; style-src 'sha256-k5oV64ZfwSxpGb+tdgo5vOD1KcfFQ9bB1tFl2R+AOrs='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="5cbbeac20470748775fe9986fe9f8c38c6375e918b0a770cf13415d3774f6def">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -514,6 +514,160 @@ pre {
 pre:focus-visible {
   outline-color: var(--mint);
   outline-offset: -4px;
+}
+/* The same three stops as the Wiki illustration. Keep them all in the printout. */
+.interruption {
+  min-inline-size: 0;
+  margin: 1.5rem 0;
+  padding: 0;
+  border: 0;
+  line-height: 1.5;
+  break-inside: avoid;
+}
+.interruption legend {
+  padding: 0 0 0.6em;
+  font-weight: 700;
+}
+.interruption .outcomes {
+  border-bottom: 1px solid var(--line);
+}
+.interruption [data-stop] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+  background: #fbfaf4;
+  overflow-wrap: anywhere;
+}
+.interruption svg {
+  width: 100%;
+  max-width: 21rem;
+  margin: auto;
+}
+.interruption strong {
+  display: block;
+  font-size: 1.1rem;
+}
+.interruption p {
+  margin: 0.35rem 0;
+}
+.interruption samp {
+  color: #425a65;
+  font-size: 0.95rem;
+}
+@media screen {
+  .interruption {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    position: relative;
+  }
+  .interruption input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    margin: 0;
+  }
+  .interruption label {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    cursor: pointer;
+    min-height: 3rem;
+    padding: 0.45rem 0.15rem;
+    border-top: 1px solid var(--line);
+    border-bottom: 3px solid transparent;
+    font-weight: 650;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .interruption input:checked + label {
+    color: #006650;
+    background: #e1f1e9;
+    border-bottom-color: currentColor;
+  }
+  .interruption input:focus-visible + label {
+    outline: 3px solid #b34800;
+    outline-offset: -3px;
+  }
+  .interruption .outcomes {
+    display: grid;
+    grid-column: 1 / -1;
+  }
+  .interruption [data-stop] {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .interruption .when {
+    display: none;
+  }
+  .interruption input[value="1"]:checked ~ .outcomes [data-stop="1"],
+  .interruption input[value="2"]:checked ~ .outcomes [data-stop="2"],
+  .interruption input[value="3"]:checked ~ .outcomes [data-stop="3"] {
+    visibility: visible;
+  }
+}
+@media screen and (max-width: 650px) {
+  .interruption [data-stop] {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    padding: 0.9rem 0.65rem;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .interruption input:checked + label {
+    transition: background-color 180ms ease-out;
+  }
+}
+@media print {
+  /* Keep each pair of shell commands with its instructions. */
+  article[id^="SQLite-transfer"] {
+    line-height: 1.46;
+  }
+  article[id^="SQLite-transfer"] h2 {
+    margin: 1rem 0 0.4rem;
+    font-size: 1.3rem;
+  }
+  article[id^="SQLite-transfer"] .sheet {
+    break-before: page;
+    margin-top: 0;
+  }
+  article[id^="SQLite-transfer"] :is(p, li, ul) {
+    margin-block: 0.48rem;
+    font-size: 10.5pt;
+    max-width: none;
+  }
+  article[id^="SQLite-transfer"] .listing {
+    margin: 0.7rem 0;
+    break-inside: avoid;
+  }
+  article[id^="SQLite-transfer"] pre {
+    line-height: 1.42;
+    padding: 0.75rem;
+  }
+  .interruption {
+    margin: 0.9rem 0;
+    line-height: 1.34;
+  }
+  .interruption svg {
+    max-width: 17rem;
+  }
+  .interruption input,
+  .interruption label {
+    display: none;
+  }
+  .interruption [data-stop] {
+    font-size: 10pt;
+    padding: 0.5rem;
+    background: white;
+    break-inside: avoid;
+  }
+  .interruption .when {
+    display: block;
+    color: var(--quiet);
+  }
 }
 /* Each column is one stop. The two rows stay aligned even on narrow screens. */
 .rollout {
@@ -1281,7 +1435,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 534c381747428f3c603604d806c92390b7e83a67170b9fbd55a6dce7c37d5142"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 534c381747</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 5cbbeac20470748775fe9986fe9f8c38c6375e918b0a770cf13415d3774f6def"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 5cbbeac204</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -1714,7 +1868,7 @@ B에서 점검을 마친 뒤 A로 넘어갑니다. A를 방금 되돌렸다면 �
 <li>중단되면 <code>status</code>와 <code>path</code>를 다시 조회하세요. 오류가 발생했어도 선택이 바뀌었을 수 있습니다. 예상과 다르면 증거를 남기고 덮어쓰지 마세요.</li>
 <li>이전 Lab과 tar, 승인 해시를 함께 보관합니다. 되돌릴 때 현재 해시와 이전 해시를 각각 <code>--from</code>과 <code>--to</code>로 지정해 계획부터 검토합니다. 클라이언트를 되돌려도 이미 적용한 SQL과 데이터는 남습니다.</li>
 </ul>
-<div class="pager"><a href="#Engine-versions-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>시험한 버전과 업그레이드 점검</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="SQLite-transfer-KO" lang="ko" data-lang="ko" data-group="설치와 복원"><h1 tabindex="-1">두 서버에서 SQLite 복원하기</h1><p><strong>연습 목표</strong>는 A에서 받은 주문 42와 43을 B의 새 파일에서 읽는 것입니다. 유효한 과거 백업을 이번 요청의 결과로 잘못 받아들이는 경우도 시험합니다. 쓰기 역할은 바뀌지 않습니다.</p>
+<div class="pager"><a href="#Engine-versions-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>시험한 버전과 업그레이드 점검</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="SQLite-transfer-KO" lang="ko" data-lang="ko" data-group="설치와 복원"><h1 tabindex="-1">두 서버에서 SQLite 복원하기</h1><p>A에서 주문 42번과 43번을 백업해 B의 새 파일에 복원합니다. 먼저 다른 요청 번호를 넣어 봅니다. 정상적인 백업이라도 요청 번호가 다르면 거절해야 지난번 사본을 잘못 복원하지 않습니다. 쓰기는 계속 A가 맡습니다.</p>
 <h2>준비물</h2>
 <ul>
 <li>운영 데이터가 없는 두 서버와 전용 일반 계정만 사용하세요. <a href="#Client-rollout-KO">설치 안내</a>를 따라 같은 <code>sqliteduet</code> 0.2 이상을 고르고, 두 계정의 <code>$HOME/bin/sqliteduet</code>에서 실행할 수 있게 준비합니다. 양쪽 모두 Python 3.9 이상, SQLite 3.31 이상이 필요합니다. B에는 OpenSSL도 필요합니다.</li>
@@ -1736,7 +1890,7 @@ for host in (&quot;duet-a&quot;, &quot;duet-b&quot;):
     test &quot;$(wc -c &lt;receipt.key)&quot; -eq 32&quot;&quot;&quot;
     subprocess.run([&quot;ssh&quot;, &quot;-T&quot;, host, init], input=key, check=True)
 PY</code></pre></div>
-<h2>2. B에서 요청하고 A의 사본 받기</h2>
+<h2 class="sheet">2. B에서 요청하고 A의 사본 받기</h2>
 <p>B가 새 난수를 만듭니다. A는 그 값과 데이터 요약을 키로 인증합니다. <code>A sha256</code>은 전송 파일의 첫 줄인 영수증을 건너뛰고 <strong>DB 본문만</strong> 계산한 값입니다. 이 작은 예제는 본문을 한 번에 메모리로 읽습니다.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>(
   set -euo pipefail
@@ -1768,7 +1922,7 @@ PY
         --max-age-seconds 600'
 )</code></pre></div>
 <p>A의 해시를 별도 기록해 B가 출력한 <code>sha256</code>과 비교하세요. 주문 목록과 백업 시점도 따로 확인합니다. 이 예제는 백업 시작 후 600초 안에 복원해야 합니다.</p>
-<h2>3. 다른 요청을 넣으면 거부되는지 확인하기</h2>
+<h2 class="sheet">3. 다른 요청을 넣으면 거부되는지 확인하기</h2>
 <p>다음 블록 한 개는 <strong>실패가 정상</strong>입니다. 다른 요청 번호로 검사하면 <code>receipt identity, size or format is invalid</code>와 함께 종료 코드 1이 나옵니다. 다른 오류나 성공이 나오면 멈추세요. 원래 <code>request.hex</code>는 보존합니다.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>ssh -T duet-b 'set -eu; cd &quot;$HOME/duet-order-drill&quot;
   other=$(openssl rand -hex 32)
@@ -1792,8 +1946,20 @@ db.close()
 PY
 )</code></pre></div>
 <p>마지막 줄이 <code>[(42,), (43,)]</code>인지 확인합니다. B의 <code>candidate.db</code>는 오프라인 검토용입니다. 이후 쓰기가 들어갔는지는 <a href="#Verify-data-KO">요청 기록과 다시 대조</a>하세요.</p>
-<p><strong>정리와 재시도</strong> · 검토가 끝나면 양쪽에서 이번 실습으로 만든 <code>~/duet-order-drill</code> 안의 키와 합성 자료를 확인하고 이 실습 전용 폴더만 제거합니다. PC에서 <code>unset APPROVED_DB_SHA256</code>을 실행합니다. 중단되면 어느 쪽까지 생성됐는지 확인한 뒤 새 폴더와 새 요청으로 다시 시작합니다.</p>
+<h2>실습을 마친 뒤</h2>
+<p>검토가 끝나면 양쪽에서 이번 실습으로 만든 <code>~/duet-order-drill</code> 안의 키와 합성 자료를 확인하고 이 실습 전용 폴더만 제거합니다. PC에서 <code>unset APPROVED_DB_SHA256</code>을 실행합니다. 중단되면 어느 쪽까지 생성됐는지 확인한 뒤 새 폴더와 새 요청으로 다시 시작합니다.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/sqliteduet/blob/bd1063e3334ea434763bd210501bb4c87934dc4a/README.ko.md">두 호스트의 실제 운영 예제</a></p>
+<h2 class="sheet"><code>copy.db</code>만 생기고 전송이 멈췄다면</h2>
+<p>B에서 <code>copy.db.duet.json</code>도 확인하세요. 두 파일은 차례로 생깁니다. 그사이에 전송을 멈추자 주문 42번과 43번은 보였고 <code>PRAGMA integrity_check(1)</code>도 <code>ok</code>였습니다. 그런데 <code>check</code>는 <code>receipt_invalid</code>를 반환했고 <code>restore</code>는 파일을 만들지 않았습니다.</p>
+<p>그림의 <code>B.db</code>가 실습에서 받은 <code>copy.db</code>입니다. 이 시험에서 종료 코드 0은 성공, 1은 실패를 뜻합니다.</p>
+<fieldset class="interruption"><legend>언제 멈췄나요?</legend><input type="radio" name="stop-ko" id="stop-ko-1" value="1" aria-describedby="stop-ko-1-answer"><label for="stop-ko-1">1. 저장 전</label><input type="radio" name="stop-ko" id="stop-ko-2" value="2" checked aria-describedby="stop-ko-2-answer"><label for="stop-ko-2">2. DB만</label><input type="radio" name="stop-ko" id="stop-ko-3" value="3" aria-describedby="stop-ko-3-answer"><label for="stop-ko-3">3. 두 파일</label><div class="outcomes"><div data-stop="1" id="stop-ko-1-answer"><svg aria-hidden="true" viewBox="-135 -6 286 124" font-family="system-ui, Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif"><g stroke-linecap="round" stroke-linejoin="round"><rect x="-98" width="88" height="74" rx="3" stroke="#425a65" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/><text x="-54" y="44" text-anchor="middle" font-size="19" fill="#425a65" font-weight="600">—</text><path d="M24 0h72v76l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5z" fill="none" stroke="#425a65" stroke-width="1.5" stroke-dasharray="5 5"/><text x="60" y="45" text-anchor="middle" font-size="19" fill="#425a65" font-weight="600">—</text><text x="-54" y="104" text-anchor="middle" font-size="16" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#425a65" font-weight="600">B.db</text><text x="66" y="104" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#425a65" font-weight="600">B.db.duet.json</text></g></svg><div><span class="when">저장 전</span><strong>복원할 파일이 없음</strong><p>작업 폴더의 image에서는 두 주문을 읽었습니다. 아직 B.db는 없습니다.</p><samp>verify 1 · restore 1</samp></div></div><div data-stop="2" id="stop-ko-2-answer"><svg aria-hidden="true" viewBox="-135 -6 286 124" font-family="system-ui, Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif"><g stroke-linecap="round" stroke-linejoin="round"><rect x="-101" y="4" width="88" height="74" rx="3" fill="#dae4e8" stroke="#425a65"/><rect x="-98" width="88" height="74" rx="3" fill="white" stroke="#172f45" stroke-width="2"/><path fill="#172f45" d="M-97 1h86v21H-97z"/><text x="-54" y="16" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="white" font-weight="600">orders</text><path d="M-97 48h86" stroke="#98a9b8"/><text x="-69" y="42" text-anchor="middle" font-size="19" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">42</text><path d="M-46 36h22" stroke="#425a65" stroke-width="2.5"/><text x="-69" y="67" text-anchor="middle" font-size="19" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">43</text><path d="M-46 61h22" stroke="#425a65" stroke-width="2.5"/><path d="M24 0h72v76l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5z" fill="none" stroke="#425a65" stroke-width="1.5" stroke-dasharray="5 5"/><text x="60" y="45" text-anchor="middle" font-size="19" fill="#425a65" font-weight="600">—</text><text x="-54" y="104" text-anchor="middle" font-size="16" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">B.db</text><text x="66" y="104" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#425a65" font-weight="600">B.db.duet.json</text></g></svg><div><span class="when">DB만 저장</span><strong>주문은 보이지만 복원 거부</strong><p>두 주문이 모두 보입니다. 검증 기록이 없어 check가 receipt_invalid를 반환했습니다.</p><samp>verify 1 · restore 1</samp></div></div><div data-stop="3" id="stop-ko-3-answer"><svg aria-hidden="true" viewBox="-135 -6 286 124" font-family="system-ui, Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif"><g stroke-linecap="round" stroke-linejoin="round"><rect x="-101" y="4" width="88" height="74" rx="3" fill="#dae4e8" stroke="#425a65"/><rect x="-98" width="88" height="74" rx="3" fill="white" stroke="#172f45" stroke-width="2"/><path fill="#172f45" d="M-97 1h86v21H-97z"/><text x="-54" y="16" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="white" font-weight="600">orders</text><path d="M-97 48h86" stroke="#98a9b8"/><text x="-69" y="42" text-anchor="middle" font-size="19" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">42</text><path d="M-46 36h22" stroke="#425a65" stroke-width="2.5"/><text x="-69" y="67" text-anchor="middle" font-size="19" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">43</text><path d="M-46 61h22" stroke="#425a65" stroke-width="2.5"/><path d="M24 0h72v76l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5z" fill="#e1f1e9" stroke="#006650" stroke-width="2"/><path d="M38 13h42m-42 10h24" stroke="#006650" stroke-width="2.8"/><path d="M42 45l12 10 23-23" fill="none" stroke="#006650" stroke-width="5"/><text x="-54" y="104" text-anchor="middle" font-size="16" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">B.db</text><text x="66" y="104" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#006650" font-weight="600">B.db.duet.json</text></g></svg><div><span class="when">검증 기록까지 저장</span><strong>42번과 43번 복원</strong><p>같은 신호로 멈췄지만 검증에 통과했습니다. 새 파일에 두 주문을 복원했습니다.</p><samp>verify 0 · restore 0</samp></div></div></div></fieldset><ul>
+<li><strong>DB만 남았습니다.</strong> 검증 기록을 직접 만들거나 다른 백업에서 가져오지 마세요. 원본을 확인하고 새 경로와 새 요청값으로 다시 받으세요.</li>
+<li><strong>DB와 검증 기록이 있습니다.</strong> 같은 키와 요청값으로 검증하고, 따로 승인한 해시와 대조하세요. 새 경로에 복원한 뒤 앱의 성공 기록과 비교하세요. 복원 결과인 <code>candidate.db</code> 옆에는 검증 기록이 생기지 않습니다.</li>
+<li><strong>숨은 폴더가 있습니다.</strong> RC2에서는 <code>.sqliteduet-*/image</code>에서도 두 주문을 읽었습니다. <code>B.db</code>가 생긴 뒤에는 두 이름이 같은 파일을 가리켰습니다. 어느 쪽도 수정하지 마세요. 작업이 끝났는지 확인하고, 작업 폴더도 백업과 함께 보호하세요. A에서 <code>--out -</code>을 썼다면 A의 임시 디렉터리도 확인하세요.</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py">재현 코드</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json">두 설치본의 관측값</a></p>
+<p>직접 해 보려면 오프라인 묶음의 <code>Duet/duet-lab</code>에서 <code>python3 -I -B examples/sqlite_stop.py ../sqliteduet/bin/sqliteduet</code>을 실행하세요. 기록에 있는 두 버전은 모두 <code>0.2.0</code>으로 표시돼 실행 파일 해시로 구분합니다.</p>
+<p>한 컴퓨터에서 임시 DB를 만들고 <code>snapshot</code> 또는 <code>receive</code>를 실행하는 자식 프로세스에만 <code>SIGTERM</code>이나 <code>SIGHUP</code>을 보냅니다. 세 시점에서 각 조합을 한 번씩 시험해 <code>&quot;runs&quot;: 12</code>가 나오면 끝입니다. 정전이나 디스크 고장은 시험하지 않았습니다.</p>
 <div class="pager"><a href="#Client-rollout-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>설치·업데이트·롤백</a><a href="#Recovery-decisions-KO">장애 시 쓰기 판단<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Recovery-decisions-KO" lang="ko" data-lang="ko" data-group="장애 대응"><h1 tabindex="-1">장애 시 쓰기 판단</h1><p><strong>A가 응답하지 않으면 쓰기를 보류하고 B의 현재 역할을 유지하세요.</strong> 두 노드만으로는 A의 전원 장애와 네트워크 단절을 확실히 구별할 수 없습니다. <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/manual.html?lang=ko">네 번의 선택을 직접 연습</a>할 수 있습니다.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&amp;lang=ko&amp;step=3">A가 꺼진 Valkey 실험</a>에서 B의 키 수를 성공 응답 수와 비교하세요. <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&amp;lang=ko&amp;step=3">etcd의 학습자 실험</a>에서는 데이터가 남아 있어도 스스로 리더가 될 수 없는 이유를 살펴보세요.</p>
 <h2>당직자가 확인할 순서</h2>
@@ -3195,7 +3361,7 @@ covered the client tools. Test any database server downgrade separately.</p>
 <li>After an interruption inspect <code>status</code> and <code>path</code> again. The switch may have taken effect despite an error. Preserve the evidence if the selection differs.</li>
 <li>Keep the previous Lab, tar and approved digest together. Review the reverse plan with the current and previous digests as <code>--from</code> and <code>--to</code>. Reverting a client leaves applied SQL and data in place.</li>
 </ul>
-<div class="pager"><a href="#Engine-versions"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Check versions before an upgrade</a><a href="#SQLite-transfer">Restore SQLite across hosts<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="SQLite-transfer" lang="en" data-lang="en" data-group="Deployment and restore"><h1 tabindex="-1">Restore SQLite across hosts</h1><p><strong>Goal</strong> · Read orders 42 and 43 from a fresh file on B. Test whether an otherwise valid snapshot can be mistaken for the response to a different request. Both hosts retain their roles.</p>
+<div class="pager"><a href="#Engine-versions"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Check versions before an upgrade</a><a href="#SQLite-transfer">Restore SQLite across hosts<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="SQLite-transfer" lang="en" data-lang="en" data-group="Deployment and restore"><h1 tabindex="-1">Restore SQLite across hosts</h1><p>Back up orders 42 and 43 on A and restore them to a fresh file on B. First, try the wrong request ID. Even a valid snapshot should fail this check, so an old backup cannot pass for today’s copy. A keeps serving writes.</p>
 <h2>Prepare two accounts</h2>
 <ul>
 <li>Use dedicated unprivileged accounts on two disposable hosts with synthetic data. <a href="#Client-rollout">Select the same reviewed client</a> on both and make <code>sqliteduet</code> 0.2 or later available at <code>$HOME/bin/sqliteduet</code>. Each host needs Python 3.9+ with SQLite 3.31+. B also needs OpenSSL.</li>
@@ -3217,7 +3383,7 @@ for host in (&quot;duet-a&quot;, &quot;duet-b&quot;):
     test &quot;$(wc -c &lt;receipt.key)&quot; -eq 32&quot;&quot;&quot;
     subprocess.run([&quot;ssh&quot;, &quot;-T&quot;, host, init], input=key, check=True)
 PY</code></pre></div>
-<h2>2. Ask B for a fresh request and send the snapshot from A</h2>
+<h2 class="sheet">2. Ask B for a fresh request and send the snapshot from A</h2>
 <p>B generates a challenge. A authenticates it with the snapshot metadata. The <code>A sha256</code> line skips the first line of the stream, which holds the receipt, and hashes the <strong>database bytes</strong>. This tiny example reads the entire payload into memory.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>(
   set -euo pipefail
@@ -3249,7 +3415,7 @@ PY
         --max-age-seconds 600'
 )</code></pre></div>
 <p>Record A's digest separately and compare it with the <code>sha256</code> returned by B. Confirm the order list and recovery point separately. This example gives you 600 seconds from the start of the snapshot to restore.</p>
-<h2>3. Check the snapshot against a different request</h2>
+<h2 class="sheet">3. Check the snapshot against a different request</h2>
 <p><strong>Expect this one block to fail.</strong> A new challenge should yield <code>receipt identity, size or format is invalid</code> with exit code 1. Stop on any other result, including success. Keep the original <code>request.hex</code>.</p>
 <div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>ssh -T duet-b 'set -eu; cd &quot;$HOME/duet-order-drill&quot;
   other=$(openssl rand -hex 32)
@@ -3273,8 +3439,20 @@ db.close()
 PY
 )</code></pre></div>
 <p>Look for <code>[(42,), (43,)]</code> on the last line. Keep B's <code>candidate.db</code> offline. <a href="#Verify-data">Reconcile later writes</a> against the application ledger.</p>
-<p><strong>Cleanup and retries</strong> · After review, inspect the exercise key and synthetic files in <code>~/duet-order-drill</code> on both hosts. Remove only those dedicated exercise directories. Run <code>unset APPROVED_DB_SHA256</code> on the workstation. If interrupted, check both sides before starting over with fresh directories and a new request.</p>
+<h2>After the exercise</h2>
+<p>After review, inspect the exercise key and synthetic files in <code>~/duet-order-drill</code> on both hosts. Remove only those dedicated exercise directories. Run <code>unset APPROVED_DB_SHA256</code> on the workstation. If interrupted, check both sides before starting over with fresh directories and a new request.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/sqliteduet/blob/bd1063e3334ea434763bd210501bb4c87934dc4a/README.md">Operational example for two hosts</a></p>
+<h2 class="sheet">The transfer stopped after <code>copy.db</code> appeared</h2>
+<p>Look for <code>copy.db.duet.json</code> on B. The two files appear in sequence. When we stopped the transfer between them, orders 42 and 43 were readable and <code>PRAGMA integrity_check(1)</code> returned <code>ok</code>. But <code>check</code> reported <code>receipt_invalid</code> and <code>restore</code> created no file.</p>
+<p>The diagram calls the backup <code>B.db</code>. In the exercise it’s <code>copy.db</code>. An exit code of 0 means success and 1 means failure in these runs.</p>
+<fieldset class="interruption"><legend>When did it stop?</legend><input type="radio" name="stop-en" id="stop-en-1" value="1" aria-describedby="stop-en-1-answer"><label for="stop-en-1">1. Before</label><input type="radio" name="stop-en" id="stop-en-2" value="2" checked aria-describedby="stop-en-2-answer"><label for="stop-en-2">2. DB only</label><input type="radio" name="stop-en" id="stop-en-3" value="3" aria-describedby="stop-en-3-answer"><label for="stop-en-3">3. Both files</label><div class="outcomes"><div data-stop="1" id="stop-en-1-answer"><svg aria-hidden="true" viewBox="-135 -6 286 124" font-family="system-ui, Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif"><g stroke-linecap="round" stroke-linejoin="round"><rect x="-98" width="88" height="74" rx="3" stroke="#425a65" stroke-width="1.5" fill="none" stroke-dasharray="5 5"/><text x="-54" y="44" text-anchor="middle" font-size="19" fill="#425a65" font-weight="600">—</text><path d="M24 0h72v76l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5z" fill="none" stroke="#425a65" stroke-width="1.5" stroke-dasharray="5 5"/><text x="60" y="45" text-anchor="middle" font-size="19" fill="#425a65" font-weight="600">—</text><text x="-54" y="104" text-anchor="middle" font-size="16" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#425a65" font-weight="600">B.db</text><text x="66" y="104" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#425a65" font-weight="600">B.db.duet.json</text></g></svg><div><span class="when">Before either file</span><strong>No file to restore</strong><p>We could read both orders from image in the working directory. B.db did not exist yet.</p><samp>verify 1 · restore 1</samp></div></div><div data-stop="2" id="stop-en-2-answer"><svg aria-hidden="true" viewBox="-135 -6 286 124" font-family="system-ui, Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif"><g stroke-linecap="round" stroke-linejoin="round"><rect x="-101" y="4" width="88" height="74" rx="3" fill="#dae4e8" stroke="#425a65"/><rect x="-98" width="88" height="74" rx="3" fill="white" stroke="#172f45" stroke-width="2"/><path fill="#172f45" d="M-97 1h86v21H-97z"/><text x="-54" y="16" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="white" font-weight="600">orders</text><path d="M-97 48h86" stroke="#98a9b8"/><text x="-69" y="42" text-anchor="middle" font-size="19" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">42</text><path d="M-46 36h22" stroke="#425a65" stroke-width="2.5"/><text x="-69" y="67" text-anchor="middle" font-size="19" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">43</text><path d="M-46 61h22" stroke="#425a65" stroke-width="2.5"/><path d="M24 0h72v76l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5z" fill="none" stroke="#425a65" stroke-width="1.5" stroke-dasharray="5 5"/><text x="60" y="45" text-anchor="middle" font-size="19" fill="#425a65" font-weight="600">—</text><text x="-54" y="104" text-anchor="middle" font-size="16" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">B.db</text><text x="66" y="104" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#425a65" font-weight="600">B.db.duet.json</text></g></svg><div><span class="when">Database only</span><strong>Orders visible, restore refused</strong><p>Both orders were visible. Without the receipt, check reported receipt_invalid.</p><samp>verify 1 · restore 1</samp></div></div><div data-stop="3" id="stop-en-3-answer"><svg aria-hidden="true" viewBox="-135 -6 286 124" font-family="system-ui, Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif"><g stroke-linecap="round" stroke-linejoin="round"><rect x="-101" y="4" width="88" height="74" rx="3" fill="#dae4e8" stroke="#425a65"/><rect x="-98" width="88" height="74" rx="3" fill="white" stroke="#172f45" stroke-width="2"/><path fill="#172f45" d="M-97 1h86v21H-97z"/><text x="-54" y="16" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="white" font-weight="600">orders</text><path d="M-97 48h86" stroke="#98a9b8"/><text x="-69" y="42" text-anchor="middle" font-size="19" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">42</text><path d="M-46 36h22" stroke="#425a65" stroke-width="2.5"/><text x="-69" y="67" text-anchor="middle" font-size="19" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">43</text><path d="M-46 61h22" stroke="#425a65" stroke-width="2.5"/><path d="M24 0h72v76l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5l-6-5-6 5z" fill="#e1f1e9" stroke="#006650" stroke-width="2"/><path d="M38 13h42m-42 10h24" stroke="#006650" stroke-width="2.8"/><path d="M42 45l12 10 23-23" fill="none" stroke="#006650" stroke-width="5"/><text x="-54" y="104" text-anchor="middle" font-size="16" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#172f45" font-weight="600">B.db</text><text x="66" y="104" text-anchor="middle" font-size="15" font-family="ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace" fill="#006650" font-weight="600">B.db.duet.json</text></g></svg><div><span class="when">Database and receipt</span><strong>Restored 42 and 43</strong><p>The same signal stopped the process. Verification passed and both orders were restored to a fresh file.</p><samp>verify 0 · restore 0</samp></div></div></div></fieldset><ul>
+<li><strong>Only the database appeared.</strong> Never recreate the receipt or borrow one from a different backup. Check the source, then request another backup with a new challenge and a fresh path.</li>
+<li><strong>Both files appeared.</strong> Verify with the same key and challenge. Compare the digest with the separately approved value. Restore to a fresh path and reconcile the result with the application's acknowledgements. The restored <code>candidate.db</code> has no receipt of its own.</li>
+<li><strong>A hidden directory remains.</strong> In RC2 we could read both orders from <code>.sqliteduet-*/image</code>. Once <code>B.db</code> appeared, both names pointed to the same file. Leave them untouched. Check that the job has ended and protect the working directory along with the backup. If A streamed with <code>--out -</code>, also check A's temporary directory.</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py">Reproduce the experiment</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json">Measurements for both builds</a></p>
+<p>To try this on one computer, run <code>python3 -I -B examples/sqlite_stop.py ../sqliteduet/bin/sqliteduet</code> from <code>Duet/duet-lab</code> in the offline kit. Both recorded clients report <code>0.2.0</code>, so the script checks their file digests.</p>
+<p>The script creates a temporary database and sends <code>SIGTERM</code> or <code>SIGHUP</code> only to its own <code>snapshot</code> or <code>receive</code> child. Look for <code>&quot;runs&quot;: 12</code>, one run per command and signal at each stop. We did not test power loss or a failed disk.</p>
 <div class="pager"><a href="#Client-rollout"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Install and roll back</a><a href="#Recovery-decisions">Decide when to resume writes<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Recovery-decisions" lang="en" data-lang="en" data-group="Incident response"><h1 tabindex="-1">Decide when to resume writes</h1><p><strong>If A stops answering, pause writes and leave B in its current role.</strong> Two nodes alone cannot distinguish a power failure from a broken link. <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/manual.html">Practice four decisions</a>.</p>
 <p>Compare the replica’s keys against accepted writes <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&amp;lang=en&amp;step=3">after Valkey loses A</a>. Then explain why <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&amp;lang=en&amp;step=3">an etcd learner</a> cannot elect itself even with data on disk.</p>
 <h2>Questions for the on-call operator</h2>
@@ -4399,6 +4577,8 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ["지원하는 버전과 호환성은 어디서 확인하나요?", "How do I check supported versions and compatibility?"],
     ],
     "SQLite-transfer": [
+      ["SQLite 백업 중단 후 검증 기록이 없습니다", "My SQLite backup stopped before the receipt appeared"],
+      ["copy.db만 남고 receipt_invalid가 나옵니다", "I see copy.db and receipt_invalid"],
       [
         "다른 호스트에서 SQLite 사본과 영수증을 어떻게 검증하나요?",
         "How does the receiving host check which copy it requested?",
@@ -4496,6 +4676,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     sqliteduet: [
+      [
+        "SQLite에서 integrity_check 결과가 ok인데 주문 한 건이 왜 없나요?",
+        "My SQLite backup passed integrity_check. Why is an order missing?",
+      ],
       [
         "백업 사이에 사라진 주문을 복구하려면 Litestream이 필요한가요?",
         "When would I need Litestream to restore an order between snapshots?",

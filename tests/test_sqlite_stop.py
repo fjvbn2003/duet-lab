@@ -1,0 +1,83 @@
+"""Keep the interruption drill reproducible and the two editions in step."""
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree
+
+from examples.sqlite_stop import CLIENTS
+from handbook import sources
+
+ROOT = Path(__file__).resolve().parents[1]
+PROBE = ROOT / "examples/sqlite_stop.py"
+
+
+class StopExample(unittest.TestCase):
+    def test_unknown_client_is_never_run(self):
+        with tempfile.TemporaryDirectory() as work:
+            file = Path(work) / "sqliteduet"
+            file.write_text("raise SystemExit(97)\n", encoding="utf-8")
+            run = subprocess.run(
+                [sys.executable, "-I", "-B", PROBE, file], capture_output=True, timeout=10
+            )
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn(b"unrecognized sqliteduet", run.stderr)
+            self.assertEqual(run.stdout, b"")
+
+    def test_same_result_after_either_signal(self):
+        data = json.loads((ROOT / "examples/sqlite-stop.json").read_bytes())
+        self.assertEqual(data["script_sha256"], hashlib.sha256(PROBE.read_bytes()).hexdigest())
+        self.assertEqual(len(data["clients"]), 2)
+        self.assertEqual({c["sha256"]: c["commit"] for c in data["clients"]}, CLIENTS)
+        self.assertEqual(len(data["systems"]), 5)
+        self.assertEqual(data["runs"], 120)
+        self.assertEqual(data["commands"], ["snapshot", "receive"])
+        self.assertEqual(data["signals"], ["SIGTERM", "SIGHUP"])
+        stages = data["stops"]
+        self.assertEqual(
+            data["runs"],
+            len(data["systems"]) * len(CLIENTS) * len(stages) * len(data["commands"]) * len(data["signals"]),
+        )
+        self.assertEqual([x["orders"] for x in stages], [None, [42, 43], [42, 43]])
+        self.assertEqual([x["receipt"] for x in stages], [False, False, True])
+        self.assertEqual([x["check"] for x in stages], ["receipt_invalid", "receipt_invalid", "healthy"])
+        self.assertEqual([x["restored"] for x in stages], [None, None, [42, 43]])
+        for stage in stages:
+            self.assertEqual(stage["work_image"], [42, 43])
+            self.assertEqual(stage["same_file"], stage["orders"] is not None)
+            self.assertEqual(stage["verify"], stage["restore"])
+            self.assertEqual(stage["restore"], int(not stage["receipt"]))
+
+    def test_wiki_picture_and_offline_controls_match_the_three_stops(self):
+        pages = sources.read(ROOT / "wiki")
+        guide = (ROOT / "docs/guide.html").read_text(encoding="utf-8")
+        for lang, suffix in (("ko", "-KO"), ("en", "")):
+            name = "SQLite-transfer" + suffix
+            file = f"interrupted.{lang}.svg"
+            url = sources.SITE + file
+            target = sources.SITE + "guide.html?lang=" + lang + "#" + name
+            self.assertEqual(pages[name].count(f"]({url})]({target})"), 1)
+            self.assertNotIn(url, guide)
+            article = guide.split(f'id="{name}"', 1)[1].split("</article>", 1)[0]
+            sheets = article.split('<h2 class="sheet">')
+            self.assertEqual(len(sheets), 4)
+            self.assertTrue(sheets[1].startswith("2. "))
+            self.assertTrue(sheets[2].startswith("3. "))
+            self.assertIn('class="interruption"', sheets[3])
+            self.assertEqual(article.count("data-stop="), 3)
+            self.assertEqual(article.count('type="radio"'), 3)
+            self.assertIn("receipt_invalid", article)
+            self.assertIn(".sqliteduet-*", article)
+            self.assertIn("python3 -I -B examples/sqlite_stop.py ../sqliteduet/bin/sqliteduet", article)
+            self.assertIn("B.db.duet.json", article)
+            image = ElementTree.parse(ROOT / "docs" / file).getroot()
+            self.assertEqual([node.get("data-exit") for node in image.iter() if "data-exit" in node.attrib], ["1", "1", "0"])
+            for el in image.iter():
+                self.assertNotIn(el.tag.split("}")[-1], ("script", "image", "foreignObject"))
+            for other in (url + "?extra", url.replace("interrupted", "rollout"), "https://example.org/picture"):
+                with self.assertRaises(ValueError):
+                    sources.validate(dict(pages, **{name: pages[name].replace(url, other)}))

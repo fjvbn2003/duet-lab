@@ -141,6 +141,8 @@
       ["지원하는 버전과 호환성은 어디서 확인하나요?", "How do I check supported versions and compatibility?"],
     ],
     "SQLite-transfer": [
+      ["SQLite 백업 중단 후 검증 기록이 없습니다", "My SQLite backup stopped before the receipt appeared"],
+      ["copy.db만 남고 receipt_invalid가 나옵니다", "I see copy.db and receipt_invalid"],
       [
         "다른 호스트에서 SQLite 사본과 영수증을 어떻게 검증하나요?",
         "How does the receiving host check which copy it requested?",
@@ -238,6 +240,10 @@
       ],
     ],
     sqliteduet: [
+      [
+        "SQLite에서 integrity_check 결과가 ok인데 주문 한 건이 왜 없나요?",
+        "My SQLite backup passed integrity_check. Why is an order missing?",
+      ],
       [
         "백업 사이에 사라진 주문을 복구하려면 Litestream이 필요한가요?",
         "When would I need Litestream to restore an order between snapshots?",
