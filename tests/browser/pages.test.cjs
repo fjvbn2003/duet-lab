@@ -1,5 +1,6 @@
 // Exercise the generated files exactly as a reader would open them offline.
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require("node:fs");
 const { tmpdir } = require("node:os");
@@ -81,6 +82,42 @@ async function checkWidth(page) {
   );
   assert.deepEqual(overflow, []);
 }
+
+test("a printed kit index includes the filenames without the private extraction path", async (t) => {
+  const directory = mkdtempSync(resolve(tmpdir(), "Duet local kit "));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const page = await browser.newPage({ javaScriptEnabled: false, offline: true });
+  t.after(() => page.close());
+  const render = `
+import sys
+from duet_lab.kit import render, ROOT
+files = ("duet_lab/kit.html", "duet_lab/kit.json", "duet_lab/comparison.html",
+         "duet_lab/alternatives.json", "examples/approved-copies.json")
+payload = {"duet-lab/" + f: (0o644, (ROOT / f).read_bytes()) for f in files}
+sys.stdout.buffer.write(render(payload, sys.argv[1], "a" * 40).encode("utf-8"))
+`;
+  for (const lang of ["ko", "en"]) {
+    const path = resolve(directory, lang === "ko" ? "START.html" : "START.en.html");
+    writeFileSync(path, execFileSync("python3", ["-B", "-c", render, lang], { cwd: root }));
+    await page.goto(pathToFileURL(path).href);
+    const links = page.locator("a[href]:visible");
+    const original = await links.evaluateAll((list) => list.map((a) => a.href));
+    assert.equal(original.length, 35);
+    assert.ok(original.every((url) => url.startsWith("file:")));
+    const pdf = await page.pdf({ format: "A4", printBackground: true, displayHeaderFooter: false });
+    assert.equal(pdf.includes(Buffer.from("/URI (file:")), false);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await links.count(), 0);
+    assert.equal(await page.locator("tbody tr:visible").count(), 12);
+    const sheet = await page.locator("main").innerText();
+    for (const file of ["guide.html", "SHA256SUMS", "SOURCES.txt", "backup.html", "duet-lab/docs/"]) {
+      assert.ok(sheet.includes(file), file);
+    }
+    // Release print emulation so the next PDF can switch to its own print media.
+    await page.emulateMedia({ media: null });
+    assert.deepEqual(await links.evaluateAll((list) => list.map((a) => a.href)), original);
+  }
+});
 
 test("printed demos keep their links portable when opened from disk", async (t) => {
   const site = "https://fjvbn2003.github.io/duet-lab/";

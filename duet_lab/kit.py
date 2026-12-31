@@ -375,6 +375,10 @@ def render(payload, lang, rev):
         + '</p></div><span class="arr" aria-hidden="true">→</span></a>'
         for i, (page, title, note) in enumerate(topics, 1)
     )
+    paper_drills = "".join(
+        "<li><b>" + esc(title) + "</b><p>" + esc(note) + "</p></li>"
+        for _, title, note in topics
+    )
     rows = []
     tools = json.loads(body(payload, "duet_lab/alternatives.json"))
     require(set(tools) == set(choices))
@@ -385,7 +389,9 @@ def render(payload, lang, rev):
             + url("compare.html?tool=" + key)
             + '">'
             + esc(title)
-            + ' <span aria-hidden="true" class="arrow">→</span></a><span>'
+            + ' <span aria-hidden="true" class="arrow">→</span></a><b class="paper">'
+            + esc(title)
+            + "</b><span>"
             + esc(key)
             + "</span></th>"
         )
@@ -440,8 +446,26 @@ def render(payload, lang, rev):
         ("SHA256SUMS", t("파일별 SHA-256", "File checksums")),
         ("duet-lab/" + t("README.ko.md", "README.md"), t("사용법 문서", "Usage guide")),
     ]
+    def paper_file(path):
+        # A path relative to the extracted kit works on every machine.
+        parsed = urlparse(html.unescape(path))
+        require(not parsed.scheme and not parsed.netloc and not parsed.path.startswith("/"))
+        return esc(parsed.path + ("#" + parsed.fragment if parsed.fragment else ""))
+
     labels = dict(
-        lang=lang,
+        paperstart=t(
+            "Duet 폴더에서 START.html을 열고 아래 실습 번호를 선택하세요.",
+            "Open START.en.html in the Duet folder and choose an exercise by number.",
+        ),
+        paperdrills=paper_drills,
+        paperfiles="".join(
+            "<dt>" + esc(title) + "</dt><dd><code>" + paper_file(path) + "</code></dd>"
+            for path, title in checks
+        ),
+        paperbackup=t(
+            "duet-lab/docs/backup.html을 열고 43번 주문이 있는 사본을 찾아보세요.",
+            "Open duet-lab/docs/backup.html and find the copy that contains order 43.",
+        ),        lang=lang,
         edition=t("오프라인 실험실", "Offline edition"),
         nav=t("언어 선택", "Language"),
         logo=logo,
