@@ -44,7 +44,7 @@
     "source_sha256": "802859a887a87ecca4ad0d8abc51ff3026d30ee70608900009a61b6d180450a3"
   },
   "mariaduet": {
-    "commit": "8534a249c645dde252d31802004ed7fd710a5365",
+    "commit": "85b930b045a574f701e63bb2bc8b557dbeaf1c37",
     "facts": {
       "reboots": 2,
       "rejoined_ms": 15681,

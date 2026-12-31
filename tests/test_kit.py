@@ -129,7 +129,7 @@ class Kit(unittest.TestCase):
                 make.encode({key: (0o644, b"xx") for key in names})
 
     def test_index_for_each_language_only_uses_present_local_files(self):
-        docs = {"index", "tools", "compare", "manual", "recovery", "orders", "guide", "pilot", "flow", "route", "xa", "receipts", "shift"}
+        docs = {"index", "tools", "compare", "manual", "recovery", "orders", "guide", "pilot", "flow", "route", "xa", "reply", "receipts", "shift"}
         paths = [
             "duet_lab/comparison.html",
             "examples/approved-copies.json",
@@ -151,6 +151,7 @@ class Kit(unittest.TestCase):
             self.assertIn('href="duet-lab/docs/flow.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/route.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/xa.html?lang=' + lang + '"', page)
+            self.assertIn('href="duet-lab/docs/reply.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/receipts.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/shift.html?lang=' + lang + '"', page)
             self.assertIn('href="duet-lab/docs/guide.html?lang=' + lang + '"', page)
@@ -175,6 +176,10 @@ class Kit(unittest.TestCase):
             make.add_pages(incomplete, "b" * 40)
         incomplete = dict(files)
         del incomplete["duet-lab/docs/xa.html"]
+        with self.assertRaises(ValueError):
+            make.add_pages(incomplete, "b" * 40)
+        incomplete = dict(files)
+        del incomplete["duet-lab/docs/reply.html"]
         with self.assertRaises(ValueError):
             make.add_pages(incomplete, "b" * 40)
         del files["duet-lab/docs/tools.html"]

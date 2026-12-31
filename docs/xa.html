@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZIe5P3UwZht+qWqs2CpzaCC3GZziQTqRwApP1Z2/+FI='; style-src 'sha256-GUbxqZNRkl0tfPglb0/OIoBTH6zBJ9UKgjBsTssrju8='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KUKcJNuTDlAUy6N9w6qHxJd9GImqx5D+zwB9u0oiwc8='; style-src 'sha256-GUbxqZNRkl0tfPglb0/OIoBTH6zBJ9UKgjBsTssrju8='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Did order 2 go through twice? · 주문 2번이 두 번 들어갔나요? · Duet Lab</title>
@@ -501,7 +501,7 @@ footer button { margin-left: auto; }
 <p>Selected reasons and counts from A before the decision.</p>
 <code>local_xa_pending, peer_xa_pending<br>local_prepared_xa=1, peer_prepared_xa=1</code>
 <p>The writer policy passed without --check-xa. Blocking writes can leave prepared work outstanding. A reason ending in _xa_unknown means the check could not establish a count. Keep the route closed until you can verify both servers.</p>
-<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/docs/xa.md">Interpret other results ↗</a>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/docs/xa.md">Interpret other results ↗</a>
 </details>
 <details>
 <summary>MariaDB timestamps and source records</summary>
@@ -516,14 +516,15 @@ footer button { margin-left: auto; }
 <td><time datetime="2026-12-30T21:36:56+00:00">21:36:56</time></td>
 <td><time datetime="2026-12-30T21:38:07+00:00">21:38:07</time></td>
 <td><time datetime="2026-12-30T21:38:20+00:00">21:38:20</time></td></tr></tbody></table>
-<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/test/results/ubuntu/prepared-xa.json">MariaDB readings · JSON ↗</a>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/test/results/ubuntu/prepared-xa.json">MariaDB readings · JSON ↗</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/prepared.json">PostgreSQL readings · JSON ↗</a>
 </details>
 <footer>
-<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/docs/xa.md">Check a MariaDB pair ↗</a>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/docs/xa.md">Check a MariaDB pair ↗</a>
 <a href="cases/mariaduet.html">Reboot both nodes in turn →</a>
 <a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>Save this page</a>
 <button class="print" type="button" hidden>Print all three readings</button>
+<a href="reply.html?lang=en">Should we send 169 again? →</a>
 </footer>
 <p class="paper"><a href="https://fjvbn2003.github.io/duet-lab/xa.html?lang=en">fjvbn2003.github.io/duet-lab/xa.html?lang=en</a></p>
 </article><article id="read-ko" lang="ko">
@@ -659,7 +660,7 @@ footer button { margin-left: auto; }
 <p>결정 전에 A에서 읽은 값입니다. 오류 원인과 수치만 발췌했습니다.</p>
 <code>local_xa_pending, peer_xa_pending<br>local_prepared_xa=1, peer_prepared_xa=1</code>
 <p>이때 --writer none만 지정한 검사는 통과했습니다. 쓰기를 닫아도 준비된 거래는 남을 수 있습니다. _xa_unknown으로 끝나는 항목이 있다면 그쪽은 확인하지 못했습니다. 두 서버에 다시 접속해 확인할 때까지 전환을 보류하세요.</p>
-<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/docs/xa.ko.md">다른 결과를 읽는 방법 ↗</a>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/docs/xa.ko.md">다른 결과를 읽는 방법 ↗</a>
 </details>
 <details>
 <summary>MariaDB 두 실험의 시각과 원본</summary>
@@ -674,14 +675,15 @@ footer button { margin-left: auto; }
 <td><time datetime="2026-12-30T21:36:56+00:00">21:36:56</time></td>
 <td><time datetime="2026-12-30T21:38:07+00:00">21:38:07</time></td>
 <td><time datetime="2026-12-30T21:38:20+00:00">21:38:20</time></td></tr></tbody></table>
-<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/test/results/ubuntu/prepared-xa.json">두 서버의 측정 기록 · JSON ↗</a>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/test/results/ubuntu/prepared-xa.json">두 서버의 측정 기록 · JSON ↗</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/approved_route/prepared.json">PostgreSQL 측정 기록 · JSON ↗</a>
 </details>
 <footer>
-<a href="https://github.com/fjvbn2003/mariaduet/blob/8534a249c645dde252d31802004ed7fd710a5365/docs/xa.ko.md">MariaDB에서 확인하는 순서 ↗</a>
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/docs/xa.ko.md">MariaDB에서 확인하는 순서 ↗</a>
 <a href="cases/ko/mariaduet.html">두 노드 재시작 기록 →</a>
 <a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>이 페이지 저장</a>
 <button class="print" type="button" hidden>세 장면을 한 장에 인쇄</button>
+<a href="reply.html?lang=ko">169번을 다시 보내도 될까요? →</a>
 </footer>
 <p class="paper"><a href="https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko">fjvbn2003.github.io/duet-lab/xa.html?lang=ko</a></p>
 </article></main><dialog id="film-en" class="film" lang="en" aria-labelledby="title-en" hidden>
@@ -1104,7 +1106,7 @@ footer button { margin-left: auto; }
   const separate = src.protocol === "file:" && !src.pathname.endsWith("/docs/xa.html");
   const folder = separate ? new URL(".", document.querySelector("link[rel=canonical]").href).href : "";
   if (separate) {
-    for (const link of document.querySelectorAll('a[href^="index.html?"], a[href^="cases/"]')) {
+    for (const link of document.querySelectorAll('a[href^="index.html?"], a[href^="cases/"], a[href^="reply.html?"]')) {
       link.href = folder + link.getAttribute("href");
     }
   }

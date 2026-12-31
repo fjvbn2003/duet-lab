@@ -235,6 +235,19 @@ B가 멈추기 전에 도착한 메시지와 멈춘 동안에 발행된 메시�
 시점별 백업을 보관하고 실제 업무 데이터의 누락 여부를 확인하세요.
 [가이드 검증 방법](docs/validation.ko.md#도구별-기록)도 공개했습니다.
 
+## 169번을 다시 보내도 될까요?
+
+앱 기록은 168번에서 끝납니다. B를 조회하니 168번까지 다 있습니다.
+여기서 바로 다시 보냈다면 어떻게 됐을까요?
+
+[![두 번째 실험에서 앱 기록은 168번까지 남았지만, 169번은 A와 B에 각각 한 행씩 있었습니다.](docs/reply.ko.png)](https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko)
+
+[실험 2에서 직접 조회하기](https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko) · [실험 1의 결과](https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko&trial=1&step=3) · [실험 3의 결과](https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko&trial=3&step=3)
+
+MariaDB 11.8.10에 한 행씩 쓰는 중에 A를 강제로 멈췄습니다.
+실험을 바꾸면 빈 테이블에서 다시 시작한 다른 기록이 나옵니다.
+**인쇄**를 누르면 세 번의 결과와 각 조회문을 한 장에 볼 수 있습니다.
+
 ## 두 노드에서 함께 사라진 요청 찾기
 
 [결제 r-003은 어디에 있을까?](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=ko) 두 서버의 거래 내역 위에 고객 영수증을 겹쳐 보세요.

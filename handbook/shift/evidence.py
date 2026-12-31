@@ -9,7 +9,7 @@ from ..sources import ROOT, require
 
 KST = timezone(timedelta(hours=9))
 ARCHIVE = ROOT / "examples/upgrade-rc2.json"
-TRIAL_SHA256 = "c1e1469930c643443c6e52cdec76301b8dfa0729daf0b1887767b6b330f1b3d1"
+TRIAL_SHA256 = "efb150f51bffbbadd2f45f09f1ac0ca06348da49df60bd00178a1a4360540620"
 
 
 def installation(pair):

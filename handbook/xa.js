@@ -5,7 +5,7 @@
   const separate = src.protocol === "file:" && !src.pathname.endsWith("/docs/xa.html");
   const folder = separate ? new URL(".", document.querySelector("link[rel=canonical]").href).href : "";
   if (separate) {
-    for (const link of document.querySelectorAll('a[href^="index.html?"], a[href^="cases/"]')) {
+    for (const link of document.querySelectorAll('a[href^="index.html?"], a[href^="cases/"], a[href^="reply.html?"]')) {
       link.href = folder + link.getAttribute("href");
     }
   }

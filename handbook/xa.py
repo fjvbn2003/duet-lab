@@ -182,6 +182,7 @@ def article(lang, maria, lock, versions, pg):
 <a href="cases/{t("ko/", "")}mariaduet.html">{t("두 노드 재시작 기록", "Reboot both nodes in turn")} →</a>
 <a class="save" href="xa.html" download="Duet-MariaDB.html" hidden>{t("이 페이지 저장", "Save this page")}</a>
 <button class="print" type="button" hidden>{t("세 장면을 한 장에 인쇄", "Print all three readings")}</button>
+<a href="reply.html?lang={lang}">{t("169번을 다시 보내도 될까요?", "Should we send 169 again?")} →</a>
 </footer>
 <p class="paper"><a href="{SITE}xa.html?lang={lang}">fjvbn2003.github.io/duet-lab/xa.html?lang={lang}</a></p>
 </article>'''

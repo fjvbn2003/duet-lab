@@ -60,6 +60,18 @@ python3 -B -m unittest discover -s tests -p test_page_icon.py
 node --test tests/browser/site.test.cjs
 ```
 
+## Check the key after the last reply
+
+[Trial 2](https://fjvbn2003.github.io/duet-lab/reply.html?lang=en) ends at 168 in the client log. **Check B** only counts keys 1 through 168.
+**Both nodes** looks for 169 and finds one copy on each server. Keep the counts separate so the page never implies two requests.
+
+- Copy [the observations](reply.json) byte for byte from `test/results/ubuntu/client-reply.json` at the `mariaduet` revision in `clients.lock.json`.
+  If a trial changes, check the [captions in both languages](reply.py), Wiki, README and images against it. The log cannot tell us exactly where the request stopped.
+- Run `python -m handbook.build --write` and then `node tests/browser/reply-preview.cjs` to rebuild both images.
+  `node --test tests/browser/reply.test.cjs` checks the query range, saved bookmarks, narrow screens and print layout.
+- Print [trial 3 during the B check](https://fjvbn2003.github.io/duet-lab/reply.html?lang=en&trial=3&step=2). Every step should print all three lookups on one sheet.
+  The times are single observations in one VM. They cannot give us a recovery deadline.
+
 ## Check the row that appears with the receipts
 
 Open the [ledger](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en) and find two differences. Select **Add the receipts**. The row for `r-003` should appear. Copy the URL to another tab and check that it still shows that row.

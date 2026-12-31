@@ -27,6 +27,15 @@ Both trials ended with zero sessions and a passing check. Only one kept order 2.
 Never guess how to settle a transaction. Keep the route closed until you can check the transaction
 manager’s decision against the app’s receipts.
 
+### The log stops at 168
+
+[Look for 169 on both nodes](https://fjvbn2003.github.io/duet-lab/reply.html?lang=en). A can store a row before the client logs a reply.
+In our second trial both servers already had 169 when we checked after restarting A.
+
+Pause retries. Find the original request ID in the application. Guessing the next number can lead you to a different request.
+Compare both rows with the application record. For a payment, check the processor’s record too.
+If you cannot read both sides or the records differ, stop the handoff and preserve both copies.
+
 ### Both MariaDB servers show one pending transaction
 
 [Order 2 appeared on both servers](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en). We checked that the transaction IDs matched.

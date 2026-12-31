@@ -60,6 +60,18 @@ python3 -B -m unittest discover -s tests -p test_page_icon.py
 node --test tests/browser/site.test.cjs
 ```
 
+## 마지막 응답 다음 번호를 확인하기
+
+[실험 2](https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko)의 앱 기록은 168번까지입니다. **B 조회**에서 센 범위도 1번부터 168번까지입니다.
+**양쪽 대조**로 넘어가면 169번이 한 행씩 나옵니다. 169번을 두 번 요청했다는 뜻으로 읽히지 않게 두 서버의 값을 따로 표시합니다.
+
+- [측정값](reply.json)은 `clients.lock.json`의 `mariaduet` 커밋에서 `test/results/ubuntu/client-reply.json`을 그대로 복사합니다.
+  한 실험의 값이 달라지면 [두 언어의 설명](reply.py), Wiki, README, 그림도 대조하세요. 파일의 마지막 줄만으로는 요청이 어디까지 처리됐는지 알 수 없습니다.
+- `python -m handbook.build --write`로 다시 만든 뒤 `node tests/browser/reply-preview.cjs`로 두 그림을 갱신하세요.
+  `node --test tests/browser/reply.test.cjs`는 조회 범위, 파일로 저장한 뒤의 이동, 작은 화면과 인쇄를 검사합니다.
+- [실험 3](https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko&trial=3&step=2)에서 인쇄해 보세요. 어느 단계에서 인쇄해도 세 조회가 한 장에 있어야 합니다.
+  세 번의 시간은 각각 한 VM에서 얻은 관측값입니다. 복구 시한으로 사용하지 마세요.
+
 ## 영수증 실습에서 한 줄이 빠졌다면
 
 [거래 내역](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=ko)에서 먼저 A와 B의 차이 두 건을 찾으세요. **영수증 겹쳐 보기**를 누르면 `r-003`이 생겨야 합니다. 이 상태에서 주소를 복사해 새 탭에 붙여 넣어도 3번이 보입니다.

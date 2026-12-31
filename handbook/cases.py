@@ -17,6 +17,7 @@ DEMOS = (
     "route.html",
     "xa.html",
     "receipts.html",
+    "reply.html",
     "shift.html",
     "manual.html",
     "pilot.html",
@@ -225,7 +226,10 @@ class Edition:
         elif name == "mariaduet":
             link = f"{self.root}xa.html?lang={self.lang}"
             label = t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")
-            more = f'<p class="note"><a href="{link}">{label} →</a></p>'
+            again = f"{self.root}reply.html?lang={self.lang}"
+            retry = t("169번을 다시 보내도 될까요?", "Should we send 169 again?")
+            more = (f'<p class="note"><a href="{link}">{label} →</a></p>'
+                    f'<p class="note"><a href="{again}">{retry} →</a></p>')
         elif name == "weedduet":
             rejoin = fieldnotes.rejoin(self.lang)
             byte = fieldnotes.one_byte(self.lang)

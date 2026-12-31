@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QD1Ppk0eh0HTDfoj1fxu3IwNUAEQ8nVzA0mxgnnVIYE='; style-src 'sha256-k7UVFESpbYgxCbu+xCCtnEuI9ygZL1EqTq8VAMdQeaA='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>After the last reply · 응답이 끊긴 다음 줄 · Duet Lab</title>
+<meta name="description" content="Three interrupted writes on MariaDB. Find the first key missing from the client log. 연결이 끊긴 뒤 두 서버에 남은 행을 대조하세요.">
+<link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/reply.html">
+<meta property="og:title" content="Should we send 169 again? · Duet Lab">
+<meta property="og:description" content="The client log ends at 168. Check the next key on both MariaDB servers, then compare three interrupted writes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://fjvbn2003.github.io/duet-lab/reply.html">
+<meta property="og:image" content="https://fjvbn2003.github.io/duet-lab/reply.en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The client log ends at 168. Node A and node B each have one row for key 169.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>:root {
+  --paper:#faf9f2;
+  --ink:#162e43;
+  --leaf:#006750;
+  --alert:#983b18;
+  --quiet:#405a68;
+  --rule:#acbebb;
+  --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+  --head:"Avenir Next","Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  font:17px/1.55 var(--head);
+  font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+[hidden],.print {display:none!important}
+body,h1,h2,h3,h4,p,ol {margin:0}
+.sheet {max-width:1120px;margin:auto;padding:0 clamp(20px,4vw,51px);overflow-wrap:anywhere}
+.sheet:lang(ko) {word-break:keep-all}
+a {color:#005d60;text-underline-offset:.19em}
+code {font:1em/1.45 var(--mono);font-variant-ligatures:none;word-break:normal}
+button,summary {font:inherit;color:inherit;cursor:pointer;font-weight:670}
+button {background:none;min-height:47px;border:0;padding:7px 20px}
+button:hover,summary:hover {color:var(--leaf)}
+:focus-visible {outline:3px solid #1752ce;outline-offset:4px;z-index:1}
+.sr {position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header,.mark,.lead,.trials,.track,nav,.play,.strip,footer,h4,.spool li,.record>div {
+  display:flex;gap:18px;align-items:center;justify-content:space-between
+}
+header {min-height:70px;border-bottom:2px solid;justify-content:flex-start;font-weight:670}
+header a {margin-left:auto;padding:10px 0}
+.mark {gap:9px;letter-spacing:-.03em;font-weight:790;font-size:1.14rem}
+.mark svg {width:35px;height:auto}
+.edition,header a,footer {font-size:.93rem}
+.edition {color:var(--quiet)}
+.lead {margin:28px 0 24px;align-items:flex-end}
+h1 {font:700 clamp(2.1rem,4.4vw,3.2rem)/1.13 Georgia,serif;letter-spacing:-.028em}
+h1:lang(ko) {font-family:var(--head);letter-spacing:-.05em}
+.sheet h1 {line-height:1.4}
+.trials {gap:0;border:1px solid var(--ink);flex-shrink:0}
+.trials button {padding-inline:16px;font-size:.92rem}
+.trials button+button {border-left:1px solid var(--ink)}
+.trials button[aria-pressed=true] {background:var(--ink);color:white}
+.track {gap:0;border-bottom:2px solid var(--ink)}
+nav {flex:1;gap:0;align-items:stretch}
+nav button {text-align:center;flex:1;border-top:2px solid var(--rule);padding:11px}
+nav button b {font:.86rem var(--mono);margin-right:11px}
+nav button[aria-current] {color:#005843;border-color:var(--leaf);background:#dcece4}
+.play,.action {background:var(--ink);color:white}
+.play {gap:10px;justify-content:center;align-self:stretch;min-width:145px}
+.play span {font-size:.82rem}
+.play:hover,.action:hover {background:var(--leaf);color:white}
+article {background:#e7efea;padding:25px clamp(26px,4vw,54px) 20px;border-bottom:2px solid var(--ink)}
+article:not([hidden])+article {margin-top:16px}
+article h2 {font-size:.98rem;color:var(--leaf)}
+.readout {margin:8px 0 21px}
+.readout h3 {font-size:1.59rem;line-height:1.4;letter-spacing:-.03em}
+.readout p {margin-top:6px;line-height:1.48;max-width:81ch}
+.workbench {display:grid;grid-template-columns:minmax(0,1fr) 11% minmax(0,1.6fr);align-items:center}
+.spool,.server {background:#fffef8;color:var(--ink);border:1px solid #75908d;box-shadow:3px 4px #d2e0d9}
+.spool {padding:14px 20px 19px;position:relative}
+.spool:after {content:"";position:absolute;left:7px;right:7px;bottom:4px;height:5px;background:radial-gradient(circle,#b6c5be 2px,transparent 2.6px) left top/13px 5px}
+.spool h3,h4 {font-size:.95rem;line-height:1.3;font-weight:710}
+ol {padding:0;list-style:none;margin-top:7px}
+.spool li {font-size:.92rem;min-height:36px;color:var(--leaf);border-top:1px dashed #aabab5;gap:7px}
+.spool li code {font-size:1.22rem;font-weight:700}
+.spool li span {font-weight:610}
+.spool .missing {color:var(--alert)}
+.missing code {text-decoration:line-through;text-decoration-thickness:2px}
+.wire {width:100%;color:#54766b}
+.pair {display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.server {text-align:center}
+@media screen {
+  [data-stage="2"] [data-side="B"],[data-stage="3"] .server {border-color:var(--leaf);box-shadow:inset 0 -3px var(--leaf),3px 4px #d2e0d9}
+  [data-stage="2"] [data-side="B"] h4 b,[data-stage="3"] .server h4 b {background:var(--leaf)}
+}
+h4 {border-bottom:1px solid #8ca39b;justify-content:flex-start;gap:16px}
+h4 b {background:var(--ink);color:white;padding:8px 16px;font-size:1.17rem}
+.server div {padding:20px 6px}
+.server code {display:block;font:600 1rem/1.42 var(--head);color:var(--quiet)}
+.server strong {display:inline-block;font:720 3.25rem/1.25 var(--mono);margin-top:6px}
+.server div span {font-size:.94rem;font-weight:600;margin-left:7px}
+.server [data-state="3"] strong {color:var(--leaf);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.record {padding-top:15px;margin-top:20px;border-top:1px solid #8ba89f;color:var(--quiet);font-size:.86rem;min-height:53px}
+.record code {color:var(--ink);font-size:.88rem}
+.record span {max-width:43%;line-height:1.46}
+.strip {padding:16px 0;min-height:83px;color:var(--quiet);font-size:.91rem}
+.strip p {max-width:78ch}
+.action {flex-shrink:0;text-align:center;min-width:200px}
+.notes {display:grid;grid-template-columns:1fr 3.4fr;padding:24px 0;border-top:1px solid;gap:22px}
+.notes h2 {font-size:1.2rem;color:var(--alert);line-height:1.35}
+.notes p+p,details p {margin-top:11px}
+details {border-top:1px solid var(--rule);padding-block:5px}
+summary {padding-block:11px;min-height:48px}
+details p {max-width:82ch}
+details[open] {padding-bottom:16px}
+footer {border-top:2px solid var(--ink);padding:17px 0 24px;flex-wrap:wrap}
+footer a {padding-block:8px}
+@media screen and (prefers-reduced-motion:no-preference) {
+  @keyframes read-value {from {opacity:.18;transform:translateY(-5px)} to {opacity:1;transform:none}}
+  @keyframes trace-wire {from {stroke-dashoffset:18} to {stroke-dashoffset:0}}
+  [data-stage="2"] .wire path:first-child,[data-stage="3"] .wire path:first-child {animation:trace-wire .48s ease-out}
+  [data-stage] .server div:not([hidden]) strong {animation:read-value .34s ease-out .15s both}
+  [data-stage="1"] .spool li {animation:read-value .25s ease-out both}
+  .spool li:nth-child(2) {animation-delay:.15s}
+  .spool li:nth-child(3) {animation-delay:.3s}
+  .spool li:last-child {animation-delay:.52s}
+}
+@media screen and (min-width:761px) {
+  .sheet[data-stage] .readout {min-height:92px}
+}
+@media screen and (max-width:930px) {
+  .server strong {font-size:2.65rem}
+  .server code {font-size:.92rem}
+  .workbench {grid-template-columns:1fr 9% 1.8fr}
+  .record>div {display:block}
+  .record span {display:block;max-width:100%;margin-top:5px}
+  .action {min-width:170px}
+  .notes {grid-template-columns:1fr;gap:9px}
+}
+@media screen and (max-width:760px) {
+  header {min-height:56px}
+  .lead {align-items:flex-start;flex-direction:column;margin:17px 0 15px;gap:15px}
+  h1 {font-size:clamp(1.74rem,7vw,2.4rem)}
+  .trials {width:100%}
+  .trials button {flex:1;min-height:43px;padding:5px 4px}
+  .track nav button,.play {font-size:.85rem;min-width:0;padding:6px}
+  .track nav button {text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+  .play {min-width:90px;gap:5px}
+  nav button b {display:block;margin:0;font-size:.73rem}
+  article {padding:18px clamp(13px,3vw,24px) 12px}
+  .readout {margin:6px 0 14px}
+  .readout h3 {font-size:1.31rem}
+  .readout p {font-size:.96rem}
+  .workbench {grid-template-columns:1fr;gap:16px}
+  .wire {display:none}
+  .spool {padding:9px 12px 14px}
+  .spool ol {display:grid;grid-template-columns:repeat(4,1fr)}
+  .spool li {display:block;text-align:center;padding-top:5px}
+  .spool li+li {border-left:1px dashed #aabab5}
+  .spool li span {display:block;line-height:1.2;font-size:.8rem}
+  .server div {padding:12px 3px}
+  h4 {font-size:.89rem;gap:10px}
+  h4 b {font-size:.97rem;padding:6px 12px}
+  .server strong {font-size:2.2rem;line-height:1.13}
+  .server div span {font-size:.84rem}
+  .server code {font-size:.85rem}
+  .record {margin-top:14px;min-height:0;padding-top:12px}
+  .strip {flex-direction:column-reverse;gap:11px;padding:11px 0}
+  .strip p {align-self:start}
+  .action {width:100%;font-size:1rem}
+  .notes {padding:18px 0}
+  footer {gap:3px}
+}
+@media screen and (max-width:500px) {
+  .sheet {padding:0 14px}
+  header {gap:8px}
+  .mark {font-size:.95rem;gap:6px}
+  .mark svg {width:26px}
+  .edition,header a {font-size:.78rem}
+  .track nav button {font-size:.8rem;padding-inline:4px}
+  .play {min-width:76px;font-size:.8rem;max-width:27%}
+  .play span {font-size:.73rem}
+  .pair {gap:10px}
+  .spool li span {font-size:.75rem}
+  .server strong {font-size:1.9rem}
+  .server div span {font-size:.79rem;margin-left:4px}
+  .record code {font-size:.82rem}
+}
+@media print {
+  :root {font-size:11pt;line-height:1.4;background:white;color:#102c42}
+  .sheet {max-width:none;padding:0}
+  .sheet+.sheet {break-before:page}
+  .trials,.track,.action,header a,footer,details,.wire,.spool li:not(:nth-child(3)),.server div:not([data-state="3"]),
+  .record>div:not([data-state="3"]),.readout:not([data-state="3"]) {display:none!important}
+  header {min-height:29px}
+  .mark svg {width:23px}
+  .lead {margin:12px 0}
+  h1 {font-size:21pt}
+  article[hidden],article [data-state="3"][hidden] {display:block!important}
+  article,article:not([hidden])+article {background:none;margin:0;padding:12px 0;break-inside:avoid;border-bottom:1px solid}
+  article h2 {font-size:11pt}
+  .readout {margin:6px 0}
+  .server div span {display:none}
+  .readout p {margin-top:3px;font-size:10pt}
+  .readout h3 {font-size:11pt}
+  .workbench {grid-template-columns:1fr 2.2fr;gap:10px}
+  .pair {gap:10px}
+  .server,.spool {box-shadow:none;padding:6px 8px;text-align:left}
+  .server h4,.spool h3 {justify-content:center;text-align:center;border:0;font-size:10pt}
+  .server div,.spool ol {display:flex;gap:10px;justify-content:center;align-items:baseline;padding:0;margin-top:0}
+  .server strong,.server div span,.spool li code {font-size:13pt;margin:0}
+  .server div span {display:block;font-size:10pt}
+  .server [data-state="3"] strong {text-decoration:none}
+  .spool li {min-height:0;border:0}
+  .spool li span,.spool:after,h4 b {display:none}
+  .record {margin-top:7px;border-top:0;padding-top:0;font-size:9pt;min-height:0}
+  .record>div[data-state="3"] {display:flex!important;flex-wrap:wrap;gap:4px 10px}
+  .record span {max-width:none}
+  .strip {padding:10px 0;min-height:0}
+  .strip p {max-width:none}
+  .notes {display:block;padding:10px 0}
+  .notes h2,.notes p {margin:4px 0}
+  .print {display:block!important;border-top:1px solid var(--ink);padding-top:6px;font-size:9pt}
+  .print p {margin-bottom:6px}
+}
+</style>
+</head><body><main><div class="sheet" lang="en" id="read-en">
+<header><span class="mark"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</span>
+<span class="edition">MariaDB 11.8.10</span>
+<a data-lang href="#read-ko" lang="ko">한국어</a></header>
+<div class="lead">
+<h1>After the last reply</h1>
+<div class="trials" hidden role="group" aria-label="Recorded trial"><button type="button" data-run="1" aria-controls="trial-en-1">Trial 1</button><button type="button" data-run="2" aria-controls="trial-en-2">Trial 2</button><button type="button" data-run="3" aria-controls="trial-en-3">Trial 3</button></div></div>
+<div class="track" hidden><nav aria-label="Reading order"><button type="button" data-step="1"><b>01</b>Client log</button><button type="button" data-step="2"><b>02</b>Check B</button><button type="button" data-step="3"><b>03</b>Both nodes</button></nav>
+<button class="play" type="button" aria-pressed="false"><span aria-hidden="true">▶</span><b>Play</b></button></div>
+<div role="status" aria-atomic="true" class="sr"></div>
+<div class="replay"><article id="trial-en-1" data-trial="1" aria-labelledby="title-en-1">
+<h2 id="title-en-1">Trial 1 · Should we send 166 again?</h2>
+<div class="readout" data-state="1"><h3>The log ends at 165.</h3><p>We stopped A during a series of inserts. The client log has no entry for 166.</p></div><div class="readout" data-state="2"><h3>B has all 165 recorded keys.</h3><p>We checked keys 1 to 165 on B, 3.260 s after stopping A. We have not looked up 166 yet.</p></div><div class="readout" data-state="3"><h3>Neither node has 166.</h3><p>The next row was absent in this trial. In a live incident, check whether the original transaction is still in progress.</p></div>
+<div class="workbench">
+<section class="spool">
+<h3>Client log</h3>
+<ol><li><code>163</code><span>reply</span></li><li><code>164</code><span>reply</span></li><li><code>165</code><span>reply</span></li><li class="missing"><code>166</code><span>no entry</span></li></ol>
+</section>
+<svg class="wire" viewBox="0 0 90 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+<path d="M5 19H28M60 19H85" stroke-dasharray="5 4"/>
+<circle cx="42" cy="17" r="10"/><path d="M49 24L58 33" stroke-width="4"/>
+</svg>
+<div class="pair"><section class="server" data-side="A">
+<h4><b aria-hidden="true">A</b> Node A</h4><div data-state="1"><code>Process stopped</code><strong>—</strong></div><div data-state="2"><code>Still stopped</code><strong>—</strong></div><div data-state="3"><code>id = 166</code><strong>0</strong><span>rows</span></div>
+</section><section class="server" data-side="B">
+<h4><b aria-hidden="true">B</b> Node B</h4><div data-state="1"><code>Awaiting check</code><strong>—</strong></div><div data-state="2"><code>id 1 – 165</code><strong>165</strong><span>rows</span></div><div data-state="3"><code>id = 166</code><strong>0</strong><span>rows</span></div>
+</section></div>
+</div>
+<div class="record">
+<div data-state="1">The file holds 552 bytes. These are its last three complete lines.</div>
+<div data-state="2"><code>SELECT count(*) FROM app.k WHERE id BETWEEN 1 AND 165;</code></div>
+<div data-state="3" id="result-en-1" data-key="166" data-count="0">
+<code>SELECT count(*) FROM app.k WHERE id = 166;</code>
+<span>Each node held 165 rows 1.941 s after restarting A.</span></div>
+</div></article><article id="trial-en-2" data-trial="2" aria-labelledby="title-en-2">
+<h2 id="title-en-2">Trial 2 · Should we send 169 again?</h2>
+<div class="readout" data-state="1"><h3>The log ends at 168.</h3><p>We stopped A during a series of inserts. The client log has no entry for 169.</p></div><div class="readout" data-state="2"><h3>B has all 168 recorded keys.</h3><p>We checked keys 1 to 168 on B, 3.272 s after stopping A. We have not looked up 169 yet.</p></div><div class="readout" data-state="3"><h3>Both nodes have 169.</h3><p>Sending the request under a new ID could repeat the work. Check the outcome of the original request.</p></div>
+<div class="workbench">
+<section class="spool">
+<h3>Client log</h3>
+<ol><li><code>166</code><span>reply</span></li><li><code>167</code><span>reply</span></li><li><code>168</code><span>reply</span></li><li class="missing"><code>169</code><span>no entry</span></li></ol>
+</section>
+<svg class="wire" viewBox="0 0 90 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+<path d="M5 19H28M60 19H85" stroke-dasharray="5 4"/>
+<circle cx="42" cy="17" r="10"/><path d="M49 24L58 33" stroke-width="4"/>
+</svg>
+<div class="pair"><section class="server" data-side="A">
+<h4><b aria-hidden="true">A</b> Node A</h4><div data-state="1"><code>Process stopped</code><strong>—</strong></div><div data-state="2"><code>Still stopped</code><strong>—</strong></div><div data-state="3"><code>id = 169</code><strong>1</strong><span>row</span></div>
+</section><section class="server" data-side="B">
+<h4><b aria-hidden="true">B</b> Node B</h4><div data-state="1"><code>Awaiting check</code><strong>—</strong></div><div data-state="2"><code>id 1 – 168</code><strong>168</strong><span>rows</span></div><div data-state="3"><code>id = 169</code><strong>1</strong><span>row</span></div>
+</section></div>
+</div>
+<div class="record">
+<div data-state="1">The file holds 564 bytes. These are its last three complete lines.</div>
+<div data-state="2"><code>SELECT count(*) FROM app.k WHERE id BETWEEN 1 AND 168;</code></div>
+<div data-state="3" id="result-en-2" data-key="169" data-count="1">
+<code>SELECT count(*) FROM app.k WHERE id = 169;</code>
+<span>Each node held 169 rows 1.943 s after restarting A.</span></div>
+</div></article><article id="trial-en-3" data-trial="3" aria-labelledby="title-en-3">
+<h2 id="title-en-3">Trial 3 · Should we send 173 again?</h2>
+<div class="readout" data-state="1"><h3>The log ends at 172.</h3><p>We stopped A during a series of inserts. The client log has no entry for 173.</p></div><div class="readout" data-state="2"><h3>B has all 172 recorded keys.</h3><p>We checked keys 1 to 172 on B, 3.263 s after stopping A. We have not looked up 173 yet.</p></div><div class="readout" data-state="3"><h3>Neither node has 173.</h3><p>The next row was absent in this trial. In a live incident, check whether the original transaction is still in progress.</p></div>
+<div class="workbench">
+<section class="spool">
+<h3>Client log</h3>
+<ol><li><code>170</code><span>reply</span></li><li><code>171</code><span>reply</span></li><li><code>172</code><span>reply</span></li><li class="missing"><code>173</code><span>no entry</span></li></ol>
+</section>
+<svg class="wire" viewBox="0 0 90 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+<path d="M5 19H28M60 19H85" stroke-dasharray="5 4"/>
+<circle cx="42" cy="17" r="10"/><path d="M49 24L58 33" stroke-width="4"/>
+</svg>
+<div class="pair"><section class="server" data-side="A">
+<h4><b aria-hidden="true">A</b> Node A</h4><div data-state="1"><code>Process stopped</code><strong>—</strong></div><div data-state="2"><code>Still stopped</code><strong>—</strong></div><div data-state="3"><code>id = 173</code><strong>0</strong><span>rows</span></div>
+</section><section class="server" data-side="B">
+<h4><b aria-hidden="true">B</b> Node B</h4><div data-state="1"><code>Awaiting check</code><strong>—</strong></div><div data-state="2"><code>id 1 – 172</code><strong>172</strong><span>rows</span></div><div data-state="3"><code>id = 173</code><strong>0</strong><span>rows</span></div>
+</section></div>
+</div>
+<div class="record">
+<div data-state="1">The file holds 580 bytes. These are its last three complete lines.</div>
+<div data-state="2"><code>SELECT count(*) FROM app.k WHERE id BETWEEN 1 AND 172;</code></div>
+<div data-state="3" id="result-en-3" data-key="173" data-count="0">
+<code>SELECT count(*) FROM app.k WHERE id = 173;</code>
+<span>Each node held 172 rows 2.001 s after restarting A.</span></div>
+</div></article></div>
+<div class="strip">
+<p>Two MariaDB servers in one VM. Each trial started with an empty table.</p>
+<button class="action" type="button" hidden>Check B</button>
+</div>
+<section class="notes">
+<h2>Before retrying</h2>
+<div><p>Pause automatic retries. Find the original request ID in the application. Check it against both nodes. If one is unavailable or the records differ, keep both copies and stop the handoff.</p>
+<p>For payments, check the processor’s record too. If the request succeeded, return the original result. Retry only after ruling out completion, with the same ID and a duplicate check.</p>
+</div></section>
+<details><summary>What did the client count?</summary>
+<p>A client on B sent consecutive IDs to A, starting at 1. Each INSERT was followed by a SELECT of that ID. We counted complete lines in its log. In trial two the file ended at 168 and both nodes held 169.</p>
+<p>We killed A’s process. The trial did not cover disk loss, host power loss or real payments. Three runs cannot establish a loss rate or a recovery time limit. Captions show measured times. Playback is paced for reading.</p>
+<p><a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/docs/reply.md">Repeat the test ↗</a> ·
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/test/results/ubuntu/client-reply.json">Three recordings ↗</a> ·
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/test/scenarios.sh">t06 · 85b930b04 ↗</a></p>
+</details>
+<footer><a href="receipts.html?lang=en" data-local>A receipt without a row →</a>
+<a href="xa.html?lang=en" data-local>A transaction still pending →</a>
+<a class="save" href="reply.html" download="Duet-Reply.html" hidden>Save offline</a></footer>
+<div class="print"><p>These keys were consecutive. For a real incident, use the original ID from the application.</p>
+<a href="https://fjvbn2003.github.io/duet-lab/reply.html?lang=en">https://fjvbn2003.github.io/duet-lab/reply.html?lang=en</a> ·
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/test/results/ubuntu/client-reply.json">Raw observations · 85b930b04</a></div></div><div class="sheet" lang="ko" id="read-ko">
+<header><span class="mark"><svg width="39" height="35" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+<path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+<circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/></svg>Duet Lab</span>
+<span class="edition">MariaDB 11.8.10</span>
+<a data-lang href="#read-en" lang="en">English</a></header>
+<div class="lead">
+<h1>응답이 끊긴 다음 줄</h1>
+<div class="trials" hidden role="group" aria-label="기록 선택"><button type="button" data-run="1" aria-controls="trial-ko-1">실험 1</button><button type="button" data-run="2" aria-controls="trial-ko-2">실험 2</button><button type="button" data-run="3" aria-controls="trial-ko-3">실험 3</button></div></div>
+<div class="track" hidden><nav aria-label="조회 순서"><button type="button" data-step="1"><b>01</b>앱 기록</button><button type="button" data-step="2"><b>02</b>B 조회</button><button type="button" data-step="3"><b>03</b>양쪽 대조</button></nav>
+<button class="play" type="button" aria-pressed="false"><span aria-hidden="true">▶</span><b>재생</b></button></div>
+<div role="status" aria-atomic="true" class="sr"></div>
+<div class="replay"><article id="trial-ko-1" data-trial="1" aria-labelledby="title-ko-1">
+<h2 id="title-ko-1">실험 1 · 166번을 다시 보내도 될까요?</h2>
+<div class="readout" data-state="1"><h3>마지막 줄은 165번입니다.</h3><p>A에 한 행씩 넣는 중에 A를 강제로 멈췄습니다. 앱 기록에는 166번이 없습니다.</p></div><div class="readout" data-state="2"><h3>B에 165번까지 모두 있습니다.</h3><p>A가 멈춘 지 3.260초 뒤에 1번부터 165번까지만 셌습니다. 166번은 아직 조회하지 않았습니다.</p></div><div class="readout" data-state="3"><h3>어느 쪽에도 166번이 없습니다.</h3><p>이 실험에서는 다음 행이 없었습니다. 실제 장애라면 원래 거래가 아직 진행 중인지도 확인하세요.</p></div>
+<div class="workbench">
+<section class="spool">
+<h3>앱에 남은 응답</h3>
+<ol><li><code>163</code><span>응답</span></li><li><code>164</code><span>응답</span></li><li><code>165</code><span>응답</span></li><li class="missing"><code>166</code><span>기록 없음</span></li></ol>
+</section>
+<svg class="wire" viewBox="0 0 90 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+<path d="M5 19H28M60 19H85" stroke-dasharray="5 4"/>
+<circle cx="42" cy="17" r="10"/><path d="M49 24L58 33" stroke-width="4"/>
+</svg>
+<div class="pair"><section class="server" data-side="A">
+<h4><b aria-hidden="true">A</b> 서버 A</h4><div data-state="1"><code>프로세스 중지</code><strong>—</strong></div><div data-state="2"><code>재시작 전</code><strong>—</strong></div><div data-state="3"><code>id = 166</code><strong>0</strong><span>행</span></div>
+</section><section class="server" data-side="B">
+<h4><b aria-hidden="true">B</b> 서버 B</h4><div data-state="1"><code>조회 전</code><strong>—</strong></div><div data-state="2"><code>id 1 – 165</code><strong>165</strong><span>행</span></div><div data-state="3"><code>id = 166</code><strong>0</strong><span>행</span></div>
+</section></div>
+</div>
+<div class="record">
+<div data-state="1">파일에 온전히 남은 마지막 세 줄입니다. 전체 파일은 552바이트입니다.</div>
+<div data-state="2"><code>SELECT count(*) FROM app.k WHERE id BETWEEN 1 AND 165;</code></div>
+<div data-state="3" id="result-ko-1" data-key="166" data-count="0">
+<code>SELECT count(*) FROM app.k WHERE id = 166;</code>
+<span>A를 다시 켜고 1.941초 뒤 양쪽에 각각 165행이 있었습니다.</span></div>
+</div></article><article id="trial-ko-2" data-trial="2" aria-labelledby="title-ko-2">
+<h2 id="title-ko-2">실험 2 · 169번을 다시 보내도 될까요?</h2>
+<div class="readout" data-state="1"><h3>마지막 줄은 168번입니다.</h3><p>A에 한 행씩 넣는 중에 A를 강제로 멈췄습니다. 앱 기록에는 169번이 없습니다.</p></div><div class="readout" data-state="2"><h3>B에 168번까지 모두 있습니다.</h3><p>A가 멈춘 지 3.272초 뒤에 1번부터 168번까지만 셌습니다. 169번은 아직 조회하지 않았습니다.</p></div><div class="readout" data-state="3"><h3>169번이 양쪽에 있습니다.</h3><p>새 번호로 요청을 보내면 같은 일을 두 번 처리할 수 있습니다. 기존 요청의 결과를 확인하세요.</p></div>
+<div class="workbench">
+<section class="spool">
+<h3>앱에 남은 응답</h3>
+<ol><li><code>166</code><span>응답</span></li><li><code>167</code><span>응답</span></li><li><code>168</code><span>응답</span></li><li class="missing"><code>169</code><span>기록 없음</span></li></ol>
+</section>
+<svg class="wire" viewBox="0 0 90 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+<path d="M5 19H28M60 19H85" stroke-dasharray="5 4"/>
+<circle cx="42" cy="17" r="10"/><path d="M49 24L58 33" stroke-width="4"/>
+</svg>
+<div class="pair"><section class="server" data-side="A">
+<h4><b aria-hidden="true">A</b> 서버 A</h4><div data-state="1"><code>프로세스 중지</code><strong>—</strong></div><div data-state="2"><code>재시작 전</code><strong>—</strong></div><div data-state="3"><code>id = 169</code><strong>1</strong><span>행</span></div>
+</section><section class="server" data-side="B">
+<h4><b aria-hidden="true">B</b> 서버 B</h4><div data-state="1"><code>조회 전</code><strong>—</strong></div><div data-state="2"><code>id 1 – 168</code><strong>168</strong><span>행</span></div><div data-state="3"><code>id = 169</code><strong>1</strong><span>행</span></div>
+</section></div>
+</div>
+<div class="record">
+<div data-state="1">파일에 온전히 남은 마지막 세 줄입니다. 전체 파일은 564바이트입니다.</div>
+<div data-state="2"><code>SELECT count(*) FROM app.k WHERE id BETWEEN 1 AND 168;</code></div>
+<div data-state="3" id="result-ko-2" data-key="169" data-count="1">
+<code>SELECT count(*) FROM app.k WHERE id = 169;</code>
+<span>A를 다시 켜고 1.943초 뒤 양쪽에 각각 169행이 있었습니다.</span></div>
+</div></article><article id="trial-ko-3" data-trial="3" aria-labelledby="title-ko-3">
+<h2 id="title-ko-3">실험 3 · 173번을 다시 보내도 될까요?</h2>
+<div class="readout" data-state="1"><h3>마지막 줄은 172번입니다.</h3><p>A에 한 행씩 넣는 중에 A를 강제로 멈췄습니다. 앱 기록에는 173번이 없습니다.</p></div><div class="readout" data-state="2"><h3>B에 172번까지 모두 있습니다.</h3><p>A가 멈춘 지 3.263초 뒤에 1번부터 172번까지만 셌습니다. 173번은 아직 조회하지 않았습니다.</p></div><div class="readout" data-state="3"><h3>어느 쪽에도 173번이 없습니다.</h3><p>이 실험에서는 다음 행이 없었습니다. 실제 장애라면 원래 거래가 아직 진행 중인지도 확인하세요.</p></div>
+<div class="workbench">
+<section class="spool">
+<h3>앱에 남은 응답</h3>
+<ol><li><code>170</code><span>응답</span></li><li><code>171</code><span>응답</span></li><li><code>172</code><span>응답</span></li><li class="missing"><code>173</code><span>기록 없음</span></li></ol>
+</section>
+<svg class="wire" viewBox="0 0 90 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+<path d="M5 19H28M60 19H85" stroke-dasharray="5 4"/>
+<circle cx="42" cy="17" r="10"/><path d="M49 24L58 33" stroke-width="4"/>
+</svg>
+<div class="pair"><section class="server" data-side="A">
+<h4><b aria-hidden="true">A</b> 서버 A</h4><div data-state="1"><code>프로세스 중지</code><strong>—</strong></div><div data-state="2"><code>재시작 전</code><strong>—</strong></div><div data-state="3"><code>id = 173</code><strong>0</strong><span>행</span></div>
+</section><section class="server" data-side="B">
+<h4><b aria-hidden="true">B</b> 서버 B</h4><div data-state="1"><code>조회 전</code><strong>—</strong></div><div data-state="2"><code>id 1 – 172</code><strong>172</strong><span>행</span></div><div data-state="3"><code>id = 173</code><strong>0</strong><span>행</span></div>
+</section></div>
+</div>
+<div class="record">
+<div data-state="1">파일에 온전히 남은 마지막 세 줄입니다. 전체 파일은 580바이트입니다.</div>
+<div data-state="2"><code>SELECT count(*) FROM app.k WHERE id BETWEEN 1 AND 172;</code></div>
+<div data-state="3" id="result-ko-3" data-key="173" data-count="0">
+<code>SELECT count(*) FROM app.k WHERE id = 173;</code>
+<span>A를 다시 켜고 2.001초 뒤 양쪽에 각각 172행이 있었습니다.</span></div>
+</div></article></div>
+<div class="strip">
+<p>가상 머신 한 대에서 MariaDB 서버 두 대를 띄웠습니다. 매번 빈 테이블로 시작했습니다.</p>
+<button class="action" type="button" hidden>B 조회</button>
+</div>
+<section class="notes">
+<h2>재시도하기 전에</h2>
+<div><p>자동 재시도를 멈추고 앱에서 원래 요청 번호를 찾으세요. 그 번호로 두 서버와 앱의 처리 기록을 대조하세요. 한쪽을 읽을 수 없거나 결과가 다르면 두 사본을 보관하고 쓰기 전환을 멈추세요.</p>
+<p>결제라면 승인 내역까지 확인하세요. 처리가 끝났다면 기존 결과를 돌려주세요. 미처리가 확실할 때만 같은 번호로 중복을 막을 수 있는 경로에서 다시 시도하세요.</p>
+</div></section>
+<details><summary>무엇을 세었나요?</summary>
+<p>B에서 실행한 클라이언트가 1번부터 차례로 A에 INSERT를 보낸 뒤 SELECT로 번호를 읽었습니다. 파일에 온전히 남은 줄을 응답으로 셌습니다. 두 번째 실험에서 마지막 줄은 168번이었고 두 서버에는 169번도 있었습니다.</p>
+<p>A의 프로세스만 강제로 끝냈습니다. 디스크 유실, 호스트 전원 장애, 실제 결제는 시험하지 않았습니다. 세 번의 결과로 유실 확률이나 복구 시간의 상한을 알 수는 없습니다. 재생 속도는 읽기에 맞췄습니다. 화면의 시간은 측정값입니다.</p>
+<p><a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/docs/reply.ko.md">재현 절차 ↗</a> ·
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/test/results/ubuntu/client-reply.json">세 번의 기록 ↗</a> ·
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/test/scenarios.sh">t06 · 85b930b04 ↗</a></p>
+</details>
+<footer><a href="receipts.html?lang=ko" data-local>반대의 경우, 영수증만 남은 결제 →</a>
+<a href="xa.html?lang=ko" data-local>거래가 아직 끝나지 않았다면 →</a>
+<a class="save" href="reply.html" download="Duet-Reply.html" hidden>실습 파일 저장</a></footer>
+<div class="print"><p>번호는 1번부터 차례로 보냈습니다. 실무에서는 앱의 원래 요청 번호를 확인하세요.</p>
+<a href="https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko">https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko</a> ·
+<a href="https://github.com/fjvbn2003/mariaduet/blob/85b930b045a574f701e63bb2bc8b557dbeaf1c37/test/results/ubuntu/client-reply.json">원본 기록 · 85b930b04</a></div></div></main>
+<script>(() => {
+  "use strict";
+
+  const pages = [...document.querySelectorAll(".sheet")];
+  const url = new URL(location.href);
+  const saved = url.hash.match(/^#read-(ko|en)(?:-([123])-([123]))?$/);
+  const standalone = url.protocol === "file:" && !url.pathname.endsWith("/docs/reply.html");
+  const one = name => url.searchParams.getAll(name).length === 1 ? url.searchParams.get(name) : null;
+  const requested = saved?.[1] || one("lang");
+  let lang = ["en", "ko"].includes(requested) ? requested : /^ko\b/i.test(navigator.language) ? "ko" : "en";
+  const index = (name, fallback) => {
+    const raw = one(name);
+    return /^[123]$/.test(raw) ? Number(raw) : fallback;
+  };
+  let trial = Number(saved?.[2]) || index("trial", 2);
+  let step = Number(saved?.[3]) || index("step", 1);
+  let playing = false;
+  let timer;
+  const current = () => pages.find(p => p.lang === lang);
+
+  function stop() {
+    clearTimeout(timer);
+    playing = false;
+  }
+
+  function display(announce = true) {
+    const page = current();
+    const ko = lang === "ko";
+    document.documentElement.lang = lang;
+    for (const candidate of pages) candidate.hidden = page !== candidate;
+    page.dataset.stage = String(step);
+    const chosen = page.querySelector('[data-trial="' + trial + '"]');
+    const result = chosen.querySelector("[data-key]");
+    const key = result.dataset.key;
+    page.querySelectorAll("[data-trial]").forEach(el => { el.hidden = el !== chosen; });
+    chosen.querySelectorAll("[data-state]").forEach(el => { el.hidden = Number(el.dataset.state) !== step; });
+    page.querySelectorAll("[data-run]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.run) === trial)));
+    page.querySelectorAll("[data-step]").forEach(b => {
+      if (Number(b.dataset.step) === step) b.setAttribute("aria-current", "step");
+      else b.removeAttribute("aria-current");
+    });
+
+    const play = page.querySelector(".play");
+    play.setAttribute("aria-pressed", String(playing));
+    play.querySelector("span").textContent = playing ? "Ⅱ" : "▶";
+    play.querySelector("b").textContent = playing ? (ko ? "멈춤" : "Pause") :
+      step === 3 ? (ko ? "다시 보기" : "Replay") : (ko ? "재생" : "Play");
+    page.querySelector(".action").textContent = step === 1 ? (ko ? "B에서 먼저 확인 →" : "Check B first →") :
+      step === 2 ? (ko ? key + "번 양쪽 조회 →" : "Find " + key + " on both →") :
+        (ko ? "다음 실험 →" : "Next trial →");
+    const state = new URLSearchParams({lang, trial, step});
+    const nextLang = new URLSearchParams(state);
+    nextLang.set("lang", ko ? "en" : "ko");
+    const local = url.protocol === "file:";
+    const bookmark = language => "#read-" + language + "-" + trial + "-" + step;
+    page.querySelector("[data-lang]").href = local ? bookmark(nextLang.get("lang")) : "?" + nextLang;
+    document.title = page.querySelector("h1").textContent + " · " + key + " · Duet Lab";
+    try { history.replaceState(null, "", local ? bookmark(lang) : "?" + state); } catch { /* Some local viewers forbid this. */ }
+    if (announce) {
+      const now = chosen.querySelector(".readout:not([hidden])");
+      page.querySelector("[role=status]").textContent =
+        chosen.querySelector("h2").textContent + " " + now.querySelector("h3").textContent + " " + now.querySelector("p").textContent;
+    }
+  }
+
+  function choose(run, scene) {
+    stop();
+    trial = run;
+    step = scene;
+    display();
+  }
+
+  function queue() {
+    timer = setTimeout(() => {
+      if (!playing) return;
+      step++;
+      if (step === 3) stop();
+      display();
+      if (playing) queue();
+    }, 6500);
+  }
+
+  for (const page of pages) {
+    const $ = selector => page.querySelector(selector);
+    $(".trials").hidden = $(".track").hidden = $(".action").hidden = false;
+    if (standalone) {
+      for (const a of page.querySelectorAll("[data-local]")) {
+        a.href = new URL(a.getAttribute("href"), document.querySelector("link[rel=canonical]").href);
+      }
+    } else if (url.protocol !== "file:") {
+      $(".save").hidden = false;
+    }
+    $("[data-lang]").addEventListener("click", event => {
+      if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      stop();
+      lang = lang === "ko" ? "en" : "ko";
+      current().querySelector("details").open = $("details").open;
+      display();
+      current().querySelector("[data-lang]").focus({preventScroll: true});
+    });
+    for (const button of page.querySelectorAll("[data-run], [data-step]")) {
+      const attribute = button.hasAttribute("data-run") ? "data-run" : "data-step";
+      const number = Number(button.getAttribute(attribute));
+      button.addEventListener("click", () => attribute === "data-run" ? choose(number, 1) : choose(trial, number));
+      button.addEventListener("keydown", event => {
+        if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+        const next = {ArrowLeft: number - 1, ArrowRight: number + 1, Home: 1, End: 3}[event.key];
+        if (!Number.isInteger(next)) return;
+        event.preventDefault();
+        const target = $("[" + attribute + '="' + Math.max(1, Math.min(3, next)) + '"]');
+        target.focus();
+        target.click();
+      });
+    }
+    $(".action").addEventListener("click", () => {
+      if (step === 3) choose(trial % 3 + 1, 1);
+      else choose(trial, step + 1);
+    });
+    $(".play").addEventListener("click", () => {
+      if (playing) { stop(); display(false); return; }
+      if (step === 3) step = 1;
+      playing = true;
+      display();
+      queue();
+    });
+    $("details").addEventListener("toggle", () => {
+      if ($("details").open && playing) pause();
+    });
+  }
+  function pause() {
+    if (playing) { stop(); display(false); }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  window.addEventListener("pagehide", pause);
+  window.addEventListener("beforeprint", pause);
+  display(false);
+})();
+</script></body></html>

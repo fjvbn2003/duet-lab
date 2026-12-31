@@ -193,7 +193,7 @@ def report_paths(tool, *, current):
     if current:
         names.extend({
             "pgduet": ["approved-route.json"],
-            "mariaduet": ["prepared-xa.json"],
+            "mariaduet": ["prepared-xa.json", "client-reply.json"],
             "clickduet": ["first-start.json"],
             "weedduet": ["quadlet-start.json"],
             "gitduet": ["sha1.json", "sha256.json"],
@@ -221,6 +221,49 @@ def check_reboot(trial, reboot):
     if trial["engine"] == "valkey":
         for row in rows[1:]:
             require(row["automatic_start"] is False and row["manual_unit_start"] is True)
+
+
+def check_replies(trial, report):
+    """Check the single-host t06 exercise separately from the two-guest and XA trials."""
+    def valid(ok):
+        if not ok:
+            raise LabError("The MariaDB client replies do not match the next-key lookups.")
+
+    valid(isinstance(report, dict) and set(report) == {
+        "scenario", "engine", "image", "environment", "finished_utc", "files_sha256", "runs",
+    })
+    valid(report["scenario"] == "t06" and report["image"] == trial["pinned"])
+    valid(isinstance(report["engine"], str) and report["engine"].startswith(trial["server_version"] + "-MariaDB-"))
+    valid(isinstance(report["environment"], str) and "two containers in one KubeVirt VM" in report["environment"])
+    stamp = report["finished_utc"]
+    valid(isinstance(stamp, str) and re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?\+00:00", stamp
+    ))
+    try:
+        datetime.fromisoformat(stamp)
+    except ValueError:
+        raise LabError("Invalid completion time for the client log trial.") from None
+    files = report["files_sha256"]
+    valid(isinstance(files, dict) and set(files) == {"bin/mariaduet", "test/lib.sh", "test/scenarios.sh"})
+    valid(all(isinstance(s, str) and re.fullmatch("[0-9a-f]{64}", s) for s in files.values()))
+    valid(files["bin/mariaduet"] == trial["source_sha256"]["bin/mariaduet"])
+    rows = report["runs"]
+    valid(isinstance(rows, list) and len(rows) == 3)
+    for row in rows:
+        valid(isinstance(row, dict) and set(row) == {
+            "last_reply", "reply_bytes", "b_confirmed_keys", "b_read_ms", "total_per_node", "both_read_ms",
+            "confirmed_on_a", "confirmed_on_b", "next_key", "next_on_a", "next_on_b", "verified",
+        })
+        valid(row["verified"] is True and all(type(v) is int and v >= 0 for k, v in row.items() if k != "verified"))
+        end = row["last_reply"]
+        valid(0 < end < 9000 and row["next_key"] == end + 1)
+        valid(row["reply_bytes"] == sum(len(str(key)) + 1 for key in range(1, end + 1)))
+        valid(row["b_read_ms"] >= 3000 and row["both_read_ms"] > 0)
+        # The exercise says that all keys through the final line were on B before A restarted.
+        valid(row["b_confirmed_keys"] == end)
+        valid(row["confirmed_on_a"] == row["confirmed_on_b"] == end)
+        valid(row["next_on_a"] == row["next_on_b"] in (0, 1))
+        valid(row["total_per_node"] == end + row["next_on_a"])
 
 
 def check_xa_order(trial, report):
@@ -405,6 +448,7 @@ def evidence(tool, commit, read, *, current=False):
                 check_order_route(source, trial["source"], report(paths[2]))
             elif tool == "mariaduet":
                 check_xa_order(trial, report(paths[2]))
+                check_replies(trial, report(paths[3]))
             elif tool == "clickduet":
                 dns = report(paths[2])
                 require(dns["source"] == trial["source"])

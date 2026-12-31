@@ -29,6 +29,7 @@ DEMOS = (
     "route.html",
     "xa.html",
     "receipts.html",
+    "reply.html",
     "shift.html",
     "manual.html",
     "pilot.html",
@@ -124,6 +125,8 @@ class CasePages(unittest.TestCase):
                 if name == "mariaduet":
                     self.assertIn("xa.html?lang=" + lang, page)
                     self.assertNotIn(SITE + "xa.html", page)
+                    self.assertIn("reply.html?lang=" + lang, page)
+                    self.assertNotIn(SITE + "reply.html", page)
 
     def test_publication_rejects_linked_directories_and_stale_output(self):
         with (

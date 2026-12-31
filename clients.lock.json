@@ -41,11 +41,12 @@
     }
   },
   "mariaduet": {
-    "commit": "8534a249c645dde252d31802004ed7fd710a5365",
+    "commit": "85b930b045a574f701e63bb2bc8b557dbeaf1c37",
     "files": {
       "bin/mariaduet": "27e6d695fbb872a1a87239893e405af530f34505199f56e488876137d0d33428"
     },
     "reports": {
+      "test/results/ubuntu/client-reply.json": "c74d948ac980936281d80ccf25a0861ac711ca1262e5a07ae4e2454b17fbfdbc",
       "test/results/ubuntu/prepared-xa.json": "5622ce3a661a354f218c8f31c26ffbc5be723046372bd72e64b51750e3494bbb",
       "test/results/ubuntu/rolling-reboot.json": "6efd68d8a6e13e5f043776393674761dd7eeb27a1d08968da633284d9e9dfd13",
       "test/results/ubuntu/two-guest.json": "37690d0a5fd50b202a7d468fdc7d610629fe66a4b969badb5a2c76f4aa5553b3"

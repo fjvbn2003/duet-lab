@@ -1,5 +1,10 @@
 (() => {
   const initial = new URL(location.href);
+  if (initial.protocol === "file:" && !initial.pathname.endsWith("/docs/receipts.html")) {
+    for (const a of document.querySelectorAll('a[href^="reply.html?"]')) {
+      a.href = new URL(a.getAttribute("href"), document.querySelector("link[rel=canonical]").href);
+    }
+  }
   const lang = ["en", "ko"].includes(initial.searchParams.get("lang"))
     ? initial.searchParams.get("lang")
     : navigator.language.startsWith("ko") ? "ko" : "en";

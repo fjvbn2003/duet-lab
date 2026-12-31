@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5MiXt7hTIlEvAD5LD3jBXft6dV3dW+RcLJLQlPxH8U4='; style-src 'sha256-kfaPG2St38zAxsNl+bh7SQwnzrXGTCXMZxzBtT4GPF0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0ScCD10zeq9gVQEfElnnjgBDSt19iWBizSBYdfvvzy0='; style-src 'sha256-kfaPG2St38zAxsNl+bh7SQwnzrXGTCXMZxzBtT4GPF0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Where is r-003? · 결제 r-003은 어디에 있을까? · Duet Lab</title>
@@ -254,6 +254,7 @@ r-005	unknown	extra	absent	different</code></pre>
 <a href="guide.html?lang=en#Verify-data">Verification steps</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.md">Compare your exports ↗</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/acknowledgements.py">Example source ↗</a>
+<a href="reply.html?lang=en">Should we send 169 again? →</a>
 </footer>
 <p class="paper"><strong>Duet Lab</strong> <a href="https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en">fjvbn2003.github.io/duet-lab/receipts.html?lang=en</a></p>
 </article><article lang="ko" id="ko">
@@ -326,11 +327,17 @@ r-005	unknown	extra	absent	different</code></pre>
 <a href="guide.html?lang=ko#Verify-data-KO">검증 절차로 돌아가기</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.ko.md">실제 기록 대조 방법 ↗</a>
 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/acknowledgements.py">예제 소스 ↗</a>
+<a href="reply.html?lang=ko">169번을 다시 보내도 될까요? →</a>
 </footer>
 <p class="paper"><strong>Duet Lab</strong> <a href="https://fjvbn2003.github.io/duet-lab/receipts.html?lang=ko">fjvbn2003.github.io/duet-lab/receipts.html?lang=ko</a></p>
 </article></main>
 <script>(() => {
   const initial = new URL(location.href);
+  if (initial.protocol === "file:" && !initial.pathname.endsWith("/docs/receipts.html")) {
+    for (const a of document.querySelectorAll('a[href^="reply.html?"]')) {
+      a.href = new URL(a.getAttribute("href"), document.querySelector("link[rel=canonical]").href);
+    }
+  }
   const lang = ["en", "ko"].includes(initial.searchParams.get("lang"))
     ? initial.searchParams.get("lang")
     : navigator.language.startsWith("ko") ? "ko" : "en";

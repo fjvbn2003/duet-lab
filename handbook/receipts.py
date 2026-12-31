@@ -140,6 +140,7 @@ def article(lang, report, rows):
 <a href="{link}#Verify-data{suffix}">{t("검증 절차로 돌아가기", "Verification steps")}</a>
 <a href="{source}">{t("실제 기록 대조 방법", "Compare your exports")} ↗</a>
 <a href="{REPO}examples/acknowledgements.py">{t("예제 소스", "Example source")} ↗</a>
+<a href="reply.html?lang={lang}">{t("169번을 다시 보내도 될까요?", "Should we send 169 again?")} →</a>
 </footer>
 <p class="paper"><strong>Duet Lab</strong> <a href="{SITE}receipts.html?lang={lang}">fjvbn2003.github.io/duet-lab/receipts.html?lang={lang}</a></p>
 </article>'''

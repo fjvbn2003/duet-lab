@@ -38,7 +38,7 @@ class UbuntuNotes(unittest.TestCase):
                     url = f"https://github.com/fjvbn2003/{name}/blob/{pin['commit']}/{record}"
                     self.assertEqual(section.count('href="' + url + '"'), 1)
                     links.add(url)
-            self.assertEqual(len(links), 24, language)
+            self.assertEqual(len(links), 25, language)
 
     def test_unchanged_servers_can_disagree_with_the_offline_reference(self):
         from handbook.fieldnotes import partition_records

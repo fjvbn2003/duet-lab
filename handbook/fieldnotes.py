@@ -20,6 +20,7 @@ LINKS = {
     "rolling-reboot.json": ("순차 재부팅", "Reboots"),
     "approved-route.json": ("쓰기 경로", "Write route"),
     "prepared-xa.json": ("대기 거래", "Prepared XA"),
+    "client-reply.json": ("앱 응답 · VM 한 대", "Client log · one VM"),
     "quadlet-start.json": ("시작과 종료", "Start and stop"),
     "sha1.json": ("Git SHA-1", "Git SHA-1"),
     "sha256.json": ("Git SHA-256", "Git SHA-256"),

@@ -242,6 +242,19 @@ Compare what arrived before B stopped with what was published and deleted during
 Recovery stays with the operator. Keep a separate historical backup
 and reconcile acknowledged writes. [Verify the guide against the recorded trials](docs/validation.md#field-guide).
 
+## Should we send 169 again?
+
+The client log ends at 168. We checked B and found every key through 168.
+What would have happened if we had retried at that point?
+
+[![In the second trial the log stops at 168, but A and B each have a row for 169.](docs/reply.en.png)](https://fjvbn2003.github.io/duet-lab/reply.html?lang=en)
+
+[Look up the next key in trial 2](https://fjvbn2003.github.io/duet-lab/reply.html?lang=en) · [Trial 1 result](https://fjvbn2003.github.io/duet-lab/reply.html?lang=en&trial=1&step=3) · [Trial 3 result](https://fjvbn2003.github.io/duet-lab/reply.html?lang=en&trial=3&step=3)
+
+We stopped A during a series of inserts on MariaDB 11.8.10.
+Each trial started with a fresh table. Print the page to compare the three
+queries and their results on one sheet.
+
 ## Find writes missing from both nodes
 
 [Where is payment r-003?](https://fjvbn2003.github.io/duet-lab/receipts.html?lang=en) Lay the customer’s receipts over the two restored ledgers.
