@@ -525,6 +525,40 @@ for (const [lang, width] of layouts) {
     assert.equal(await link.getAttribute("href"), path);
   });
 
+  test("compare two pgduet inserts from the offline guide, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const chapter = "#Operations" + (lang === "ko" ? "-KO" : "");
+    await page.goto(page.url() + chapter);
+    const link = page.locator(chapter + ' a[href$="pgduet.html#two-clocks"]');
+    const path = "cases/" + (lang === "ko" ? "ko/" : "") + "pgduet.html#two-clocks";
+    assert.equal(await link.getAttribute("href"), path);
+    const destination = new URL(path, page.url()).href;
+    await link.press("Enter");
+    await page.waitForURL(destination);
+    assert.equal(new URL(page.url()).protocol, "file:");
+    const chart = page.locator("#two-clocks");
+    const first = chart.locator("#pick-52");
+    const second = chart.locator("#pick-53");
+    assert.equal(await first.isChecked(), true);
+    assert.equal(await chart.locator("article:visible").count(), 1);
+    assert.match(await chart.locator("article:visible").innerText(), /−4\.173 ms/);
+    await first.press("ArrowRight");
+    assert.equal(await second.isChecked(), true);
+    assert.match(await chart.locator("article:visible").innerText(), /\+1\.145 ms/);
+    assert.equal(await chart.locator("article:visible .reads code").first().textContent(), "b");
+    await page.evaluate(axeScript);
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await chart.locator("article:visible").count(), 2);
+    assert.equal(await chart.locator("label:visible").count(), 0);
+    await page.emulateMedia({ media: "screen" });
+    assert.equal(await second.isChecked(), true);
+    await second.press("ArrowLeft");
+    assert.equal(await first.isChecked(), true);
+    assert.equal(await chart.locator("article:visible .reads code").first().textContent(), "a");
+    await audit(page);
+  });
+
   test("standalone cases, " + lang, async (t) => {
     const folder = lang === "ko" ? "cases/ko/" : "cases/";
     const page = await open(t, folder + "index.html", lang, width);

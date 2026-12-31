@@ -1,0 +1,469 @@
+{
+  "lab_commit": "baaa188efd32d6ffb02eba531ded769c836ece42",
+  "clients": {
+    "lab": {
+      "commit": "2f2f344259a765bc8b1cfa88d4e8bb856da5f3d1",
+      "bin_sha256": "7ce84c87ff8ab8b910a2c2ec1729cc55e31e2a0ac8b23033f162c4b6acfeed69"
+    },
+    "pg": {
+      "commit": "2c7166684c6856bb67e7af6fdb4bd83077d3b25f",
+      "bin_sha256": "08450404c4e20a3288e8d36932f46a61f7f29d77096448bc9109c48c8e9075cd"
+    }
+  },
+  "postgres": {
+    "16.16": "docker.io/library/postgres@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084",
+    "17.12": "docker.io/library/postgres@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57",
+    "18.7": "docker.io/library/postgres@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc",
+    "19.0": "docker.io/library/postgres@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8"
+  },
+  "placements": [
+    {
+      "a": "16.16",
+      "b": "19.0",
+      "client_version": "19.0",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ],
+        "changed": [
+          0,
+          2
+        ],
+        "matched": [
+          0,
+          0
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ],
+        "changed": [
+          0,
+          2
+        ],
+        "matched": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "a": "19.0",
+      "b": "16.16",
+      "client_version": "19.0",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ],
+        "changed": [
+          0,
+          2
+        ],
+        "matched": [
+          0,
+          0
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ],
+        "changed": [
+          0,
+          2
+        ],
+        "matched": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "a": "16.16",
+      "b": "18.7",
+      "client_version": "18.7",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ]
+      }
+    },
+    {
+      "a": "18.7",
+      "b": "16.16",
+      "client_version": "18.7",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ]
+      }
+    },
+    {
+      "a": "17.12",
+      "b": "19.0",
+      "client_version": "19.0",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ],
+        "changed": [
+          0,
+          2
+        ],
+        "matched": [
+          0,
+          0
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ],
+        "changed": [
+          0,
+          2
+        ],
+        "matched": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "a": "19.0",
+      "b": "17.12",
+      "client_version": "19.0",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ],
+        "changed": [
+          0,
+          2
+        ],
+        "matched": [
+          0,
+          0
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ],
+        "changed": [
+          0,
+          2
+        ],
+        "matched": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "a": "17.12",
+      "b": "18.7",
+      "client_version": "18.7",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ]
+      }
+    },
+    {
+      "a": "18.7",
+      "b": "17.12",
+      "client_version": "18.7",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ]
+      }
+    },
+    {
+      "a": "18.7",
+      "b": "19.0",
+      "client_version": "19.0",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ]
+      }
+    },
+    {
+      "a": "19.0",
+      "b": "18.7",
+      "client_version": "19.0",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ]
+      }
+    },
+    {
+      "a": "16.16",
+      "b": "17.12",
+      "client_version": "17.12",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "b_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ]
+      }
+    },
+    {
+      "a": "17.12",
+      "b": "16.16",
+      "client_version": "17.12",
+      "lab": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          1
+        ],
+        "one_empty": [
+          0,
+          2
+        ]
+      },
+      "pg": {
+        "copy_newer_schema": 1,
+        "copy_older_schema": 0,
+        "app_grants": 0,
+        "drain": "a_prepared_transactions",
+        "payments": [
+          0,
+          2
+        ],
+        "one_empty": [
+          1
+        ]
+      }
+    }
+  ]
+}

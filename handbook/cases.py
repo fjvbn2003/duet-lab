@@ -8,7 +8,7 @@ from html import unescape
 from duet_lab import catalog, comparison
 from duet_lab.portable import print_links
 
-from . import fieldnotes, sources
+from . import clock_order, fieldnotes, sources
 from .sources import OWNER, ROOT, SITE, WIKI, require
 
 HERE = ROOT / "handbook"
@@ -90,7 +90,6 @@ class Edition:
         self.suffix = self.t("-KO", "")
         self.root = self.t("../../", "../")
         self.css = (HERE / "cases.css").read_text(encoding="utf-8")
-        self.policy = sources.policy(None, self.css)
 
     def t(self, ko, en):
         return ko if self.lang == "ko" else en
@@ -112,6 +111,9 @@ class Edition:
 
     def outer(self, name, title, description, article, identity):
         t = self.t
+        css = self.css
+        if name == "pgduet":
+            css += (HERE / "clock_order.css").read_text(encoding="utf-8")
         other_link = self.t("../", "ko/") + name + ".html"
         url = public(self.lang, name)
         en = public("en", name)
@@ -123,7 +125,7 @@ class Edition:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="{self.policy}">
+<meta http-equiv="Content-Security-Policy" content="{sources.policy(None, css)}">
 <meta name="referrer" content="no-referrer">
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
@@ -145,7 +147,7 @@ class Edition:
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="{e(title + " · " + description)}">
 <meta name="twitter:card" content="summary_large_image">
-<style>{self.css}</style>
+<style>{css}</style>
 </head>
 <body>
 <a class="skip" href="#main">{t("본문 바로가기", "Skip to content")}</a>
@@ -222,7 +224,7 @@ class Edition:
         compare = self.root + "compare.html?tool=" + name + "&amp;lang=" + self.lang
         alt = row[self.lang]
         native = e(row["alternative"])
-        rejoin = byte = ""
+        rejoin = byte = clock = ""
         more = ""
         if name == "sqliteduet":
             link = f"{self.root}backup.html?lang={self.lang}"
@@ -231,7 +233,10 @@ class Edition:
         elif name == "pgduet":
             link = f"{self.root}route.html?lang={self.lang}#drain-{self.lang}"
             label = t("쓰기 권한을 회수한 뒤에 커밋하면?", "Can the app commit after we revoke writes?")
-            more = f'<p class="note"><a href="{link}">{label} →</a></p>'
+            clock = clock_order.render(self.lang)
+            kept = t("같은 키에 두 번 쓴 결과", "Two inserts, one key")
+            more = (f'<p class="note"><a href="{link}">{label} →</a></p>'
+                    f'<p class="note"><a href="#two-clocks">{kept} ↓</a></p>')
         elif name == "mariaduet":
             link = f"{self.root}xa.html?lang={self.lang}"
             label = t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")
@@ -282,7 +287,7 @@ class Edition:
 <p><strong>{t("고려할 제약", "Trade-off")}</strong> {e(alt["cost"])}</p>
 <a href="{compare}">{t("기존 방식과 실험 결과 비교", "Compare the alternatives and test results")} {ARROW}</a>
 </section>
-{rejoin}{byte}{ubuntu}
+{clock}{rejoin}{byte}{ubuntu}
 <div class="refs">
 <a href="{base}/blob/main/{t("README.ko.md", "README.md")}">{t("로컬에서 시작하기", "Start locally")}</a>
 <a href="{self.guide(name)}">{t("검색 안내서", "Searchable guide")}</a>

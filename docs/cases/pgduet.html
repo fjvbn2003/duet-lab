@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-ygWpbKmN2CvfJipLOX/ErSbhWQjLOZ4B5VD5Yf6WCQ4='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>PostgreSQL · A committed v2. B still reads v1. | Duet Lab</title>
 <meta name="description" content="One row during the outage. A accepted v2 · B returned v1.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="PostgreSQL · A committed v2. B still reads v1. | Duet Lab · One row during the outage. A accepted v2 · B returned v1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="bc80f3317ac054f2ab99c5a68bb37d1139c0093ba9657e6de964c7042b8f7ddb">
+<meta name="preview-sha256" content="02c19ec7d52470b5d283c6f44d4e8060393e3a79639221e1d68cdd85df8f17dd">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -668,6 +668,155 @@ html[data-preview] figure {
 html[data-preview] .lead > div > h1 + p {
   font-size: 1.18rem;
 }
+/* One wait is measured by the caller. The plot below it compares server timestamps. */
+#two-clocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px 6%;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  padding: 46px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 14px;
+}
+.clock-kicker, .clock-link, .resolutions {
+  color: var(--dim);
+  font-size: .91rem;
+}
+.clock-kicker { margin-bottom: 12px; font-weight: 600; }
+.clock-copy p + p { margin-top: 14px; }
+#two-clocks fieldset {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+#two-clocks legend {
+  padding: 0 0 10px;
+  font-weight: 700;
+  max-width: 100%;
+}
+#two-clocks input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+#two-clocks label {
+  display: inline-block;
+  padding: 9px 18px;
+  line-height: 1.47;
+  font-weight: 600;
+  min-height: 46px;
+  margin: 0 5px 8px 0;
+  color: var(--blue);
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#two-clocks input:checked + label {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#two-clocks input:focus-visible + label {
+  outline: 3px solid #b24a0c;
+  outline-offset: 3px;
+}
+#two-clocks label:hover { box-shadow: inset 0 0 0 1px var(--blue); }
+.clock-panels {
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.clock-panels article {
+  background: var(--paper);
+  padding: clamp(15px, 2vw, 26px);
+  border-radius: 14px;
+}
+.clock-panels h3 { margin: 0 0 10px; }
+#two-clocks .request, #two-clocks .stamps, #two-clocks .reads {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#two-clocks .request {
+  font-size: .9rem;
+  font-weight: 600;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #becdde;
+}
+#two-clocks .request span:nth-child(2) {
+  color: var(--dim);
+  font-weight: 500;
+}
+#two-clocks .stamps {
+  padding-top: 14px;
+  font-weight: 600;
+}
+#two-clocks .stamps strong {
+  font-size: 1.25rem;
+  color: #096853;
+}
+.clock-panels svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px auto 12px;
+}
+#two-clocks .reads {
+  border-top: 1px solid #becdde;
+  padding: 10px 0;
+}
+#two-clocks .reads code { color: var(--ink); font-size: 1.2em; font-weight: 700; }
+#two-clocks .reads div:first-child { font-weight: 700; }
+#two-clocks .reads div:last-child { color: var(--dim); }
+#two-clocks .resolutions { display: flex; flex-wrap: wrap; line-height: 1.8; gap: 0 18px; }
+#two-clocks .request b { color: var(--blue); }
+#two-clocks .request span:nth-child(2) { white-space: nowrap; }
+@media screen {
+  #pick-52:checked ~ .clock-panels #key-53,
+  #pick-53:checked ~ .clock-panels #key-52 { display: none; }
+}
+@media screen and (max-width: 935px) {
+  #two-clocks { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 24px; }
+  #two-clocks fieldset { max-width: 540px; grid-row: auto; grid-column: auto; }
+}
+@media screen and (max-width: 520px), screen and (min-width:936px) and (max-width:1030px) {
+  #two-clocks .request { display: grid; grid-template-columns: auto 1fr auto; gap: 5px; font-size: .84rem; }
+  #two-clocks .request span:nth-child(2) { text-align: center; }
+  #two-clocks .reads { flex-direction: column; gap: 0; }
+  #two-clocks .resolutions code { white-space: nowrap; }
+}
+@media screen and (max-width: 390px), screen and (min-width:936px) and (max-width:1030px) {
+  #two-clocks .request b { display: none; }
+}
+@media (forced-colors: active) {
+  #two-clocks input:checked + label { outline: 2px solid Highlight; }
+  .clock-panels svg { forced-color-adjust: none; background: white; }
+}
+@media print {
+  #two-clocks { display: block; padding: 16px 0; break-before: page; break-after: page; }
+  #two-clocks input, #two-clocks label, #two-clocks legend { display: none; }
+  #two-clocks .clock-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    break-inside: avoid;
+    margin: 16px 0 8px;
+    font-size: 10pt;
+  }
+  #two-clocks .request b { display: none; }
+  .clock-answer { margin-top: 22px; }
+  .clock-panels article { background: none; border: 1px solid #627790; padding: 10px; }
+  .clock-panels svg { max-width: 330px; }
+}
 </style>
 </head>
 <body>
@@ -698,7 +847,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>What happened</h2>
 <p>During a replication outage in the pgduet trial, A accepted <code>v2</code> while B still returned <code>v1</code>. In a separate PostgreSQL streaming trial with a named synchronous standby and <code>remote_apply</code>, the session waited for B. Cancelling that wait produced a warning and exit code 0 while B still read <code>v1</code>.</p>
 <p class="note">This is one observation with test data. Results and recovery times can vary.
-<a href="#ubuntu">See the separate trial on two VMs ↓</a></p><p class="note"><a href="../route.html?lang=en#drain-en">Can the app commit after we revoke writes? →</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-en">Can the app commit after we revoke writes? →</a></p>
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p><p class="note"><a href="../route.html?lang=en#drain-en">Can the app commit after we revoke writes? →</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/route.html?lang=en#drain-en">Can the app commit after we revoke writes? →</a></p><p class="note"><a href="#two-clocks">Two inserts, one key ↓</a></p>
 <a href="../flow.html?tool=pgduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=pgduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If both sites can still edit the same row, pause application writes. Save both versions and the conflict log. Reconcile each accepted request before choosing a writer.</p>
@@ -714,7 +863,77 @@ html[data-preview] .lead > div > h1 + p {
 <p><strong>Trade-off</strong> Concurrent edits to different columns can still discard one entire update. A conflict log cannot reconstruct business intent. Avoid this path for money, stock counts or unique allocations.</p>
 <a href="../compare.html?tool=pgduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=pgduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
 </section>
-<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<section id="two-clocks" aria-labelledby="clock-title">
+<div class="clock-copy">
+<p class="clock-kicker">PostgreSQL · A 16.16 / B 19.0</p>
+<h2 id="clock-title">Did the second write survive?</h2>
+<p>We paused replication between two VMs. We inserted order 52 with value <code>a</code> on A.
+About 100 ms after A acknowledged it, we inserted the same key with value <code>b</code> on B. We repeated this for order 53.</p>
+</div>
+<fieldset>
+<legend>Two orders, same request sequence</legend>
+<input id="pick-52" name="clock-key" type="radio" checked><label for="pick-52">Order 52</label>
+<input id="pick-53" name="clock-key" type="radio"><label for="pick-53">Order 53</label>
+<div class="clock-panels" aria-live="polite" aria-atomic="true">
+<article id="key-52" aria-labelledby="key-title-52">
+<h3 id="key-title-52">Order 52</h3>
+<div class="request">
+<span>A replied</span>
+<span><b aria-hidden="true">→ </b>100.232 ms<b aria-hidden="true"> →</b></span>
+<span>Sent to B</span>
+</div>
+<p class="stamps"><span>Row timestamps <bdi>B − A</bdi></span><strong>−4.173 ms</strong></p>
+<svg role="img" aria-label="Key 52. Relative to A, B stamped its row at −4.173 ms. Both nodes then read a." viewBox="0 0 368 128" xmlns="http://www.w3.org/2000/svg">
+<path d="M60 26H340 M60 76H340" stroke="#8499b3" stroke-width="1.5"/>
+<path d="M60 15V90 M130 15V90 M270 15V90 M340 15V90" stroke="#b5c4d6" stroke-dasharray="3 4"/>
+<path d="M200 10V91" stroke="#445d78" stroke-width="1.5"/>
+<path d="M200 76H83.156" stroke="#096853" stroke-width="5"/>
+<path d="M200 14l12 12-12 12-12-12Z" fill="#154fc5" stroke="white" stroke-width="2"/>
+<circle cx="83.156" cy="76" r="11" stroke="white" stroke-width="2" fill="#096853"/>
+<g text-anchor="middle" fill="#102644" font-size="17">
+<text x="60" y="116">−5 ms</text><text x="200" y="116">0</text><text x="340" y="116">+5 ms</text>
+<g font-size="19" font-weight="700"><text x="17" y="32">A</text><text x="17" y="82">B</text></g></g></svg>
+<div class="reads">
+<div>Both nodes read <code>a</code></div>
+<div>In conflict log <code>b</code></div>
+</div>
+<p class="resolutions"><span>A <code>kept_local</code></span> <span>B <code>applied_remote</code></span></p>
+</article>
+<article id="key-53" aria-labelledby="key-title-53">
+<h3 id="key-title-53">Order 53</h3>
+<div class="request">
+<span>A replied</span>
+<span><b aria-hidden="true">→ </b>100.162 ms<b aria-hidden="true"> →</b></span>
+<span>Sent to B</span>
+</div>
+<p class="stamps"><span>Row timestamps <bdi>B − A</bdi></span><strong>+1.145 ms</strong></p>
+<svg role="img" aria-label="Key 53. Relative to A, B stamped its row at +1.145 ms. Both nodes then read b." viewBox="0 0 368 128" xmlns="http://www.w3.org/2000/svg">
+<path d="M60 26H340 M60 76H340" stroke="#8499b3" stroke-width="1.5"/>
+<path d="M60 15V90 M130 15V90 M270 15V90 M340 15V90" stroke="#b5c4d6" stroke-dasharray="3 4"/>
+<path d="M200 10V91" stroke="#445d78" stroke-width="1.5"/>
+<path d="M200 76H232.060" stroke="#096853" stroke-width="5"/>
+<path d="M200 14l12 12-12 12-12-12Z" fill="#154fc5" stroke="white" stroke-width="2"/>
+<circle cx="232.060" cy="76" r="11" stroke="white" stroke-width="2" fill="#096853"/>
+<g text-anchor="middle" fill="#102644" font-size="17">
+<text x="60" y="116">−5 ms</text><text x="200" y="116">0</text><text x="340" y="116">+5 ms</text>
+<g font-size="19" font-weight="700"><text x="17" y="32">A</text><text x="17" y="82">B</text></g></g></svg>
+<div class="reads">
+<div>Both nodes read <code>b</code></div>
+<div>In conflict log <code>a</code></div>
+</div>
+<p class="resolutions"><span>A <code>applied_remote</code></span> <span>B <code>kept_local</code></span></p>
+</article>
+</div>
+</fieldset>
+<div class="clock-copy clock-answer">
+<p>Each plot puts A’s timestamp at zero. B’s timestamp falls to the left for order 52 and to the right for 53.
+The clocks were out of sync. For these conflicting inserts, pgduet kept the row with the later timestamp (<code>pgduet_ts</code>).</p>
+<p>After replication resumed, both nodes read the same values. <code>verify</code> exited 0.
+<strong>For order 52, only the conflict log kept the second value.</strong> Pause writes on both sides.
+Match each node’s <code>pgduet.conflict_log</code> against the app’s receipts by order ID. An operator must confirm a single writer before resuming.</p>
+<p class="clock-link"><a href="https://github.com/fjvbn2003/pgduet/blob/2c7166684c6856bb67e7af6fdb4bd83077d3b25f/sql/pgduet.sql#L394-L410">How pgduet compared the rows ↗</a> · <code>2c716668</code></p>
+</div>
+</section><section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
 <p class="kicker">Separate trial · Two Ubuntu VMs</p>
 <h2 id="ubuntu-title">The app could still write directly to the database</h2>

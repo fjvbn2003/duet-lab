@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eD5uOiRrTTZTHQFPC4HD8tNV/qVgp8WXhLbYxnaM6gs='; style-src 'sha256-6EXT3ky3Y0QuwBeu9uDR05cUIxMYZhdYbbigBUAvevg='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="36124d60fbada3f71d500624a32f4f6a59b62729be45bfc9a2885934be44b5bc">
+<meta name="wiki-sha256" content="f1d5bcf34cdd8dd83261a8ba05515b52fb8d0bbd208216055fbb7f6095b77e35">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -1882,7 +1882,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 36124d60fbada3f71d500624a32f4f6a59b62729be45bfc9a2885934be44b5bc"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 36124d60fb</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 f1d5bcf34cdd8dd83261a8ba05515b52fb8d0bbd208216055fbb7f6095b77e35"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · f1d5bcf34c</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2567,6 +2567,19 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#prepared-ko">같은 주문을 확정한 경우와 취소한 경우</a>에서
 앱 연결은 모두 0개였습니다. 마지막에는 둘 다 검사를 통과했지만 한쪽 실험에만 2번 주문이 남았습니다.
 거래를 임의로 끝내지 마세요. 트랜잭션 관리자의 결정과 앱의 응답을 확인할 때까지 쓰기 전환을 보류합니다.</p>
+<h2>pgduet 검사에 통과했는데 마지막 주문 값이 다릅니다</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html#two-clocks">52번과 53번을 번갈아 보세요</a>.
+두 주문 모두 A의 성공 응답을 받은 뒤 B에 썼습니다. 복제를 다시 켜자 두 노드 모두 52번은 A의 값, 53번은 B의 값을 읽었습니다.
+<code>verify</code>가 0으로 끝나도 두 번째 쓰기가 남았다는 뜻은 아닙니다.</p>
+<p>쓰기를 양쪽에서 멈추세요. <code>pgduet.conflict_log</code>에서 같은 표와 기본 키를 찾습니다.
+<code>kept_local</code>은 이 노드의 행을 유지했다는 뜻이고 <code>applied_remote</code>는 상대 노드의 행을 받았다는 뜻입니다.
+<code>lost_row</code>와 앱이 응답한 요청을 대조하세요. 원문에 고객 정보가 포함될 수 있으니 공개 이슈에 붙이지 마세요.
+충돌 기록이 없거나 요청을 확인할 수 없다면 운영자가 확인할 때까지 쓰기를 닫아 둡니다.</p>
+<h2>양쪽에 같은 번호가 두 건씩 있습니다</h2>
+<p>처음부터 두 사본이 다를 수도 있습니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f">pgduet 2c71666</a>은
+41번과 43번이 양쪽에 있으면 43번의 값이 달라도 <code>init --assume-synced</code>로 복제를 시작했습니다.
+이 옵션은 기존 행을 복사하지 않습니다. 데이터를 미리 넣었다면 쓰기를 막은 상태에서 두 사본을 보존하고,
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#pgduet-pair">표 목록과 실제 주문 내용</a>을 먼저 대조합니다.</p>
 <h2>앱 기록이 168번에서 끊겼습니다</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/reply.html?lang=ko">두 서버에서 169번 찾기</a>. A에 쓴 뒤 앱이 답을 기록하기까지는 틈이 있습니다.
 두 번째 실험에서 A를 다시 켜 보니 두 서버에 이미 169번이 있었습니다.</p>
@@ -4248,6 +4261,20 @@ The grants check passed even after the app came back. Block reconnects and
 Both trials ended with zero sessions and a passing check. Only one kept order 2.
 Never guess how to settle a transaction. Keep the route closed until you can check the transaction
 manager’s decision against the app’s receipts.</p>
+<h2>pgduet passed verification, but the last order looks wrong</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#two-clocks">Switch between orders 52 and 53</a>.
+For both orders, the write to B followed A’s acknowledgment. When replication resumed, both nodes read A’s value for 52 and B’s value for 53.
+An exit code of 0 from <code>verify</code> does not tell you whether the second write survived.</p>
+<p>Pause writes on both nodes. Find the table and primary key in each node’s <code>pgduet.conflict_log</code>.
+<code>kept_local</code> means this node kept its own row. <code>applied_remote</code> means it accepted its peer’s row.
+Compare <code>lost_row</code> with the app’s receipts. Keep the raw log out of public issues because it can contain customer data.
+If the log is missing or a request cannot be accounted for, leave writes closed for operator review.</p>
+<h2>Both copies have the same two keys</h2>
+<p>The copies may have differed before replication started. With orders 41 and 43 on both sides,
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f">pgduet 2c71666</a>
+started replication with <code>init --assume-synced</code> even though order 43 had different values.
+The option copies no existing rows. Keep writes closed, preserve both preloaded copies and
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#pgduet-pair">compare the table list and the actual orders</a> first.</p>
 <h2>The log stops at 168</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/reply.html?lang=en">Look for 169 on both nodes</a>. A can store a row before the client logs a reply.
 In our second trial both servers already had 169 when we checked after restarting A.</p>

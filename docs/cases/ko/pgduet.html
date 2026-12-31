@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-ygWpbKmN2CvfJipLOX/ErSbhWQjLOZ4B5VD5Yf6WCQ4='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>PostgreSQL · A에 커밋한 v2가 B에서는 아직 v1로 보인다 | Duet Lab</title>
 <meta name="description" content="같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="PostgreSQL · A에 커밋한 v2가 B에서는 아직 v1로 보인다 | Duet Lab · 같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="a56fe80b8ec0d2bb7041a1e837460b8c5506e23c87329018b9e5b42250ab8957">
+<meta name="preview-sha256" content="6b425d05dc2d2111b694a9835da20a54defb2dd8fc30c794750ac9a22201cf17">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -668,6 +668,155 @@ html[data-preview] figure {
 html[data-preview] .lead > div > h1 + p {
   font-size: 1.18rem;
 }
+/* One wait is measured by the caller. The plot below it compares server timestamps. */
+#two-clocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px 6%;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  padding: 46px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 14px;
+}
+.clock-kicker, .clock-link, .resolutions {
+  color: var(--dim);
+  font-size: .91rem;
+}
+.clock-kicker { margin-bottom: 12px; font-weight: 600; }
+.clock-copy p + p { margin-top: 14px; }
+#two-clocks fieldset {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+#two-clocks legend {
+  padding: 0 0 10px;
+  font-weight: 700;
+  max-width: 100%;
+}
+#two-clocks input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+#two-clocks label {
+  display: inline-block;
+  padding: 9px 18px;
+  line-height: 1.47;
+  font-weight: 600;
+  min-height: 46px;
+  margin: 0 5px 8px 0;
+  color: var(--blue);
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#two-clocks input:checked + label {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#two-clocks input:focus-visible + label {
+  outline: 3px solid #b24a0c;
+  outline-offset: 3px;
+}
+#two-clocks label:hover { box-shadow: inset 0 0 0 1px var(--blue); }
+.clock-panels {
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.clock-panels article {
+  background: var(--paper);
+  padding: clamp(15px, 2vw, 26px);
+  border-radius: 14px;
+}
+.clock-panels h3 { margin: 0 0 10px; }
+#two-clocks .request, #two-clocks .stamps, #two-clocks .reads {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#two-clocks .request {
+  font-size: .9rem;
+  font-weight: 600;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #becdde;
+}
+#two-clocks .request span:nth-child(2) {
+  color: var(--dim);
+  font-weight: 500;
+}
+#two-clocks .stamps {
+  padding-top: 14px;
+  font-weight: 600;
+}
+#two-clocks .stamps strong {
+  font-size: 1.25rem;
+  color: #096853;
+}
+.clock-panels svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px auto 12px;
+}
+#two-clocks .reads {
+  border-top: 1px solid #becdde;
+  padding: 10px 0;
+}
+#two-clocks .reads code { color: var(--ink); font-size: 1.2em; font-weight: 700; }
+#two-clocks .reads div:first-child { font-weight: 700; }
+#two-clocks .reads div:last-child { color: var(--dim); }
+#two-clocks .resolutions { display: flex; flex-wrap: wrap; line-height: 1.8; gap: 0 18px; }
+#two-clocks .request b { color: var(--blue); }
+#two-clocks .request span:nth-child(2) { white-space: nowrap; }
+@media screen {
+  #pick-52:checked ~ .clock-panels #key-53,
+  #pick-53:checked ~ .clock-panels #key-52 { display: none; }
+}
+@media screen and (max-width: 935px) {
+  #two-clocks { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 24px; }
+  #two-clocks fieldset { max-width: 540px; grid-row: auto; grid-column: auto; }
+}
+@media screen and (max-width: 520px), screen and (min-width:936px) and (max-width:1030px) {
+  #two-clocks .request { display: grid; grid-template-columns: auto 1fr auto; gap: 5px; font-size: .84rem; }
+  #two-clocks .request span:nth-child(2) { text-align: center; }
+  #two-clocks .reads { flex-direction: column; gap: 0; }
+  #two-clocks .resolutions code { white-space: nowrap; }
+}
+@media screen and (max-width: 390px), screen and (min-width:936px) and (max-width:1030px) {
+  #two-clocks .request b { display: none; }
+}
+@media (forced-colors: active) {
+  #two-clocks input:checked + label { outline: 2px solid Highlight; }
+  .clock-panels svg { forced-color-adjust: none; background: white; }
+}
+@media print {
+  #two-clocks { display: block; padding: 16px 0; break-before: page; break-after: page; }
+  #two-clocks input, #two-clocks label, #two-clocks legend { display: none; }
+  #two-clocks .clock-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    break-inside: avoid;
+    margin: 16px 0 8px;
+    font-size: 10pt;
+  }
+  #two-clocks .request b { display: none; }
+  .clock-answer { margin-top: 22px; }
+  .clock-panels article { background: none; border: 1px solid #627790; padding: 10px; }
+  .clock-panels svg { max-width: 330px; }
+}
 </style>
 </head>
 <body>
@@ -698,7 +847,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>실험에서 확인한 것</h2>
 <p>pgduet에서 복제를 끊고 A에 <code>v2</code>를 커밋한 뒤 B를 조회하니 <code>v1</code>이 나왔습니다. 별도의 PostgreSQL 스트리밍 복제 실험에서는 동기 대기 서버를 지정하고 <code>remote_apply</code>를 쓰자 세션이 B를 기다렸습니다. 기다리다 취소했을 때 <code>psql</code>은 경고를 출력하고 종료 코드 0을 반환했습니다. 그때도 B의 값은 <code>v1</code>이었습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
-<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="../../route.html?lang=ko#drain-ko">쓰기 권한을 회수한 뒤에 커밋하면? →</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko">쓰기 권한을 회수한 뒤에 커밋하면? →</a></p>
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="../../route.html?lang=ko#drain-ko">쓰기 권한을 회수한 뒤에 커밋하면? →</a><a data-paper href="https://fjvbn2003.github.io/duet-lab/route.html?lang=ko#drain-ko">쓰기 권한을 회수한 뒤에 커밋하면? →</a></p><p class="note"><a href="#two-clocks">같은 키에 두 번 쓴 결과 ↓</a></p>
 <a href="../../flow.html?tool=pgduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=pgduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>양쪽에서 같은 행을 고칠 수 있는 상태라면 앱의 쓰기를 멈추세요. 각 DB의 행과 충돌 기록을 보존하고, 앱이 처리한 요청을 모두 대조한 뒤 쓰기 경로를 정하세요.</p>
@@ -714,7 +863,77 @@ html[data-preview] .lead > div > h1 + p {
 <p><strong>고려할 제약</strong> 같은 행에서 각자 다른 열을 수정해도 한쪽 변경 전체가 사라질 수 있습니다. 충돌 기록만으로 업무 의도를 복원할 수는 없습니다. 결제, 재고 차감, 중복 없는 자원 배정에는 권하지 않습니다.</p>
 <a href="../../compare.html?tool=pgduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=pgduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
 </section>
-<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<section id="two-clocks" aria-labelledby="clock-title">
+<div class="clock-copy">
+<p class="clock-kicker">PostgreSQL · A 16.16 / B 19.0</p>
+<h2 id="clock-title">나중에 쓴 값이 남았을까요?</h2>
+<p>두 VM에서 복제를 잠시 멈췄습니다. A에 주문 52번을 <code>a</code>로 저장했습니다.
+성공 응답을 받고 약 100ms 뒤, B에 같은 번호를 <code>b</code>로 저장했습니다. 53번도 같은 순서로 보냈습니다.</p>
+</div>
+<fieldset>
+<legend>같은 순서로 보낸 두 주문</legend>
+<input id="pick-52" name="clock-key" type="radio" checked><label for="pick-52">52번</label>
+<input id="pick-53" name="clock-key" type="radio"><label for="pick-53">53번</label>
+<div class="clock-panels" aria-live="polite" aria-atomic="true">
+<article id="key-52" aria-labelledby="key-title-52">
+<h3 id="key-title-52">주문 52번</h3>
+<div class="request">
+<span>A 성공 응답</span>
+<span><b aria-hidden="true">→ </b>100.232 ms<b aria-hidden="true"> →</b></span>
+<span>B 요청 시작</span>
+</div>
+<p class="stamps"><span>행 시각 차이 <bdi>B − A</bdi></span><strong>−4.173 ms</strong></p>
+<svg role="img" aria-label="52번. A를 0으로 두면 B의 행 시각은 −4.173ms입니다. 복제 후 두 노드 모두 a를 읽었습니다." viewBox="0 0 368 128" xmlns="http://www.w3.org/2000/svg">
+<path d="M60 26H340 M60 76H340" stroke="#8499b3" stroke-width="1.5"/>
+<path d="M60 15V90 M130 15V90 M270 15V90 M340 15V90" stroke="#b5c4d6" stroke-dasharray="3 4"/>
+<path d="M200 10V91" stroke="#445d78" stroke-width="1.5"/>
+<path d="M200 76H83.156" stroke="#096853" stroke-width="5"/>
+<path d="M200 14l12 12-12 12-12-12Z" fill="#154fc5" stroke="white" stroke-width="2"/>
+<circle cx="83.156" cy="76" r="11" stroke="white" stroke-width="2" fill="#096853"/>
+<g text-anchor="middle" fill="#102644" font-size="17">
+<text x="60" y="116">−5 ms</text><text x="200" y="116">0</text><text x="340" y="116">+5 ms</text>
+<g font-size="19" font-weight="700"><text x="17" y="32">A</text><text x="17" y="82">B</text></g></g></svg>
+<div class="reads">
+<div>두 서버의 최종값 <code>a</code></div>
+<div>충돌 기록 <code>b</code></div>
+</div>
+<p class="resolutions"><span>A <code>kept_local</code></span> <span>B <code>applied_remote</code></span></p>
+</article>
+<article id="key-53" aria-labelledby="key-title-53">
+<h3 id="key-title-53">주문 53번</h3>
+<div class="request">
+<span>A 성공 응답</span>
+<span><b aria-hidden="true">→ </b>100.162 ms<b aria-hidden="true"> →</b></span>
+<span>B 요청 시작</span>
+</div>
+<p class="stamps"><span>행 시각 차이 <bdi>B − A</bdi></span><strong>+1.145 ms</strong></p>
+<svg role="img" aria-label="53번. A를 0으로 두면 B의 행 시각은 +1.145ms입니다. 복제 후 두 노드 모두 b를 읽었습니다." viewBox="0 0 368 128" xmlns="http://www.w3.org/2000/svg">
+<path d="M60 26H340 M60 76H340" stroke="#8499b3" stroke-width="1.5"/>
+<path d="M60 15V90 M130 15V90 M270 15V90 M340 15V90" stroke="#b5c4d6" stroke-dasharray="3 4"/>
+<path d="M200 10V91" stroke="#445d78" stroke-width="1.5"/>
+<path d="M200 76H232.060" stroke="#096853" stroke-width="5"/>
+<path d="M200 14l12 12-12 12-12-12Z" fill="#154fc5" stroke="white" stroke-width="2"/>
+<circle cx="232.060" cy="76" r="11" stroke="white" stroke-width="2" fill="#096853"/>
+<g text-anchor="middle" fill="#102644" font-size="17">
+<text x="60" y="116">−5 ms</text><text x="200" y="116">0</text><text x="340" y="116">+5 ms</text>
+<g font-size="19" font-weight="700"><text x="17" y="32">A</text><text x="17" y="82">B</text></g></g></svg>
+<div class="reads">
+<div>두 서버의 최종값 <code>b</code></div>
+<div>충돌 기록 <code>a</code></div>
+</div>
+<p class="resolutions"><span>A <code>applied_remote</code></span> <span>B <code>kept_local</code></span></p>
+</article>
+</div>
+</fieldset>
+<div class="clock-copy clock-answer">
+<p>그림에서 A의 행 시각을 0으로 두었습니다. B가 찍은 시각은 52번에선 왼쪽, 53번에선 오른쪽입니다.
+두 서버의 시계가 서로 달랐습니다. 이때 pgduet은 더 늦은 시각(<code>pgduet_ts</code>)이 찍힌 행을 남겼습니다.</p>
+<p>복제를 다시 켜자 양쪽 값이 같아졌고 <code>verify</code>는 0으로 끝났습니다.
+<strong>52번의 두 번째 값은 충돌 기록에만 남았습니다.</strong> 양쪽 쓰기를 멈추고 두 서버의 <code>pgduet.conflict_log</code>와
+앱의 성공 응답을 주문별로 대조하세요. 운영자가 확인한 뒤 한 곳에서만 쓰기를 재개합니다.</p>
+<p class="clock-link"><a href="https://github.com/fjvbn2003/pgduet/blob/2c7166684c6856bb67e7af6fdb4bd83077d3b25f/sql/pgduet.sql#L394-L410">두 행을 비교한 코드 ↗</a> · <code>2c716668</code></p>
+</div>
+</section><section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
 <p class="kicker">별도 시험 · Ubuntu VM 2대</p>
 <h2 id="ubuntu-title">앱이 DB에 직접 접속하면 쓸 수 있을까?</h2>

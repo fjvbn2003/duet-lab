@@ -2,6 +2,9 @@
 
 [English](postgres.md) · [도구 비교](compare.ko.md#pgduet) · [시험 코드](../duet_lab/postgres_control.py) · [macOS 기록](../examples/postgres.json) · [Ubuntu 기록](../examples/postgres.linux.json) · [서로 다른 호스트 기록](../examples/postgres.guests.json)
 
+두 서버에서 같은 번호에 쓰는 경우는 [주문 52번과 53번](https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html#two-clocks)을 보세요.
+[별도 시험](validation.ko.md#pgduet-pair)에서는 B에 나중에 보낸 값이 한 번만 남았습니다.
+
 [시간 초과 뒤 다섯 가지 요청](https://fjvbn2003.github.io/duet-lab/orders.html?lang=ko)을
 직접 선택해 보세요. 별도 실험에서 [한쪽에서만 쓰는 예약 함수](reservations.ko.md)로
 요청 ID와 주문 ID를 함께 확인합니다.

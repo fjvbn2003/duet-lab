@@ -89,6 +89,9 @@ replication wait returned exit code 0 and a warning while B still showed
 Run `./duet-lab compare-postgres` to check all six cases and see
 what happens when a retry uses a new ID.
 
+[Orders 52 and 53](https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#two-clocks) both went to A first and B second.
+Only order 52 kept A’s value after replication resumed. Compare the two servers’ row timestamps.
+
 [Try a second click](https://fjvbn2003.github.io/duet-lab/orders.html?lang=en)
 after the app stops waiting. The same order with a new request ID was refused.
 With two new IDs the test reserved three more units. See the

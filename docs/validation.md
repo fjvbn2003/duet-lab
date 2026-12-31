@@ -167,6 +167,53 @@ the corresponding source pin and rerun the replay trial as well.
 For a layout-only change edit [the template](../duet_lab/catalog.html)
 and run `python3 -m duet_lab.catalog --build` to regenerate the standalone page.
 
+<a id="pgduet-pair"></a>
+## Both nodes have order 43. Do the values match?
+
+We preloaded two orders on each node. Order 41 read `first` on both. Order 43 read `next` on one and `changed` on the other.
+Both builds exited 0 on `init --all --assume-synced`. The next command, `verify --wait 20`, exited 2. We read order 43 again. It still differed.
+
+**Preserve both copies and keep writes paused.** The `--assume-synced` option copies no existing rows.
+Check order IDs and values against application receipts even when the counts match. Never empty one copy to make a check pass.
+
+### Which file do I have?
+
+Compare the SHA-256 of your `bin/pgduet` with `clients` in the [pair results](../examples/pgduet-pair.json).
+`lab` is [2f2f344](https://github.com/fjvbn2003/pgduet/tree/2f2f344259a765bc8b1cfa88d4e8bb856da5f3d1)
+from [Duet Lab baaa188e](https://github.com/fjvbn2003/duet-lab/blob/baaa188efd32d6ffb02eba531ded769c836ece42/clients.lock.json).
+`pg` is [2c71666](https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f).
+The numbers below are exit codes in execution order. For any other build, check its help and repeat the trial before relying on it.
+
+| Test | `lab` | `pg` |
+| --- | --- | --- |
+| Initialize and verify with one side empty · `one_empty` | 0 → 2 | Stopped at 1 |
+| Same keys, different values · `changed` | 0 → 2 | 0 → 2 |
+| Matching data · `matched` | 0 → 0 | 0 → 0 |
+| Add an unmanaged table, verify by default, then with `--all-managed` · `payments` | 0 → 1 (unknown option) | 0 (note) → 2 (missing coverage) |
+
+We added `payments` only to the newer server after the initial copy. A check of orders alone cannot tell you whether the payments arrived.
+Compare your list of required tables with the actual tables and the replication inventory on both sides.
+Stop if a table or option is missing. A table excluded by `--allow-unmanaged` remains unchecked.
+
+### Repeat the checks in isolation
+
+1. Use two disposable hosts and synthetic data. We placed the VMs on separate hosts and ran all six pairings of PostgreSQL 16.16, 17.12, 18.7 and 19.0 in both directions on Linux amd64. We used `psql` and `pg_dump` from the higher version in each pair.
+2. For the preload checks, we created `public.orders(id integer PRIMARY KEY, note text NOT NULL)` on both nodes in fresh databases. We ran `changed` and `matched` in four placements each, swapping 16.16 and 17.12 with 19.0. We ran the other checks in all twelve placements.
+3. In separate fresh databases, `init --all --copy-schema` copied the older schema forward. It refused the reverse direction before installing a schema. See [PostgreSQL’s limits on restoring a dump to an earlier version](https://www.postgresql.org/docs/current/app-pgdump.html).
+4. We prepared a transaction for order 42 as the app role, then revoked writes. The command `check --app-role orders_app --writer none --json` exited 0. Adding `--check-drain` returned 1 and named the node holding the prepared transaction. Replace the example name `orders_app` with the actual role. Confirm the coordinator’s decision and [check the outcome](manual.md).
+
+### What if both copies agree?
+
+For [orders 52 and 53](https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#two-clocks), we ran a separate trial with `pg`, A on 16.16 and B on 19.0.
+We paused both subscriptions and let both servers accept the same key. The VM clocks were out of sync when sampled just before the trial.
+Keep this exercise out of production.
+
+In the [two plotted observations](../handbook/clock_order.json), `after_ack_us` is the wait on a single client from A’s acknowledgment to the start of B’s request.
+`stamp_gap_us` subtracts A’s row timestamp from B’s. Both fields use microseconds.
+The two waits were about 100 ms, but the timestamp differences had opposite signs. They cannot establish an exact clock offset or a safe delay.
+After resuming replication we checked both final reads and each entry’s `resolution` and `lost_row` in `pgduet.conflict_log`.
+Keep a single writer in service. An operator must confirm the old path is closed and account for each order before switching.
+
 ## Operator exercise
 
 The [four decisions](manual.html) teach two different recovery procedures.

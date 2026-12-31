@@ -155,6 +155,53 @@ python3 -m duet_lab.catalog --refresh natsduet "$REVIEWED_COMMIT"
 화면 배치만 바꿨다면 [템플릿](../duet_lab/catalog.html)을 수정하고
 `python3 -m duet_lab.catalog --build`로 독립 실행 페이지를 다시 만드세요.
 
+<a id="pgduet-pair"></a>
+## 양쪽에서 주문 43번을 읽었습니다. 내용도 같을까요?
+
+처음에 주문을 두 건씩 넣었습니다. 41번은 양쪽 모두 `first`였고 43번은 한쪽이 `next`, 다른 쪽이 `changed`였습니다.
+두 버전 모두 `init --all --assume-synced`는 0으로 끝났습니다. 바로 이어서 실행한 `verify --wait 20`은 2로 끝났습니다. 다시 읽어도 43번은 달랐습니다.
+
+**두 사본을 따로 보존하고 쓰기를 막아 두세요.** `--assume-synced`는 기존 행을 복사하지 않습니다.
+건수가 같아도 주문 번호와 상태를 앱의 응답 기록과 대조해야 합니다. 검사를 통과하려고 한쪽을 비우지 마세요.
+
+### 내가 받은 파일은 어느 쪽인가요?
+
+[배치별 결과](../examples/pgduet-pair.json)의 `clients`에는 실행 파일의 SHA-256과 Git 커밋이 있습니다.
+설치한 `bin/pgduet`와 대조하세요. `lab`은 [Duet Lab baaa188e](https://github.com/fjvbn2003/duet-lab/blob/baaa188efd32d6ffb02eba531ded769c836ece42/clients.lock.json)에 담긴
+[2f2f344](https://github.com/fjvbn2003/pgduet/tree/2f2f344259a765bc8b1cfa88d4e8bb856da5f3d1)이고
+`pg`는 [2c71666](https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f)입니다.
+표의 숫자는 왼쪽부터 실행 순서대로 적은 종료 코드입니다. 다른 버전이라면 설치한 파일의 도움말과 실제 동작을 다시 확인하세요.
+
+| 시험 | `lab` | `pg` |
+| --- | --- | --- |
+| 한쪽이 빈 채로 초기화 후 검증 · `one_empty` | 0 → 2 | 1에서 중단 |
+| 양쪽에 같은 키, 다른 값 · `changed` | 0 → 2 | 0 → 2 |
+| 양쪽이 같은 데이터 · `matched` | 0 → 0 | 0 → 0 |
+| 관리 밖의 `payments`를 추가하고 기본 검증 후 `--all-managed`로 재검사 · `payments` | 0 → 1 (옵션 없음) | 0 (안내 출력) → 2 (누락) |
+
+`payments`는 초기 복사 후 새 버전 서버에만 추가한 결제 표입니다.
+주문 표를 비교해도 결제 내역까지 확인할 수는 없습니다. 양쪽 실제 표 목록과 복제 대상 목록을 업무에 필요한 목록과 대조합니다.
+옵션이 없거나 표가 빠졌다면 멈추세요. `--allow-unmanaged`로 제외한 표는 검증되지 않습니다.
+
+### 같은 조건에서 확인하려면
+
+1. 실데이터가 없는 격리된 두 서버를 사용합니다. VM 두 대를 서로 다른 호스트에 놓고 Linux amd64에서 PostgreSQL 16.16, 17.12, 18.7, 19.0의 여섯 조합을 양방향으로 시험했습니다. 매번 높은 쪽 버전의 `psql`과 `pg_dump`를 사용했습니다.
+2. 위의 초기화 시험은 새 데이터베이스마다 `public.orders(id integer PRIMARY KEY, note text NOT NULL)`를 양쪽에 만들었습니다. `changed`와 `matched`는 16.16과 19.0, 17.12와 19.0의 두 조합에서 양쪽 위치를 바꿔 네 번씩 시험했습니다. 나머지는 12개 배치 모두에서 확인했습니다.
+3. 별도 초기 복사 시험에서 `init --all --copy-schema`는 구버전에서 새 버전으로 성공했습니다. 반대 방향은 스키마 설치 전에 멈췄습니다. [PostgreSQL이 설명하는 버전 간 복원 제약](https://www.postgresql.org/docs/current/app-pgdump.html)을 확인하세요.
+4. 앱 계정으로 42번 거래를 준비하고 쓰기 권한을 회수했습니다. `check --app-role orders_app --writer none --json`은 0이었지만 `--check-drain`을 추가하니 1과 함께 준비된 거래가 남은 서버를 가리켰습니다. `orders_app`은 예시 이름입니다. 거래 관리자의 결정을 확인하고 [처리 결과까지 대조](manual.ko.md)합니다.
+
+### 둘 다 같은 값으로 바뀌어도 확인할 것
+
+[주문 52번과 53번](https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html#two-clocks)은 `pg`로 별도 시험했습니다.
+A는 16.16, B는 19.0이었습니다. 두 구독의 적용을 멈추고 두 서버가 같은 키를 받게 했습니다.
+직전 측정에서 두 VM의 시계는 동기화돼 있지 않았습니다. 운영 중에 같은 실험을 따라 하지 마세요.
+
+[그림의 기록](../handbook/clock_order.json)에서 `after_ack_us`는 A의 성공 응답을 받은 뒤 B 요청을 시작할 때까지 한 클라이언트에서 잰 시간입니다.
+`stamp_gap_us`는 두 행에 찍힌 시각의 차이(B − A)입니다. 단위는 모두 마이크로초입니다.
+각각 100ms 정도 기다렸는데도 부호가 달랐습니다. 이 차이로 두 서버의 정확한 시계 오차나 안전한 대기 시간을 계산할 수는 없습니다.
+구독을 다시 켠 뒤 양쪽 최종값과 `pgduet.conflict_log`의 `resolution`과 `lost_row`를 확인했습니다.
+운영 환경에서는 한 곳에서만 쓰기를 받고, 전환 전에는 기존 경로 차단과 주문별 결과를 운영자가 확인해야 합니다.
+
 ## 운영자 실습
 
 [네 가지 판단](manual.html?lang=ko)에서는 두 가지 복구 절차를 연습합니다.

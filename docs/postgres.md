@@ -2,6 +2,9 @@
 
 [한국어](postgres.ko.md) · [Compare the tools](compare.md#pgduet) · [Test code](../duet_lab/postgres_control.py) · [macOS recording](../examples/postgres.json) · [Ubuntu recording](../examples/postgres.linux.json) · [Two separate hosts](../examples/postgres.guests.json)
 
+If both servers accept the same order ID, [compare orders 52 and 53](https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#two-clocks).
+In that [separate trial](validation.md#pgduet-pair), B received the second write both times. Its value survived for just one of the two orders.
+
 [Try five retries after a timeout](https://fjvbn2003.github.io/duet-lab/orders.html?lang=en)
 or inspect the [single-writer reservation function](reservations.md). The
 function checks both request ID and order ID in a separate experiment.

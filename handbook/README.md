@@ -254,6 +254,16 @@ npm --prefix tests/browser test
 
 Review `handbook/previews.json` and any changed sources, HTML, PNGs and sitemap together. Automated layout checks cannot establish that the numbers are correct or that the recovery policy fits an application.
 
+### Updating the two inserts with the same key
+
+[These timestamp pairs](clock_order.json) come from [two hosts accepting the same key](../docs/validation.md#pgduet-pair).
+The [preload and payments checks](../examples/pgduet-pair.json) ran separately. Use disposable hosts for any experiment that writes to both nodes.
+
+1. Use one monotonic client clock to time the gap between the first acknowledgment and the next request. Subtract A’s row timestamp from B’s separately. Record both in microseconds.
+2. Read back the final values from both nodes independently. Never fill them in from the timestamps. Check each conflict log for the discarded value and resolution. Publish only synthetic values.
+3. Compare the evidence with the source records before updating the fingerprint in the [renderer](clock_order.py). The fingerprint is the SHA-256 of compact JSON with sorted keys. Review the [regression tests](../tests/test_clock_order.py) and both translations.
+4. Go offline and follow the operations guide to order 52. Use the arrow keys to select 53. The final and discarded values should trade places. Print with 53 selected. Both orders must appear together on one page.
+
 ## Check the recovery worksheet
 
 The [worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en)

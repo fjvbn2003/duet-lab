@@ -1,0 +1,38 @@
+{
+  "client": "2c7166684c6856bb67e7af6fdb4bd83077d3b25f",
+  "version_a": "16.16",
+  "version_b": "19.0",
+  "verify_exit": 0,
+  "rows": [
+    {
+      "key": 52,
+      "after_ack_us": 100232,
+      "stamp_gap_us": -4173,
+      "a": {
+        "read": "a",
+        "resolution": "kept_local",
+        "lost": "b"
+      },
+      "b": {
+        "read": "a",
+        "resolution": "applied_remote",
+        "lost": "b"
+      }
+    },
+    {
+      "key": 53,
+      "after_ack_us": 100162,
+      "stamp_gap_us": 1145,
+      "a": {
+        "read": "b",
+        "resolution": "applied_remote",
+        "lost": "a"
+      },
+      "b": {
+        "read": "b",
+        "resolution": "kept_local",
+        "lost": "a"
+      }
+    }
+  ]
+}

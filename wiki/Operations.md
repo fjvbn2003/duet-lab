@@ -27,6 +27,25 @@ Both trials ended with zero sessions and a passing check. Only one kept order 2.
 Never guess how to settle a transaction. Keep the route closed until you can check the transaction
 manager’s decision against the app’s receipts.
 
+### pgduet passed verification, but the last order looks wrong
+
+[Switch between orders 52 and 53](https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#two-clocks).
+For both orders, the write to B followed A’s acknowledgment. When replication resumed, both nodes read A’s value for 52 and B’s value for 53.
+An exit code of 0 from `verify` does not tell you whether the second write survived.
+
+Pause writes on both nodes. Find the table and primary key in each node’s `pgduet.conflict_log`.
+`kept_local` means this node kept its own row. `applied_remote` means it accepted its peer’s row.
+Compare `lost_row` with the app’s receipts. Keep the raw log out of public issues because it can contain customer data.
+If the log is missing or a request cannot be accounted for, leave writes closed for operator review.
+
+### Both copies have the same two keys
+
+The copies may have differed before replication started. With orders 41 and 43 on both sides,
+[pgduet 2c71666](https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f)
+started replication with `init --assume-synced` even though order 43 had different values.
+The option copies no existing rows. Keep writes closed, preserve both preloaded copies and
+[compare the table list and the actual orders](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#pgduet-pair) first.
+
 ### The log stops at 168
 
 [Look for 169 on both nodes](https://fjvbn2003.github.io/duet-lab/reply.html?lang=en). A can store a row before the client logs a reply.

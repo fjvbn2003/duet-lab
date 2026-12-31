@@ -86,6 +86,9 @@ B의 AOF 동기화 확인이 없었습니다. `python3 -m duet_lab.confirmations
 끝나지 않았습니다. `./duet-lab compare-postgres`로
 직접 재현하고 복구 뒤 같은 ID와 새 ID로 각각 요청한 결과를 확인해 보세요.
 
+[주문 52번과 53번](https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html#two-clocks)은 둘 다 A에 먼저 쓰고 B에 나중에 썼습니다.
+그런데 복제 후 52번에만 A의 값이 남았습니다. 두 서버가 행에 찍은 시각을 비교해 보세요.
+
 [시간이 초과된 주문을 다시 넣어 보세요.](https://fjvbn2003.github.io/duet-lab/orders.html?lang=ko)
 요청 ID만 바꾸면 같은 주문을 거부했지만 둘 다 바꾸면 재고 세 개를 더 예약했습니다.
 [예약 SQL과 두 호스트 실험](docs/reservations.ko.md)에서 기존 예약 번호를 돌려주는
