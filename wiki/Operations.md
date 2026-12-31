@@ -53,16 +53,23 @@ Keep B out of the route. Check whether the free space shrinks again and look for
 
 ### Which signal is missing?
 
-The [collector](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md) writes a Prometheus textfile from an installed client's read-only `check --json`. Review the [ten alerts](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml) alongside their [tests](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml). Use alerts to page an operator. Keep promotion, restart and DNS changes out of the alert handler.
+The [collector](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md) writes a Prometheus textfile from an installed client's read-only `check --json`. Review the [eleven alerts](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml) alongside their [tests](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml). Use alerts to page an operator. Keep promotion, restart and DNS changes out of the alert handler.
 
 | Signal | Follow up |
 | --- | --- |
 | `DuetReplicationDegraded` | Check roles, replication position and actual requests on both nodes. |
 | `DuetCollectorFailed` | Check the account, executable, timeout and permissions. Collection failure alone cannot establish data loss. |
+| `DuetSampleIncomplete` | Compare the timestamp, collector result and health on each target. Keep missing values blank. |
 | `DuetSampleStale`, `DuetSampleMissing`, `DuetClockSkew` | Check frequency, clocks, node inventory and exporter access. |
 | `DuetWindowExceptions` | Review missing, changed or unresolved requests in the approved window. |
 
 [Audit a signed window](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md) · [Check a SeaweedFS tree](https://github.com/fjvbn2003/duet-lab/blob/main/docs/seaweed.md)
+
+### Both targets are up. Which value is missing?
+
+Both targets showed `up=1`. A lacked `duet_healthy`. B lacked `duet_collector_success`. B’s health flag was 0, but we needed the missing collector result to interpret it. After restoring the gauges, we confirmed a fault only on B.
+
+[Follow the Prometheus trial with synthetic targets](https://github.com/fjvbn2003/duet-lab/blob/main/docs/metric-gap.md) · [Compare the two alerts](https://fjvbn2003.github.io/duet-lab/metric-gap.en.svg). `DuetSampleIncomplete` was added after RC2.
 
 ### Three checks that need a closer look
 

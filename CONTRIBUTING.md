@@ -168,6 +168,13 @@ For the [receipt audit](monitoring/window.md), run
 missing the same confirmation, a signed attempt left out, and an expired
 review. Keep operation IDs out of labels, command output and alert text.
 
+For a [missing gauge](docs/metric-gap.md), keep `up` and the timestamp intact.
+Drop `duet_healthy` on A and keep B healthy. When A starts missing
+`duet_collector_success` instead, the alert timer should keep running.
+Check pending, firing and recovery with
+`(cd monitoring && promtool test rules rules.test.yml)`. Keep the recorded
+synthetic run in `metric-gap.json` separate from new measurements.
+
 For the [reservation example](docs/reservations.md), keep both IDs and the
 quantity in every observation. Check each stock count inside the transaction
 and again after it closes. Run `python3 -m duet_lab.order_page` to recheck

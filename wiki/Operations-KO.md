@@ -51,16 +51,23 @@ B로 요청을 보내지 말고 여유 공간이 다시 줄어드는지, 메타�
 
 ### 어떤 신호가 빠졌나요?
 
-[수집기](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md)는 설치한 도구의 읽기 전용 `check --json` 결과를 Prometheus용 파일에 기록합니다. [알림 규칙 10개](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml)와 [규칙 시험](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml)을 함께 검토하세요. 알림은 운영자를 호출하는 용도로 사용합니다. 자동 승격, 재시작, DNS 변경을 연결하지 마세요.
+[수집기](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/README.md)는 설치한 도구의 읽기 전용 `check --json` 결과를 Prometheus용 파일에 기록합니다. [알림 규칙 11개](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.yml)와 [규칙 시험](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/rules.test.yml)을 함께 검토하세요. 알림은 운영자를 호출하는 용도로 사용합니다. 자동 승격, 재시작, DNS 변경을 연결하지 마세요.
 
 | 신호 | 다음 확인 |
 | --- | --- |
 | `DuetReplicationDegraded` | 양쪽 역할, 복제 위치와 실제 요청을 대조합니다. |
 | `DuetCollectorFailed` | 계정, 실행 파일, 타임아웃과 권한을 점검합니다. 수집 실패만으로 데이터 손실을 추정하지 마세요. |
+| `DuetSampleIncomplete` | 각 노드의 수집 시각, 수집 성공 여부, 상태 지표를 따로 봅니다. 빠진 값을 0으로 바꾸지 마세요. |
 | `DuetSampleStale`, `DuetSampleMissing`, `DuetClockSkew` | 수집 주기와 시간 동기화, 노드 목록과 exporter 접근을 확인합니다. |
 | `DuetWindowExceptions` | 승인한 거래 구간의 누락·변경·결과 미확인 요청을 따로 검토합니다. |
 
 [승인한 구간 검사](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md) · [SeaweedFS 파일 전수 검사](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/tree.ko.md)
+
+### 두 노드가 응답해도 지표가 빠질 수 있습니다
+
+A와 B의 `up`은 모두 1이었습니다. A에는 `duet_healthy`가 없었고 B에는 `duet_collector_success`가 없었습니다. 이때 B의 상태 0만 보고 복제 이상을 단정할 수 없습니다. 두 지표를 다시 수집하니 A는 정상이고 B에서만 이상이 확인됐습니다.
+
+두 모의 대상을 쓴 [Prometheus 시험 기록과 조회식](https://github.com/fjvbn2003/duet-lab/blob/main/docs/metric-gap.ko.md) · [두 경보를 대조한 그림](https://fjvbn2003.github.io/duet-lab/metric-gap.ko.svg). `DuetSampleIncomplete`는 RC2 공개 뒤에 추가했습니다.
 
 ### 지표 하나로 판단하기 어려운 세 가지 경우
 

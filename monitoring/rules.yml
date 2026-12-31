@@ -23,6 +23,29 @@ groups:
           severity: warning
         annotations:
           summary: "No valid {{ $labels.tool }} check for {{ $labels.pair }}"
+      # A relabel rule can drop just one gauge. Match all labels so another
+      # exporter cannot fill in a missing value. Keep a single alert identity
+      # even when the missing field changes. NaN is unequal to itself.
+      - alert: DuetSampleIncomplete
+        expr: |
+          (
+            (time() - duet_sample_timestamp_seconds <= 180)
+              and (duet_sample_timestamp_seconds - time() <= 60)
+            unless (
+              (duet_collector_success == 0)
+              or (duet_collector_success{tool="duet-lab"} == 1)
+              or (
+                (duet_collector_success == 1)
+                  and ((duet_healthy == 0) or (duet_healthy == 1))
+              )
+            )
+          )
+          or (duet_sample_timestamp_seconds != duet_sample_timestamp_seconds)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Incomplete {{ $labels.tool }} sample for {{ $labels.pair }}. Check the timestamp and status flags"
       - alert: DuetSampleStale
         expr: time() - duet_sample_timestamp_seconds > 180
         for: 1m

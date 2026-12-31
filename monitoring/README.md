@@ -55,7 +55,9 @@ Add `rules.yml` to Prometheus rule files and validate with `promtool test rules
 rules.test.yml` from this directory. The tests exercise degraded replication,
 failed collectors, old timestamps, missing files, clocks running ahead and
 omitted tree checks, missing signatures, receipt exceptions, expired reviews
-and incomplete audits.
+and incomplete audits. They also drop a single status flag while the timestamp
+continues to advance. [Follow that alert on both targets](../docs/metric-gap.md)
+([한국어](../docs/metric-gap.ko.md)).
 Add your own routing and escalation policy. Never connect these alerts to
 a promotion or write-routing command.
 
@@ -75,7 +77,7 @@ registered targets to your service inventory outside that exporter.
 ## Watch both exporters independently
 
 The optional [pair.example.yml](pair.example.yml) on `main` defines two
-expected scrape targets in Prometheus itself. It supplements the ten rules
+expected scrape targets in Prometheus itself. It supplements the eleven rules
 in `rules.yml`. It does not ship in the RC2 archive.
 
 1. Keep the example intact for the tests. In a copy for your site, replace
@@ -110,6 +112,21 @@ In an isolated drill, confirm your on-call route receives a firing and a
 resolved notification for the correct node. A silent Prometheus server or
 failed delivery needs separate monitoring. A cleared alert does not prove that
 the sample is fresh, that both copies agree or that a write switch is safe.
+
+## One gauge is missing
+
+A fresh timestamp alone does not establish that a check worked. `DuetSampleIncomplete`
+keeps the target’s alert pending when the missing gauge changes. It fires
+after two minutes if the sample remains incomplete. Check each node separately.
+
+- A missing or nonbinary `duet_collector_success` leaves the result unknown.
+- A failed collector (`0`) already has its own alert, `DuetCollectorFailed`.
+- When collection succeeds, replication probes also need a binary `duet_healthy`.
+  A signed client window (`tool="duet-lab"`) has its own result and expiration.
+- A `NaN` timestamp is invalid. Stale, missing and future timestamps have
+  separate rules. A missing timestamp requires the inventory described above.
+
+RC2 predates this alert. Keep the rules and fixtures from the same revision.
 
 ## Respond
 

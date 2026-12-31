@@ -149,6 +149,12 @@ GitHub에서 자료를 내려받아 대조합니다. 내려받은 파일은 실�
 두 사본에서 같은 주문이 누락된 경우, 서명한 장부를 빠뜨린 경우, 검토가 만료된
 경우를 시험합니다. 명령 출력, 지표, 경보 문구에 실제 요청 ID를 넣지 마세요.
 
+[지표가 빠지는 경우](docs/metric-gap.ko.md)를 고칠 때 `up`과 시각은 그대로 두세요.
+A의 `duet_healthy`를 빠뜨리고 B만 정상으로 둡니다. A에서 빠진 항목이
+`duet_collector_success`로 바뀌어도 경보 대기가 이어져야 합니다.
+`(cd monitoring && promtool test rules rules.test.yml)`에서 발동 전후와
+정상 복귀를 모두 확인하세요. `metric-gap.json`은 모의 대상에서 관측한 기록입니다.
+
 [예약 예제](docs/reservations.ko.md)를 수정할 때는 요청 ID, 주문 ID와 수량을 모두
 기록하고 거래 안의 재고와 거래 종료 후의 양쪽 재고를 비교하세요.
 `python3 -m duet_lab.order_page`로 오프라인 데모를 검사하고 세 환경의 기록을

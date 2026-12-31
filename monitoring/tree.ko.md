@@ -44,6 +44,7 @@ duet_expected{tool="weedduet",pair="closed",check="tree"} 1
 | `duet_weedduet_tree_exclusive_paths{node="a"} 10` | A에만 있는 경로가 10개입니다. B에서 의도적으로 삭제한 경로도 있을 수 있어 자동으로 복사하면 안 됩니다. |
 | `DuetTreeCheckMissing` | 최근 수집은 성공했지만 필수 파일 검사 결과가 없습니다. 실행 옵션과 고정 목록을 점검합니다. |
 | `DuetReplicationDegraded` | 복제 확인용 파일 또는 전체 파일 대조에 실패했습니다. 두 결과를 각각 확인합니다. |
+| `DuetSampleIncomplete` | [두 지표를 각각 확인](../docs/metric-gap.ko.md)합니다. 수집 결과와 파일 검사 결과를 구분하세요. |
 | `DuetCollectorFailed` | 시간 초과, 잘못된 기준 파일, 응답 형식 오류 등을 확인합니다. |
 
 이 검사는 경로, 디렉터리, 길이와 파일 내용을 비교합니다. ACL, S3 메타데이터, 과거 버전과 업무상 일관성은 별도로 검증해야 합니다.

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="800" height="498" viewBox="0 0 800 498" role="img" aria-labelledby="title desc">
+<title id="title">Both scrapes worked. Two values were missing.</title><desc id="desc">A lost its health flag. B lost its collector flag. Both raised an alert. After restoring the flags only B reported degraded replication.</desc>
+<rect width="800" height="498" fill="#fcfbf6"/>
+<g font-family="system-ui, sans-serif">
+<text x="25" y="42" font-size="27" fill="#142c40" text-anchor="start" font-weight="730">Both scrapes worked. Two values were missing.</text>
+<text x="26" y="75" font-size="17" fill="#435b66" text-anchor="start" font-weight="500">Prometheus 3.5.0    ·    up = 1</text>
+<text x="774" y="75" font-size="17" fill="#435b66" text-anchor="end" font-weight="500">Dashes mark missing values.</text>
+<g data-elapsed="157"><rect x="24" y="95" width="752" height="42" fill="#142c40"/>
+<text x="40" y="123" font-size="18" fill="white" text-anchor="start" font-weight="680">Filter on  +157 s</text>
+<text x="760" y="123" font-size="18" fill="white" text-anchor="end" font-weight="650">DuetSampleIncomplete</text>
+<text x="65" y="164" font-size="16" fill="#435b66" text-anchor="middle" font-weight="600">Node</text>
+<text x="247" y="164" font-size="16" fill="#435b66" text-anchor="middle" font-weight="600">duet_collector_success</text>
+<text x="470" y="164" font-size="16" fill="#435b66" text-anchor="middle" font-weight="600">duet_healthy</text>
+<text x="680" y="164" font-size="16" fill="#435b66" text-anchor="middle" font-weight="600">Alert</text>
+<path d="M24 172H776" stroke="#b9c7c4"/>
+<text x="65" y="197" font-size="19" fill="#142c40" text-anchor="middle" font-weight="720">A</text>
+<text x="247" y="197" font-size="19" fill="#142c40" text-anchor="middle" font-weight="660">1</text>
+<rect x="439" y="178" width="62" height="26" rx="3" fill="#fbede4" stroke="#97412f" stroke-dasharray="4 3"/>
+<text x="470" y="197" font-size="19" fill="#142c40" text-anchor="middle" font-weight="660">—</text>
+<text x="680" y="197" font-size="18" fill="#91372a" text-anchor="middle" font-weight="690">Firing</text>
+<path d="M24 211H776" stroke="#b9c7c4"/>
+<text x="65" y="236" font-size="19" fill="#142c40" text-anchor="middle" font-weight="720">B</text>
+<rect x="216" y="217" width="62" height="26" rx="3" fill="#fbede4" stroke="#97412f" stroke-dasharray="4 3"/>
+<text x="247" y="236" font-size="19" fill="#142c40" text-anchor="middle" font-weight="660">—</text>
+<text x="470" y="236" font-size="19" fill="#142c40" text-anchor="middle" font-weight="660">0</text>
+<text x="680" y="236" font-size="18" fill="#91372a" text-anchor="middle" font-weight="690">Firing</text>
+</g>
+<g data-elapsed="179"><rect x="24" y="269" width="752" height="42" fill="#142c40"/>
+<text x="40" y="297" font-size="18" fill="white" text-anchor="start" font-weight="680">Filter off  +179 s</text>
+<text x="760" y="297" font-size="18" fill="white" text-anchor="end" font-weight="650">DuetReplicationDegraded</text>
+<text x="65" y="338" font-size="16" fill="#435b66" text-anchor="middle" font-weight="600">Node</text>
+<text x="247" y="338" font-size="16" fill="#435b66" text-anchor="middle" font-weight="600">duet_collector_success</text>
+<text x="470" y="338" font-size="16" fill="#435b66" text-anchor="middle" font-weight="600">duet_healthy</text>
+<text x="680" y="338" font-size="16" fill="#435b66" text-anchor="middle" font-weight="600">Alert</text>
+<path d="M24 346H776" stroke="#b9c7c4"/>
+<text x="65" y="371" font-size="19" fill="#142c40" text-anchor="middle" font-weight="720">A</text>
+<text x="247" y="371" font-size="19" fill="#142c40" text-anchor="middle" font-weight="660">1</text>
+<text x="470" y="371" font-size="19" fill="#142c40" text-anchor="middle" font-weight="660">1</text>
+<text x="680" y="371" font-size="18" fill="#435b66" text-anchor="middle" font-weight="690">None</text>
+<path d="M24 385H776" stroke="#b9c7c4"/>
+<text x="65" y="410" font-size="19" fill="#142c40" text-anchor="middle" font-weight="720">B</text>
+<text x="247" y="410" font-size="19" fill="#142c40" text-anchor="middle" font-weight="660">1</text>
+<text x="470" y="410" font-size="19" fill="#142c40" text-anchor="middle" font-weight="660">0</text>
+<text x="680" y="410" font-size="18" fill="#91372a" text-anchor="middle" font-weight="690">Firing</text>
+</g>
+<path stroke="#b9c7c4" d="M24 431H776"/>
+<text x="25" y="460" font-size="17" fill="#142c40" text-anchor="start" font-weight="620">B reported 0. Interpret it only after the collector reports success.</text>
+<text x="25" y="484" font-size="15" fill="#435b66" text-anchor="start" font-weight="500">Times show when we first saw the alerts fire on synthetic targets. Delivery was not measured.</text>
+</g>
+</svg>

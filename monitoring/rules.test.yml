@@ -457,3 +457,121 @@ tests:
       - eval_time: 3m
         alertname: DuetReplicationDegraded
         exp_alerts: []
+
+  - name: A fresh timestamp survives a dropped status. Neither B nor another job can complete A.
+    interval: 1m
+    input_series:
+      - series: 'duet_sample_timestamp_seconds{job="nodes",instance="a",tool="pgduet",pair="shop"}'
+        values: "0+60x5"
+      - series: 'duet_collector_success{job="nodes",instance="a",tool="pgduet",pair="shop"}'
+        values: "1 1 1 stale 1 1"
+      - series: 'duet_healthy{job="nodes",instance="a",tool="pgduet",pair="shop"}'
+        values: "1 stale _ 1 1 1"
+      - series: 'duet_collector_success{job="nodes",instance="b",tool="pgduet",pair="shop"}'
+        values: "1x5"
+      - series: 'duet_healthy{job="nodes",instance="b",tool="pgduet",pair="shop"}'
+        values: "1x5"
+      - series: 'duet_sample_timestamp_seconds{job="nodes",instance="b",tool="pgduet",pair="shop"}'
+        values: "0+60x5"
+      - series: 'duet_collector_success{job="other",instance="a",tool="pgduet",pair="shop"}'
+        values: "1x5"
+      - series: 'duet_healthy{job="other",instance="a",tool="pgduet",pair="shop"}'
+        values: "1x5"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DuetSampleIncomplete
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetSampleIncomplete
+        exp_alerts:
+          - exp_labels: {job: nodes, instance: a, tool: pgduet, pair: shop, severity: warning}
+            exp_annotations:
+              summary: "Incomplete pgduet sample for shop. Check the timestamp and status flags"
+      - eval_time: 4m
+        alertname: DuetSampleIncomplete
+        exp_alerts: []
+
+  - name: Replication and receipt audits have different required fields
+    interval: 1m
+    input_series:
+      - series: 'duet_sample_timestamp_seconds{tool="duet-lab",pair="orders"}'
+        values: "0+60x3"
+      - series: 'duet_collector_success{tool="duet-lab",pair="orders"}'
+        values: "1x3"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="orders"}'
+        values: "0x3"
+      - series: 'duet_window_valid_until_timestamp_seconds{tool="duet-lab",pair="orders"}'
+        values: "600x3"
+      - series: 'duet_sample_timestamp_seconds{tool="duet-lab",pair="no-result"}'
+        values: "0+60x3"
+      - series: 'duet_sample_timestamp_seconds{tool="valkeyduet",pair="unreachable"}'
+        values: "0+60x3"
+      - series: 'duet_collector_success{tool="valkeyduet",pair="unreachable"}'
+        values: "0x3"
+      - series: 'duet_sample_timestamp_seconds{tool="weedduet",pair="different"}'
+        values: "0+60x3"
+      - series: 'duet_collector_success{tool="weedduet",pair="different"}'
+        values: "1x3"
+      - series: 'duet_healthy{tool="weedduet",pair="different"}'
+        values: "0x3"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DuetSampleIncomplete
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: no-result, severity: warning}
+            exp_annotations:
+              summary: "Incomplete duet-lab sample for no-result. Check the timestamp and status flags"
+      - eval_time: 2m
+        alertname: DuetCollectorFailed
+        exp_alerts:
+          - exp_labels: {tool: valkeyduet, pair: unreachable, severity: warning}
+            exp_annotations:
+              summary: "No valid valkeyduet check for unreachable"
+      - eval_time: 2m
+        alertname: DuetReplicationDegraded
+        exp_alerts:
+          - exp_labels: {tool: weedduet, pair: different, severity: warning}
+            exp_annotations:
+              summary: "weedduet on different reports degraded replication"
+
+  - name: Reject nonbinary flags and NaN timestamps without duplicating stale or clock warnings
+    interval: 1m
+    input_series:
+      - series: 'duet_sample_timestamp_seconds{tool="sqliteduet",pair="bad-result"}'
+        values: "0+60x3"
+      - series: 'duet_collector_success{tool="sqliteduet",pair="bad-result"}'
+        values: "2 2 2 1"
+      - series: 'duet_healthy{tool="sqliteduet",pair="bad-result"}'
+        values: "1x3"
+      - series: 'duet_sample_timestamp_seconds{tool="etcdduet",pair="bad-health"}'
+        values: "0+60x3"
+      - series: 'duet_collector_success{tool="etcdduet",pair="bad-health"}'
+        values: "1x3"
+      - series: 'duet_healthy{tool="etcdduet",pair="bad-health"}'
+        values: "0.5 NaN 2 0"
+      - series: 'duet_sample_timestamp_seconds{tool="natsduet",pair="bad-time"}'
+        values: "NaN NaN NaN 180"
+      - series: 'duet_collector_success{tool="natsduet",pair="bad-time"}'
+        values: "1x3"
+      - series: 'duet_healthy{tool="natsduet",pair="bad-time"}'
+        values: "1x3"
+      - series: 'duet_sample_timestamp_seconds{tool="s3duet",pair="stale"}'
+        values: "-181x3"
+      - series: 'duet_sample_timestamp_seconds{tool="gitduet",pair="ahead"}'
+        values: "61+60x3"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DuetSampleIncomplete
+        exp_alerts:
+          - exp_labels: {tool: sqliteduet, pair: bad-result, severity: warning}
+            exp_annotations:
+              summary: "Incomplete sqliteduet sample for bad-result. Check the timestamp and status flags"
+          - exp_labels: {tool: etcdduet, pair: bad-health, severity: warning}
+            exp_annotations:
+              summary: "Incomplete etcdduet sample for bad-health. Check the timestamp and status flags"
+          - exp_labels: {tool: natsduet, pair: bad-time, severity: warning}
+            exp_annotations:
+              summary: "Incomplete natsduet sample for bad-time. Check the timestamp and status flags"
+      - eval_time: 3m
+        alertname: DuetSampleIncomplete
+        exp_alerts: []

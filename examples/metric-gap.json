@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "prometheus": "3.5.0",
+  "source": "synthetic",
+  "job": "duet-nodes",
+  "tool": "valkeyduet",
+  "pair": "west",
+  "hosts": [
+    "duet-a.example:9100",
+    "duet-b.example:9100"
+  ],
+  "prior_commit": "00dd7cc05d55ce2cf689e717556b234d67bf1194",
+  "rules_sha256": [
+    "2fae997ed630bc5c73ae4d351d7c7c7c8db45fc7332c004ced91655103d34628",
+    "c512e4b7bc45d5c30739389e277113bb83b2515e9624442ad1060e39d263a947"
+  ],
+  "pair_sha256": "7a00f1e305adab69ea3e2a2f0daf491ec0cd6481fa6e40fcb810bac537d61689",
+  "scrape_seconds": 2,
+  "poll_seconds": 2,
+  "evaluation_seconds": 60,
+  "for_seconds": 120,
+  "change_utc": [
+    "2026-12-31T08:41:48.118+00:00",
+    "2026-12-31T08:44:27.238+00:00"
+  ],
+  "snapshots": [
+    {
+      "observed_utc": "2026-12-31T08:41:46.106+00:00",
+      "stage": "normal",
+      "targets": {
+        "a": {
+          "duet_collector_success": 1,
+          "duet_healthy": 1,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706504,
+            1798706504
+          ]
+        },
+        "b": {
+          "duet_collector_success": 1,
+          "duet_healthy": 1,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706504,
+            1798706504
+          ]
+        }
+      },
+      "alerts": [
+        [],
+        []
+      ]
+    },
+    {
+      "observed_utc": "2026-12-31T08:42:26.557+00:00",
+      "stage": "drop",
+      "targets": {
+        "a": {
+          "duet_collector_success": 1,
+          "duet_healthy": null,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706546,
+            1798706546
+          ]
+        },
+        "b": {
+          "duet_collector_success": null,
+          "duet_healthy": 0,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706544,
+            1798706544
+          ]
+        }
+      },
+      "alerts": [
+        [],
+        [
+          [
+            "DuetSampleIncomplete",
+            "a",
+            "pending"
+          ],
+          [
+            "DuetSampleIncomplete",
+            "b",
+            "pending"
+          ]
+        ]
+      ]
+    },
+    {
+      "observed_utc": "2026-12-31T08:44:25.230+00:00",
+      "stage": "drop",
+      "targets": {
+        "a": {
+          "duet_collector_success": 1,
+          "duet_healthy": null,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706664,
+            1798706664
+          ]
+        },
+        "b": {
+          "duet_collector_success": null,
+          "duet_healthy": 0,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706664,
+            1798706664
+          ]
+        }
+      },
+      "alerts": [
+        [],
+        [
+          [
+            "DuetSampleIncomplete",
+            "a",
+            "firing"
+          ],
+          [
+            "DuetSampleIncomplete",
+            "b",
+            "firing"
+          ]
+        ]
+      ]
+    },
+    {
+      "observed_utc": "2026-12-31T08:45:25.662+00:00",
+      "stage": "recover",
+      "targets": {
+        "a": {
+          "duet_collector_success": 1,
+          "duet_healthy": 1,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706724,
+            1798706724
+          ]
+        },
+        "b": {
+          "duet_collector_success": 1,
+          "duet_healthy": 0,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706724,
+            1798706724
+          ]
+        }
+      },
+      "alerts": [
+        [
+          [
+            "DuetReplicationDegraded",
+            "b",
+            "pending"
+          ]
+        ],
+        [
+          [
+            "DuetReplicationDegraded",
+            "b",
+            "pending"
+          ]
+        ]
+      ]
+    },
+    {
+      "observed_utc": "2026-12-31T08:47:26.418+00:00",
+      "stage": "recover",
+      "targets": {
+        "a": {
+          "duet_collector_success": 1,
+          "duet_healthy": 1,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706846,
+            1798706846
+          ]
+        },
+        "b": {
+          "duet_collector_success": 1,
+          "duet_healthy": 0,
+          "up": 1,
+          "node_textfile_scrape_error": 0,
+          "duet_expected": 1,
+          "duet_watch_target": 1,
+          "duet_sample_timestamp_seconds": [
+            1798706844,
+            1798706844
+          ]
+        }
+      },
+      "alerts": [
+        [
+          [
+            "DuetReplicationDegraded",
+            "b",
+            "firing"
+          ]
+        ],
+        [
+          [
+            "DuetReplicationDegraded",
+            "b",
+            "firing"
+          ]
+        ]
+      ]
+    }
+  ]
+}

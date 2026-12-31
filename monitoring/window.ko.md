@@ -68,7 +68,7 @@ duet_expected{tool="duet-lab",pair="shop"} 1
 | `DuetWindowExceptions` | `duet_window_exceptions`와 `duet_window_nodes_disagree`를 비교합니다. 노드별 `missing`, `changed`, `extra`를 확인하세요. `duet_window_uncertain`은 `present`도 검토합니다. |
 | `DuetWindowReviewExpired` | 앞서 검증한 기록의 유효기간이 지났습니다. 독립적인 재검토를 요청하세요. |
 | `DuetWindowAuditIncomplete` | 수집 성공으로 표시됐지만 집계나 만료 시각이 없습니다. 파일과 수집 결과를 확인하세요. |
-| `DuetCollectorFailed`, `DuetSampleMissing`, `DuetSampleStale`, `DuetClockSkew` | 결과를 알 수 없습니다. 종료 코드와 수집기, 시각, 감시 목록, 실행 일정을 확인하세요. 이미 만료된 기록은 다음 검사에서 검증에 실패합니다. |
+| `DuetCollectorFailed`, `DuetSampleIncomplete`, `DuetSampleMissing`, `DuetSampleStale`, `DuetClockSkew` | 결과를 알 수 없습니다. 종료 코드와 수집기, 시각, 감시 목록, 실행 일정을 확인하세요. 이미 만료된 기록은 다음 검사에서 검증에 실패합니다. |
 
 기본 규칙은 1분마다 평가합니다. 감시 중에는 약 1분마다 검사를 완료하세요. 3분보다 오래된 표본은 별도로 경고합니다. 큰 장부 검사에 시간이 더 필요하면 주기와 테스트를 함께 조정하세요. `up`과 `node_textfile_scrape_error`도 따로 감시합니다. 검토를 마치면 근거를 보관하고 지표 파일과 목록 항목을 함께 정리합니다.
 

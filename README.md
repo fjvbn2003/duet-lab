@@ -285,7 +285,11 @@ confirmed success even when both copies have the same data.
 
 `collect` runs a read-only Duet check and atomically publishes a Prometheus
 textfile. It reports a failed collector separately from a degraded pair.
-See the [collector and ten tested alerts](monitoring/README.md) for examples.
+See the [collector and eleven tested alerts](monitoring/README.md).
+[Both servers are up but a value is missing](docs/metric-gap.md) shows where to
+look for a dropped gauge. Filling the gap with zero can make a collection
+problem look like a replication failure.
+
 After `etcdduet expand` it also reports [the third voting member](monitoring/README.md#etcd-with-three-voting-members).
 Update Duet Lab on all three hosts before you expand. The replay and the experiments stay with two nodes.
 [Audit a signed window](monitoring/window.md) when both copies agree but

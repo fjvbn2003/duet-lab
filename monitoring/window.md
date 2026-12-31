@@ -70,7 +70,7 @@ duet_expected{tool="duet-lab",pair="shop"} 1
 | `DuetWindowExceptions` | Compare `duet_window_exceptions` with `duet_window_nodes_disagree`. Check `missing`, `changed` and `extra` per node. Review every `duet_window_uncertain` outcome, even `present`. |
 | `DuetWindowReviewExpired` | A previously successful sample outlived the review. Obtain a new independent review. |
 | `DuetWindowAuditIncomplete` | A successful collector lacks a count or expiry for an expected pair. Check the file and scrape. |
-| `DuetCollectorFailed`, `DuetSampleMissing`, `DuetSampleStale`, `DuetClockSkew` | Treat the result as unknown. Check the audit exit, exporter, clocks, expected inventory and schedule. An already expired record fails validation on the next run. |
+| `DuetCollectorFailed`, `DuetSampleIncomplete`, `DuetSampleMissing`, `DuetSampleStale`, `DuetClockSkew` | Treat the result as unknown. Check the audit exit, exporter, clocks, expected inventory and schedule. An already expired record fails validation on the next run. |
 
 The supplied rules evaluate every minute. Complete an audit about once a minute while monitoring. Samples older than three minutes fall under the stale rule. Adjust intervals and tests together if an export takes longer. Monitor `up` and `node_textfile_scrape_error` separately. Archive the final evidence and retire the sample together with its inventory entry when review ends.
 
