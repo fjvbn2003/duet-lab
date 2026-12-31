@@ -113,7 +113,7 @@ PY
 
 B에서 `copy.db.duet.json`도 확인하세요. 두 파일은 차례로 생깁니다. 그사이에 전송을 멈추자 주문 42번과 43번은 보였고 `PRAGMA integrity_check(1)`도 `ok`였습니다. 그런데 `check`는 `receipt_invalid`를 반환했고 `restore`는 파일을 만들지 않았습니다.
 
-그림의 `B.db`가 실습에서 받은 `copy.db`입니다. 이 시험에서 종료 코드 0은 성공, 1은 실패를 뜻합니다.
+그림과 영상은 RC2의 결과입니다. `B.db`는 위 실습의 `copy.db`입니다. 이 시험에서 종료 코드 0은 성공, 1은 실패를 뜻합니다.
 
 [![두 주문을 읽을 수 있어도 검증 기록이 없으면 복원이 거부된다. 세 번째 시험에서만 복원됐다.](https://fjvbn2003.github.io/duet-lab/interrupted.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#SQLite-stop-KO)
 
@@ -121,11 +121,11 @@ B에서 `copy.db.duet.json`도 확인하세요. 두 파일은 차례로 생깁�
 - **DB와 검증 기록이 있습니다.** 같은 키와 요청값으로 검증하고, 따로 승인한 해시와 대조하세요. 새 경로에 복원한 뒤 앱의 성공 기록과 비교하세요. 복원 결과인 `candidate.db` 옆에는 검증 기록이 생기지 않습니다.
 - **숨은 폴더가 있습니다.** RC2에서는 `.sqliteduet-*/image`에서도 두 주문을 읽었습니다. `B.db`가 생긴 뒤에는 두 이름이 같은 파일을 가리켰습니다. 어느 쪽도 수정하지 마세요. 작업이 끝났는지 확인하고, 작업 폴더도 백업과 함께 보호하세요. A에서 `--out -`을 썼다면 A의 임시 디렉터리도 확인하세요.
 
-[36초 영상](https://fjvbn2003.github.io/duet-lab/clips/backup.ko.mp4) · [자막](https://fjvbn2003.github.io/duet-lab/clips/backup.ko.vtt) · [장면별 대본](https://github.com/fjvbn2003/duet-lab/blob/main/docs/clips/backup.ko.md) · [재현 코드](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [두 설치본의 관측값](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
+[세 사본 비교](https://fjvbn2003.github.io/duet-lab/backup.html?lang=ko) · [36초 영상](https://fjvbn2003.github.io/duet-lab/clips/backup.ko.mp4) · [자막](https://fjvbn2003.github.io/duet-lab/clips/backup.ko.vtt) · [장면별 대본](https://github.com/fjvbn2003/duet-lab/blob/main/docs/clips/backup.ko.md) · [재현 코드](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [세 파일의 관측값](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
 
-RC2 ZIP에는 이 실험 코드가 없습니다. [최신 소스](https://github.com/fjvbn2003/duet-lab) 폴더 `duet-lab`과 RC2 압축을 푼 `Duet` 폴더를 나란히 놓으세요. `duet-lab`에서 `python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet`을 실행합니다. 두 설치본 모두 `0.2.0`으로 표시돼 파일 해시로 구분합니다.
+RC2 ZIP에는 이 실험 코드가 없습니다. [최신 소스](https://github.com/fjvbn2003/duet-lab) 폴더 `duet-lab`과 RC2 압축을 푼 `Duet` 폴더를 나란히 놓으세요. `duet-lab`에서 `python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet`을 실행합니다. 세 파일은 모두 `0.2.0`으로 표시됩니다. [내 파일 확인](https://fjvbn2003.github.io/duet-lab/backup.html?lang=ko#version-ko)에서 해시를 비교하세요.
 
-한 컴퓨터에서 임시 DB를 만들고 `snapshot` 또는 `receive`를 실행하는 자식 프로세스에만 `SIGTERM`이나 `SIGHUP`을 보냅니다. 세 시점에서 각 조합을 한 번씩 시험해 `"runs": 12`가 나오면 끝입니다. 정전이나 디스크 고장은 시험하지 않았습니다.
+임시 DB로 `snapshot`과 `receive`를 실행하고 자식 프로세스에 `SIGTERM`이나 `SIGHUP`을 보냅니다. 세 시점을 모두 시험하면 `"runs": 12`가 나옵니다. `775bdcea`에서는 작업 폴더가 지워졌지만 이미 저장한 `B.db`는 남았습니다. `SIGKILL`과 정전, 디스크 고장은 시험하지 않았습니다.
 
 ---
 

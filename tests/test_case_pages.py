@@ -29,6 +29,7 @@ DEMOS = (
     "route.html",
     "xa.html",
     "receipts.html",
+    "backup.html",
     "reply.html",
     "shift.html",
     "manual.html",

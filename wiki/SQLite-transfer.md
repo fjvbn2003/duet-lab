@@ -113,7 +113,7 @@ After review, inspect the exercise key and synthetic files in `~/duet-order-dril
 
 Look for `copy.db.duet.json` on B. The two files appear in sequence. When we stopped the transfer between them, orders 42 and 43 were readable and `PRAGMA integrity_check(1)` returned `ok`. But `check` reported `receipt_invalid` and `restore` created no file.
 
-The diagram calls the backup `B.db`. In the exercise it’s `copy.db`. An exit code of 0 means success and 1 means failure in these runs.
+The drawing and film show RC2. `B.db` is `copy.db` in the exercise. Here, exit code 0 means success and 1 means failure.
 
 [![Both orders were visible, but restore refused the file without a receipt. Only the third run restored both orders.](https://fjvbn2003.github.io/duet-lab/interrupted.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#SQLite-stop)
 
@@ -121,11 +121,11 @@ The diagram calls the backup `B.db`. In the exercise it’s `copy.db`. An exit c
 - **Both files.** Verify with the original key and challenge. Check the approved digest, restore to a new path and compare the rows with orders the app accepted. The restored `candidate.db` has no receipt of its own.
 - **A hidden directory remains.** In RC2 we read both orders from `.sqliteduet-*/image`. Once `B.db` appeared, both names pointed to the same file. Leave them untouched. Check the job has ended and protect both paths. For `--out -`, check the temporary directory on A too.
 
-[36-second film](https://fjvbn2003.github.io/duet-lab/clips/backup.en.mp4) · [Captions](https://fjvbn2003.github.io/duet-lab/clips/backup.en.vtt) · [Transcript](https://github.com/fjvbn2003/duet-lab/blob/main/docs/clips/backup.en.md) · [Reproduce the experiment](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [Measurements for both builds](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
+[Compare three copies](https://fjvbn2003.github.io/duet-lab/backup.html?lang=en) · [36-second film](https://fjvbn2003.github.io/duet-lab/clips/backup.en.mp4) · [Captions](https://fjvbn2003.github.io/duet-lab/clips/backup.en.vtt) · [Transcript](https://github.com/fjvbn2003/duet-lab/blob/main/docs/clips/backup.en.md) · [Reproduce the experiment](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [Results for three builds](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
 
-The RC2 ZIP predates this example. Place a [current checkout](https://github.com/fjvbn2003/duet-lab) named `duet-lab` beside the extracted RC2 `Duet` directory. In `duet-lab`, run `python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet`. The script checks file hashes because both builds report `0.2.0`.
+The RC2 ZIP predates this example. Place a [current checkout](https://github.com/fjvbn2003/duet-lab) named `duet-lab` beside the extracted RC2 `Duet` directory. In `duet-lab`, run `python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet`. All three clients report `0.2.0`. [Check your file](https://fjvbn2003.github.io/duet-lab/backup.html?lang=en#version-en) by hash.
 
-The script sends `SIGTERM` and `SIGHUP` to its own `snapshot` and `receive` processes using a temporary DB. Look for `"runs": 12` across the three stops. We did not test power loss or disk failure.
+The script sends `SIGTERM` and `SIGHUP` to its own `snapshot` and `receive` processes using a temporary DB. Look for `"runs": 12` across the three stops. Build `775bdcea` removed the working directory and kept any published `B.db`. We did not test `SIGKILL`, power loss or disk failure.
 
 ---
 

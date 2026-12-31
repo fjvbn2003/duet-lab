@@ -1,4 +1,4 @@
-"""Keep the interruption drill reproducible and the two editions in step."""
+"""Keep the interruption drill reproducible and each version tied to its results."""
 
 import hashlib
 import json
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from examples.sqlite_stop import CLIENTS
+from examples.sqlite_stop import CLIENTS, CLEANUP, KNOWN
 from handbook import sources
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,16 +31,17 @@ class StopExample(unittest.TestCase):
     def test_same_result_after_either_signal(self):
         data = json.loads((ROOT / "examples/sqlite-stop.json").read_bytes())
         self.assertEqual(data["script_sha256"], hashlib.sha256(PROBE.read_bytes()).hexdigest())
-        self.assertEqual(len(data["clients"]), 2)
-        self.assertEqual({c["sha256"]: c["commit"] for c in data["clients"]}, CLIENTS)
+        self.assertEqual(data["schema"], 2)
+        self.assertEqual(len(data["clients"]), 3)
+        self.assertEqual({c["sha256"]: c["commit"] for c in data["clients"]}, KNOWN)
         self.assertEqual(len(data["systems"]), 5)
-        self.assertEqual(data["runs"], 120)
+        self.assertEqual(data["runs"], 180)
         self.assertEqual(data["commands"], ["snapshot", "receive"])
         self.assertEqual(data["signals"], ["SIGTERM", "SIGHUP"])
         stages = data["stops"]
         self.assertEqual(
             data["runs"],
-            len(data["systems"]) * len(CLIENTS) * len(stages) * len(data["commands"]) * len(data["signals"]),
+            len(data["systems"]) * len(KNOWN) * len(stages) * len(data["commands"]) * len(data["signals"]),
         )
         self.assertEqual([x["orders"] for x in stages], [None, [42, 43], [42, 43]])
         self.assertEqual([x["receipt"] for x in stages], [False, False, True])
@@ -51,6 +52,25 @@ class StopExample(unittest.TestCase):
             self.assertEqual(stage["same_file"], stage["orders"] is not None)
             self.assertEqual(stage["verify"], stage["restore"])
             self.assertEqual(stage["restore"], int(not stage["receipt"]))
+
+    def test_cleanup_leaves_the_published_files_and_restore_rules_alone(self):
+        data = json.loads((ROOT / "examples/sqlite-stop.json").read_bytes())
+        groups = {name: {c["sha256"]: c["commit"] for c in data["clients"] if c["result"] == name}
+                  for name in ("stops", "cleaned")}
+        self.assertEqual(groups, {"stops": CLIENTS, "cleaned": CLEANUP})
+        self.assertEqual(len(CLIENTS), 2)
+        self.assertEqual(len(CLEANUP), 1)
+        recorded = json.loads((ROOT / "clients.lock.json").read_bytes())["sqliteduet"]
+        self.assertEqual(CLIENTS[recorded["files"]["bin/sqliteduet"]], recorded["commit"])
+        self.assertEqual(
+            [dict(stage, work_image=None, same_file=False) for stage in data["stops"]],
+            data["cleaned"],
+        )
+        for lang, suffix in (("ko", "-KO"), ("en", "")):
+            source = (ROOT / f"wiki/SQLite-transfer{suffix}.md").read_text(encoding="utf-8")
+            self.assertIn("775bdcea", source)
+            self.assertIn(f"backup.html?lang={lang}", source)
+            self.assertIn("SIGKILL", source)
 
     def test_wiki_picture_and_offline_controls_match_the_three_stops(self):
         pages = sources.read(ROOT / "wiki")

@@ -1,14 +1,24 @@
 {
-  "schema": 1,
-  "script_sha256": "aec1af103ad9521f545a26731bb0f663a88eb6fe6f710f1339b655cc2df14e6e",
+  "schema": 2,
+  "script_sha256": "8cb06fe44086cdace320ee4d7554abccd1d1f0c01c7555c88bb414b6aecf8e3f",
   "clients": [
     {
       "commit": "f673fdbd379f277a4cac2f283d52ab90e8fce9d4",
-      "sha256": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361"
+      "sha256": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361",
+      "result": "stops",
+      "bytes": 18011
     },
     {
       "commit": "036f662c57b1c823d8b05003934a3af8f4c56cd5",
-      "sha256": "3ca61cd8d65fb3ae589310d8717ed7b7fb73a57a8b5ac8d02deeffcd460a4509"
+      "sha256": "3ca61cd8d65fb3ae589310d8717ed7b7fb73a57a8b5ac8d02deeffcd460a4509",
+      "result": "stops",
+      "bytes": 18523
+    },
+    {
+      "commit": "775bdcea53c5308727eef1804fd60824f0504bb0",
+      "sha256": "5aad78f048cb0df85ea9c97255422d0e63b2a39437ed3079305be3d70a9a368e",
+      "result": "cleaned",
+      "bytes": 22121
     }
   ],
   "systems": [
@@ -38,7 +48,7 @@
       "sqlite": "3.45.1"
     }
   ],
-  "runs": 120,
+  "runs": 180,
   "commands": [
     "snapshot",
     "receive"
@@ -95,6 +105,47 @@
         42,
         43
       ]
+    }
+  ],
+  "cleaned": [
+    {
+      "check": "receipt_invalid",
+      "orders": null,
+      "receipt": false,
+      "restore": 1,
+      "restored": null,
+      "same_file": false,
+      "verify": 1,
+      "work_image": null
+    },
+    {
+      "check": "receipt_invalid",
+      "orders": [
+        42,
+        43
+      ],
+      "receipt": false,
+      "restore": 1,
+      "restored": null,
+      "same_file": false,
+      "verify": 1,
+      "work_image": null
+    },
+    {
+      "check": "healthy",
+      "orders": [
+        42,
+        43
+      ],
+      "receipt": true,
+      "restore": 0,
+      "restored": [
+        42,
+        43
+      ],
+      "same_file": false,
+      "verify": 0,
+      "work_image": null
     }
   ]
 }

@@ -143,7 +143,9 @@ footer{border-top:1px solid var(--rule);margin-top:40px;gap:12px;padding:20px 0 
 <table><thead><tr><th scope="col">@tool@</th><th scope="col">@native@</th><th scope="col">@duet@</th><th scope="col">@caution@</th></tr></thead><tbody>@rows@</tbody></table>
 <p class="footnote">@note@</p></section>
 <section class="quick" aria-labelledby="quick">
-<h2 id="quick">@quick@</h2><p>@prompt@</p>
+<h2 id="quick">@quick@</h2>
+<p><a href="@backup@">@predict@ <span aria-hidden="true">→</span></a></p>
+<p>@prompt@</p>
 <pre class="shell"><code>python3 -B duet-lab/duet-lab doctor@flag@ --evidence .</code></pre>
 <p>@evidence@</p>
 <pre class="shell"><code>python3 -B duet-lab/duet-lab demo@flag@</code></pre>

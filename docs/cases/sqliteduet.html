@@ -681,7 +681,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>What happened</h2>
 <p>Take a snapshot with order 42, then add order 43. Take a second snapshot. Each restored copy opens cleanly and passes <a href="https://www.sqlite.org/pragma.html#pragma_integrity_check">PRAGMA integrity_check</a> with <code>ok</code>. <code>SELECT id FROM orders ORDER BY id</code> returned <code>42</code> in the first file and <code>42, 43</code> in the next. <a href="../guide.html?lang=en#First-restore">Restore both orders</a> on one computer before trying the <a href="../guide.html?lang=en#SQLite-transfer">two-host drill</a>.</p>
 <p class="note">This is one observation with test data. Results and recovery times can vary.
-<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p><p class="note"><a href="../backup.html?lang=en">Which of three copies restores order 43? →</a></p>
 <a href="../flow.html?tool=sqliteduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If the receipt belongs to an earlier request, reject that snapshot. Restore the new one to a separate path and compare it with the order log. On a live pair, keep the old writer isolated until an operator approves recovery.</p>

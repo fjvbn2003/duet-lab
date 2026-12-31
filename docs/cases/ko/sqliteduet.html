@@ -681,7 +681,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>실험에서 확인한 것</h2>
 <p>주문 42번을 저장한 직후와 43번을 받은 뒤에 각각 백업했습니다. 두 파일을 복원하니 <a href="https://www.sqlite.org/pragma.html#pragma_integrity_check">PRAGMA integrity_check</a>는 모두 <code>ok</code>였습니다. <code>SELECT id FROM orders ORDER BY id</code>의 결과는 첫 파일에서 <code>42</code>, 두 번째 파일에서 <code>42, 43</code>이었습니다. 한 컴퓨터에서 <a href="../../guide.html?lang=ko#First-restore-KO">주문 두 건을 복원</a>한 뒤 <a href="../../guide.html?lang=ko#SQLite-transfer-KO">두 호스트 실습</a>으로 넘어갈 수 있습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
-<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="../../backup.html?lang=ko">사본 세 개를 복원하면 43번이 어디에 남을까요? →</a></p>
 <a href="../../flow.html?tool=sqliteduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>백업 확인서의 요청 ID가 이번 요청과 다르면 그 파일로 복구하지 마세요. 새 백업을 다른 경로에 복원하고 앱이 기록한 주문과 대조하세요. 실제 서버 두 대를 쓰는 경우 운영자가 복구를 승인할 때까지 기존 쓰기 서버를 격리하세요.</p>

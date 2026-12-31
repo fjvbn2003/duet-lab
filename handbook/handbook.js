@@ -24,7 +24,7 @@
   // recorded demos are siblings. Map only known demo pages, never arbitrary paths.
   if (location.protocol === "file:" && location.pathname.endsWith("/docs/guide.html")) {
     const root = "https://fjvbn2003.github.io/duet-lab/";
-    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html", "route.html", "xa.html", "receipts.html", "reply.html", "shift.html"];
+    const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html", "route.html", "xa.html", "receipts.html", "reply.html", "shift.html", "backup.html"];
     for (const lang of ["ko", "en"]) demos.push(`clips/backup.${lang}.mp4`, `clips/backup.${lang}.vtt`);
     for (const a of all("article[data-source][lang=en]")) {
       demos.push("animations/" + a.id + ".gif", "animations/" + a.id + ".ko.gif");
@@ -142,6 +142,7 @@
       ["지원하는 버전과 호환성은 어디서 확인하나요?", "How do I check supported versions and compatibility?"],
     ],
     "SQLite-transfer": [
+      ["SQLite 0.2.0에서 작업 폴더가 사라졌어요", "Which sqliteduet 0.2.0 file do I have?"],
       ["SQLite 백업 중단 후 검증 기록이 없습니다", "My SQLite backup stopped before the receipt appeared"],
       ["copy.db만 남고 receipt_invalid가 나옵니다", "I see copy.db and receipt_invalid"],
       [

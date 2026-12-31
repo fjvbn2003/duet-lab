@@ -17,6 +17,7 @@ DEMOS = (
     "route.html",
     "xa.html",
     "receipts.html",
+    "backup.html",
     "reply.html",
     "shift.html",
     "manual.html",
@@ -219,7 +220,11 @@ class Edition:
         native = e(row["alternative"])
         rejoin = byte = ""
         more = ""
-        if name == "pgduet":
+        if name == "sqliteduet":
+            link = f"{self.root}backup.html?lang={self.lang}"
+            label = t("사본 세 개를 복원하면 43번이 어디에 남을까요?", "Which of three copies restores order 43?")
+            more = f'<p class="note"><a href="{link}">{label} →</a></p>'
+        elif name == "pgduet":
             link = f"{self.root}route.html?lang={self.lang}#drain-{self.lang}"
             label = t("쓰기 권한을 회수한 뒤에 커밋하면?", "Can the app commit after we revoke writes?")
             more = f'<p class="note"><a href="{link}">{label} →</a></p>'

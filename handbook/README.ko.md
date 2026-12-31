@@ -12,6 +12,8 @@
 
 **어느 파일을 받을까요?** [RC2 ZIP](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)에는 검색 안내서와 실습 여섯 개가 들어 있습니다. 전체 압축을 풀고 `duet-lab/docs/` 폴더를 그대로 둔 채 `START.html`을 여세요. RC1에서는 안내서를 따로 저장하세요. 브라우저 실습은 기록과 예시를 사용하며 실제 서비스에 접속하지 않습니다.
 
+[43번도 돌아올까요?](https://fjvbn2003.github.io/duet-lab/backup.html?lang=ko)는 RC2에 포함되지 않습니다. 사이트에서 **파일로 저장**을 누르면 두 언어의 그림과 영상, 자막까지 `Duet-43.html` 하나에 담깁니다. 새 `main` 묶음에서는 `START.html`의 **서버 없이 주문 2건 복원하기**에서 그림을 먼저 열 수 있습니다.
+
 [교대 수첩](https://fjvbn2003.github.io/duet-lab/shift.html?lang=ko)은 RC2 이후에 만든 실습입니다. 브라우저에서 **이 수첩 저장**을 누르면 HTML 파일 하나로 읽을 수 있습니다. `main`에서 만든 설치 묶음에서는 `START.html`의 **교대 수첩과 인쇄용 해설**을 선택하세요.
 
 수첩의 그림은 [설치 시험](../examples/upgrade-rc2.json), [프록시 시험](../examples/approved_route/observed.json), [이름으로 연결한 파일 전송 시험](../examples/weedduet/partition-rejoin.json), [영수증 예제](../examples/acknowledgements.py)에서 왔습니다. [두 언어의 설명](shift/scenes.py)을 수정할 때는 [그림에 쓰는 값](shift/evidence.py)도 대조하세요. 실측값이 달라졌다면 설명을 검토하고 원본을 남겨 주세요.
@@ -176,6 +178,22 @@ python3 -B -m handbook.project_art ../projects
 2. [그림 코드](interrupted.py)를 고치고 두 언어의 그림을 다시 만듭니다. `copy.db`는 실습에서 쓴 이름이고 영상에서는 실험 파일명 `B.db`를 씁니다. 그림은 키보드로 넘겨 보고 인쇄할 때는 세 장면이 모두 나오는지 확인하세요.
 3. 영상이 달라졌다면 `docs/clips/backup.{ko,en}`의 MP4, WebVTT 자막, Markdown 대본을 함께 검토하세요. 00:12에는 `receipt_invalid`, 00:19에는 복원 성공이 나옵니다. 00:27부터 세 결과가 한 화면에 보입니다. 한 파일로 저장한 안내서는 영상을 포함하지 않습니다.
 4. 검토를 마친 뒤에만 [파일 해시](interrupted.json)를 갱신합니다. `python3 -B -m unittest discover -s tests -p test_sqlite_stop.py`로 그림, 시간, 자막과 해시를 대조하세요.
+
+### 주문 43번 문제를 고칠 때
+
+[사본 세 개](../docs/backup.html) 중 01은 [두 VM에서 복원한 기록](../examples/upgrade-rc2.json)의 첫 번째 결과입니다. 02와 03은 [서로 다른 중단 시험](../examples/sqlite-stop.json)의 마지막 두 결과입니다. 02에 검증 기록을 따로 붙여 03을 만들면 시험의 의미가 달라집니다.
+
+1. 설명과 그림은 [backup](backup/)에서 고치세요. 주문 번호와 답은 `compare()`가 기록에서 읽습니다. 영상이나 자막을 바꾸면 위의 파일 해시도 확인하세요.
+2. `python3 -B -m handbook.build --write`로 다시 만들고 `python3 -B -m unittest discover -s tests -p test_backup.py`로 검사하세요.
+3. `docs/backup.html` 하나만 빈 폴더로 옮겨 인터넷을 끄고 열어 보세요. 02에서 두 주문을 고르면 복원을 거부한 이유가 나와야 합니다. 15초에 멈춘 채 언어를 바꿔 보세요. 22초에는 검증 기록이 보입니다.
+4. 그림이나 제목을 바꾸면 `node tests/browser/backup-preview.cjs`로 [공유용 그림](../docs/backup.png)을 다시 만들고 확인하세요.
+5. 두 언어로 각각 인쇄 미리보기를 여세요. 첫 장에 문제와 빈칸 세 쌍, 둘째 장에 답과 출처가 나옵니다. 자바스크립트를 끄면 두 언어가 이어집니다.
+
+세 파일 모두 `sqliteduet 0.2.0`을 출력합니다. `examples/sqlite_stop.py`는 검토한 실행 파일의 해시만 허용합니다. `sqlite-stop.json`의 `clients[].result`가 어떤 기록을 읽을지 정합니다. `stops`는 RC2 영상과 실습 묶음, `cleaned`는 [작업 폴더를 정리하는 변경](https://github.com/fjvbn2003/sqliteduet/commit/775bdcea53c5308727eef1804fd60824f0504bb0)입니다.
+
+각 파일로 두 명령과 두 신호, 세 시점을 조합해 환경당 12번 시험했습니다. 다섯 환경에서 나온 주문 번호, 검증 기록, 종료 코드를 비교하세요. 정리 후에는 작업 폴더와 파일 이름 간의 연결만 달라졌습니다. 복원 결과가 다르면 이 설명과 문제의 답을 함께 다시 검토하세요.
+
+**내 파일 확인**은 이름을 바꾼 파일로도 시험하세요. 크기가 같은 다른 파일에는 일치한다고 표시하면 안 됩니다. 입력한 파일이나 파일명을 저장하지 마세요. 브라우저에서 해시 계산을 지원하지 않을 때에도 명령과 해시 목록을 볼 수 있어야 합니다.
 
 ### 짧은 애니메이션 내보내기
 

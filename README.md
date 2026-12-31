@@ -4,7 +4,7 @@
 
 Duet Lab is a collection of reproducible experiments for two-node systems. Break replication, then check the writes your application acknowledged against the data on each host. There is no automatic promotion. An operator must isolate the old writer, reconcile the data and approve recovery.
 
-**Practising a handover?** Open [Shift notes](https://fjvbn2003.github.io/duet-lab/shift.html?lang=en). One person describes what the screens show. The other names the record they would check next. Print all five cases as a worksheet and a separate answer sheet.
+[**Which copy brings back order 43?**](https://fjvbn2003.github.io/duet-lab/backup.html?lang=en) Read three drawings, predict the results and check the restored rows. Save the exercise, film and captions in one file. For a two-person drill, open [Shift notes](https://fjvbn2003.github.io/duet-lab/shift.html?lang=en).
 
 ## The backup passes its checks. Order 43 is missing.
 

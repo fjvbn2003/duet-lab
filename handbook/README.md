@@ -12,6 +12,8 @@ For a longer question, include the engine and the symptom. Try `SQLite backup pa
 
 **Which download?** The [RC2 ZIP](https://fjvbn2003.github.io/duet-lab/download.html?lang=en) includes the searchable guide and six exercises. Extract the full folder, keep `duet-lab/docs/` together and open `START.en.html`. Save the guide separately for RC1. Browser exercises use recordings and examples and never contact your services.
 
+[Will order 43 come back?](https://fjvbn2003.github.io/duet-lab/backup.html?lang=en) was added after RC2. Choose **Save a copy** on the site to keep the drawings, films and captions in both languages in `Duet-43.html`. In a new kit from `main`, open `START.en.html` and look under **Restore two orders without a server**.
+
 [Shift notes](https://fjvbn2003.github.io/duet-lab/shift.html?lang=en) was added after RC2. Choose **Save this workbook** to keep a single HTML file. In a kit built from `main`, open `START.en.html` and choose **Shift notes and printable answers**.
 
 The diagrams use the [installation trial](../examples/upgrade-rc2.json), [proxy trial](../examples/approved_route/observed.json), [file transfer with hostnames](../examples/weedduet/partition-rejoin.json) and [receipt example](../examples/acknowledgements.py). When editing the [two translations](shift/scenes.py), check the [inputs to the diagrams](shift/evidence.py). If a measurement changes, keep the original record and review the explanation.
@@ -177,6 +179,22 @@ The [drawing](../docs/interrupted.en.svg) and [video transcript](../docs/clips/b
 2. Update [the drawing](interrupted.py) and rebuild both languages. Keep the distinction between `copy.db` in the exercise and `B.db` in the experiment. Try the keyboard controls. Print from each stop and check that all three results appear.
 3. For video changes, review the MP4, WebVTT and Markdown files under `docs/clips/backup.{ko,en}` together. Look for `receipt_invalid` at 00:12, a successful restore at 00:19 and the comparison at 00:27. The single saved guide does not include the video files.
 4. Update [file digests](interrupted.json) after review. Run `python3 -B -m unittest discover -s tests -p test_sqlite_stop.py` to check the drawings, cue times, captions and digests.
+
+### Editing the order 43 exercise
+
+Copy 01 on [the worksheet](../docs/backup.html) comes from the first [restore between two VMs](../examples/upgrade-rc2.json). Copies 02 and 03 come from the last two [interruption trials](../examples/sqlite-stop.json). They are separate runs. Adding a receipt to 02 would change the experiment.
+
+1. Edit the wording or drawings under [backup](backup/). `compare()` reads the order numbers and answers from the records. If the video or captions change, review the digests above.
+2. Run `python3 -B -m handbook.build --write` and `python3 -B -m unittest discover -s tests -p test_backup.py`.
+3. Move just `docs/backup.html` into an empty directory. Disconnect and open it. Pick both orders on 02. Check the explanation for the refusal. Pause at 15 seconds and switch languages. Skip to 22 seconds and look for the receipt.
+4. Run `node tests/browser/backup-preview.cjs` after editing the drawings or title. Review [the link preview](../docs/backup.png).
+5. Preview a printout in each language. Page one has three questions with space to write. Page two has the answers and sources. With scripts disabled, both languages print in sequence.
+
+All three files print `sqliteduet 0.2.0`. `examples/sqlite_stop.py` accepts only reviewed file digests. In `sqlite-stop.json` each client points to its observations through `clients[].result`. The RC2 film and the lab kit use `stops`. The [cleanup change](https://github.com/fjvbn2003/sqliteduet/commit/775bdcea53c5308727eef1804fd60824f0504bb0) uses `cleaned`.
+
+For each build, two commands, two signals and three stopping points give 12 runs per environment. Compare orders, receipts and exit codes across all five environments. Only the working copy and the link between the names changed. If a restore changes too, review the explanation and the answers together.
+
+Try **Check my sqliteduet file** with a renamed copy. A different file of the same size must never match. Keep the filename and contents out of storage. Readers without browser hashing should still have the commands and list of digests.
 
 ### Export a short animation
 

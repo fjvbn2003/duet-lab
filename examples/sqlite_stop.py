@@ -20,6 +20,12 @@ CLIENTS = {
     "3ca61cd8d65fb3ae589310d8717ed7b7fb73a57a8b5ac8d02deeffcd460a4509": "036f662c57b1c823d8b05003934a3af8f4c56cd5",
 }
 
+# This third build has separate observations. The film uses the two builds above.
+CLEANUP = {
+    "5aad78f048cb0df85ea9c97255422d0e63b2a39437ed3079305be3d70a9a368e": "775bdcea53c5308727eef1804fd60824f0504bb0",
+}
+KNOWN = {**CLIENTS, **CLEANUP}
+
 # Run inside the new child only. Keep the original writes and fsync calls.
 # The saved digest is an observation for this fixture, never an operator approval.
 CHILD = """
@@ -95,8 +101,10 @@ def trial(folder, client, verb, signum, step):
     require(result.returncode == -signum, "child did not end on the requested signal")
     output = folder / "B.db"
     receipt = (folder / "B.db.duet.json").is_file()
-    images = list(folder.glob(".sqliteduet-*/image"))
-    require(len(images) == 1, "unexpected working image count")
+    work = list(folder.glob(".sqliteduet-*"))
+    require(len(work) <= 1, "unexpected working directory count")
+    image = work[0] / "image" if work else None
+    require(image is None or image.is_file(), "incomplete working directory")
     digest = (folder / "digest").read_text(encoding="ascii")
     check = run(client, "check", "B.db", "--json")
     expected = ["--expect-sha256", digest]
@@ -112,8 +120,8 @@ def trial(folder, client, verb, signum, step):
     return dict(
         orders=orders(output),
         receipt=receipt,
-        work_image=orders(images[0]),
-        same_file=output.exists() and output.samefile(images[0]),
+        work_image=orders(image) if image else None,
+        same_file=bool(image and output.exists() and output.samefile(image)),
         check="healthy" if status["healthy"] else status["reasons"][0],
         verify=verify.returncode,
         restore=restore.returncode,
@@ -123,7 +131,7 @@ def trial(folder, client, verb, signum, step):
 
 def exercise(source):
     digest = hashlib.sha256(source).hexdigest()
-    require(digest in CLIENTS, "unrecognized sqliteduet. Use one of the two recorded editions")
+    require(digest in KNOWN, "unrecognized sqliteduet. Use one of the three recorded editions")
     commands = ["snapshot", "receive"]
     signals = [signal.SIGTERM, signal.SIGHUP]
     with tempfile.TemporaryDirectory() as tmp:
@@ -141,7 +149,7 @@ def exercise(source):
             stops.append(results[0])
     return dict(
         client_sha256=digest,
-        commit=CLIENTS[digest],
+        commit=KNOWN[digest],
         python=platform.python_version(),
         sqlite=sqlite3.sqlite_version,
         runs=len(stops) * len(commands) * len(signals),
@@ -151,7 +159,7 @@ def exercise(source):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("client", type=Path, help="path to the RC2 or recorded sqliteduet executable")
+    parser.add_argument("client", type=Path, help="path to a recorded sqliteduet executable")
     args = parser.parse_args()
     try:
         if not args.client.is_file() or args.client.stat().st_size > 1 << 20:

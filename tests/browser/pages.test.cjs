@@ -82,6 +82,23 @@ async function checkWidth(page) {
   assert.deepEqual(overflow, []);
 }
 
+test("read the three SQLite copies without scripts or a connection", async (t) => {
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 800 }, javaScriptEnabled: false, offline: true,
+  });
+  t.after(() => page.close());
+  await page.goto(pathToFileURL(resolve(root, "docs/backup.html")).href);
+  assert.equal(await page.locator(".trial:visible").count(), 6);
+  assert.equal(await page.locator("button:visible").count(), 0);
+  for (const details of await page.locator(".finding, .script").all()) {
+    await details.locator("summary").click();
+    assert.ok(await details.evaluate(node => node.open));
+  }
+  assert.equal(await page.locator(".outcome:visible").count(), 6);
+  assert.equal(await page.locator(".script li:visible").count(), 10);
+  await checkWidth(page);
+});
+
 test("read all Wiki pages and commands when scripts are disabled", async (t) => {
   const page = await browser.newPage({
     viewport: { width: 320, height: 800 },
@@ -395,6 +412,91 @@ for (const [lang, width] of layouts) {
       await page.locator(".library").press("Enter");
       await page.waitForURL(base);
     }
+  });
+
+  test("identify only a reviewed sqliteduet, offline, " + lang, async (t) => {
+    const page = await open(t, "backup.html", lang, width);
+    const active = page.locator("article:visible");
+    const file = active.locator('input[type="file"]');
+    const status = active.locator(".identified");
+    const [client] = example("sqlite-stop.json").clients;
+    const name = "private-identifier";
+    const input = size => file.setInputFiles({
+      name, mimeType: "application/octet-stream", buffer: Buffer.alloc(size, 33),
+    });
+    await active.locator("a.version-link").press("Enter");
+    await active.locator(".versions h2:focus").waitFor();
+    await input(0);
+    await page.locator('.identified:visible[data-state="size"]').waitFor();
+    await input(2 ** 21);
+    await page.locator('.identified:visible[data-state="size"]').waitFor();
+    await input(client.bytes);
+    await page.locator('.identified:visible[data-state="unknown"]').waitFor();
+    assert.equal(await file.inputValue(), "");
+    assert.ok(!(await page.content()).includes(name));
+    assert.ok(!(await status.innerText()).includes(client.commit.slice(0, 8)));
+    await active.locator(".switch").press("Enter");
+    await active.locator(".versions h2:focus").waitFor();
+    assert.equal(await status.getAttribute("data-state"), "unknown");
+    await active.locator(".checksums summary").press("Enter");
+    assert.deepEqual(await active.locator(".checksums .hash:visible").allTextContents(),
+      example("sqlite-stop.json").clients.map(c => c.sha256));
+    await audit(page);
+    await active.locator(".reset").press("Enter");
+    assert.equal(await status.textContent(), "");
+    assert.equal(await page.locator('input[type="file"]').evaluateAll(nodes =>
+      nodes.every(n => n.value === "" && !n.files.length)), true);
+  });
+
+  test("restore orders from three SQLite copies offline, " + lang, async (t) => {
+    const page = await open(t, "backup.html", lang, width);
+    const other = lang === "ko" ? "en" : "ko";
+    const article = page.locator("article:visible");
+    const trial = article.locator(".trial:visible");
+    const player = article.locator("video");
+    assert.equal(await article.locator(".save").isVisible(), false);
+    assert.ok(await player.evaluate(video => video.paused && !video.autoplay && !video.currentTime));
+    for (const [i, answer] of ["one", "refused", "both"].entries()) {
+      await article.locator(`[data-open="${i}"]`).press("Enter");
+      await trial.locator("h2:focus").waitFor();
+      assert.equal(await trial.getAttribute("id"), `copy-${i + 1}-${lang}`);
+      assert.equal(await trial.locator(".reveal").isVisible(), false);
+      await trial.locator('[data-pick="both"]').press("Enter");
+      assert.equal(await trial.locator(".notice").getAttribute("data-match"), answer === "both" ? "yes" : "no");
+      assert.equal(await trial.locator(".outcome b").textContent(),
+        await trial.locator(`[data-pick="${answer}"]`).textContent());
+      await trial.locator(`[data-pick="${answer}"]`).press("Enter");
+      await article.locator(".switch").press("Enter");
+      assert.equal(await trial.getAttribute("id"), `copy-${i + 1}-${other}`);
+      assert.equal(await trial.locator('[aria-pressed="true"]').getAttribute("data-pick"), answer);
+      assert.equal(await trial.locator(".reveal").isVisible(), true);
+      await article.locator(".switch").press("Enter");
+      await audit(page);
+    }
+    if (await player.evaluate(video => video.canPlayType('video/mp4; codecs="avc1.42E01E"'))) {
+      for (const time of [15, 22]) {
+        const button = article.locator(`[data-time="${time}"]`);
+        await button.press("Enter");
+        for (const language of [lang, other]) {
+          if (language === other) await article.locator(".switch").press("Enter");
+          await page.waitForFunction(time => {
+            const video = document.querySelector("article:not([hidden]) video");
+            return video.paused && video.currentTime === time && video.readyState >= 2 && !video.seeking;
+          }, time);
+          assert.equal(new URL(page.url()).hash, "#film-" + language);
+          const note = await button.getAttribute("data-note");
+          await page.waitForFunction(note =>
+            document.querySelector("article:not([hidden]) .feedback").textContent === note, note);
+        }
+        await article.locator(".switch").press("Enter");
+      }
+    }
+    await article.locator(".script summary").press("Enter");
+    assert.equal(await article.locator(".script li:visible").count(), 5);
+    await article.locator(".reset").press("Enter");
+    assert.equal(await trial.getAttribute("id"), "copy-1-" + lang);
+    assert.equal(await page.locator('[aria-pressed="true"],details[open]').count(), 0);
+    assert.equal(await player.evaluate(video => video.currentTime), 0);
   });
 
   test("the Wiki link opens the interrupted transfer at the selected step, " + lang, async (t) => {
