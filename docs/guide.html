@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5cOOOT28Vf+uQJmEPbUEac//CqkzNpO+fQpgVAuSgKI='; style-src 'sha256-36RXETgkWrE0rgcFtx4Q6SGyHQ3qs3bsNSrZjxoHRso='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="e34ea99eef945494d4c4dbeaf8af5305149a2eff3a8d2354b6c46eef297a22bf">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1q56bllup9cievLqi4Orjke5uVVsNafp22QXS1+TGTk='; style-src 'sha256-8dJB/W9/rwDd5TB7ah+YKbCDmGeXt0EOzQEhL61BTOc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="96f221452987d002a81a4ec510541e0b70ce802cabe1009861dd5c6523ee2ee9">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -774,6 +774,43 @@ pre:focus-visible {
 @media print {
   .selected-paths { margin-top: 0; }
 }
+.rollout [data-note] { break-inside: avoid; }
+.approval {
+  max-width: 34rem;
+  margin: 0.95rem 0 0.85rem;
+  background: white;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.approval caption {
+  text-align: left;
+  margin-bottom: 0.45rem;
+  font-weight: 720;
+}
+.approval th,
+.approval td {
+  min-width: 0;
+  padding: 0.42rem 0.55rem;
+  text-align: center;
+  font-weight: 650;
+  vertical-align: middle;
+}
+.approval th:first-child { text-align: left; }
+.approval tbody th { background: transparent; border-top: 1px solid var(--line); }
+.approval .equal { color: #00624c; }
+.approval .diff { color: #973b0f; }
+.path-key + .path-key { margin-top: 0.3rem; }
+@media (max-width: 480px) {
+  .approval { font-size: 0.8rem; }
+  .approval th, .approval td { padding: 0.4rem 0.22rem; }
+}
+@media print {
+  .rollout { break-inside: auto; }
+  .host-track { break-after: avoid; }
+  .approval { margin: 0.4rem 0; font-size: 0.8rem; }
+  .approval th, .approval td { padding: 0.16rem 0.4rem; }
+}
 .rollout-notes strong {
   color: var(--blue);
   padding-inline-end: 0.25rem;
@@ -823,7 +860,7 @@ pre:focus-visible {
   .rollout[data-step="2"] { --position: 200%; }
   .rollout[data-step="3"] { --position: 300%; }
   .rollout[data-step="4"] { --position: 400%; }
-  .ready .rollout .rollout-notes p { display: none; }
+  .ready .rollout [data-note] { display: none; }
   .ready .rollout[data-step="0"] [data-note="0"],
   .ready .rollout[data-step="1"] [data-note="1"],
   .ready .rollout[data-step="2"] [data-note="2"],
@@ -1436,7 +1473,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 e34ea99eef945494d4c4dbeaf8af5305149a2eff3a8d2354b6c46eef297a22bf"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · e34ea99eef</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 96f221452987d002a81a4ec510541e0b70ce802cabe1009861dd5c6523ee2ee9"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 96f2214529</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -1809,10 +1846,36 @@ git --version</code></pre></div>
  <div class="host-track">
   <div aria-hidden="true"><span></span><span>A</span><span>B</span></div>
   <div class="host-stops" role="group" aria-label="교체와 롤백 단계">
-   <div data-select="0" data-label="1. 두 대 모두 RC2. A RC2, B RC2"><span>1</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div><div data-select="1" data-label="2. B만 교체. A RC2, B 새 버전"><span>2</span><span data-build="RC2">RC2</span><span data-build="new">새 버전</span></div><div data-select="2" data-label="3. A도 교체. A 새 버전, B 새 버전"><span>3</span><span data-build="new">새 버전</span><span data-build="new">새 버전</span></div><div data-select="3" data-label="4. A부터 되돌리기. A RC2, B 새 버전"><span>4</span><span data-build="RC2">RC2</span><span data-build="new">새 버전</span></div><div data-select="4" data-label="5. B도 되돌리기. A RC2, B RC2"><span>5</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div>
+   <div data-select="0" data-description="두 대 모두 RC2. A RC2, B RC2"><span>1</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div><div data-select="1" data-description="B만 교체. A RC2, B 새 버전"><span>2</span><span data-build="RC2">RC2</span><span data-build="new">새 버전</span></div><div data-select="2" data-description="A도 교체. A 새 버전, B 새 버전"><span>3</span><span data-build="new">새 버전</span><span data-build="new">새 버전</span></div><div data-select="3" data-description="A부터 되돌리기. A RC2, B 새 버전"><span>4</span><span data-build="RC2">RC2</span><span data-build="new">새 버전</span></div><div data-select="4" data-description="B도 되돌리기. A RC2, B RC2"><span>5</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div>
   </div>
  </div>
- <div class="rollout-notes" role="status" aria-atomic="true"><p data-note="0"><strong>1. 두 대 모두 RC2</strong> 파일만 옮긴 상태입니다. 두 서버에서 현재 선택한 도구의 해시를 적어 두세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><p data-note="1"><strong>2. B만 교체</strong> 여기서 작업이 끊기면 A는 여전히 RC2입니다. B의 경로 끝에 새 tar의 해시가 있는지 확인한 뒤 A로 넘어가세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><p data-note="2"><strong>3. A도 교체</strong> 이제 두 서버 모두 새 도구를 씁니다. 복제 상태와 쓰기 권한을 확인하세요.<span class="selected-paths"><span>A <code>…/versions/8a56be890036…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><p data-note="3"><strong>4. A부터 되돌리기</strong> 2단계와 같은 모습입니다. 작업 기록을 확인하세요. 지금은 B를 RC2로 되돌릴 차례입니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><p data-note="4"><strong>5. B도 되돌리기</strong> 양쪽 모두 RC2로 돌아왔습니다. 서버에 적용한 SQL이나 그동안 들어온 주문은 그대로 남습니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p></div>
+ <div class="rollout-notes" role="status" aria-atomic="true"><div data-note="0"><p><strong>1. 두 대 모두 RC2</strong> 파일만 옮긴 상태입니다. 두 서버에서 현재 선택한 도구의 해시를 적어 두세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><table class="approval">
+ <caption>승인한 tar에 따라 결과가 달라집니다</caption>
+ <thead><tr><th scope="col">기준</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">새 버전</th><td class="diff">다름</td><td class="diff">다름</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">일치</td><td class="equal">일치</td><td>0</td></tr></tbody>
+</table></div><div data-note="1"><p><strong>2. B만 교체</strong> 여기서 작업이 끊기면 A는 여전히 RC2입니다. B의 경로 끝에 새 tar의 해시가 있는지 확인한 뒤 A로 넘어가세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+ <caption>승인한 tar에 따라 결과가 달라집니다</caption>
+ <thead><tr><th scope="col">기준</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">새 버전</th><td class="diff">다름</td><td class="equal">일치</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">일치</td><td class="diff">다름</td><td>1</td></tr></tbody>
+</table></div><div data-note="2"><p><strong>3. A도 교체</strong> 이제 두 서버 모두 새 도구를 씁니다. 복제 상태와 쓰기 권한을 확인하세요.<span class="selected-paths"><span>A <code>…/versions/8a56be890036…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+ <caption>승인한 tar에 따라 결과가 달라집니다</caption>
+ <thead><tr><th scope="col">기준</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">새 버전</th><td class="equal">일치</td><td class="equal">일치</td><td>0</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="diff">다름</td><td class="diff">다름</td><td>1</td></tr></tbody>
+</table></div><div data-note="3"><p><strong>4. A부터 되돌리기</strong> 2단계와 같은 모습입니다. 작업 기록을 확인하세요. 지금은 B를 RC2로 되돌릴 차례입니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+ <caption>승인한 tar에 따라 결과가 달라집니다</caption>
+ <thead><tr><th scope="col">기준</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">새 버전</th><td class="diff">다름</td><td class="equal">일치</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">일치</td><td class="diff">다름</td><td>1</td></tr></tbody>
+</table></div><div data-note="4"><p><strong>5. B도 되돌리기</strong> 양쪽 모두 RC2로 돌아왔습니다. 서버에 적용한 SQL이나 그동안 들어온 주문은 그대로 남습니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><table class="approval">
+ <caption>승인한 tar에 따라 결과가 달라집니다</caption>
+ <thead><tr><th scope="col">기준</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">새 버전</th><td class="diff">다름</td><td class="diff">다름</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">일치</td><td class="equal">일치</td><td>0</td></tr></tbody>
+</table></div></div>
+ <div class="path-key"><code>deploy compare</code> 결과가 0이면 두 기록 모두 승인본과 일치합니다. 1이면 차이가 있습니다.</div>
  <div class="path-key">실습 경로는 줄여 썼습니다. 설치할 때는 승인한 해시 64자리 전체를 대조하세요.</div>
 </figure>
 <p><strong>프록시를 바꾸려면 따로 검토하세요.</strong> RC2에는 HAProxy 예제가 없습니다.
@@ -1855,6 +1918,22 @@ RC2에는 이 옵션이 없습니다. 양쪽의 연결을 직접 세는 방법�
 <p>MariaDB를 쓴다면 <code>bin/mariaduet check --help</code>에서 <code>--check-xa</code>도 확인하세요.
 이 옵션도 RC2에는 없습니다. <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko">두 서버에서 같은 주문을 본 사례</a>와
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md">결과를 읽는 방법</a>을 함께 보세요.</p>
+<h2>두 서버 모두 같은 옛 버전이라면</h2>
+<p><code>pgduet 0.1.0</code>이라는 출력만으로는 B가 새 버전인지 알 수 없습니다. A와 B가 둘 다 RC2에 머물러도 서로의 파일은 같습니다.</p>
+<p>RC2 이후 추가한 <code>deploy compare</code>로 각 서버에 설치된 파일을 승인한 tar와 대조할 수 있습니다.
+두 서버에서 계정과 설치 경로를 확인한 뒤 <code>deploy status --root &quot;$HOME/duet-clients&quot; --json</code>을 각각 실행하세요.
+성공한 결과를 관리 장비의 개인 폴더에 <code>a.json</code>과 <code>b.json</code>으로 저장하세요.
+파일에는 서버 이름과 수집 시각이 없습니다. 언제 어느 서버에서 받았는지 따로 기록하세요.</p>
+<p>새 <code>main</code> 묶음의 <code>Duet/duet-lab</code>에서 두 파일의 경로를 지정하세요. <code>APPROVED_SHA256</code>은 승인 기록에 있는 <strong>tar 전체의 해시</strong>입니다.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>python3 -B duet-lab deploy compare ../duet-tools.tar \
+  --expect-sha256 &quot;${APPROVED_SHA256:?approved tar digest required}&quot; \
+  --a &quot;$HOME/private/a.json&quot; --b &quot;$HOME/private/b.json&quot; --json</code></pre></div>
+<ul>
+<li><code>0</code>이면 두 기록 모두 승인본과 일치합니다. 서비스의 실제 쓰기 권한과 복제 상태는 따로 확인하세요.</li>
+<li><code>1</code>이면 한쪽 이상이 다릅니다. <code>reports_agree</code>가 참이어도 <code>matches_expected</code>가 거짓일 수 있습니다. <code>nodes.a</code>와 <code>nodes.b</code>에서 파일별 차이를 확인하세요.</li>
+<li><code>2</code>이면 입력을 확인할 수 없습니다. 대조 결과는 나오지 않습니다.</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md#%EB%91%90-%EC%84%9C%EB%B2%84%EA%B0%80-%EB%AA%A8%EB%91%90-%EA%B0%99%EC%9D%80-%EB%B2%84%EC%A0%84%EC%9D%B8%EB%8D%B0-%EC%99%9C-%EB%A9%88%EC%B6%B0%EC%95%BC-%ED%95%A0%EA%B9%8C%EC%9A%94">시험 기록으로 먼저 해 보기</a>에서 A에는 없고 B에는 있는 파일을 찾아보세요. 롤백을 검토할 때는 새 Lab에서 <code>--rc2</code>와 검증한 RC2 tar, RC2 승인 해시를 사용합니다. 이 명령은 어떤 서버도 변경하지 않습니다.</p>
 <h2>한 대씩 검증하기</h2>
 <p><strong>RC2에서 <code>pgduet serve</code>가 들어 있는 묶음으로 옮기고 있나요?</strong> 업데이트와
 롤백 모두 새 묶음의 Lab에서 실행하세요. RC2의 Lab은 <code>lib/serve.py</code>가 들어간
@@ -3314,10 +3393,36 @@ git --version</code></pre></div>
  <div class="host-track">
   <div aria-hidden="true"><span></span><span>A</span><span>B</span></div>
   <div class="host-stops" role="group" aria-label="Update and rollback steps">
-   <div data-select="0" data-label="1. Start on RC2. A RC2, B RC2"><span>1</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div><div data-select="1" data-label="2. Switch B first. A RC2, B New"><span>2</span><span data-build="RC2">RC2</span><span data-build="new">New</span></div><div data-select="2" data-label="3. Switch A. A New, B New"><span>3</span><span data-build="new">New</span><span data-build="new">New</span></div><div data-select="3" data-label="4. Roll back A first. A RC2, B New"><span>4</span><span data-build="RC2">RC2</span><span data-build="new">New</span></div><div data-select="4" data-label="5. Roll back B. A RC2, B RC2"><span>5</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div>
+   <div data-select="0" data-description="Start on RC2. A RC2, B RC2"><span>1</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div><div data-select="1" data-description="Switch B first. A RC2, B New"><span>2</span><span data-build="RC2">RC2</span><span data-build="new">New</span></div><div data-select="2" data-description="Switch A. A New, B New"><span>3</span><span data-build="new">New</span><span data-build="new">New</span></div><div data-select="3" data-description="Roll back A first. A RC2, B New"><span>4</span><span data-build="RC2">RC2</span><span data-build="new">New</span></div><div data-select="4" data-description="Roll back B. A RC2, B RC2"><span>5</span><span data-build="RC2">RC2</span><span data-build="RC2">RC2</span></div>
   </div>
  </div>
- <div class="rollout-notes" role="status" aria-atomic="true"><p data-note="0"><strong>1. Start on RC2</strong> Staging the new files leaves both selections alone. Record the active digest on each host.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><p data-note="1"><strong>2. Switch B first</strong> If you stop here, A still uses RC2. Check that the path on B ends in the approved digest of the new tar before moving to A.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><p data-note="2"><strong>3. Switch A</strong> Both hosts now use the new tools. Check replication and confirm which accounts can write.<span class="selected-paths"><span>A <code>…/versions/8a56be890036…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><p data-note="3"><strong>4. Roll back A first</strong> This looks just like step 2. Check the change log. This time the next move is to return B to RC2.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><p data-note="4"><strong>5. Roll back B</strong> Both hosts use RC2 again. Changing tools leaves applied SQL and new orders in place.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p></div>
+ <div class="rollout-notes" role="status" aria-atomic="true"><div data-note="0"><p><strong>1. Start on RC2</strong> Staging the new files leaves both selections alone. Record the active digest on each host.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><table class="approval">
+ <caption>Compare each host with the approved tar</caption>
+ <thead><tr><th scope="col">Target</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">New</th><td class="diff">Differs</td><td class="diff">Differs</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">Match</td><td class="equal">Match</td><td>0</td></tr></tbody>
+</table></div><div data-note="1"><p><strong>2. Switch B first</strong> If you stop here, A still uses RC2. Check that the path on B ends in the approved digest of the new tar before moving to A.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+ <caption>Compare each host with the approved tar</caption>
+ <thead><tr><th scope="col">Target</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">New</th><td class="diff">Differs</td><td class="equal">Match</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">Match</td><td class="diff">Differs</td><td>1</td></tr></tbody>
+</table></div><div data-note="2"><p><strong>3. Switch A</strong> Both hosts now use the new tools. Check replication and confirm which accounts can write.<span class="selected-paths"><span>A <code>…/versions/8a56be890036…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+ <caption>Compare each host with the approved tar</caption>
+ <thead><tr><th scope="col">Target</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">New</th><td class="equal">Match</td><td class="equal">Match</td><td>0</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="diff">Differs</td><td class="diff">Differs</td><td>1</td></tr></tbody>
+</table></div><div data-note="3"><p><strong>4. Roll back A first</strong> This looks just like step 2. Check the change log. This time the next move is to return B to RC2.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+ <caption>Compare each host with the approved tar</caption>
+ <thead><tr><th scope="col">Target</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">New</th><td class="diff">Differs</td><td class="equal">Match</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">Match</td><td class="diff">Differs</td><td>1</td></tr></tbody>
+</table></div><div data-note="4"><p><strong>5. Roll back B</strong> Both hosts use RC2 again. Changing tools leaves applied SQL and new orders in place.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/49cd6b6b7c1c…</code></span></span></p><table class="approval">
+ <caption>Compare each host with the approved tar</caption>
+ <thead><tr><th scope="col">Target</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
+ <tbody><tr data-approved="candidate"><th scope="row">New</th><td class="diff">Differs</td><td class="diff">Differs</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">Match</td><td class="equal">Match</td><td>0</td></tr></tbody>
+</table></div></div>
+ <div class="path-key"><code>deploy compare</code> returns 0 when both reports match, 1 when either differs.</div>
  <div class="path-key">Trial paths are abbreviated. Check all 64 hex digits against the approved digest when installing.</div>
 </figure>
 <p><strong>Review the proxy separately.</strong> RC2 has no HAProxy example.
@@ -3360,6 +3465,19 @@ sessions on each side.</p>
 <p>For MariaDB, look for <code>--check-xa</code> in <code>bin/mariaduet check --help</code>.
 RC2 also predates this option. <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/xa.html?lang=en">Follow one order on two servers</a>
 and <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md">read the check results</a>.</p>
+<h2>What if both hosts still use the old kit?</h2>
+<p>The output <code>pgduet 0.1.0</code> does not tell you whether B has been updated. The files also agree if both hosts still use RC2.</p>
+<p>Use <code>deploy compare</code>, added after RC2, to check each selection against the approved tar. Confirm the account and install path. Run <code>deploy status --root &quot;$HOME/duet-clients&quot; --json</code> separately on A and B. Transfer the two successful outputs to a private folder on the review machine as <code>a.json</code> and <code>b.json</code>. Record which host and time each came from. Those details are missing from the exports.</p>
+<p>From <code>Duet/duet-lab</code> in a new <code>main</code> build, specify the paths of the two files. Use the <strong>full tar digest</strong> from the approval record for <code>APPROVED_SHA256</code>.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>python3 -B duet-lab deploy compare ../duet-tools.tar \
+  --expect-sha256 &quot;${APPROVED_SHA256:?approved tar digest required}&quot; \
+  --a &quot;$HOME/private/a.json&quot; --b &quot;$HOME/private/b.json&quot; --json</code></pre></div>
+<ul>
+<li><code>0</code> means both reports match. Check live write permissions and replication separately.</li>
+<li><code>1</code> means at least one host differs. Even if <code>reports_agree</code> is true, <code>matches_expected</code> can be false. Look at the file differences under <code>nodes.a</code> and <code>nodes.b</code>.</li>
+<li><code>2</code> means an input could not be verified. No comparison result was produced.</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md#both-servers-print-the-same-version-why-stop">Try the recorded reports</a> and find the file that B has and A lacks. To review a rollback, use the new Lab with <code>--rc2</code>, the verified RC2 tar and its approved digest. The command leaves both hosts unchanged.</p>
 <h2>One host at a time</h2>
 <p><strong>Moving from RC2 to a newer build with <code>pgduet serve</code>?</strong> Use the newer
 Lab for both the update and the rollback. RC2 cannot read a selection that
@@ -4627,6 +4745,10 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     ],
     "Client-rollout": [
       [
+        "승인한 tar와 두 서버의 설치 파일을 어떻게 비교하나요?",
+        "How do I compare both servers with the approved tar?",
+      ],
+      [
         "클라이언트를 다른 버전으로 바꾼 뒤 원래대로 돌아가려면요?",
         "How can I switch back after installing a different client version?",
       ],
@@ -5125,7 +5247,13 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.select = cell.dataset.select;
-    button.setAttribute("aria-label", cell.dataset.label);
+    // Keep the number and both visible versions in the name for voice input.
+    const description = document.createElement("span");
+    description.id = cell.closest("article").id + "-stop-" + cell.dataset.select;
+    description.hidden = true;
+    description.textContent = cell.dataset.description;
+    cell.closest(".rollout").append(description);
+    button.setAttribute("aria-describedby", description.id);
     button.setAttribute("aria-pressed", String(cell.dataset.select === "0"));
     button.append(...cell.children);
     cell.replaceWith(button);

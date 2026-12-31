@@ -123,9 +123,15 @@ test("Each stage has a text equivalent, including while printing and with script
   await active.evaluate(axe);
   for (const lang of ["ko", "en"]) {
     assert.equal(await active.locator("html").getAttribute("lang"), lang);
+    const steps = active.locator("article:visible .seeker button");
+    assert.equal(await steps.count(), 8);
+    for (const step of await steps.all()) {
+      // Keep the full name when the small layout shows just the two digits.
+      assert.equal(await step.getAttribute("aria-label"), (await step.textContent()).trim());
+    }
     const violations = await active.evaluate(async () => {
       const result = await axe.run(document, {
-        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
       });
       return result.violations.map(({id, nodes}) => [id, nodes.map(n => n.target)]);
     });

@@ -59,6 +59,26 @@ For MariaDB, look for `--check-xa` in `bin/mariaduet check --help`.
 RC2 also predates this option. [Follow one order on two servers](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en)
 and [read the check results](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md).
 
+### What if both hosts still use the old kit?
+
+The output `pgduet 0.1.0` does not tell you whether B has been updated. The files also agree if both hosts still use RC2.
+
+Use `deploy compare`, added after RC2, to check each selection against the approved tar. Confirm the account and install path. Run `deploy status --root "$HOME/duet-clients" --json` separately on A and B. Transfer the two successful outputs to a private folder on the review machine as `a.json` and `b.json`. Record which host and time each came from. Those details are missing from the exports.
+
+From `Duet/duet-lab` in a new `main` build, specify the paths of the two files. Use the **full tar digest** from the approval record for `APPROVED_SHA256`.
+
+```sh
+python3 -B duet-lab deploy compare ../duet-tools.tar \
+  --expect-sha256 "${APPROVED_SHA256:?approved tar digest required}" \
+  --a "$HOME/private/a.json" --b "$HOME/private/b.json" --json
+```
+
+- `0` means both reports match. Check live write permissions and replication separately.
+- `1` means at least one host differs. Even if `reports_agree` is true, `matches_expected` can be false. Look at the file differences under `nodes.a` and `nodes.b`.
+- `2` means an input could not be verified. No comparison result was produced.
+
+[Try the recorded reports](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md#both-servers-print-the-same-version-why-stop) and find the file that B has and A lacks. To review a rollback, use the new Lab with `--rc2`, the verified RC2 tar and its approved digest. The command leaves both hosts unchanged.
+
 ### One host at a time
 
 **Moving from RC2 to a newer build with `pgduet serve`?** Use the newer

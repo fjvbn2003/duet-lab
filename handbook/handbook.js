@@ -168,6 +168,10 @@
     ],
     "Client-rollout": [
       [
+        "승인한 tar와 두 서버의 설치 파일을 어떻게 비교하나요?",
+        "How do I compare both servers with the approved tar?",
+      ],
+      [
         "클라이언트를 다른 버전으로 바꾼 뒤 원래대로 돌아가려면요?",
         "How can I switch back after installing a different client version?",
       ],
@@ -666,7 +670,13 @@
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.select = cell.dataset.select;
-    button.setAttribute("aria-label", cell.dataset.label);
+    // Keep the number and both visible versions in the name for voice input.
+    const description = document.createElement("span");
+    description.id = cell.closest("article").id + "-stop-" + cell.dataset.select;
+    description.hidden = true;
+    description.textContent = cell.dataset.description;
+    cell.closest(".rollout").append(description);
+    button.setAttribute("aria-describedby", description.id);
     button.setAttribute("aria-pressed", String(cell.dataset.select === "0"));
     button.append(...cell.children);
     cell.replaceWith(button);

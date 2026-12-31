@@ -63,7 +63,7 @@ async function open(t, file, lang, width) {
 async function audit(page) {
   const violations = await page.evaluate(async () => {
     const results = await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
     });
     return results.violations.map(({ id, nodes }) => [id, nodes.map((node) => node.target)]);
   });
@@ -132,6 +132,7 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
     }
     const chart = page.locator("#Client-rollout" + suffix + " .rollout");
     assert.equal(await chart.locator("[data-note]:visible").count(), 5);
+    assert.equal(await chart.locator("[data-approved]:visible").count(), 10);
     assert.equal(await chart.locator("[data-build]:visible").count(), 10);
     const first = page.locator("#First-restore" + suffix);
     assert.equal(await first.isVisible(), true);
@@ -574,6 +575,13 @@ for (const [lang, width] of layouts) {
       assert.equal(await figure.getAttribute("data-step"), String(i));
       assert.equal(await figure.locator('[aria-pressed="true"]').count(), 1);
       assert.equal(await step.getAttribute("aria-pressed"), "true");
+      const name = (await step.innerText()).replace(/\s+/g, " ").trim();
+      assert.equal(await figure.getByRole("button", { name, exact: true }).count(), 1);
+      const describedBy = await step.getAttribute("aria-describedby");
+      assert.ok(describedBy);
+      const desc = await figure.locator("#" + describedBy).textContent();
+      const [a, b] = labels[i].map((key) => key === "RC2" ? key : lang === "ko" ? "새 버전" : "New");
+      assert.ok(desc.includes("A " + a + ", B " + b));
       assert.equal(await figure.locator("[data-note]:visible").count(), 1);
       assert.equal(await figure.locator("[data-note]:visible").getAttribute("data-note"), String(i));
       assert.equal(await step.evaluate((el) => el === document.activeElement), true);
@@ -581,12 +589,23 @@ for (const [lang, width] of layouts) {
       const activePaths = await figure.locator("[data-note]:visible .selected-paths code").allTextContents();
       const expected = trial.selections[i].selected.map((k) => "…/versions/" + trial.archive_sha256[k].slice(0, 12) + "…");
       assert.deepEqual(activePaths, expected);
+      const checks = figure.locator("[data-note]:visible [data-approved]");
+      assert.equal(await checks.count(), 2);
+      for (const release of ["candidate", "RC2"]) {
+        const row = figure.locator('[data-note]:visible [data-approved="' + release + '"]');
+        const ok = trial.selections[i].selected.map((name) => name === release);
+        const yes = lang === "ko" ? "일치" : "Match";
+        const no = lang === "ko" ? "다름" : "Differs";
+        const actual = await row.locator("td").allTextContents();
+        assert.deepEqual(actual, [...ok.map((v) => v ? yes : no), ok.every(Boolean) ? "0" : "1"]);
+      }
       assert.deepEqual(await step.locator("[data-build]").evaluateAll((els) => els.map((el) => el.dataset.build)), labels[i]);
       await checkWidth(page);
     }
     await audit(page);
     await page.emulateMedia({ media: "print" });
     assert.equal(await figure.locator("[data-note]:visible").count(), 5);
+    assert.equal(await figure.locator("[data-approved]:visible").count(), 10);
     await page.emulateMedia({ media: "screen", reducedMotion: "reduce" });
     assert.equal(await figure.locator("[data-note]:visible").count(), 1);
     // The active column and keyboard focus can be on different steps.
@@ -729,6 +748,7 @@ for (const [lang, width] of layouts) {
       ["SQLite-transfer", "두 계정으로 SQLite 파일 복원", "transfer a SQLite snapshot over SSH"],
       ["valkeyduet", "Valkey 단절 중 저장한 키는 어떻게 되나요", "Valkey after a partition"],
       ["Client-rollout", "업데이트 후 롤백", "rollback an update"],
+      ["Client-rollout", "승인한 tar와 두 서버 비교", "compare both servers with the approved tar"],
       ["clickduet", "ClickHouse 319", "319  ClickHouse"],
       ["pgduet", "복제 지연 Postgres", "Postgres replication lag"],
       ["gitduet", "Git 브랜치 삭제", "deleted Git branch"],

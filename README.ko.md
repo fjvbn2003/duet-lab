@@ -53,6 +53,8 @@ python3 -B duet-lab/duet-lab demo --lang ko
 저장소 `main`과 웹에는 그림과 애니메이션이 있습니다. 이 자료는 RC2 배포 뒤에 추가했습니다.
 [설치·업데이트·롤백](docs/deployment.ko.md)에서 도구별 준비 사항을 확인하세요.
 
+[두 서버 모두 같은 옛 버전이라면](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)에서 1번과 3번을 눌러 보세요. `main`의 `deploy compare`는 각 서버의 설치 기록을 승인한 tar와 대조합니다.
+
 팀에서 평가한다면 [두 노드 복구 훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)로 허용 손실과 복구 시간을 실측값과 대조하세요.
 
 RC1으로 두 호스트를 시험한다면 [Python 버전, ClickHouse 정지 순서, SeaweedFS 파일 대조](docs/release.ko.md#rc1-현장-주의사항)를 먼저 확인하세요.

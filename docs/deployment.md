@@ -146,6 +146,66 @@ For MariaDB, look for `--check-xa` in `bin/mariaduet check --help`.
 RC2 also predates this option. [Follow one order on two servers](https://fjvbn2003.github.io/duet-lab/xa.html?lang=en)
 and [read the check results](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md).
 
+### Both servers print the same version. Why stop?
+
+The handover says B was updated first. A and B both print `pgduet 0.1.0`.
+You would see the same output if both hosts still used the old kit.
+Compare **each selection with the tar approved for this change**.
+
+`deploy compare` was added after RC2. Run it in `Duet/duet-lab` from a `main` build that includes the command.
+Start with [A](../examples/deploy-compare/a.json) and [B](../examples/deploy-compare/b.json).
+These are separate `deploy status --json` exports from two test hosts.
+Use the independently reviewed digest of the new `duet-tools.tar` for `APPROVED_SHA256`.
+
+```sh
+python3 -B duet-lab deploy compare ../duet-tools.tar \
+  --expect-sha256 "${APPROVED_SHA256:?approved tar digest required}" \
+  --a examples/deploy-compare/a.json --b examples/deploy-compare/b.json --json
+```
+
+Expect **exit code 1** for these examples. Only B matches the new kit. A lacks `lib/serve.py`
+and has different contents at 13 other paths. Try [steps 2 and 4 in the diagram](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout).
+Switching B first on the way up and rolling A back first give identical reports.
+
+| Exit | Question | What to check |
+| --- | --- | --- |
+| 0 | Do both reports match? | `matches_expected` is true. Check running processes, replication and write permissions separately. |
+| 1 | Does either report differ? | Read `active`, `missing_files`, `extra_files` and `changed_files` under `nodes.a` and `nodes.b`. The reports may still have `reports_agree` set to true. |
+| 2 | Did the comparison fail to run? | An input was rejected. There is no result JSON. Check the tar, approved digest and original status exports. |
+
+For a real check, connect to each host separately and confirm the account and installation path.
+Run this on each host. It prints the path of the private report only on success. Stop if no path appears.
+Output from `stage` and `switch` is rejected.
+
+```sh
+(
+  umask 077
+  dir=$(mktemp -d "$HOME/duet-status.XXXXXXXX") || exit 2
+  python3 -B duet-lab deploy status --root "$HOME/duet-clients" --json > "$dir/status.json" &&
+    printf '%s\n' "$dir/status.json"
+)
+```
+
+Transfer the two reports through a trusted channel and use their paths in `--a` and `--b`.
+The limit is 16 KiB each. Symlinks and two paths pointing at the same file are rejected.
+A copy of yesterday’s report could still parse correctly. Record **where and when** you collected each file.
+The reports contain no host identity or capture time.
+
+Compare **the same two reports** with RC2. Keep using the new Lab.
+Set `RC2_TAR` to the path of the verified RC2 tar and `PREVIOUS_SHA256` to its approved digest.
+
+```sh
+python3 -B duet-lab deploy compare "${RC2_TAR:?verified RC2 tar required}" --rc2 \
+  --expect-sha256 "${PREVIOUS_SHA256:?approved RC2 digest required}" \
+  --a examples/deploy-compare/a.json --b examples/deploy-compare/b.json --json
+```
+
+The exit code is still 1. This time only A matches, and B lists `lib/serve.py` in `extra_files`.
+
+For a subset tar, name every tool it contains, for example `--tool pgduet --tool sqliteduet`.
+This check reads files offline without extracting them or changing an installation.
+Consult the change log before touching the other host. The output grants no permission to move writes.
+
 ### Updating an existing installation
 
 [![A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel.](rollout.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)

@@ -238,7 +238,7 @@ def article(data, lang, stages, decisions):
         hold = mode == "HELD"
         type_ = "done" if i == 7 else ("held" if hold else "open")
         icon = '<path d="M5 5l12 12M5 17 17 5"/>' if type_ == "held" else '<path d="M3 11l6 6L19 5"/>'
-        choices.append(f'''<li><button type="button" data-step="{n}" aria-controls="step-{lang}-{n}" aria-label="{n} · {e(short)}">
+        choices.append(f'''<li><button type="button" data-step="{n}" aria-controls="step-{lang}-{n}" aria-label="{n:02} {e(short)}">
 <span>{n:02}</span> <b>{e(short)}</b></button></li>''')
         frames.append(f'''<section id="step-{lang}-{n}" class="stage {type_}" data-index="{n}" aria-labelledby="title-{lang}-{n}">
 <div class="drawing">{diagram(run, lang, i)}</div>

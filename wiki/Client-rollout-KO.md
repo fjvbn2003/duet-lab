@@ -59,6 +59,29 @@ MariaDB를 쓴다면 `bin/mariaduet check --help`에서 `--check-xa`도 확인�
 이 옵션도 RC2에는 없습니다. [두 서버에서 같은 주문을 본 사례](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko)와
 [결과를 읽는 방법](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md)을 함께 보세요.
 
+### 두 서버 모두 같은 옛 버전이라면
+
+`pgduet 0.1.0`이라는 출력만으로는 B가 새 버전인지 알 수 없습니다. A와 B가 둘 다 RC2에 머물러도 서로의 파일은 같습니다.
+
+RC2 이후 추가한 `deploy compare`로 각 서버에 설치된 파일을 승인한 tar와 대조할 수 있습니다.
+두 서버에서 계정과 설치 경로를 확인한 뒤 `deploy status --root "$HOME/duet-clients" --json`을 각각 실행하세요.
+성공한 결과를 관리 장비의 개인 폴더에 `a.json`과 `b.json`으로 저장하세요.
+파일에는 서버 이름과 수집 시각이 없습니다. 언제 어느 서버에서 받았는지 따로 기록하세요.
+
+새 `main` 묶음의 `Duet/duet-lab`에서 두 파일의 경로를 지정하세요. `APPROVED_SHA256`은 승인 기록에 있는 **tar 전체의 해시**입니다.
+
+```sh
+python3 -B duet-lab deploy compare ../duet-tools.tar \
+  --expect-sha256 "${APPROVED_SHA256:?approved tar digest required}" \
+  --a "$HOME/private/a.json" --b "$HOME/private/b.json" --json
+```
+
+- `0`이면 두 기록 모두 승인본과 일치합니다. 서비스의 실제 쓰기 권한과 복제 상태는 따로 확인하세요.
+- `1`이면 한쪽 이상이 다릅니다. `reports_agree`가 참이어도 `matches_expected`가 거짓일 수 있습니다. `nodes.a`와 `nodes.b`에서 파일별 차이를 확인하세요.
+- `2`이면 입력을 확인할 수 없습니다. 대조 결과는 나오지 않습니다.
+
+[시험 기록으로 먼저 해 보기](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md#두-서버가-모두-같은-버전인데-왜-멈춰야-할까요)에서 A에는 없고 B에는 있는 파일을 찾아보세요. 롤백을 검토할 때는 새 Lab에서 `--rc2`와 검증한 RC2 tar, RC2 승인 해시를 사용합니다. 이 명령은 어떤 서버도 변경하지 않습니다.
+
 ### 한 대씩 검증하기
 
 **RC2에서 `pgduet serve`가 들어 있는 묶음으로 옮기고 있나요?** 업데이트와

@@ -146,6 +146,62 @@ MariaDB를 쓴다면 `bin/mariaduet check --help`에서 `--check-xa`도 확인�
 이 옵션도 RC2에는 없습니다. [두 서버에서 같은 주문을 본 사례](https://fjvbn2003.github.io/duet-lab/xa.html?lang=ko)와
 [결과를 읽는 방법](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md)을 함께 보세요.
 
+### 두 서버가 모두 같은 버전인데 왜 멈춰야 할까요?
+
+앞 근무자가 B부터 교체했다고 합니다. 그런데 A와 B 모두 `pgduet 0.1.0`이라고 나옵니다.
+두 서버가 모두 옛 묶음을 가리켜도 같은 값이 나옵니다. 각 서버의 선택을 **이번 작업에서 승인한 tar**와 대조하세요.
+
+`deploy compare`는 RC2 공개 후 추가했습니다. 이 명령이 있는 `main` 빌드의 `Duet/duet-lab`에서 실행합니다.
+먼저 [A](../examples/deploy-compare/a.json)와 [B](../examples/deploy-compare/b.json)의 시험 기록으로 해 보세요.
+두 노드에서 각각 `deploy status --json`으로 얻은 파일입니다.
+`APPROVED_SHA256`에는 새 `duet-tools.tar`에 대해 별도로 확인한 값을 사용합니다.
+
+```sh
+python3 -B duet-lab deploy compare ../duet-tools.tar \
+  --expect-sha256 "${APPROVED_SHA256:?approved tar digest required}" \
+  --a examples/deploy-compare/a.json --b examples/deploy-compare/b.json --json
+```
+
+예제는 **종료 코드 1**이 나와야 합니다. B만 새 묶음과 일치합니다. A에는 `lib/serve.py`가 없고
+경로가 같은 파일 13개도 내용이 다릅니다. [다섯 단계 그림](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)에서 2번과 4번을 번갈아 선택해 보세요.
+B를 방금 바꿨을 때도, A를 먼저 되돌렸을 때도 이 두 기록은 같습니다.
+
+| 종료 코드 | 질문 | 확인할 것 |
+| --- | --- | --- |
+| 0 | 두 기록 모두 승인본과 같은가? | `matches_expected`가 참입니다. 실제 실행 중인 프로세스, 복제와 쓰기 권한은 별도로 확인하세요. |
+| 1 | 하나라도 다른가? | `nodes.a`와 `nodes.b`에서 `active`와 `missing_files`, `extra_files`, `changed_files`를 읽으세요. `reports_agree`만 참일 수도 있습니다. |
+| 2 | 대조를 완료하지 못했나? | 입력 오류입니다. 결과 JSON이 없습니다. tar와 승인 해시, 각 서버에서 가져온 원래 상태 파일을 확인하세요. |
+
+실제 점검에서는 두 호스트에 각각 접속해 올바른 계정과 설치 경로를 확인하세요.
+두 서버에서 아래 명령을 각각 실행합니다. 성공하면 저장한 파일의 경로가 나옵니다. 경로가 나오지 않으면 멈추세요. `stage`나 `switch`의 출력은 쓸 수 없습니다.
+
+```sh
+(
+  umask 077
+  dir=$(mktemp -d "$HOME/duet-status.XXXXXXXX") || exit 2
+  python3 -B duet-lab deploy status --root "$HOME/duet-clients" --json > "$dir/status.json" &&
+    printf '%s\n' "$dir/status.json"
+)
+```
+
+각 결과를 신뢰하는 경로로 관리 장비에 옮기고 `--a`와 `--b`에 따로 지정하세요.
+각 파일은 최대 16 KiB입니다. 심볼릭 링크와 같은 파일을 가리키는 두 경로는 거부합니다.
+복사해 둔 예전 기록도 형식은 맞을 수 있습니다. 파일에는 서버 신원과 수집 시각이 없으므로 **어느 서버에서 언제 읽었는지** 따로 남기세요.
+
+이번에는 **같은 두 기록**을 RC2와 대조해 보세요. 새 Lab에서 실행합니다.
+`RC2_TAR`는 검증한 RC2 tar의 경로이고, `PREVIOUS_SHA256`은 승인했던 RC2 tar의 해시입니다.
+
+```sh
+python3 -B duet-lab deploy compare "${RC2_TAR:?verified RC2 tar required}" --rc2 \
+  --expect-sha256 "${PREVIOUS_SHA256:?approved RC2 digest required}" \
+  --a examples/deploy-compare/a.json --b examples/deploy-compare/b.json --json
+```
+
+종료 코드는 여전히 1입니다. 이번에는 A만 일치하고, B의 `extra_files`에 `lib/serve.py`가 나옵니다.
+
+일부 도구만 든 tar는 `--tool pgduet --tool sqliteduet`처럼 포함된 도구를 빠짐없이 지정합니다.
+네트워크 연결, 압축 해제, 설치 변경은 일어나지 않습니다. 결과만으로 다음 서버나 쓰기 노드를 결정하지 마세요.
+
 ### 기존 설치를 업데이트할 때
 
 [![2단계와 4단계 모두 A는 RC2, B는 새 버전입니다. 작업 기록에서 업데이트와 롤백을 구분합니다.](rollout.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)

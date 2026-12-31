@@ -1,0 +1,33 @@
+{
+  "active": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
+  "file_sha256": {
+    "bin/clickduet": "988a250f2c3ee6fe7865593a8521fecba08b6b50bd9c9fb7a46be74277fc9ef0",
+    "bin/couchduet": "35ba09e7ec39fa3cb502dccf8d389219282568ea0db4f1a360ae1b4a029f7419",
+    "bin/etcdduet": "e1a39c76b362670c58fc115242b086e7d7d6df5742f07e27c64d73ea643f2090",
+    "bin/gitduet": "4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c",
+    "bin/mariaduet": "756ad87ae55230a82275e47d6034b7e2b3bc23e627ec055056b460b5217ad902",
+    "bin/natsduet": "1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f",
+    "bin/ociduet": "38e390d30995b916f6566eadef6f325b0114f397f876c3f9a026e966cf6297df",
+    "bin/pgduet": "9c2bcece931b0d332aa6beb3ef38584197085403ec5f42b010960599bff855e4",
+    "bin/s3duet": "02205519ee6598e3d0b6c2b7a6c4fab4b4003eef6fd1f4c6bb8e8a022f7c21d2",
+    "bin/sqliteduet": "e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361",
+    "bin/valkeyduet": "7fcec8a220ed4cae7a267597a4d9f122eeb2491f75d4dd197591f965555372cc",
+    "bin/weedduet": "9671fa9429bde4022a6f7c40da0cabf0eab0e176f905f1ed91a16ab1f008c839",
+    "sql/pgduet.sql": "3b6cce44e6f9995267c664744eb3b2cac8e12b7d24837efc720bc7d8933a1669"
+  },
+  "schema": 1,
+  "tools": [
+    "clickduet",
+    "couchduet",
+    "etcdduet",
+    "gitduet",
+    "mariaduet",
+    "natsduet",
+    "ociduet",
+    "pgduet",
+    "s3duet",
+    "sqliteduet",
+    "valkeyduet",
+    "weedduet"
+  ]
+}

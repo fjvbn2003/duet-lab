@@ -103,17 +103,18 @@ def rollout(t):
     buttons, notes = [], []
     for i, (a, b, title, note) in enumerate(states):
         left, right = ("RC2" if value == "RC2" else new for value in (a, b))
-        label = f"{i + 1}. {title}. A {left}, B {right}"
+        description = f"{title}. A {left}, B {right}"
         buttons.append(
-            f'<div data-select="{i}" data-label="{e(label)}">'
+            f'<div data-select="{i}" data-description="{e(description)}">'
             f'<span>{i + 1}</span>'
             f'<span data-build="{a}">{left}</span><span data-build="{b}">{right}</span></div>'
         )
         active = trial["selections"][i]["selected"]
         paths = "".join(printed_path(host, version) for host, version in zip("AB", active))
         notes.append(
-            f'<p data-note="{i}"><strong>{i + 1}. {e(title)}</strong> {e(note)}'
+            f'<div data-note="{i}"><p><strong>{i + 1}. {e(title)}</strong> {e(note)}'
             f'<span class="selected-paths">{paths}</span></p>'
+            f'{rollouts.comparison(t, active)}</div>'
         )
     return f"""<figure class="rollout" data-step="0">
  <figcaption>{t("어느 서버가 새 버전일까요?", "Which host has switched?")}
@@ -125,6 +126,7 @@ def rollout(t):
   </div>
  </div>
  <div class="rollout-notes" role="status" aria-atomic="true">{''.join(notes)}</div>
+ <div class="path-key"><code>deploy compare</code> {t("결과가 0이면 두 기록 모두 승인본과 일치합니다. 1이면 차이가 있습니다.", "returns 0 when both reports match, 1 when either differs.")}</div>
  <div class="path-key">{t("실습 경로는 줄여 썼습니다. 설치할 때는 승인한 해시 64자리 전체를 대조하세요.", "Trial paths are abbreviated. Check all 64 hex digits against the approved digest when installing.")}</div>
 </figure>"""
 

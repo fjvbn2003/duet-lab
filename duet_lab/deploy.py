@@ -8,7 +8,7 @@ import stat
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import bundle, catalog
+from . import bundle, catalog, deploy_compare
 from .arena import LabError
 from .bundle import require
 from .ledger import snapshot
@@ -152,8 +152,9 @@ def select(root, current, installed, args):
 
 
 def options(sub):
-    parser = sub.add_parser("deploy", help="stage, select or roll back local client tools only")
+    parser = sub.add_parser("deploy", help="stage, select, roll back or compare client tools")
     commands = parser.add_subparsers(dest="operation", required=True)
+    deploy_compare.options(commands)
     stage = commands.add_parser(
         "stage", help="verify a new archive and keep its bytes inactive", allow_abbrev=False
     )
@@ -193,6 +194,8 @@ def options(sub):
 
 def command(args):
     op = args.operation
+    if op == "compare":
+        return deploy_compare.command(args)
     root = args.root.absolute()
     require(str(root).isprintable(), "Choose a printable deployment path.")
     if op == "stage":

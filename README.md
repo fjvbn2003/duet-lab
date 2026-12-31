@@ -54,6 +54,8 @@ RC1 predates `--evidence`.
 The illustrated cases and animations are on `main` and the website. They were added after RC2.
 See [prerequisites, installation and rollback](docs/deployment.md).
 
+[What if both servers still use the old kit?](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout) Try steps 1 and 3. On `main`, `deploy compare` checks each host’s installation record against the approved tar.
+
 For a team drill, [compare the results with your loss and recovery time limits](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en).
 
 Using RC1 for a two-host trial? [Check the Python requirement, ClickHouse stop order and SeaweedFS file checks](docs/release.md#rc1-field-notes).

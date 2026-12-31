@@ -23,6 +23,29 @@ def steps(t):
     ]
 
 
+def comparison(t, active):
+    """Show both approved targets. A staged rollout and a rollback can look identical."""
+    rows = []
+    for release, title in (("candidate", t("새 버전", "New")), ("RC2", "RC2")):
+        cells = []
+        for observed in active:
+            if observed == release:
+                cells.append(f'<td class="equal">{t("일치", "Match")}</td>')
+            else:
+                cells.append(f'<td class="diff">{t("다름", "Differs")}</td>')
+        code = int(active != [release, release])
+        rows.append(
+            f'<tr data-approved="{release}"><th scope="row">{title}</th>'
+            f'{"".join(cells)}<td>{code}</td></tr>'
+        )
+    return f"""<table class="approval">
+ <caption>{t("승인한 tar에 따라 결과가 달라집니다", "Compare each host with the approved tar")}</caption>
+ <thead><tr><th scope="col">{t("기준", "Target")}</th>
+ <th scope="col">A</th><th scope="col">B</th><th scope="col">{t("종료 코드", "Exit code")}</th></tr></thead>
+ <tbody>{''.join(rows)}</tbody>
+</table>"""
+
+
 def diagram(lang):
     def t(ko, en):
         return ko if lang == "ko" else en
