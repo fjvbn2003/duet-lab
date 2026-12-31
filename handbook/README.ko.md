@@ -168,6 +168,15 @@ npm --prefix tests/browser test
 python3 -B -m handbook.project_art ../projects
 ```
 
+### SQLite 전송 중단 장면을 수정할 때
+
+[두 파일 그림](../docs/interrupted.ko.svg)과 [영상 대본](../docs/clips/backup.ko.md)은 같은 [관측값](../examples/sqlite-stop.json)을 씁니다. 코드에서 임의로 파일을 만들지 말고 [실험](../wiki/SQLite-transfer-KO.md)을 먼저 재현하세요. 버전 문자열이 같은 두 설치본은 실행 파일의 SHA-256으로 구분합니다.
+
+1. 같은 신호를 세 시점에 따로 보냅니다. DB만 저장된 경우와 두 파일 모두 저장된 경우의 주문은 같고, 복원 결과는 달라야 합니다. 다르면 원인을 확인하기 전까지 그림과 영상을 그대로 두세요.
+2. [그림 코드](interrupted.py)를 고치고 두 언어의 그림을 다시 만듭니다. `copy.db`는 실습에서 쓴 이름이고 영상에서는 실험 파일명 `B.db`를 씁니다. 그림은 키보드로 넘겨 보고 인쇄할 때는 세 장면이 모두 나오는지 확인하세요.
+3. 영상이 달라졌다면 `docs/clips/backup.{ko,en}`의 MP4, WebVTT 자막, Markdown 대본을 함께 검토하세요. 00:12에는 `receipt_invalid`, 00:19에는 복원 성공이 나옵니다. 00:27부터 세 결과가 한 화면에 보입니다. 한 파일로 저장한 안내서는 영상을 포함하지 않습니다.
+4. 검토를 마친 뒤에만 [파일 해시](interrupted.json)를 갱신합니다. `python3 -B -m unittest discover -s tests -p test_sqlite_stop.py`로 그림, 시간, 자막과 해시를 대조하세요.
+
 ### 짧은 애니메이션 내보내기
 
 이용자가 GIF를 열면 한 번 재생하고 멈춥니다. 각 도구의 Wiki와 README에는 기본 화면이 움직이지 않게 SVG 그림에 실습 링크를 넣습니다. Wiki에는 해당 도구의 그림 주소와 첫 장면 주소를 정확히 적습니다. 내려받은 검색 안내서에는 SVG가 들어 있습니다.

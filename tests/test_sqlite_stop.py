@@ -86,3 +86,29 @@ class StopExample(unittest.TestCase):
             for other in (url + "?extra", url.replace("interrupted", "rollout"), "https://example.org/picture"):
                 with self.assertRaises(ValueError):
                     sources.validate(dict(pages, **{name: pages[name].replace(url, other)}))
+
+    def test_reviewed_clips_and_captions(self):
+        info = json.loads((ROOT / "handbook/interrupted.json").read_bytes())
+        evidence = (ROOT / "examples/sqlite-stop.json").read_bytes()
+        self.assertEqual(info["source"], hashlib.sha256(evidence).hexdigest())
+        pages = sources.read(ROOT / "wiki")
+        stamps = ["00:00", "00:06", "00:12", "00:19", "00:27", "00:36"]
+        for lang, suffix in (("ko", "-KO"), ("en", "")):
+            stub = f"clips/backup.{lang}"
+            page = pages["SQLite-transfer" + suffix]
+            for ext in ("mp4", "vtt", "md"):
+                filename = stub + "." + ext
+                data = (ROOT / "docs" / filename).read_bytes()
+                self.assertEqual(info[lang][ext], hashlib.sha256(data).hexdigest())
+            self.assertIn(sources.SITE + stub + ".mp4", page)
+            self.assertIn(sources.SITE + stub + ".vtt", page)
+            self.assertIn("blob/main/docs/" + stub + ".md", page)
+            transcript = (ROOT / "docs" / (stub + ".md")).read_text(encoding="utf-8")
+            cues = (ROOT / "docs" / (stub + ".vtt")).read_text(encoding="utf-8").strip().split("\n\n")
+            self.assertEqual(cues[0], "WEBVTT")
+            self.assertEqual(len(cues), len(stamps))
+            for cue, start, end in zip(cues[1:], stamps, stamps[1:]):
+                timing, line = cue.split("\n", 1)
+                self.assertEqual(timing, f"00:{start}.000 --> 00:{end}.000")
+                self.assertIn(f"## {start}", transcript)
+                self.assertIn(line, transcript)

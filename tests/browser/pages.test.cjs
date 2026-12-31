@@ -434,6 +434,12 @@ for (const [lang, width] of layouts) {
     const panel = trial.locator("[data-stop]:visible");
     const radios = trial.getByRole("radio");
     const stops = example("sqlite-stop.json").stops;
+    for (const ext of ["mp4", "vtt"]) {
+      const clip = "clips/backup." + lang + "." + ext;
+      const href = await page.locator("#" + slug + ' a[href$="' + clip + '"]').getAttribute("href");
+      assert.equal(href, clip);
+    }
+    assert.equal(await page.locator("video, audio").count(), 0);
     await radios.nth(1).focus();
     for (const i of [1, 2, 0, 1]) {
       assert.equal(await radios.nth(i).isChecked(), true);
@@ -515,6 +521,11 @@ for (const [lang, width] of layouts) {
     const page = await open(t, "guide.html", lang, width);
     const suffix = lang === "ko" ? "-KO" : "";
     const slug = (project) => project + suffix;
+    // A delayed hashchange here would send focus back to the title during the next keypress.
+    const firstURL = page.url();
+    await page.locator("#brand").press("Enter");
+    assert.equal(page.url(), firstURL);
+    await page.locator("#" + slug("Home") + " h1:focus").waitFor();
     for (const tool of Object.keys(example("fieldwork.json"))) {
       const current = slug(tool);
       await page.locator("#brand").press("Enter");

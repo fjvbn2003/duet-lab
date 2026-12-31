@@ -34,7 +34,7 @@ python3 -B duet-lab demo --fetch --lang ko
 
 두 번째 백업을 요청할 때는 새 요청 ID를 보냅니다. 첫 백업은 처음 요청의 ID에 묶여 있어 다시 쓸 수 없습니다. 복구할 때는 요청 ID뿐 아니라 앱이 성공으로 기록한 주문 번호도 복원본과 대조하세요.
 
-두 주문이 모두 보이면 복원해도 될까요? [전송이 끊긴 세 시점을 비교해 보세요.](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#SQLite-stop-KO) DB 파일이 생긴 뒤에도 `restore`가 거부되는 짧은 구간이 있습니다.
+주문 두 건이 모두 보이는데도 복원이 거부될 때가 있습니다. [어느 시점에 멈췄는지](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#SQLite-stop-KO) 고르거나 [36초 영상](https://fjvbn2003.github.io/duet-lab/clips/backup.ko.mp4)에서 12초와 19초를 비교해 보세요.
 
 ### 인터넷이 없는 곳에서 실습하기
 

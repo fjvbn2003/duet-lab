@@ -169,6 +169,15 @@ The build produces [the standalone drill](../docs/flow.html), embeds the same dr
 python3 -B -m handbook.project_art ../projects
 ```
 
+### Editing the SQLite interruption example
+
+The [drawing](../docs/interrupted.en.svg) and [video transcript](../docs/clips/backup.en.md) use the same [observations](../examples/sqlite-stop.json). Repeat the [experiment](../wiki/SQLite-transfer.md) first. Identify the client by its file digest. The two tested builds display the same version.
+
+1. Stop a separate run at each boundary with the same signal. The orders should match at the last two stops, but only the last copy should restore. Investigate any discrepancy before editing the illustration.
+2. Update [the drawing](interrupted.py) and rebuild both languages. Keep the distinction between `copy.db` in the exercise and `B.db` in the experiment. Try the keyboard controls. Print from each stop and check that all three results appear.
+3. For video changes, review the MP4, WebVTT and Markdown files under `docs/clips/backup.{ko,en}` together. Look for `receipt_invalid` at 00:12, a successful restore at 00:19 and the comparison at 00:27. The single saved guide does not include the video files.
+4. Update [file digests](interrupted.json) after review. Run `python3 -B -m unittest discover -s tests -p test_sqlite_stop.py` to check the drawings, cue times, captions and digests.
+
 ### Export a short animation
 
 A reader can open a GIF on demand. It plays once and stops. Use a linked SVG in each tool Wiki and README so the default view stays still. The Wiki uses the project’s exact image and first-step URL. The downloadable guide embeds the SVG.

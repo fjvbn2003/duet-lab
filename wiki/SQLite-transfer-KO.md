@@ -121,7 +121,7 @@ B에서 `copy.db.duet.json`도 확인하세요. 두 파일은 차례로 생깁�
 - **DB와 검증 기록이 있습니다.** 같은 키와 요청값으로 검증하고, 따로 승인한 해시와 대조하세요. 새 경로에 복원한 뒤 앱의 성공 기록과 비교하세요. 복원 결과인 `candidate.db` 옆에는 검증 기록이 생기지 않습니다.
 - **숨은 폴더가 있습니다.** RC2에서는 `.sqliteduet-*/image`에서도 두 주문을 읽었습니다. `B.db`가 생긴 뒤에는 두 이름이 같은 파일을 가리켰습니다. 어느 쪽도 수정하지 마세요. 작업이 끝났는지 확인하고, 작업 폴더도 백업과 함께 보호하세요. A에서 `--out -`을 썼다면 A의 임시 디렉터리도 확인하세요.
 
-[재현 코드](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [두 설치본의 관측값](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
+[36초 영상](https://fjvbn2003.github.io/duet-lab/clips/backup.ko.mp4) · [자막](https://fjvbn2003.github.io/duet-lab/clips/backup.ko.vtt) · [장면별 대본](https://github.com/fjvbn2003/duet-lab/blob/main/docs/clips/backup.ko.md) · [재현 코드](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [두 설치본의 관측값](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
 
 RC2 ZIP에는 이 실험 코드가 없습니다. [최신 소스](https://github.com/fjvbn2003/duet-lab) 폴더 `duet-lab`과 RC2 압축을 푼 `Duet` 폴더를 나란히 놓으세요. `duet-lab`에서 `python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet`을 실행합니다. 두 설치본 모두 `0.2.0`으로 표시돼 파일 해시로 구분합니다.
 

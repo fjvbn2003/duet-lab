@@ -121,7 +121,7 @@ The diagram calls the backup `B.db`. In the exercise it’s `copy.db`. An exit c
 - **Both files.** Verify with the original key and challenge. Check the approved digest, restore to a new path and compare the rows with orders the app accepted. The restored `candidate.db` has no receipt of its own.
 - **A hidden directory remains.** In RC2 we read both orders from `.sqliteduet-*/image`. Once `B.db` appeared, both names pointed to the same file. Leave them untouched. Check the job has ended and protect both paths. For `--out -`, check the temporary directory on A too.
 
-[Reproduce the experiment](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [Measurements for both builds](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
+[36-second film](https://fjvbn2003.github.io/duet-lab/clips/backup.en.mp4) · [Captions](https://fjvbn2003.github.io/duet-lab/clips/backup.en.vtt) · [Transcript](https://github.com/fjvbn2003/duet-lab/blob/main/docs/clips/backup.en.md) · [Reproduce the experiment](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite_stop.py) · [Measurements for both builds](https://github.com/fjvbn2003/duet-lab/blob/main/examples/sqlite-stop.json)
 
 The RC2 ZIP predates this example. Place a [current checkout](https://github.com/fjvbn2003/duet-lab) named `duet-lab` beside the extracted RC2 `Duet` directory. In `duet-lab`, run `python3 -I -B examples/sqlite_stop.py ../Duet/sqliteduet/bin/sqliteduet`. The script checks file hashes because both builds report `0.2.0`.
 

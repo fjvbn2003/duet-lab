@@ -25,6 +25,7 @@
   if (location.protocol === "file:" && location.pathname.endsWith("/docs/guide.html")) {
     const root = "https://fjvbn2003.github.io/duet-lab/";
     const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html", "route.html", "xa.html", "receipts.html", "reply.html", "shift.html"];
+    for (const lang of ["ko", "en"]) demos.push(`clips/backup.${lang}.mp4`, `clips/backup.${lang}.vtt`);
     for (const a of all("article[data-source][lang=en]")) {
       demos.push("animations/" + a.id + ".gif", "animations/" + a.id + ".ko.gif");
     }
@@ -610,7 +611,10 @@
   });
   document.addEventListener("click", async (event) => {
     const link = event.target.closest('a[href^="#"]');
-    if (link && link.hash === location.hash && !event.metaKey && !event.ctrlKey) {
+    // The initial URL has no fragment, but Home is already open. Keep the
+    // same URL so a second, asynchronous navigation cannot steal focus.
+    const here = location.hash || "#" + active.id;
+    if (link && link.hash === here && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       route();
       return;

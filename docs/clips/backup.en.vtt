@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+The transfer stopped. We can read orders 42 and 43 on B.
+
+00:00:06.000 --> 00:00:12.000
+There’s no B.db yet. Both orders are in the working directory.
+
+00:00:12.000 --> 00:00:19.000
+The receipt is missing. Restore refused the copy and wrote no file.
+
+00:00:19.000 --> 00:00:27.000
+The checks passed. We restored both orders to a new file.
+
+00:00:27.000 --> 00:00:36.000
+Don’t make a receipt. Check the source and use a new request ID and path.
