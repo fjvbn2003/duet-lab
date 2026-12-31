@@ -12,6 +12,10 @@ from .protocol import observe
 PORTS = {"valkey": 6379, "mariadb": 3306, "clickhouse": 9000, "etcd": 2379, "seaweedfs": 8888}
 
 
+class WaitTimeout(LabError):
+    """A completed poll missed the deadline. Errors from the poll itself propagate separately."""
+
+
 def until(fn, label, timeout=90):
     deadline = time.monotonic() + timeout
     while True:
@@ -19,7 +23,7 @@ def until(fn, label, timeout=90):
         if result:
             return result
         if time.monotonic() >= deadline:
-            raise LabError("Timed out waiting for " + label)
+            raise WaitTimeout("Timed out waiting for " + label)
         time.sleep(0.5)
 
 

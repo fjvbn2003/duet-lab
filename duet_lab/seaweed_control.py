@@ -8,7 +8,7 @@ from datetime import datetime
 from .arena import Arena, LabError
 from .protocol import parse_json
 from .recovery_view import exact
-from .trials import Trial, until
+from .trials import Trial, WaitTimeout, until
 
 MODES = {"live": 2, "early": 2, "partial": 7, "late": 12}
 LOG = "/topics/.system/log/"
@@ -92,6 +92,26 @@ def present(get, node):
             require(data == f"v{i}".encode("ascii"), "A stored body differs from the client value.")
             found.append(i)
     return found
+
+
+def wait_for_control(get, mode):
+    """Keep only the last complete scan. A healthy marker cannot fill in earlier gaps."""
+    require(mode in ("live", "late"))
+    last = []
+
+    def ready():
+        nonlocal last
+        last = present(get, "b")
+        return last == COMPLETE
+
+    try:
+        until(ready, "the complete control group")
+    except WaitTimeout:
+        missing = ", ".join(str(i) for i in COMPLETE if i not in last)
+        raise LabError(
+            f"{mode} control timed out. Last scan on B read {len(last)}/{len(COMPLETE)} matching bodies. "
+            f"IDs not found on B: {missing}."
+        ) from None
 
 
 def container(trial, action, *nodes):
@@ -211,7 +231,7 @@ def measure(trial, mode):
     container(trial, "start", "b-sync")
     until(lambda: trial.probe()["healthy"] and tick(get) > previous, "a replicated marker from A")
     if mode in ("live", "late"):
-        until(lambda: present(get, "b") == COMPLETE, "the complete control group")
+        wait_for_control(get, mode)
     time.sleep(4)
     first, previous = sample(trial, get, previous, started)
     time.sleep(16)

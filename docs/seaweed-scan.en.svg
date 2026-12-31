@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title detail" xml:lang="en" viewBox="0 0 880 412" width="880" height="412">
+<title id="title">Which files could B read after the heartbeat returned?</title><desc id="detail">A kept all 12 files in each run. Both scans on B gave the same result. Kept running 12/12 · Early stop 2/12 · Midway stop 7/12 · Late stop 12/12</desc>
+<rect width="880" height="412" fill="#fbfaf4"/>
+<path stroke="#172f45" stroke-width="4" d="M0 2H880"/>
+<g font-family="system-ui, Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, sans-serif">
+<text x="24" y="43" text-anchor="start" font-size="26" font-weight="600" fill="#172f45">Which files could B read after the heartbeat returned?</text>
+<text x="24" y="76" text-anchor="start" font-size="19" font-weight="400" fill="#425a65">A kept all 12 files in each run. Both scans on B gave the same result.</text>
+<text x="24" y="122" text-anchor="start" font-size="17" font-weight="600" fill="#425a65">A</text>
+<text x="222" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#425a65">Names in A’s log</text>
+<text x="310" y="122" text-anchor="start" font-size="17" font-weight="600" fill="#425a65">File IDs read on B</text>
+<text x="852" y="122" text-anchor="end" font-size="17" font-weight="600" fill="#425a65">Missing</text>
+<g id="live" transform="translate(0 135)">
+<path stroke="#b6c3c5" d="M24 0H856"/>
+<text x="24" y="35" text-anchor="start" font-size="18" font-weight="600" fill="#172f45">Kept running</text>
+<text x="222" y="35" text-anchor="middle" font-size="21" font-weight="600" fill="#172f45">2</text>
+<g data-file="1" data-read="yes" transform="translate(310 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text>
+</g>
+<g data-file="2" data-read="yes" transform="translate(348 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text>
+</g>
+<g data-file="3" data-read="yes" transform="translate(386 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text>
+</g>
+<g data-file="4" data-read="yes" transform="translate(424 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text>
+</g>
+<g data-file="5" data-read="yes" transform="translate(462 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text>
+</g>
+<g data-file="6" data-read="yes" transform="translate(500 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text>
+</g>
+<g data-file="7" data-read="yes" transform="translate(538 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">7</text>
+</g>
+<g data-file="8" data-read="yes" transform="translate(576 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">8</text>
+</g>
+<g data-file="9" data-read="yes" transform="translate(614 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text>
+</g>
+<g data-file="10" data-read="yes" transform="translate(652 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">10</text>
+</g>
+<g data-file="11" data-read="yes" transform="translate(690 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">11</text>
+</g>
+<g data-file="12" data-read="yes" transform="translate(728 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">12</text>
+</g>
+<text x="844" y="36" text-anchor="end" font-size="23" font-weight="600" fill="#172f45">0</text>
+</g>
+<g id="early" transform="translate(0 191)">
+<path stroke="#b6c3c5" d="M24 0H856"/>
+<text x="24" y="35" text-anchor="start" font-size="18" font-weight="600" fill="#172f45">Early stop</text>
+<text x="222" y="35" text-anchor="middle" font-size="21" font-weight="600" fill="#172f45">2</text>
+<g data-file="1" data-read="yes" transform="translate(310 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text>
+</g>
+<g data-file="2" data-read="yes" transform="translate(348 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text>
+</g>
+<g data-file="3" data-read="no" transform="translate(386 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="4" data-read="no" transform="translate(424 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="5" data-read="no" transform="translate(462 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="6" data-read="no" transform="translate(500 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="7" data-read="no" transform="translate(538 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="8" data-read="no" transform="translate(576 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="9" data-read="no" transform="translate(614 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="10" data-read="no" transform="translate(652 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="11" data-read="no" transform="translate(690 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="12" data-read="no" transform="translate(728 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<text x="844" y="36" text-anchor="end" font-size="23" font-weight="600" fill="#973d24">10</text>
+</g>
+<g id="partial" transform="translate(0 247)">
+<path stroke="#b6c3c5" d="M24 0H856"/>
+<text x="24" y="35" text-anchor="start" font-size="18" font-weight="600" fill="#172f45">Midway stop</text>
+<text x="222" y="35" text-anchor="middle" font-size="21" font-weight="600" fill="#172f45">7</text>
+<g data-file="1" data-read="yes" transform="translate(310 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text>
+</g>
+<g data-file="2" data-read="yes" transform="translate(348 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text>
+</g>
+<g data-file="3" data-read="yes" transform="translate(386 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text>
+</g>
+<g data-file="4" data-read="yes" transform="translate(424 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text>
+</g>
+<g data-file="5" data-read="yes" transform="translate(462 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text>
+</g>
+<g data-file="6" data-read="yes" transform="translate(500 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text>
+</g>
+<g data-file="7" data-read="yes" transform="translate(538 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">7</text>
+</g>
+<g data-file="8" data-read="no" transform="translate(576 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="9" data-read="no" transform="translate(614 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="10" data-read="no" transform="translate(652 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="11" data-read="no" transform="translate(690 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<g data-file="12" data-read="no" transform="translate(728 10)">
+<rect x="1" y="1" width="29" height="34" fill="none" stroke="#973d24" stroke-dasharray="4 3" stroke-width="1.5"/><path stroke="#973d24" stroke-width="2" d="M9 18H22"/>
+</g>
+<text x="844" y="36" text-anchor="end" font-size="23" font-weight="600" fill="#973d24">5</text>
+</g>
+<g id="late" transform="translate(0 303)">
+<path stroke="#b6c3c5" d="M24 0H856"/>
+<text x="24" y="35" text-anchor="start" font-size="18" font-weight="600" fill="#172f45">Late stop</text>
+<text x="222" y="35" text-anchor="middle" font-size="21" font-weight="600" fill="#172f45">12</text>
+<g data-file="1" data-read="yes" transform="translate(310 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">1</text>
+</g>
+<g data-file="2" data-read="yes" transform="translate(348 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">2</text>
+</g>
+<g data-file="3" data-read="yes" transform="translate(386 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">3</text>
+</g>
+<g data-file="4" data-read="yes" transform="translate(424 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">4</text>
+</g>
+<g data-file="5" data-read="yes" transform="translate(462 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">5</text>
+</g>
+<g data-file="6" data-read="yes" transform="translate(500 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">6</text>
+</g>
+<g data-file="7" data-read="yes" transform="translate(538 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">7</text>
+</g>
+<g data-file="8" data-read="yes" transform="translate(576 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">8</text>
+</g>
+<g data-file="9" data-read="yes" transform="translate(614 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">9</text>
+</g>
+<g data-file="10" data-read="yes" transform="translate(652 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">10</text>
+</g>
+<g data-file="11" data-read="yes" transform="translate(690 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">11</text>
+</g>
+<g data-file="12" data-read="yes" transform="translate(728 10)">
+<path d="M0 0H21L31 10V36H0Z" fill="#006451"/><path d="M21 0V10H31" fill="#9acaba"/>
+<text x="16" y="27" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">12</text>
+</g>
+<text x="844" y="36" text-anchor="end" font-size="23" font-weight="600" fill="#172f45">0</text>
+</g>
+<path stroke="#b6c3c5" d="M24 359H856"/>
+<text x="24" y="392" text-anchor="start" font-size="17" font-weight="600" fill="#973d24">Dashed outlines mark files absent in both scans.</text>
+<text x="854" y="392" text-anchor="end" font-size="16" font-weight="600" fill="#425a65">SeaweedFS 3.85</text>
+</g>
+</svg>

@@ -4,6 +4,7 @@ import copy
 import json
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
@@ -17,6 +18,74 @@ PIN = read_pins(ROOT / "engines.lock.json")["seaweedfs"]
 
 
 class StopAndResume(unittest.TestCase):
+    def test_control_timeout_identifies_only_the_final_scan(self):
+        # A partial scan can change between reads. Combining these two would hide the gap.
+        for mode in ("live", "late"):
+            with self.subTest(mode=mode):
+                scans = iter([{5}, {3, 11}])
+                reads = []
+
+                def get(node, path):
+                    self.assertEqual(node, "b")
+                    number = int(path.split("-")[-1])
+                    if number == 1:
+                        reads.append(next(scans))
+                    return None if number in reads[-1] else f"v{number}".encode()
+
+                with (
+                    mock.patch("duet_lab.trials.time.monotonic", side_effect=[0, 89, 90]),
+                    mock.patch("duet_lab.trials.time.sleep") as pause,
+                    self.assertRaises(sw.LabError) as err,
+                ):
+                    sw.wait_for_control(get, mode)
+                self.assertEqual(
+                    str(err.exception),
+                    f"{mode} control timed out. Last scan on B read 10/12 matching bodies. "
+                    "IDs not found on B: 3, 11.",
+                )
+                pause.assert_called_once_with(0.5)
+
+    def test_control_waits_for_every_body_in_one_scan(self):
+        scans = [sw.BASE, sw.COMPLETE]
+        with (
+            mock.patch.object(sw, "present", side_effect=scans) as seen,
+            mock.patch("duet_lab.trials.time.monotonic", side_effect=[0, 89]),
+            mock.patch("duet_lab.trials.time.sleep") as pause,
+        ):
+            sw.wait_for_control(None, "late")
+        self.assertEqual(seen.call_args_list, [mock.call(None, "b")] * 2)
+        pause.assert_called_once_with(0.5)
+
+    def test_control_does_not_treat_an_unreadable_body_as_missing(self):
+        for failure in (b"unexpected body", sw.LabError("Test filer unavailable.")):
+            get = mock.Mock(side_effect=[None] * 12 + [failure])
+            with (
+                mock.patch("duet_lab.trials.time.sleep"),
+                self.assertRaises(sw.LabError) as err,
+            ):
+                sw.wait_for_control(get, "live")
+            self.assertEqual(
+                str(err.exception),
+                str(failure)
+                if isinstance(failure, Exception)
+                else "A stored body differs from the client value.",
+            )
+            self.assertEqual(get.call_count, 13)
+
+    def test_control_names_are_fixed_and_an_empty_scan_is_not_healthy(self):
+        with (
+            mock.patch("duet_lab.trials.time.monotonic", side_effect=[0, 90]),
+            self.assertRaises(sw.LabError) as err,
+        ):
+            sw.wait_for_control(lambda node, path: None, "late")
+        self.assertIn("0/12 matching bodies", str(err.exception))
+        self.assertTrue(str(err.exception).endswith("1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12."))
+        for mode in ("partial", "early", "unexpected"):
+            get = mock.Mock()
+            with self.assertRaises(sw.LabError):
+                sw.wait_for_control(get, mode)
+            get.assert_not_called()
+
     def test_never_accept_partial_or_redirected_lists(self):
         directory = "/topics/.system/log/"
         page = dict(
@@ -93,6 +162,37 @@ class StopAndResume(unittest.TestCase):
             sw.present(lambda node, path: b"wrong", "b")
         with self.assertRaises(LabError):
             sw.present(lambda node, path: b"", "b")
+
+    def test_picture_uses_both_reads_from_both_recordings(self):
+        from handbook import seaweed
+
+        for lang, page in (("ko", "seaweed.ko.md"), ("en", "seaweed.md")):
+            name = f"seaweed-scan.{lang}.svg"
+            diagram = seaweed.diagram(lang)
+            self.assertEqual((ROOT / "docs" / name).read_bytes(), diagram.encode())
+            self.assertIn(f"]({name})", (ROOT / "docs" / page).read_text(encoding="utf-8"))
+            svg = ET.fromstring(diagram)
+            self.assertEqual(svg.get("aria-labelledby"), "title detail")
+            for source in ("seaweed.json", "seaweed.linux.json"):
+                rows = json.loads((ROOT / "examples" / source).read_bytes())["runs"]
+                for row in rows:
+                    group = svg.find(f".//*[@id='{row['mode']}']")
+                    cells = group.findall("./*[@data-file]")
+                    self.assertEqual([int(c.get("data-file")) for c in cells], sw.COMPLETE)
+                    files = [int(c.get("data-file")) for c in cells if c.get("data-read") == "yes"]
+                    for sample in row["samples"]:
+                        self.assertEqual(files, sample["b"])
+
+    def test_picture_cannot_summarise_a_delayed_arrival_as_two_identical_reads(self):
+        from handbook import seaweed
+
+        doc = json.loads((ROOT / "examples/seaweed.json").read_bytes())
+        later = doc["runs"][1]["samples"][1]
+        later["b"].append(3)
+        later["only_a"] -= 1
+        sw.check_recording(doc, PIN)
+        with self.assertRaisesRegex(ValueError, "different"):
+            seaweed.reads(doc, PIN)
 
     def test_supplementary_records_cover_isolation_method_and_signer_failures(self):
         sample = json.loads((ROOT / "examples/seaweed-operations.json").read_text())

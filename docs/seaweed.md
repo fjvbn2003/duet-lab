@@ -4,6 +4,8 @@
 
 **Yes.** In one run B received two new heartbeats after reconnecting but only two of twelve expected files were readable. A still had all twelve. A green heartbeat answers a narrower question than a read of each file.
 
+![B read 12 files when A kept running, 2 after an early restart, 7 after a midway restart and 12 after a late restart.](seaweed-scan.en.svg)
+
 ## Repeat on a disposable Docker host
 
 ```sh
@@ -25,6 +27,22 @@ Use an unused output path, Python 3.9+ and a local Docker daemon. The command do
 | Killed late | 1–12 | 1–12 | 0 | 0 |
 
 The macOS Docker 29.7.2 and Ubuntu Docker 29.1.3 recordings agreed. The first readings finished 4.5–5.5 seconds after starting the receiver and the second 20.8–22.0 seconds after starting it. Marker ages were 0 or 1 second. This is an observation interval. It gives no upper bound on convergence.
+
+## Why did the run stop with all twelve names in the log?
+
+In [one run](https://github.com/fjvbn2003/duet-lab/actions/runs/52919416793/job/163835654989), all twelve names were still visible in A’s log after the restart. B received a new heartbeat, but no scan in the 90-second wait found all twelve bodies. The error at the time did not list the missing IDs. A [second run of the same commit](https://github.com/fjvbn2003/duet-lab/actions/runs/52919416793/job/163844859154) read all twelve on B. Those were new servers. We do not know which files the first run missed or whether they arrived later.
+
+The error now reports the last scan of all twelve paths. In this **example**, we hid files 3 and 11 from the reader.
+
+```text
+late control timed out. Last scan on B read 10/12 matching bodies. IDs not found on B: 3, 11.
+```
+
+Start with `late`. We killed A after all twelve names appeared in its log. In the `live` case, we left A running. Both cases require one scan to read all twelve matching bodies on B before the next check.
+
+- `10/12` counts matches in the last scan. It excludes earlier reads. The scan reads one path at a time, so the results can span changes.
+- `3, 11` identifies files we could not find on B then. The scan cannot tell us if they are gone for good. A different body or an unreachable server gets a separate error.
+- If the run stops here it writes no new JSON. Keep the first log. A retry starts with fresh servers. For an incident on an existing pair, preserve both copies and the client records as described below.
 
 ## Separate shutdown and network trials
 
