@@ -57,6 +57,74 @@ class FirstRun(unittest.TestCase):
             _, err = self.run_cli("demo", "--archive", path, code=1)
             self.assertIn("--fetch", err)
 
+    def test_missing_default_archive_keeps_the_selected_exercise_in_the_hint(self):
+        from duet_lab import first_run
+
+        with (
+            mock.patch.object(first_run, "DEFAULT", self.home / "absent.tar"),
+            mock.patch.object(bundle, "fetch", side_effect=AssertionError("unexpected download")),
+            mock.patch("subprocess.run", side_effect=AssertionError("unexpected client")),
+        ):
+            for same in (False, True):
+                for lang in ("en", "ko"):
+                    for machine in (False, True):
+                        flags = ["--same-data"] if same else []
+                        output = ["--json"] if machine else []
+                        with self.subTest(same=same, lang=lang, machine=machine):
+                            out, err = self.run_cli(
+                                "demo", *flags, "--lang", lang, *output, code=1
+                            )
+                            self.assertEqual(out, "")
+                            self.assertIn("duet-tools.tar", err)
+                            self.assertIn("인터넷" if lang == "ko" else "network", err)
+                            self.assertIn("Duet/duet-lab", err)
+                            expected = [
+                                "python3", "-B", "duet-lab", "demo", *flags, "--fetch",
+                                *(["--lang", "ko"] if lang == "ko" else []), *output,
+                            ]
+                            self.assertEqual(err.splitlines()[-1].split(), expected)
+                            self.assertNotIn(str(self.home), err)
+
+    def test_missing_explicit_archive_keeps_the_offline_choice(self):
+        with mock.patch.object(bundle, "fetch", side_effect=AssertionError("unexpected download")):
+            for lang in ("en", "ko"):
+                path = self.home / "misplaced copy.tar"
+                out, err = self.run_cli(
+                    "demo", "--same-data", "--lang", lang, "--archive", path, "--json", code=1
+                )
+                self.assertEqual(out, "")
+                self.assertIn("--archive", err)
+                self.assertIn("경로" if lang == "ko" else "path", err)
+                self.assertNotIn(str(path), err)
+                self.assertNotIn("python3 ", err)
+
+    def test_damaged_archive_never_suggests_switching_sources(self):
+        from duet_lab import first_run
+
+        with (
+            mock.patch.object(first_run, "DEFAULT", self.archive),
+            mock.patch.object(bundle, "fetch", side_effect=AssertionError("unexpected download")),
+            mock.patch("subprocess.run", side_effect=AssertionError("unexpected client")),
+        ):
+            for data in (b"", b"bad archive", self.good):
+                self.archive.write_bytes(data)
+                for flags in ([], ["--archive", self.archive]):
+                    out, err = self.run_cli("demo", "--same-data", *flags, "--json", code=1)
+                    self.assertEqual(out, "")
+                    self.assertNotIn("--fetch", err)
+                    self.assertNotIn("python3 ", err)
+
+    def test_missing_checkout_file_is_not_a_missing_archive(self):
+        from duet_lab import first_run
+
+        with (
+            mock.patch.object(first_run, "DEFAULT", self.archive),
+            mock.patch.object(bundle, "layout", side_effect=FileNotFoundError("LICENSE")),
+        ):
+            out, err = self.run_cli("demo", "--same-data", "--json", code=1)
+        self.assertEqual(out, "")
+        self.assertNotIn("--fetch", err)
+
     def test_a_different_bundle_never_runs_even_when_it_is_internally_consistent(self):
         with mock.patch("subprocess.run", side_effect=AssertionError("unverified client")):
             self.run_cli("demo", "--archive", self.archive, code=1)

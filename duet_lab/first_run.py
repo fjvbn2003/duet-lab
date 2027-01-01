@@ -54,21 +54,18 @@ def options(sub):
         inputs.add_argument(
             "--archive",
             type=Path,
-            default=DEFAULT,
             help="full client archive (default ../duet-tools.tar next to Duet Lab)",
         )
         cmd.add_argument("--lang", choices=["ko", "en"], default="en")
         cmd.add_argument("--json", action="store_true")
 
 
-def receive(path):
+def receive(path, *, missing="Missing duet-tools.tar."):
     """Only the canonical, complete build for this trusted checkout may supply the demo."""
     try:
-        raw = bundle.read(path, bundle.MAX_ARCHIVE)
+        raw = bundle.read(DEFAULT if path is None else path, bundle.MAX_ARCHIVE)
     except FileNotFoundError as exc:
-        raise LabError(
-            "Missing duet-tools.tar. Unpack the whole kit or run demo --fetch with network access."
-        ) from exc
+        raise LabError(missing) from exc
     hashes, _ = bundle.layout(bundle.inventory(None))
     return bundle.decode(raw, hashes), bundle.sha(raw)
 
@@ -443,6 +440,36 @@ def two_requests(folder, client):
     )
 
 
+def missing_demo_archive(args):
+    """Suggest the same exercise only when no archive was explicitly selected."""
+    ko = args.lang == "ko"
+    if args.archive is not None:
+        return (
+            "--archive로 지정한 파일을 찾지 못했습니다. 경로를 확인하세요. "
+            "--fetch는 GitHub에서 별도로 내려받는 옵션입니다."
+            if ko
+            else "Cannot find the file selected with --archive. Check its path. "
+            "--fetch downloads a separate copy from GitHub."
+        )
+
+    command = ["python3", "-B", "duet-lab", "demo"]
+    if args.same_data:
+        command.append("--same-data")
+    command.append("--fetch")
+    if ko:
+        command.extend(["--lang", "ko"])
+    if args.json:
+        command.append("--json")
+    message = (
+        "duet-tools.tar가 없습니다. 오프라인 ZIP을 모두 풀고 Duet/duet-lab에서 다시 실행하세요.\n"
+        "인터넷에 연결할 수 있다면 소스 폴더에서 다음 명령을 실행하세요."
+        if ko
+        else "Missing duet-tools.tar. Extract the whole offline ZIP and retry in Duet/duet-lab.\n"
+        "If you have network access, run this in the Duet Lab source directory."
+    )
+    return message + "\n" + " ".join(command)
+
+
 def demo(args):
     missing = dependencies(TOOL)
     if missing:
@@ -451,7 +478,7 @@ def demo(args):
         pins = bundle.inventory([TOOL])
         files = bundle.decode(bundle.build(pins, None), bundle.layout(pins)[0])
     else:
-        files, _ = receive(args.archive)
+        files, _ = receive(args.archive, missing=missing_demo_archive(args))
     import sqlite3
 
     try:
