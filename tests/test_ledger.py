@@ -32,15 +32,15 @@ class Ledger(unittest.TestCase):
         self.key.chmod(0o600)
         self.files = {role: self.base / (role + ".ledger") for role in ("client", "a", "b")}
 
-    def command(self, action, *args, expect=0):
+    def command(self, action, *args, expect=0, pair="orders", window="batch-42"):
         p = subprocess.run(
             [
                 str(ROOT / "duet-lab"),
                 action,
                 "--pair",
-                "orders",
+                pair,
                 "--window",
-                "batch-42",
+                window,
                 "--key-file",
                 str(self.key),
                 *args,
@@ -72,7 +72,7 @@ class Ledger(unittest.TestCase):
             expect=expect,
         )
 
-    def compare(self, *args, expect=0, source=None):
+    def compare(self, *args, expect=0, source=None, **scope):
         files = source or self.files
         return self.command(
             "reconcile",
@@ -85,6 +85,7 @@ class Ledger(unittest.TestCase):
             "--json",
             *args,
             expect=expect,
+            **scope,
         )
 
     def identical(self):
@@ -106,6 +107,35 @@ class Ledger(unittest.TestCase):
             *args,
             expect=expect,
         )
+
+    def test_repeated_export_source_cannot_relabel_an_export(self):
+        source = self.base / "input.tsv"
+        source.write_bytes(row("r1"))
+        self.command(
+            "seal",
+            "--source",
+            "a",
+            "--count",
+            "1",
+            "--input",
+            source,
+            "--out",
+            self.files["b"],
+            "--source=b",
+            expect=2,
+        )
+        self.assertFalse(self.files["b"].exists())
+
+    def test_repeated_exports_do_not_turn_a_missing_write_into_a_match(self):
+        self.identical()
+        saved = self.base / "saved"
+        self.files["b"].rename(saved)
+        self.seal("b", b"")
+        self.compare(expect=1)
+        with self.subTest(scope="both"):
+            self.compare("--b", saved, expect=2)
+        with self.subTest(scope="survivor"):
+            self.inspect("b", "--b", saved, expect=2)
 
     def test_seal_reports_the_exact_digest_of_the_published_bytes(self):
         source = self.base / "receipts.tsv"
@@ -384,8 +414,8 @@ class Ledger(unittest.TestCase):
 
     def test_wrong_window_pair_role_or_key(self):
         self.identical()
-        self.compare("--window", "batch-43", expect=2)
-        self.compare("--pair", "other", expect=2)
+        self.compare(window="batch-43", expect=2)
+        self.compare(pair="other", expect=2)
         self.compare(source={**self.files, "a": self.files["b"]}, expect=2)
         self.key.write_bytes(KEY[::-1])
         self.compare(expect=2)

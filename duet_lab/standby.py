@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 
 from . import bundle, checkpoint
 from .arena import LabError, run
+from .arguments import Once
 from .protocol import parse_json
 from .recovery_view import exact
 
@@ -38,33 +39,44 @@ def options(sub):
         help="check a single standby with a signed plan or SQLite receipt and a pinned client",
         allow_abbrev=False,
     )
-    p.add_argument("--pair", required=True, help="independently expected pair")
-    p.add_argument("--window", required=True, help="independently expected recovery window")
-    p.add_argument("--record", type=Path, required=True, help="signed checkpoint")
+    p.add_argument("--pair", action=Once, required=True, help="independently expected pair")
+    p.add_argument("--window", action=Once, required=True, help="independently expected recovery window")
+    p.add_argument("--record", action=Once, type=Path, required=True, help="signed checkpoint")
     checkpoint.trust_options(p, required=True)
-    p.add_argument("--item", required=True, help="name of one reviewed item in the checkpoint")
+    p.add_argument("--item", action=Once, required=True, help="name of one reviewed item in the checkpoint")
     p.add_argument(
-        "--input", type=Path, required=True, help="original plan or SQLite receipt, byte for byte"
+        "--input",
+        action=Once,
+        type=Path,
+        required=True,
+        help="original plan or SQLite receipt, byte for byte",
     )
     p.add_argument(
-        "--tool", type=Path, required=True, help="reviewed tool file from this revision or its bundle"
+        "--tool",
+        action=Once,
+        type=Path,
+        required=True,
+        help="reviewed tool file from this revision or its bundle",
     )
     p.add_argument(
-        "--target", required=True, help="trusted B path or exact B URL from independent inventory"
+        "--target",
+        action=Once,
+        required=True,
+        help="trusted B path or exact B URL from independent inventory",
     )
     p.add_argument(
         "--deadline",
+        action=Once,
         type=int,
-        default=300,
         help="total check budget in seconds (3 to 86400, default 300)",
     )
     p.add_argument("--json", action="store_true", help="print counts without addresses or digests")
-    p.add_argument("--expect-head", help="require this default branch on a Git standby")
-    p.add_argument("--prefix", help="reviewed S3 key prefix, use '' for the entire bucket")
-    p.add_argument("--max-bytes", type=int, help="set the client's byte limit, except for Git")
+    p.add_argument("--expect-head", action=Once, help="require this default branch on a Git standby")
+    p.add_argument("--prefix", action=Once, help="reviewed S3 key prefix, use '' for the entire bucket")
+    p.add_argument("--max-bytes", action=Once, type=int, help="set the client's byte limit, except for Git")
     net = p.add_argument_group("network standbys")
-    net.add_argument("--max-items", type=int, help="limit documents, messages or objects")
-    net.add_argument("--ca-file", type=Path, help="PEM roots for B")
+    net.add_argument("--max-items", action=Once, type=int, help="limit documents, messages or objects")
+    net.add_argument("--ca-file", action=Once, type=Path, help="PEM roots for B")
     net.add_argument("--tls-first", action="store_true", help="TLS before NATS INFO")
     net.add_argument(
         "--allow-loopback-plaintext",
@@ -72,9 +84,13 @@ def options(sub):
         help="allow cleartext on a loopback IP literal for local fixtures only",
     )
     db = p.add_argument_group("SQLite standby")
-    db.add_argument("--key-file", type=Path, help="private snapshot authentication key")
-    db.add_argument("--challenge-file", type=Path, help="original 64-hex challenge retained by B")
-    db.add_argument("--max-snapshot-age-seconds", type=int, help="separate limit since snapshot start")
+    db.add_argument("--key-file", action=Once, type=Path, help="private snapshot authentication key")
+    db.add_argument(
+        "--challenge-file", action=Once, type=Path, help="original 64-hex challenge retained by B"
+    )
+    db.add_argument(
+        "--max-snapshot-age-seconds", action=Once, type=int, help="separate limit since snapshot start"
+    )
 
 
 def require(value):
@@ -208,9 +224,10 @@ def phase(description):
 
 
 def inspect(args):
-    require(3 <= args.deadline <= 86400 and 0 < args.max_age_seconds < 2**53)
+    timeout = 300 if args.deadline is None else args.deadline
+    require(3 <= timeout <= 86400 and 0 < args.max_age_seconds < 2**53)
     require(all(checkpoint.label(s) for s in (args.pair, args.window, args.item)))
-    deadline = time.monotonic() + args.deadline
+    deadline = time.monotonic() + timeout
 
     def remaining():
         left = deadline - time.monotonic()

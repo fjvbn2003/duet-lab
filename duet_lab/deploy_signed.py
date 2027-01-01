@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import deploy_compare as reports
 from .arena import LabError
+from .arguments import Once
 from .bundle import require
 from .ledger import LABEL, snapshot
 from .protocol import parse_json
@@ -49,8 +50,8 @@ def options(commands):
         help="print a local client observation to sign separately",
         description="Print unsigned JSON. Review the node, pair and new challenge before signing it.",
     )
-    capture.add_argument("--root", action=reports.Once, type=Path, required=True, help="deployment root")
-    capture.add_argument("--node", action=reports.Once, choices=("a", "b"), required=True)
+    capture.add_argument("--root", action=Once, type=Path, required=True, help="deployment root")
+    capture.add_argument("--node", action=Once, choices=("a", "b"), required=True)
     compare = commands.add_parser(
         "compare-signed",
         allow_abbrev=False,
@@ -62,10 +63,10 @@ def options(commands):
     )
     reports.inputs(compare, "deploy capture")
     for cmd in (capture, compare):
-        cmd.add_argument("--pair", action=reports.Once, type=pair, required=True, help="pair label")
+        cmd.add_argument("--pair", action=Once, type=pair, required=True, help="pair label")
         cmd.add_argument(
             "--challenge",
-            action=reports.Once,
+            action=Once,
             type=challenge,
             required=True,
             help="same fresh 32-byte request for both nodes, encoded as lowercase hex",
@@ -73,7 +74,7 @@ def options(commands):
     for side in ("a", "b"):
         compare.add_argument(
             f"--{side}-key",
-            action=reports.Once,
+            action=Once,
             type=Path,
             required=True,
             metavar="FILE",
@@ -81,14 +82,14 @@ def options(commands):
         )
     compare.add_argument(
         "--max-age-seconds",
-        action=reports.Once,
+        action=Once,
         type=age,
         required=True,
         help="oldest acceptable observation at the end of verification",
     )
     compare.add_argument(
         "--revoked-keys",
-        action=reports.Once,
+        action=Once,
         type=Path,
         help="trusted OpenSSH revoked keys or KRL",
     )

@@ -235,6 +235,22 @@ class AuditWindow(unittest.TestCase):
         self.seal("client", row(1))
         self.failure(*self.cli)
 
+    def test_repeated_inputs_cannot_publish_a_clean_window(self):
+        self.standard()
+        for earlier in (
+            "--window=yesterday",
+            "--pair=other",
+            "--max-age-seconds=0",
+            "--record=other",
+            "--directory=other",
+        ):
+            with self.subTest(earlier=earlier):
+                self.lab("audit-window", earlier, *self.cli[1:], code=2)
+                self.assertEqual(list(self.out.iterdir()), [])
+
+        self.lab(*self.cli, "--client-item", "paid", "--client-item=paid", code=2)
+        self.assertEqual(list(self.out.iterdir()), [])
+
     def test_no_acks_with_custom_names_and_an_independent_tree(self):
         self.seal("no-acks")
         self.seal("a", row(1))

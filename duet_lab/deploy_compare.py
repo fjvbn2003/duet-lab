@@ -1,6 +1,5 @@
 """Read two status exports and one approved tar. No host access, staging or role changes."""
 
-import argparse
 import json
 import os
 import re
@@ -9,6 +8,7 @@ from pathlib import Path
 
 from . import bundle, catalog, clients
 from .arena import LabError
+from .arguments import Once
 from .bundle import require
 from .ledger import snapshot
 from .protocol import parse_json
@@ -16,15 +16,6 @@ from .sources import client_paths
 
 MAX_STATUS = 16 * 1024
 SHA256 = re.compile(r"[0-9a-f]{64}")
-
-
-class Once(argparse.Action):
-    """Never let a later value silently replace a reviewed deployment input."""
-
-    def __call__(self, parser, namespace, values, option_string=None):
-        if getattr(namespace, self.dest, None) is not None:
-            parser.error(f"Supply {option_string} only once.")
-        setattr(namespace, self.dest, values)
 
 
 def options(commands):

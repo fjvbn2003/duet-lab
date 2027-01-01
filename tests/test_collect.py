@@ -43,6 +43,35 @@ class Collector(unittest.TestCase):
             self.assertNotIn("timed out", result.stderr)
         return result
 
+    def test_repeated_collector_options_stop_before_probe_or_publication(self):
+        ran = self.base / "ran"
+        self.cli.write_text(f"#!/usr/bin/env python3\nopen({str(ran)!r}, 'w').close()\n")
+        self.cli.chmod(0o700)
+        self.dest.write_text("previous sample")
+        for first in ["--pair=east", "--deadline=30", "--directory=other"]:
+            with self.subTest(first=first):
+                p = subprocess.run(
+                    [
+                        ROOT / "duet-lab",
+                        "collect",
+                        first,
+                        "--directory",
+                        self.base,
+                        "--pair",
+                        "west",
+                        "--deadline",
+                        "30",
+                        self.cli,
+                    ],
+                    text=True,
+                    check=False,
+                    capture_output=True,
+                    timeout=10,
+                )
+                self.assertEqual(p.returncode, 2, p.stderr)
+                self.assertFalse(ran.exists())
+                self.assertEqual(self.dest.read_text(), "previous sample")
+
     def test_default_allows_a_probe_that_needs_more_than_one_second(self):
         probe = "import time\ntime.sleep(1.1)\nprint(%r)" % json.dumps(sample(True))
         result = self.collect(probe)

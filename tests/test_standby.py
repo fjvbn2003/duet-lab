@@ -329,10 +329,23 @@ class Standby(Fixture, unittest.TestCase):
             self.execute(sqlite, 2)
             proc.assert_called_once()
 
+    def test_repeated_standby_target_or_limits_stop_before_reading(self):
+        parser = argparse.ArgumentParser()
+        standby.options(parser.add_subparsers())
+        cmd = list(map(str, self.arguments("s3duet")))
+        for first in ["--target=other", "--deadline=300", "--prefix=", "--item=other"]:
+            with self.subTest(first=first), contextlib.redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as failure:
+                    parser.parse_args([cmd[0], first, *cmd[1:]])
+                self.assertEqual(failure.exception.code, 2)
+                self.assertNotIn(self.targets["s3duet"], err.getvalue())
+
     def test_reject_incompatible_options_and_enforce_a_single_deadline(self):
         with mock.patch.object(standby, "run") as launched:
+            short = self.arguments("gitduet")
+            short[short.index("--deadline") + 1] = "2"
+            self.execute(short, 2)
             for tool, extra in [
-                ("gitduet", ["--deadline", "2"]),
                 ("natsduet", ["--allow-loopback-plaintext"]),
                 ("s3duet", ["--tls-first"]),
                 ("natsduet", ["--max-bytes", "0"]),

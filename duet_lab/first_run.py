@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import bundle, catalog, clients
 from .arena import LabError
+from .arguments import Once
 from .report import ROOT
 
 TOOL = "sqliteduet"
@@ -26,6 +27,7 @@ def options(sub):
     profiles = doctor.add_mutually_exclusive_group()
     profiles.add_argument(
         "--tool",
+        action=Once,
         choices=sorted(catalog.FIELDS),
         help="local profile to check (default sqliteduet)",
     )
@@ -34,6 +36,7 @@ def options(sub):
     )
     doctor.add_argument(
         "--evidence",
+        action=Once,
         metavar="DIR",
         type=Path,
         help="also check archived two-guest trials for the selected tools in the extracted Duet directory",
@@ -53,6 +56,7 @@ def options(sub):
     for cmd, inputs in ((doctor, doctor), (demo, source)):
         inputs.add_argument(
             "--archive",
+            action=Once,
             type=Path,
             help="full client archive (default ../duet-tools.tar next to Duet Lab)",
         )

@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import tree_check
 from .arena import LabError
+from .arguments import Once
 from .ledger import CLIENT_SOURCES, LABEL, snapshot, valid_count
 from .protocol import METRICS, parse_json
 from .report import publish
@@ -58,9 +59,9 @@ def options(sub):
         "verify", allow_abbrev=False, help="check a signed record with local public keys"
     )
     for child in (build, verify):
-        child.add_argument("--pair", required=True, help="expected pair label")
+        child.add_argument("--pair", action=Once, required=True, help="expected pair label")
         child.add_argument(
-            "--window", required=True, help="unique recovery window from a separate record"
+            "--window", action=Once, required=True, help="unique recovery window from a separate record"
         )
     build.add_argument(
         "--item",
@@ -71,32 +72,40 @@ def options(sub):
         help="reviewed plan, SQLite receipt, client, no-acks or uncertain seal JSON or weedduet tree reference (repeatable)",
     )
     build.add_argument(
-        "--out", required=True, type=Path, help="new record file to review and sign separately"
+        "--out", action=Once, required=True, type=Path, help="new record file to review and sign separately"
     )
     verify.add_argument("record", type=Path)
     trust_options(verify, required=True)
     output = verify.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true")
     output.add_argument(
-        "--select", nargs=2, metavar=("NAME", "TOOL"), help="print just this item's expected SHA-256"
+        "--select",
+        action=Once,
+        nargs=2,
+        metavar=("NAME", "TOOL"),
+        help="print just this item's expected SHA-256",
     )
     verify.add_argument(
-        "--input", type=Path, help="also require an exact match to the selected input file"
+        "--input", action=Once, type=Path, help="also require an exact match to the selected input file"
     )
 
 
 def trust_options(parser, *, required, age_flag="--max-age-seconds"):
-    parser.add_argument("--signature", type=Path, help="detached signature (default RECORD.sig)")
+    parser.add_argument("--signature", action=Once, type=Path, help="detached signature (default RECORD.sig)")
     parser.add_argument(
         "--allowed-signers",
+        action=Once,
         type=Path,
         required=required,
         help="independently provisioned OpenSSH allowed signers",
     )
-    parser.add_argument("--identity", required=required, help="expected signing principal")
-    parser.add_argument("--revoked-keys", type=Path, help="trusted OpenSSH revoked keys file or KRL")
+    parser.add_argument("--identity", action=Once, required=required, help="expected signing principal")
+    parser.add_argument(
+        "--revoked-keys", action=Once, type=Path, help="trusted OpenSSH revoked keys file or KRL"
+    )
     parser.add_argument(
         age_flag,
+        action=Once,
         dest="max_age_seconds",
         required=required,
         type=int,

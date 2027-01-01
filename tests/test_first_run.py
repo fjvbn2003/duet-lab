@@ -159,6 +159,18 @@ class FirstRun(unittest.TestCase):
         self.addCleanup(patch.stop)
         return sorted(tools)
 
+    def test_repeated_inputs_cannot_redirect_a_local_check(self):
+        self.full_archive()
+        for option, args in [
+            ("--archive", ["missing", "--archive", self.archive]),
+            ("--tool", ["pgduet", "--tool", "sqliteduet", "--archive", self.archive]),
+            ("--evidence", ["a", "--evidence", "b", "--archive", self.archive]),
+        ]:
+            with self.subTest(option=option):
+                out, error = self.run_cli("doctor", option, *args, "--json", code=2)
+                self.assertEqual(out, "")
+                self.assertIn(option, error)
+
     def test_all_reads_one_archive_and_agrees_with_individual_checks(self):
         from duet_lab import first_run
 

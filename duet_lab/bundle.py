@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import catalog, clients
 from .arena import LabError
+from .arguments import Once
 from .ledger import signature, snapshot
 from .report import ROOT, atomic_output
 from .sources import fetch, read_pins
@@ -252,10 +253,13 @@ def options(sub):
         "--fetch", action="store_true", help="download selected files from pinned GitHub commits"
     )
     source.add_argument(
-        "--checkouts", type=Path, help="read DIR/<project> offline and require tested file hashes"
+        "--checkouts",
+        action=Once,
+        type=Path,
+        help="read DIR/<project> offline and require tested file hashes",
     )
     create.add_argument(
-        "--out", type=Path, required=True, help="a new archive file in an existing directory"
+        "--out", action=Once, type=Path, required=True, help="a new archive file in an existing directory"
     )
     verify = operations.add_parser(
         "verify", help="compare a tar archive or unpacked directory to this checkout"
@@ -264,7 +268,7 @@ def options(sub):
         "unpack", help="check an approved tar archive and create a private directory"
     )
     unpack.add_argument(
-        "--directory", type=Path, required=True, help="new path in a trusted parent directory"
+        "--directory", action=Once, type=Path, required=True, help="new path in a trusted parent directory"
     )
     for cmd in (create, verify, unpack):
         cmd.add_argument(
@@ -279,7 +283,10 @@ def options(sub):
         if cmd is not create:
             cmd.add_argument("input", type=Path)
             cmd.add_argument(
-                "--expect-sha256", required=cmd is unpack, help="archive digest obtained independently"
+                "--expect-sha256",
+                action=Once,
+                required=cmd is unpack,
+                help="archive digest obtained independently",
             )
 
 

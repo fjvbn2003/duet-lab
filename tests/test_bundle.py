@@ -114,6 +114,29 @@ class OfflineBundle(unittest.TestCase):
             "unpack", self.out, "--expect-sha256", digest, "--directory", self.dest, "--json", code=code
         )
 
+    def test_repeated_build_destinations_publish_neither_archive(self):
+        other = self.home / "other.tar"
+        self.command("build", "--checkouts", self.checkouts, "--out", self.out, "--out", other, code=2)
+        self.assertFalse(self.out.exists())
+        self.assertFalse(other.exists())
+
+    def test_repeated_bundle_digest_cannot_override_the_first_approval(self):
+        digest = self.create()
+        for operation in ("verify", "unpack"):
+            directory = ["--directory", self.dest] if operation == "unpack" else []
+            with self.subTest(operation=operation):
+                self.command(
+                    operation,
+                    self.out,
+                    "--expect-sha256",
+                    "0" * 64,
+                    "--expect-sha256=" + digest,
+                    *directory,
+                    "--json",
+                    code=2,
+                )
+                self.assertFalse(self.dest.exists())
+
     def test_local_and_downloaded_artifacts_are_identical_even_across_source_times_and_modes(self):
         expected = self.create()
         alternate = self.home / "from-network.tar"
@@ -336,6 +359,27 @@ class UseInstalledBundle(unittest.TestCase):
                 return cli.entrypoint()
             except SystemExit as exc:
                 return exc.code
+
+    def test_repeated_bundle_inputs_are_rejected_before_a_drill(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("run", "restore"):
+                for extra in (["--expect-sha256", "0" * 64], ["--bundle-dir", "other"]):
+                    with self.subTest(name=name, option=extra[0]):
+                        self.assertEqual(
+                            self.invoke(
+                                name, "postgres", *extra, "--bundle-dir", folder, "--expect-sha256", "1" * 64
+                            ),
+                            2,
+                        )
+
+    def test_repeated_report_paths_cannot_redirect_a_replacement(self):
+        with tempfile.TemporaryDirectory() as folder:
+            a, b = (Path(folder) / name for name in ("first", "second"))
+            for path in (a, b):
+                path.write_text("prior observations")
+            self.assertEqual(self.invoke("replay", "--replace", "--report", a, "--report", b), 2)
+            for path in (a, b):
+                self.assertEqual(path.read_text(), "prior observations")
 
     def test_ensure_a_cached_image_never_attempts_a_pull(self):
         pin = {"image": "example@sha256:" + "a" * 64, "tag": "sample:2"}

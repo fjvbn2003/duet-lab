@@ -21,6 +21,7 @@ from . import (
     window,
 )
 from .arena import Arena, LabError, preflight, run
+from .arguments import Once
 from .protocol import TOOLS
 from .report import ROOT, publish, read_recording, render, validate
 from .sources import load_source, read_pins
@@ -129,17 +130,22 @@ def main():
     live.add_argument("engine", choices=[*TOOLS, "all"])
     live.add_argument(
         "--source-dir",
+        action=Once,
         type=Path,
         metavar="DIR",
         help="development only, execute trusted local DIR/<tool>/bin/<tool> without digest checks",
     )
-    live.add_argument("--json", type=Path, metavar="FILE", help="also save machine-readable evidence")
+    live.add_argument(
+        "--json", action=Once, type=Path, metavar="FILE", help="also save machine-readable evidence"
+    )
     offline = sub.add_parser(
         "replay", help="render recorded evidence without Docker or a network connection"
     )
     offline.add_argument("recording", type=Path, nargs="?", default=ROOT / "examples" / "results.json")
     for child in (live, offline):
-        child.add_argument("--report", type=Path, metavar="FILE", help="write a standalone HTML replay")
+        child.add_argument(
+            "--report", action=Once, type=Path, metavar="FILE", help="write a standalone HTML replay"
+        )
         child.add_argument("--replace", action="store_true", help="allow replacement of output files")
     recovery = sub.add_parser(
         "restore",
@@ -147,33 +153,46 @@ def main():
         description="Restore synthetic data from a disposable pair after removing both live nodes.",
     )
     recovery.add_argument("engine", choices=[*TOOLS, "all"])
-    recovery.add_argument("--json", type=Path, metavar="FILE", help="new file for the evidence")
-    recovery.add_argument("--report", type=Path, metavar="FILE", help="write a standalone restore replay")
+    recovery.add_argument("--json", action=Once, type=Path, metavar="FILE", help="new file for the evidence")
+    recovery.add_argument(
+        "--report", action=Once, type=Path, metavar="FILE", help="write a standalone restore replay"
+    )
     recovery.set_defaults(source_dir=None, replace=False)
     for child in (live, recovery):
         child.add_argument(
-            "--bundle-dir", type=Path, help="use verified, unpacked tools and preloaded engine images"
+            "--bundle-dir",
+            action=Once,
+            type=Path,
+            help="use verified, unpacked tools and preloaded engine images",
         )
-        child.add_argument("--expect-sha256", help="expected archive SHA-256 for --bundle-dir")
+        child.add_argument("--expect-sha256", action=Once, help="expected archive SHA-256 for --bundle-dir")
     control = sub.add_parser(
         "compare-postgres", help="compare streaming replication and pgduet in local Docker"
     )
-    control.add_argument("--json", type=Path, metavar="FILE", help="new file for the observations")
+    control.add_argument(
+        "--json", action=Once, type=Path, metavar="FILE", help="new file for the observations"
+    )
     control.set_defaults(replace=False, report=None)
     files = sub.add_parser(
         "compare-seaweedfs",
         help="interrupt new local Docker filers and compare heartbeats with stored bodies",
     )
-    files.add_argument("--json", type=Path, metavar="FILE", help="new observations file")
+    files.add_argument("--json", action=Once, type=Path, metavar="FILE", help="new observations file")
     files.set_defaults(replace=False, report=None)
     sqlite = sub.add_parser(
         "compare-sqlite", help="compare two backup requests with a local Litestream history"
     )
-    sqlite.add_argument("--litestream", type=Path, required=True, help="trusted Litestream binary path")
+    sqlite.add_argument(
+        "--litestream", action=Once, type=Path, required=True, help="trusted Litestream binary path"
+    )
     origin = sqlite.add_mutually_exclusive_group(required=True)
     origin.add_argument("--fetch", action="store_true", help="fetch, check and run the pinned sqliteduet")
-    origin.add_argument("--checkouts", type=Path, help="use DIR/sqliteduet/bin/sqliteduet offline")
-    sqlite.add_argument("--json", type=Path, metavar="FILE", help="new file for verified restore results")
+    origin.add_argument(
+        "--checkouts", action=Once, type=Path, help="use DIR/sqliteduet/bin/sqliteduet offline"
+    )
+    sqlite.add_argument(
+        "--json", action=Once, type=Path, metavar="FILE", help="new file for verified restore results"
+    )
     sqlite.set_defaults(replace=False, report=None)
     bundle.options(sub)
     deploy.options(sub)

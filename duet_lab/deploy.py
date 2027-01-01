@@ -12,8 +12,8 @@ from pathlib import Path
 
 from . import bundle, catalog, deploy_compare, deploy_signed
 from .arena import LabError
+from .arguments import Once
 from .bundle import require
-from .deploy_compare import Once
 from .ledger import snapshot
 from .report import publish
 from .sources import client_paths

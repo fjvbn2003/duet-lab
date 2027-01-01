@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import checkpoint, tree_check
 from .arena import LabError, run
+from .arguments import Once
 from .ledger import snapshot
 from .protocol import COMPONENTS, METRICS, observe
 from .report import publish
@@ -22,22 +23,25 @@ def options(sub):
         allow_abbrev=False,
         help="publish one read-only check to a node_exporter textfile directory",
     )
-    p.add_argument("--directory", type=Path, required=True, help="existing textfile directory")
-    p.add_argument("--pair", required=True, help="stable, non-secret pair label, e.g. west")
+    p.add_argument("--directory", action=Once, type=Path, required=True, help="existing textfile directory")
+    p.add_argument("--pair", action=Once, required=True, help="stable, non-secret pair label, e.g. west")
     p.add_argument(
-        "--deadline", type=int, default=30, help="whole-command timeout in seconds (default 30)"
+        "--deadline", action=Once, type=int, help="whole-command timeout in seconds (default 30)"
     )
-    p.add_argument("--pg-config", type=Path, help="pgduet connection file (passed before check)")
+    p.add_argument("--pg-config", action=Once, type=Path, help="pgduet connection file (passed before check)")
     p.add_argument(
         "--tree-reference",
+        action=Once,
         type=Path,
         metavar="FILE",
         help="also verify a closed directory from weedduet review_tree.py JSON under the same deadline",
     )
     policy = p.add_argument_group("signed weedduet tree reference")
-    policy.add_argument("--tree-checkpoint", dest="record", type=Path, help="signed checkpoint record")
-    policy.add_argument("--item-name", help="tree name in the signed checkpoint")
-    policy.add_argument("--window", help="expected closed window from an independent record")
+    policy.add_argument(
+        "--tree-checkpoint", action=Once, dest="record", type=Path, help="signed checkpoint record"
+    )
+    policy.add_argument("--item-name", action=Once, help="tree name in the signed checkpoint")
+    policy.add_argument("--window", action=Once, help="expected closed window from an independent record")
     checkpoint.trust_options(policy, required=False, age_flag="--max-record-age-seconds")
     p.add_argument("tool", help="path to a Duet executable or its name on PATH")
     p.add_argument("args", nargs=argparse.REMAINDER, help="options for the tool's check command")
@@ -183,7 +187,8 @@ def collect(args, parser):
         parser.error(
             "pair must be 1 to 63 letters, digits, dots, underscores or dashes, starting with a letter or digit"
         )
-    if not 1 <= args.deadline <= 3600:
+    deadline = 30 if args.deadline is None else args.deadline
+    if not 1 <= deadline <= 3600:
         parser.error("deadline must be 1 to 3600 seconds")
     if args.pg_config is not None and name != "pgduet":
         parser.error("--pg-config applies to pgduet only")
@@ -197,12 +202,12 @@ def collect(args, parser):
         with os.fdopen(os.open(lockfile, flags, 0o600), "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             try:
-                end = time.monotonic() + args.deadline
+                end = time.monotonic() + deadline
                 with tree_audit(args, end) as audit:
                     proc = run(
                         [args.tool, *config, "check", "--json", *args.args],
                         purpose=name + " check",
-                        timeout=tree_check.remaining(end) if audit else args.deadline,
+                        timeout=tree_check.remaining(end) if audit else deadline,
                         accept=(0, 1),
                     )
                     result = observe(

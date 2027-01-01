@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import bundle, catalog, clients
 from .arena import LabError
-from .deploy_compare import Once
+from .arguments import Once
 from .ledger import signature
 from .protocol import parse_json
 from .report import ROOT

@@ -11,6 +11,7 @@ from contextlib import ExitStack, contextmanager, nullcontext
 from pathlib import Path
 
 from .arena import LabError
+from .arguments import Once
 from .report import atomic_output
 
 ROLES = ("client", "a", "b")
@@ -27,43 +28,55 @@ def options(sub):
         "inspect-survivor", help="check one available node against independently pinned client receipts"
     )
     for parser in (seal, compare, survivor):
-        parser.add_argument("--pair", required=True, help="expected pair label, e.g. west")
-        parser.add_argument("--window", required=True, help="unique closed batch identifier")
+        parser.add_argument("--pair", action=Once, required=True, help="expected pair label, e.g. west")
+        parser.add_argument("--window", action=Once, required=True, help="unique closed batch identifier")
         parser.add_argument(
-            "--key-file", type=Path, required=True, help="private file with 32 random bytes"
+            "--key-file", action=Once, type=Path, required=True, help="private file with 32 random bytes"
         )
     seal.add_argument(
         "--source",
+        action=Once,
         choices=(*CLIENT_SOURCES, "a", "b"),
         required=True,
         help="use no-acks only for a known zero acknowledgements with a separate uncertain ledger",
     )
-    seal.add_argument("--count", type=int, required=True, help="row count from the source of the export")
     seal.add_argument(
-        "--input", type=Path, required=True, help="sorted ID<TAB>sha256 lines, LF terminated"
+        "--count", action=Once, type=int, required=True, help="row count from the source of the export"
     )
-    seal.add_argument("--out", type=Path, required=True, help="new authenticated ledger")
+    seal.add_argument(
+        "--input", action=Once, type=Path, required=True, help="sorted ID<TAB>sha256 lines, LF terminated"
+    )
+    seal.add_argument("--out", action=Once, type=Path, required=True, help="new authenticated ledger")
     seal.add_argument("--json", action="store_true", help="print the sealed file's SHA-256 and labels")
     for parser in (compare, survivor):
-        parser.add_argument("--client", type=Path, required=True, help="sealed client ledger")
+        parser.add_argument("--client", action=Once, type=Path, required=True, help="sealed client ledger")
         parser.add_argument(
             "--client-sha256",
+            action=Once,
             required=parser is survivor,
             help="expected SHA-256 of the complete sealed client ledger from a trusted, separate record",
         )
         parser.add_argument(
-            "--uncertain", type=Path, help="separate ledger of attempts with unresolved client outcomes"
+            "--uncertain",
+            action=Once,
+            type=Path,
+            help="separate ledger of attempts with unresolved client outcomes",
         )
         parser.add_argument(
             "--uncertain-sha256",
+            action=Once,
             help="independent SHA-256 of the sealed uncertain ledger, also requires --client-sha256",
         )
-        parser.add_argument("--details", type=Path, help="new private TSV of exceptions, including IDs")
+        parser.add_argument(
+            "--details", action=Once, type=Path, help="new private TSV of exceptions, including IDs"
+        )
         parser.add_argument("--json", action="store_true", help="print counts without IDs")
     one = survivor.add_mutually_exclusive_group(required=True)
     for node in ("a", "b"):
-        compare.add_argument("--" + node, type=Path, required=True, help=f"sealed {node} ledger")
-        one.add_argument("--" + node, type=Path, help=f"sealed {node} ledger, if this node survives")
+        compare.add_argument("--" + node, action=Once, type=Path, required=True, help=f"sealed {node} ledger")
+        one.add_argument(
+            "--" + node, action=Once, type=Path, help=f"sealed {node} ledger, if this node survives"
+        )
 
 
 def signature(info):

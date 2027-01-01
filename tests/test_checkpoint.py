@@ -85,6 +85,10 @@ class Fixture:
 
 
 class Checkpoint(Fixture, unittest.TestCase):
+    def test_repeated_pair_cannot_redirect_a_new_record(self):
+        self.invoke(*self.build, "--pair=other", status=2)
+        self.assertFalse(self.out.exists())
+
     def test_build_uses_only_labels_and_digests_and_never_overwrites(self):
         self.invoke(*self.build, "--item", "orders", self.db)
         data = self.out.read_text()
@@ -250,6 +254,10 @@ class Signature(Fixture, unittest.TestCase):
             "600",
         ]
         self.sign()
+
+    def test_repeated_selection_cannot_return_a_different_approved_item(self):
+        self.prepare()
+        self.invoke(*self.verify, "--select", "repo", "gitduet", "--select", "orders", "sqliteduet", status=2)
 
     def sign(self, namespace=NAMESPACE):
         signature = subprocess.run(

@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import checkpoint, collect, ledger
 from .arena import LabError
+from .arguments import Once
 from .report import publish
 
 HEADER = "# duet-lab audit-window v1\n"
@@ -33,22 +34,29 @@ def options(sub):
         allow_abbrev=False,
         help="verify both exports or one explicit survivor against every signed client ledger",
     )
-    p.add_argument("--pair", required=True, help="expected non-sensitive pair label")
-    p.add_argument("--window", required=True, help="expected closed batch from independent records")
-    p.add_argument("--record", required=True, type=Path, help="reviewed checkpoint record")
-    checkpoint.trust_options(p, required=True)
-    p.add_argument("--key-file", required=True, type=Path, help="32-byte private ledger key")
-    p.add_argument("--client", required=True, type=Path, help="sealed client or no-acks ledger")
-    p.add_argument("--client-item", default="paid", help="client item in the record (default paid)")
-    p.add_argument("--uncertain", type=Path, help="sealed attempts ledger when included in the record")
-    p.add_argument("--uncertain-item", help="attempts item in the record (default waiting)")
+    p.add_argument("--pair", action=Once, required=True, help="expected non-sensitive pair label")
     p.add_argument(
-        "--survivor", choices=("a", "b"), help="inspect only this node, without publishing metrics"
+        "--window", action=Once, required=True, help="expected closed batch from independent records"
+    )
+    p.add_argument("--record", action=Once, required=True, type=Path, help="reviewed checkpoint record")
+    checkpoint.trust_options(p, required=True)
+    p.add_argument("--key-file", action=Once, required=True, type=Path, help="32-byte private ledger key")
+    p.add_argument("--client", action=Once, required=True, type=Path, help="sealed client or no-acks ledger")
+    p.add_argument("--client-item", action=Once, help="client item in the record (default paid)")
+    p.add_argument(
+        "--uncertain", action=Once, type=Path, help="sealed attempts ledger when included in the record"
+    )
+    p.add_argument("--uncertain-item", action=Once, help="attempts item in the record (default waiting)")
+    p.add_argument(
+        "--survivor",
+        action=Once,
+        choices=("a", "b"),
+        help="inspect only this node, without publishing metrics",
     )
     for node in ("a", "b"):
-        p.add_argument("--" + node, type=Path, help=f"sealed export from node {node.upper()}")
+        p.add_argument("--" + node, action=Once, type=Path, help=f"sealed export from node {node.upper()}")
     p.add_argument(
-        "--directory", type=Path, help="also publish a node_exporter textfile to this directory"
+        "--directory", action=Once, type=Path, help="also publish a node_exporter textfile to this directory"
     )
     p.add_argument(
         "--json", action="store_true", help="print the verified comparison without request IDs"
@@ -59,7 +67,7 @@ def receipts(record, args):
     items = {
         item["name"]: item["expect_sha256"] for item in record["items"] if item["tool"] == "duet-lab"
     }
-    names = [args.client_item]
+    names = ["paid" if args.client_item is None else args.client_item]
     if args.uncertain is not None:
         names.append(args.uncertain_item or "waiting")
     if len(items) != len(names) or set(names) != set(items):
