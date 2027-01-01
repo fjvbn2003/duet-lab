@@ -304,6 +304,21 @@ class Deployment(unittest.TestCase):
         self.switch(old, new, "--apply", code=1)
         self.switch(new, old, "--apply")
 
+    def test_closed_standard_output_is_reported_before_terminal_detection(self):
+        # Python 3.14 can query isatty while building an argument parser.
+        closed = io.StringIO()
+        closed.close()
+        for term in ("xterm-256color", "dumb"):
+            with self.subTest(term=term), mock.patch.dict(os.environ, TERM=term):
+                for key in ("NO_COLOR", "FORCE_COLOR", "PYTHON_COLORS"):
+                    os.environ.pop(key, None)
+                err = io.StringIO()
+                with mock.patch("sys.argv", ["duet-lab", "--help"]), redirect_stdout(closed), redirect_stderr(err):
+                    code = cli.entrypoint()
+                self.assertEqual(code, 1)
+                self.assertIn("closed standard output", err.getvalue())
+                self.assertNotIn("Traceback", err.getvalue())
+
     def test_no_output_stream_stops_apply_before_changing_the_selection(self):
         old = self.install()
         new = self.stage("b")

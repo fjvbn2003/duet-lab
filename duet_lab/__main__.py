@@ -117,6 +117,9 @@ def exercise(engines, source, *, recovery=False, bundled=None):
 
 
 def main():
+    # argparse may inspect the terminal for color support before parsing any option.
+    if getattr(sys.stdout, "closed", False):
+        raise LabError("Cannot start with closed standard output. Check the output destination.")
     parser = argparse.ArgumentParser(
         prog="duet-lab", description="Watch a write cross a broken replication link."
     )
