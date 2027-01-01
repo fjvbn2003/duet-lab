@@ -204,6 +204,9 @@ A가 응답하지 않습니다. 마지막 주문이 B에 도착했을까요? A�
 B에 2건만 남았습니다. `python3 -m duet_lab.incident`로 세 엔진의 결과를
 직접 대조할 수 있습니다. Docker와 인증 정보는 필요 없습니다.
 
+[Valkey가 수락한 208번](https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html#replica-window)은
+B에 없었지만 A에서 복사한 파일에 남았습니다. 209번은 왜 달랐을까요?
+
 ## 백업에 어떤 요청이 남았을까?
 
 [etcd 백업 두 개를 나란히 열어 보세요.](https://fjvbn2003.github.io/duet-lab/recovery.html?engine=etcd&lang=ko&after=both)
@@ -219,6 +222,10 @@ PostgreSQL로 직접 해 보려면 [시험 장비를 준비](docs/restore.ko.md)
 
 [엔진별 복원 범위](docs/restore.ko.md)와 [macOS](examples/restores.json) 및
 [Ubuntu](examples/restores.linux.json)에서 확인한 결과를 공개합니다.
+
+[Git에서 처음 승인한 금액 찾기](https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html#saved-refs)에서는
+현재 브랜치와 태그가 맞아도 이전 주석을 복원하지 못했습니다.
+[직접 확인하는 법](docs/validation.ko.md#saved-refs)에 실습용 `gitduet` 버전을 명시했습니다.
 
 ## 백업과 전송 실험
 

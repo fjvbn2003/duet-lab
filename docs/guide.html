@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eD5uOiRrTTZTHQFPC4HD8tNV/qVgp8WXhLbYxnaM6gs='; style-src 'sha256-5VlDBDxB6QdJV78axflbXxqoiMMGCi7fjI9OvVAuJfo='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="cb5b89a000fcc3a518cd2454dbed05133a61473a5cdce4224c3cc554f4879433">
+<meta name="wiki-sha256" content="846c4023c0aedbf3f68e65a2f843b5d40238f12c65f33a5d5123c5df0c065604">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -1885,7 +1885,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 cb5b89a000fcc3a518cd2454dbed05133a61473a5cdce4224c3cc554f4879433"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · cb5b89a000</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 846c4023c0aedbf3f68e65a2f843b5d40238f12c65f33a5d5123c5df0c065604"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 846c4023c0</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2629,6 +2629,13 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 건수만으로 같은 거래인지 알 수 없습니다. 앱의 쓰기를 계속 막고
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md">양쪽에서 <code>--check-xa</code>로 확인하세요</a>. 결과가 없으면 0건으로 간주하지 마세요.
 승인 전에 거래 관리자 기록, 실제 주문, 앱이 보낸 응답을 대조합니다.</p>
+<h2>A가 OK라고 했는데 B에 주문이 없습니다</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html#replica-window">Valkey에서 208번과 209번 비교하기</a>. A에서 B로 가는 연결을 끊었습니다. B에는 두 건 다 없었습니다. A의 파일 사본을 열어 보니 208번만 남았습니다.</p>
+<p>같은 연결에서 <code>SET</code> 직후에 <code>WAIT 1 100</code>을 실행한 별도 시험에서는 0이 돌아왔습니다. B의 수신을 확인하지 못했다는 뜻입니다. A에는 쓰기가 남았습니다.</p>
+<p>요청 ID로 양쪽 기록과 주문 원장을 대조하세요. A의 기록을 확인할 수 없으면 미확인으로 남깁니다. 주문을 자동으로 다시 보내거나 B를 승격하지 마세요. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#replica-window">24회 기록 읽기</a></p>
+<h2>Git 검사에 통과했는데 처음 승인한 금액이 없습니다</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html#saved-refs">주문 43번의 이전 태그 찾기</a>. 처음 검토한 금액은 700이었고 현재 금액은 900입니다. <code>gitduet audit</code>은 두 번 다 통과했습니다. 이전 태그의 주석은 별도 보관본을 넣은 뒤에야 읽혔습니다.</p>
+<p>교체 전 계획에 적힌 전체 객체 ID와 보관한 이름을 먼저 대조하세요. 빈 저장소에서 태그가 가리키는 커밋과 주석도 확인합니다. 이 실습은 RC2와 Lab 묶음보다 나중에 나온 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#saved-refs">개별 버전 18b6ed22</a>를 씁니다.</p>
 <h2>etcd 경보가 꺼지고 두 명령이 0으로 끝났습니다</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html#etcd-space">주문 42번 다음에 일어난 일</a>을 따라가 보세요. RC2의 <code>etcdduet</code>과 etcd 3.7.4로 한 시험입니다.</p>
 <ol>
@@ -4370,6 +4377,13 @@ If you cannot read both sides or the records differ, stop the handoff and preser
 Counts alone cannot tell you that. Keep writes closed and <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md">check both hosts with <code>--check-xa</code></a>.
 Treat a missing count as unknown. Before approval, reconcile the coordinator’s record,
 the order list and the reply sent to the customer.</p>
+<h2>A said OK, but B has no order</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/valkeyduet.html#replica-window">Compare Valkey orders 208 and 209</a>. We cut the link from A to B. Neither order appeared on B. When we opened a copy of A’s files we found 208.</p>
+<p>In a separate run we issued <code>WAIT 1 100</code> immediately after <code>SET</code> on the same connection. A zero meant we lacked confirmation from B. The write survived on A.</p>
+<p>Check both copies and the order ledger by request ID. If A is inaccessible, leave the outcome unresolved. Hold automatic retries and keep B read-only. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#replica-window">Read the 24 trials</a></p>
+<h2>The Git audit passed, but the original amount is missing</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/gitduet.html#saved-refs">Look for the old tag for order 43</a>. Its first review recorded 700. The current amount is 900. <code>gitduet audit</code> passed twice. We could read the first annotation only after adding a separate archive.</p>
+<p>Match the saved names to the full object IDs in the plan from before the replacement. Check the tag target and text in an empty restore. This exercise uses <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#saved-refs">standalone revision 18b6ed22</a>, newer than the clients in RC2 and the Lab kit.</p>
 <h2>The etcd alarm cleared and two commands exited 0</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html#etcd-space">Follow the next request after order 42</a>. We used the RC2 copy of <code>etcdduet</code> with etcd 3.7.4.</p>
 <ol>

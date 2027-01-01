@@ -287,6 +287,12 @@ The [preload and payments checks](../examples/pgduet-pair.json) ran separately. 
 2. Read the [test conditions](../docs/validation.md#etcd-space). Record which member raised the alarm, both revisions around the marker and the value read from each node for orders 43, 44 and 45.
 3. If the recording changes, review the [renderer](etcd_space.py) and [regression tests](../tests/test_etcd_space.py). Keep both bars on one scale. Check that the learner’s file size is distinct from the bytes in use. With scripts off, open the case from the ZIP start page and step through it using the keyboard. Print all three states.
 
+### Order 208 and the first approval
+
+1. Try all four runs in [Valkey](../docs/cases/valkeyduet.html#replica-window). In `f8` only A’s copy has 208. Neither has 209. Run `w8` is separate. A `null` value for `acknowledged` means no `WAIT` was issued.
+2. Choose the active bundle alone in [Git](../docs/cases/gitduet.html#saved-refs). The amount should read 900 with the old amount missing. The [exercise](../docs/validation.md#saved-refs) needs a different version from the kit.
+3. Start with the [Valkey](../examples/valkey-receipts.json) and [Git](../examples/git-kept.json) records. When replacing them, compare with the original runs before reviewing the digests in the [generator](recovery_records.py), both languages and the [tests](../tests/test_recovery_records.py). Check that print preview and the screen agree.
+
 ## Check the recovery worksheet
 
 The [worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en)

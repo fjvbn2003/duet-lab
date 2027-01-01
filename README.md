@@ -211,6 +211,9 @@ In a [separate hard-stop drill](docs/isolated-writer.md), B had only two of
 twelve acknowledged requests. Recheck all three pairs on your laptop with
 `python3 -m duet_lab.incident`. No Docker daemon or credentials required.
 
+[Valkey accepted order 208](https://fjvbn2003.github.io/duet-lab/cases/valkeyduet.html#replica-window).
+We found it in a copy of A’s files. B had no record of it. What changed for 209?
+
 ## Which writes survived?
 
 [Put two etcd snapshots side by side](https://fjvbn2003.github.io/duet-lab/recovery.html?engine=etcd&lang=en&after=both).
@@ -226,6 +229,10 @@ The lab removes both nodes before restoring each backup in isolation.
 
 [Read the scope of each backup](docs/restore.md) and compare
 [macOS](examples/restores.json) with [Ubuntu](examples/restores.linux.json).
+
+[Can you recover the first amount in Git?](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html#saved-refs)
+The branch and tag matched, but the earlier annotation was missing.
+[Repeat the restore](docs/validation.md#saved-refs) with the specified standalone `gitduet` revision.
 
 ## Backup and transfer drills
 

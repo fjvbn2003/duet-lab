@@ -1,0 +1,84 @@
+{
+  "commit": "18b6ed221c238f481fea33a2ce40ff99648700ed",
+  "source": "af7f0e329545125a452b84835e109b6341bf614e15003c44221b0b9264a0c426",
+  "trials": [
+    {
+      "active": {
+        "refs/heads/main": "90314b755e11adb6e05007a5199fa00916bc6ec3",
+        "refs/tags/cut/43": "16cbf53f780bfed4a71cd984df246a07d1eb7369"
+      },
+      "before": {
+        "refs/heads/main": "49a17f9ed49441284d061d1be800cbf34704054f",
+        "refs/tags/cut/43": "a2f0bdcfc83df3434a20b2f77e20d379fa39fb66"
+      },
+      "checkpoint": "17fd10de21b274e85d6847a68d443d8af4df415c0c0cb26333e284a810553367",
+      "files": {
+        "active.bundle": "c74b1790226795551b201a3f085ba9253e9fde3752bd513bd4e581ad7c6abe56",
+        "earlier.bundle": "e6f01ad82823df48f6664ad427e3bdc6577300343882d37113f715dab918e014"
+      },
+      "format": "sha1",
+      "git": "git version 2.43.0",
+      "refused": [
+        "refs/heads/main",
+        "refs/tags/cut/43"
+      ],
+      "restore": {
+        "both": {
+          "active": 2,
+          "current": "43 900",
+          "kept": 2,
+          "previous": "43 700",
+          "tag_kind": "tag"
+        },
+        "plain": {
+          "active": 2,
+          "current": "43 900",
+          "kept": 0
+        }
+      },
+      "saved": {
+        "refs/gitduet/kept/heads/main/49a17f9ed494": "49a17f9ed49441284d061d1be800cbf34704054f",
+        "refs/gitduet/kept/tags/cut/43/a2f0bdcfc83d": "a2f0bdcfc83df3434a20b2f77e20d379fa39fb66"
+      }
+    },
+    {
+      "active": {
+        "refs/heads/main": "734a5cf30ac14dcd92c7c522e0e95761f91ddd7728184b9f3f0953a13e8f810d",
+        "refs/tags/cut/43": "7f2f6d95ff6c2a8687b56e626c88c3218556dc093f9b62b21ea3d159854a13f5"
+      },
+      "before": {
+        "refs/heads/main": "5c53f4ed196a5a54a335baeae3889dd2861067e9c1dbe769fdac8b1c8bc361af",
+        "refs/tags/cut/43": "811476ed4cf77a8ef7ce026dc0d5dedfa4b1a5c23a90315e454bd06ff138cbbf"
+      },
+      "checkpoint": "b46e266134cac7a412f5a571596710a5895192854636ff1fc7015c963f349cac",
+      "files": {
+        "active.bundle": "1f5ccf4af0b8c6b8b037c07cf91a0cac6d71ced1b9c02cc56ab9ae0fc638395d",
+        "earlier.bundle": "be7da584c4770b83ff7feab9f5278a307839c5f6844cd35745544e4f63dd862f"
+      },
+      "format": "sha256",
+      "git": "git version 2.43.0",
+      "refused": [
+        "refs/heads/main",
+        "refs/tags/cut/43"
+      ],
+      "restore": {
+        "both": {
+          "active": 2,
+          "current": "43 900",
+          "kept": 2,
+          "previous": "43 700",
+          "tag_kind": "tag"
+        },
+        "plain": {
+          "active": 2,
+          "current": "43 900",
+          "kept": 0
+        }
+      },
+      "saved": {
+        "refs/gitduet/kept/heads/main/5c53f4ed196a": "5c53f4ed196a5a54a335baeae3889dd2861067e9c1dbe769fdac8b1c8bc361af",
+        "refs/gitduet/kept/tags/cut/43/811476ed4cf7": "811476ed4cf77a8ef7ce026dc0d5dedfa4b1a5c23a90315e454bd06ff138cbbf"
+      }
+    }
+  ]
+}

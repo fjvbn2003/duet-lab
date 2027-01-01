@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-9OmkpkMLIm0J2SjaakrtE0i0ipO4mIwcT1VMX4ij6ic='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Git · A에서 지운 브랜치가 B에 남은 이유 | Duet Lab</title>
 <meta name="description" content="A에서 지운 브랜치의 B 쪽 상태. git push --mirror 삭제 · gitduet 보존.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Git · A에서 지운 브랜치가 B에 남은 이유 | Duet Lab · A에서 지운 브랜치의 B 쪽 상태. git push --mirror 삭제 · gitduet 보존.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="b41413c5044ced1cd04c30aeacc33c289ddf6dc6a827273b6df1a4a514cd6fab">
+<meta name="preview-sha256" content="38de2fb9fccc4e0194ef443275da350862083e00a5873d49b14ddadd21bd59ea">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -668,6 +668,327 @@ html[data-preview] figure {
 html[data-preview] .lead > div > h1 + p {
   font-size: 1.18rem;
 }
+.records {
+  border-top: 1px solid var(--line);
+  padding: 2.5rem 0;
+  scroll-margin-top: .5rem;
+  font-variant-numeric: tabular-nums;
+}
+.records h2 {
+  max-width: none;
+  margin: .2em 0 .45em;
+}
+.records h3 {
+  margin: .3em 0 .55em;
+  font-size: clamp(1.27rem, 2.4vw, 1.6rem);
+  letter-spacing: -.02em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.records p {
+  max-width: 78ch;
+}
+.records .record-marker {
+  color: var(--blue);
+  font-size: .88rem;
+  font-weight: 650;
+}
+.records fieldset {
+  margin: 1.3rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.records legend {
+  color: var(--dim);
+  padding: 0;
+  margin-bottom: .6rem;
+  font-size: .93rem;
+}
+.record-picker {
+  position: relative;
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.record-picker input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.record-picker label {
+  display: flex;
+  gap: .6em;
+  align-items: baseline;
+  cursor: pointer;
+  padding: .6rem 1rem;
+  border: 1px solid #7889a1;
+  border-radius: 6px;
+  font-weight: 600;
+  min-height: 46px;
+}
+.record-picker label span {
+  font-size: .8rem;
+}
+.record-picker label:hover {
+  background: var(--paper);
+}
+.record-picker input:checked + label {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+  box-shadow: inset 0 -4px var(--mint);
+}
+.record-picker input:focus + label {
+  outline: 3px solid #be4600;
+  outline-offset: 2px;
+}
+.record-scene {
+  display: none;
+  flex: 1 0 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3.4rem);
+  background: var(--paper);
+  padding: clamp(1rem, 3.6vw, 2rem);
+  margin-top: .4rem;
+  border-radius: 8px;
+}
+#run-1:checked ~ .trial-1,
+#run-2:checked ~ .trial-2,
+#run-3:checked ~ .trial-3,
+#run-4:checked ~ .trial-4 {
+  display: grid;
+}
+.record-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+.record-line strong {
+  white-space: nowrap;
+}
+.bands svg {
+  display: block;
+  margin-top: 4px;
+  border: 1px solid transparent;
+}
+.bands svg + div {
+  margin-top: .72rem;
+}
+.docket {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+.docket .slip {
+  display: flex;
+  flex-direction: column;
+  font-size: .89rem;
+  text-align: center;
+  align-items: stretch;
+  border: 1px solid #8ba0b9;
+  border-top: 5px solid var(--blue);
+  background: white;
+  padding: 1rem .55rem .6rem;
+}
+.docket .prior {
+  border-top-color: #98602e;
+}
+.docket .absent {
+  background: transparent;
+  border: 1.8px dashed #647e9c;
+  padding-top: calc(1rem + 3.2px);
+}
+.slip .record-value {
+  font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+  line-height: 1.24;
+}
+.slip code {
+  font-size: .83rem;
+  margin: .45rem 0 1rem;
+  color: var(--dim);
+  background: transparent;
+  padding: 0;
+}
+.slip span:last-child {
+  border-top: 1px dashed #8ba0b9;
+  padding-top: .65rem;
+}
+.slip svg {
+  vertical-align: middle;
+  margin-right: .4em;
+}
+.records .record-action {
+  margin: 1.15rem 0 .6rem;
+  max-width: 86ch;
+}
+.record-links {
+  font-size: .94rem;
+}
+@keyframes record-arrive {
+  from { transform: translateY(5px); opacity: .45; }
+}
+@keyframes record-measure {
+  from { transform: scaleX(0); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .records .record-drawing {
+    animation: record-arrive .24s ease-out;
+  }
+  .record-fill {
+    transform-origin: left;
+    animation: record-measure .35s ease-out;
+  }
+}
+@media screen and (max-width: 840px) {
+  .record-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .record-picker label {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+  #replica-window label {
+    flex-basis: calc(50% - .6rem);
+  }
+}
+@media screen and (max-width: 550px) {
+  .record-picker label {
+    padding: .6rem .35rem;
+    font-size: .93rem;
+    gap: .35em;
+  }
+  .docket {
+    gap: .4rem;
+  }
+  .docket .slip {
+    padding-inline: .15rem;
+    font-size: .82rem;
+  }
+  .slip code {
+    font-size: .78rem;
+  }
+  .slip svg {
+    display: none;
+  }
+  .record-scene {
+    padding: .9rem .7rem;
+  }
+  .record-line {
+    font-size: .9rem;
+    gap: .45em;
+  }
+}
+@media screen and (max-width: 405px) {
+  #saved-refs label {
+    flex-basis: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .record-picker input:checked + label {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+    text-decoration: underline;
+  }
+  .record-picker input:focus + label {
+    outline-color: CanvasText;
+  }
+  .bands svg {
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .lead, .story {
+    display: block;
+    padding-block: 12pt;
+  }
+  .lead figure {
+    margin-top: 12pt;
+  }
+  .story .stop {
+    break-before: page;
+  }
+  .story {
+    font-size: 10.75pt;
+  }
+  .story p {
+    margin-block: 5pt;
+  }
+  .records {
+    break-before: page;
+    break-after: page;
+    border: 0;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .records h2 {
+    font-size: 15pt;
+    margin-block: 4pt;
+  }
+  .records fieldset {
+    margin-top: 5pt;
+  }
+  .record-picker, .records fieldset {
+    display: block;
+  }
+  .record-picker input, .record-picker label, .records legend {
+    display: none;
+  }
+  .records .record-scene {
+    display: grid;
+    break-inside: avoid;
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+    gap: 12pt;
+    margin: 0;
+    border-top: 1px solid #777;
+    border-radius: 0;
+    padding: 9pt 0;
+    background: white;
+  }
+  .records h3 {
+    font-size: 12pt;
+    margin: 4pt 0;
+  }
+  .record-line,
+  .records .record-marker,
+  .record-links {
+    font-size: 9.5pt;
+  }
+  .docket {
+    gap: 6pt;
+  }
+  .docket .slip {
+    font-size: 9pt;
+    padding-inline: 2pt;
+  }
+  .slip svg {
+    display: none;
+  }
+  .bands svg {
+    height: 9pt;
+    margin-top: 2pt;
+  }
+  .bands svg + div {
+    margin-top: 5pt;
+  }
+  .records .record-action {
+    border-top: 1px solid #777;
+    margin: 0 0 5pt;
+    padding-top: 7pt;
+  }
+  .records + #ubuntu svg {
+    display: block;
+    max-width: 127mm;
+    margin-inline: auto;
+  }
+}
 </style>
 </head>
 <body>
@@ -698,7 +1019,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>실험에서 확인한 것</h2>
 <p>두 방식 모두 <code>main</code>을 최신 커밋으로 옮겼습니다. Git 미러는 <code>retired</code> 브랜치 삭제와 <code>stable</code> 태그 이동까지 반영했습니다. gitduet는 B에 <code>retired</code>를 남겼고, <code>stable</code>을 옮기자 다음 갱신을 거부했습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
-<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="#saved-refs">처음 승인한 금액도 복원됐나요? ↓</a></p>
 <a href="../../flow.html?tool=gitduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=gitduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>태그가 다른 커밋을 가리키거나 브랜치 이력이 갈라졌다면 갱신을 멈추세요. 양쪽 이력을 보존하고 객체 ID를 대조한 뒤 B에서 새로 복제해 보세요. 한쪽이라도 바뀌었다면 계획을 다시 검토하세요.</p>
@@ -714,7 +1035,39 @@ html[data-preview] .lead > div > h1 + p {
 <p><strong>고려할 제약</strong> 보존한 브랜치가 있으면 일치 검사는 차이를 보고합니다. 이력이 길면 임시 디스크가 많이 필요합니다. LFS, 서브모듈, 노트, 호스팅 정보, 권한과 HEAD 선택을 따로 관리해야 합니다.</p>
 <a href="../../compare.html?tool=gitduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=gitduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
 </section>
-<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<section class="records" id="saved-refs" aria-labelledby="record-title">
+<p class="record-marker">Git 2.43 · gitduet 18b6ed22 · 별도 버전</p><h2 id="record-title">처음 승인한 금액도 복원됐나요?</h2>
+<p class="record-lead">주문 43번의 금액이 700에서 900으로 바뀌었습니다. 감사팀이 찾는 건 처음 승인한 금액과 그때 쓴 태그의 주석입니다. 이 실습에는 RC2와 Lab 묶음보다 나중에 나온 개별 도구를 썼습니다.</p>
+<fieldset><legend>세 장면에서 700을 찾아보세요</legend>
+<div class="record-picker"><input id="run-1" type="radio" name="record-step" aria-controls="trial-1" checked>
+<label for="run-1"><span aria-hidden="true">01</span> 교체 직후</label><input id="run-2" type="radio" name="record-step" aria-controls="trial-2">
+<label for="run-2"><span aria-hidden="true">02</span> 기본 번들만</label><input id="run-3" type="radio" name="record-step" aria-controls="trial-3">
+<label for="run-3"><span aria-hidden="true">03</span> 보관본 추가</label><article class="record-scene trial-1" id="trial-1" aria-labelledby="run-title-1">
+<div><p class="record-marker">B · 교체 승인 후</p><h3 id="run-title-1">교체 전 태그를 B에서 읽었습니다</h3><p>승인한 브랜치와 태그를 바꾸면서 이전 참조를 <code>refs/gitduet/kept/</code> 아래에 남겼습니다. B에서 <code>git gc</code>를 실행해도 주석을 읽을 수 있었습니다.</p></div><div class="record-drawing docket"><div class="slip prior"><span>최초 금액</span>
+<strong class="record-value">700</strong><code>49a17f9ed4</code>
+<span><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+<path d="M3 4h9l10 10-8 8L3 11Z"/><circle cx="8" cy="9" r="1.65"/></svg>reviewed 700</span></div><div class="slip today"><span>현재 금액</span>
+<strong class="record-value">900</strong><code>90314b755e</code>
+<span><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+<path d="M3 4h9l10 10-8 8L3 11Z"/><circle cx="8" cy="9" r="1.65"/></svg>cut/43</span></div></div></article><article class="record-scene trial-2" id="trial-2" aria-labelledby="run-title-2">
+<div><p class="record-marker">active.bundle</p><h3 id="run-title-2">검사는 통과했고 700은 없었습니다</h3><p>기본 번들을 빈 저장소에 풀었습니다. 현재 <code>main</code>과 <code>cut/43</code>이 모두 맞아 <code>audit</code>이 성공했습니다. 이 예제의 이전 커밋은 새 이력에서 찾을 수 없습니다.</p></div><div class="record-drawing docket"><div class="slip absent"><span>최초 금액</span>
+<strong class="record-value">—</strong><code>참조 없음</code>
+<span><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+<path d="M3 4h9l10 10-8 8L3 11Z"/><circle cx="8" cy="9" r="1.65"/></svg>태그 없음</span></div><div class="slip today"><span>현재 금액</span>
+<strong class="record-value">900</strong><code>90314b755e</code>
+<span><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+<path d="M3 4h9l10 10-8 8L3 11Z"/><circle cx="8" cy="9" r="1.65"/></svg>cut/43</span></div></div></article><article class="record-scene trial-3" id="trial-3" aria-labelledby="run-title-3">
+<div><p class="record-marker">+ earlier.bundle</p><h3 id="run-title-3">주석까지 돌아왔습니다</h3><p>이전 참조로 만든 별도 Git 번들을 검증하고 보관한 이름 그대로 가져왔습니다. 이전 태그의 대상과 주석을 대조했습니다. 현재 금액은 900으로 유지됐습니다.</p></div><div class="record-drawing docket"><div class="slip prior"><span>최초 금액</span>
+<strong class="record-value">700</strong><code>49a17f9ed4</code>
+<span><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+<path d="M3 4h9l10 10-8 8L3 11Z"/><circle cx="8" cy="9" r="1.65"/></svg>reviewed 700</span></div><div class="slip today"><span>현재 금액</span>
+<strong class="record-value">900</strong><code>90314b755e</code>
+<span><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+<path d="M3 4h9l10 10-8 8L3 11Z"/><circle cx="8" cy="9" r="1.65"/></svg>cut/43</span></div></div></article></div></fieldset>
+<p class="record-action"><strong>교체 전에 전체 객체 ID를 따로 보관하세요.</strong> 그림에는 커밋 ID의 앞 10자만 표시합니다. 이전 승인 기록까지 필요하면 빈 저장소에 복원한 뒤 보관한 참조, 대상과 주석까지 대조하세요.</p>
+<p class="record-links"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#saved-refs">시험 방법과 한계</a> ·
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/git-kept.json">실험 기록 (JSON)</a></p>
+</section><section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
 <p class="kicker">별도 시험 · Ubuntu VM 2대</p>
 <h2 id="ubuntu-title">태그를 옮기면서 브랜치를 만들면?</h2>

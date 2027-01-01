@@ -82,6 +82,20 @@ Counts alone cannot tell you that. Keep writes closed and [check both hosts with
 Treat a missing count as unknown. Before approval, reconcile the coordinator’s record,
 the order list and the reply sent to the customer.
 
+### A said OK, but B has no order
+
+[Compare Valkey orders 208 and 209](https://fjvbn2003.github.io/duet-lab/cases/valkeyduet.html#replica-window). We cut the link from A to B. Neither order appeared on B. When we opened a copy of A’s files we found 208.
+
+In a separate run we issued `WAIT 1 100` immediately after `SET` on the same connection. A zero meant we lacked confirmation from B. The write survived on A.
+
+Check both copies and the order ledger by request ID. If A is inaccessible, leave the outcome unresolved. Hold automatic retries and keep B read-only. [Read the 24 trials](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#replica-window)
+
+### The Git audit passed, but the original amount is missing
+
+[Look for the old tag for order 43](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html#saved-refs). Its first review recorded 700. The current amount is 900. `gitduet audit` passed twice. We could read the first annotation only after adding a separate archive.
+
+Match the saved names to the full object IDs in the plan from before the replacement. Check the tag target and text in an empty restore. This exercise uses [standalone revision 18b6ed22](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#saved-refs), newer than the clients in RC2 and the Lab kit.
+
 ### The etcd alarm cleared and two commands exited 0
 
 [Follow the next request after order 42](https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html#etcd-space). We used the RC2 copy of `etcdduet` with etcd 3.7.4.

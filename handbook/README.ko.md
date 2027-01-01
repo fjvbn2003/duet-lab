@@ -285,6 +285,12 @@ npm --prefix tests/browser test
 2. [시험 조건](../docs/validation.ko.md#etcd-space)을 읽고 경보를 낸 멤버와 양쪽에서 읽은 마지막 값을 확인합니다. 처음 읽은 리비전, 확인용 쓰기 후의 리비전, 43·44·45번의 두 조회 결과를 모두 보존하세요.
 3. 기록을 바꾸면 [생성 코드](etcd_space.py)와 [시험](../tests/test_etcd_space.py)도 맞춰 봅니다. 두 막대가 같은 눈금을 쓰는지, B의 파일 크기와 사용량이 구별되는지 확인하세요. 자바스크립트를 끈 채 ZIP의 시작 화면에서 열고 키보드로 단계를 바꿔 보세요. 인쇄하면 세 단계가 모두 보여야 합니다.
 
+### 208번 주문과 첫 승인 금액
+
+1. [Valkey](../docs/cases/ko/valkeyduet.html#replica-window)에서 네 조건을 바꿔 보세요. `f8`의 208번은 A의 사본에만 남고, 209번은 어느 쪽에도 없습니다. `w8`은 다른 회차입니다. `acknowledged`가 `null`이면 `WAIT`을 실행하지 않았습니다.
+2. [Git](../docs/cases/ko/gitduet.html#saved-refs)에서 기본 번들만 고르세요. 현재 금액 900은 보이고 이전 금액은 빈칸이어야 합니다. [실습](../docs/validation.ko.md#saved-refs)에는 묶음과 다른 버전이 필요합니다.
+3. 기록의 출처는 [Valkey](../examples/valkey-receipts.json)와 [Git](../examples/git-kept.json)입니다. 기록을 갱신할 때는 원본을 대조한 뒤 [생성기](recovery_records.py)의 체크섬, 양쪽 언어의 설명과 [검사](../tests/test_recovery_records.py)를 같이 검토하세요. 페이지와 인쇄 미리보기에서 수치가 같은지 확인하세요.
+
 ## 복구 훈련표 점검하기
 
 [훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)는

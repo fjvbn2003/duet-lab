@@ -128,8 +128,10 @@ sys.stdout.buffer.write(render(payload, sys.argv[1], "a" * 40).encode("utf-8"))
     const links = page.locator("a[href]:visible");
     const original = await links.evaluateAll((list) => list.map((a) => a.href));
     const cases = "duet-lab/docs/cases/" + (lang === "ko" ? "ko/" : "");
-    const paths = [cases + "index.html", cases + "etcdduet.html#etcd-space"];
-    assert.equal(original.length, 37);
+    const paths = [
+      "index.html", "etcdduet.html#etcd-space", "valkeyduet.html#replica-window", "gitduet.html#saved-refs",
+    ].map((file) => cases + file);
+    assert.equal(original.length, 39);
     for (const file of paths) {
       assert.ok(original.includes(new URL(file, page.url()).href), file);
     }
@@ -143,6 +145,15 @@ sys.stdout.buffer.write(render(payload, sys.argv[1], "a" * 40).encode("utf-8"))
     for (const file of ["guide.html", "SHA256SUMS", "SOURCES.txt", "backup.html", ...paths]) {
       assert.ok(sheet.includes(file), file);
     }
+    // The quick start, file index and footer share one Letter page with 12 mm margins.
+    // Measure the print layout at 96 CSS pixels per inch, independent of PDF encoding.
+    await page.setViewportSize({ width: 725, height: 965 });
+    const indexHeight = await page.evaluate(() => {
+      const top = document.querySelector(".quick").getBoundingClientRect().top;
+      const bottom = document.querySelector("footer").getBoundingClientRect().bottom;
+      return Math.ceil(bottom - top);
+    });
+    assert.ok(indexHeight <= 965, lang + " printed file index needs " + indexHeight + " px");
     // Release print emulation so the next PDF can switch to its own print media.
     await page.emulateMedia({ media: null });
     assert.deepEqual(await links.evaluateAll((list) => list.map((a) => a.href)), original);
@@ -643,6 +654,59 @@ for (const [lang, width] of layouts) {
     await replay.locator('label[for="space-check"]').click();
     assert.ok(await replay.locator("#space-scene-check").isVisible());
   });
+
+  for (const [tool, section, expected] of [
+    ["valkeyduet", "replica-window", [
+      ["40 / 40", "40 / 40", "40 / 40"], ["40 / 40", "0 / 40", "40 / 40"],
+      ["208 / 300", "0 / 300", "208 / 300"], ["8 / 8", "0 / 8", "8 / 8"],
+    ]],
+    ["gitduet", "saved-refs", [["700", "900"], ["—", "900"], ["700", "900"]]],
+  ]) {
+    test("read both copies in " + tool + ", " + lang, async (t) => {
+      const page = await open(t, "guide.html", lang, width);
+      const chapter = "#Operations" + (lang === "ko" ? "-KO" : "");
+      await page.goto(page.url() + chapter);
+      const path = "cases/" + (lang === "ko" ? "ko/" : "") + tool + ".html#" + section;
+      const link = page.locator(chapter + ' a[href$="' + tool + '.html#' + section + '"]');
+      assert.equal(await link.getAttribute("href"), path);
+      const target = new URL(path, page.url()).href;
+      await link.press("Enter");
+      await page.waitForURL(target);
+      const record = page.locator("#" + section);
+      assert.equal(await page.locator("script").count(), 0);
+      await record.locator("input").first().focus();
+      for (const [i, row] of expected.entries()) {
+        if (i > 0) await page.keyboard.press("ArrowRight");
+        const scene = record.locator("article:visible");
+        assert.equal(await scene.count(), 1);
+        const choice = record.locator("input").nth(i);
+        assert.ok(await choice.isChecked());
+        assert.equal(await choice.getAttribute("aria-controls"), await scene.getAttribute("id"));
+        assert.deepEqual(await scene.locator(".record-value").allTextContents(), row);
+        assert.equal(await scene.locator(".record-drawing").evaluate((el) => getComputedStyle(el).animationName), "none");
+        if (tool === "valkeyduet") {
+          const lengths = await scene.locator(".record-fill").evaluateAll((els) => els.map((el) => el.width.baseVal.value));
+          assert.deepEqual(lengths, row.map((value) => {
+            const [n, total] = value.split(" / ").map(Number);
+            return 600 * n / total;
+          }));
+          if (i === 2) assert.match(await scene.innerText(), /NOREPLICAS/);
+          if (i === 3) assert.match(await scene.innerText(), /178\.876/);
+        } else {
+          assert.equal((await scene.innerText()).includes("reviewed 700"), i !== 1);
+        }
+      }
+      await page.evaluate(axeScript);
+      await audit(page);
+      await page.emulateMedia({ media: "print" });
+      assert.equal(await record.locator("article:visible").count(), expected.length);
+      assert.equal(await record.locator("label:visible").count(), 0);
+      await page.emulateMedia({ media: "screen" });
+      assert.ok(await record.locator("input").last().isChecked());
+      await record.locator("label").first().click();
+      assert.ok(await record.locator("article").first().isVisible());
+    });
+  }
 
   test("standalone cases, " + lang, async (t) => {
     const folder = lang === "ko" ? "cases/ko/" : "cases/";

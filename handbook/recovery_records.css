@@ -1,0 +1,321 @@
+.records {
+  border-top: 1px solid var(--line);
+  padding: 2.5rem 0;
+  scroll-margin-top: .5rem;
+  font-variant-numeric: tabular-nums;
+}
+.records h2 {
+  max-width: none;
+  margin: .2em 0 .45em;
+}
+.records h3 {
+  margin: .3em 0 .55em;
+  font-size: clamp(1.27rem, 2.4vw, 1.6rem);
+  letter-spacing: -.02em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.records p {
+  max-width: 78ch;
+}
+.records .record-marker {
+  color: var(--blue);
+  font-size: .88rem;
+  font-weight: 650;
+}
+.records fieldset {
+  margin: 1.3rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.records legend {
+  color: var(--dim);
+  padding: 0;
+  margin-bottom: .6rem;
+  font-size: .93rem;
+}
+.record-picker {
+  position: relative;
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.record-picker input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.record-picker label {
+  display: flex;
+  gap: .6em;
+  align-items: baseline;
+  cursor: pointer;
+  padding: .6rem 1rem;
+  border: 1px solid #7889a1;
+  border-radius: 6px;
+  font-weight: 600;
+  min-height: 46px;
+}
+.record-picker label span {
+  font-size: .8rem;
+}
+.record-picker label:hover {
+  background: var(--paper);
+}
+.record-picker input:checked + label {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+  box-shadow: inset 0 -4px var(--mint);
+}
+.record-picker input:focus + label {
+  outline: 3px solid #be4600;
+  outline-offset: 2px;
+}
+.record-scene {
+  display: none;
+  flex: 1 0 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3.4rem);
+  background: var(--paper);
+  padding: clamp(1rem, 3.6vw, 2rem);
+  margin-top: .4rem;
+  border-radius: 8px;
+}
+#run-1:checked ~ .trial-1,
+#run-2:checked ~ .trial-2,
+#run-3:checked ~ .trial-3,
+#run-4:checked ~ .trial-4 {
+  display: grid;
+}
+.record-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+.record-line strong {
+  white-space: nowrap;
+}
+.bands svg {
+  display: block;
+  margin-top: 4px;
+  border: 1px solid transparent;
+}
+.bands svg + div {
+  margin-top: .72rem;
+}
+.docket {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+.docket .slip {
+  display: flex;
+  flex-direction: column;
+  font-size: .89rem;
+  text-align: center;
+  align-items: stretch;
+  border: 1px solid #8ba0b9;
+  border-top: 5px solid var(--blue);
+  background: white;
+  padding: 1rem .55rem .6rem;
+}
+.docket .prior {
+  border-top-color: #98602e;
+}
+.docket .absent {
+  background: transparent;
+  border: 1.8px dashed #647e9c;
+  padding-top: calc(1rem + 3.2px);
+}
+.slip .record-value {
+  font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+  line-height: 1.24;
+}
+.slip code {
+  font-size: .83rem;
+  margin: .45rem 0 1rem;
+  color: var(--dim);
+  background: transparent;
+  padding: 0;
+}
+.slip span:last-child {
+  border-top: 1px dashed #8ba0b9;
+  padding-top: .65rem;
+}
+.slip svg {
+  vertical-align: middle;
+  margin-right: .4em;
+}
+.records .record-action {
+  margin: 1.15rem 0 .6rem;
+  max-width: 86ch;
+}
+.record-links {
+  font-size: .94rem;
+}
+@keyframes record-arrive {
+  from { transform: translateY(5px); opacity: .45; }
+}
+@keyframes record-measure {
+  from { transform: scaleX(0); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .records .record-drawing {
+    animation: record-arrive .24s ease-out;
+  }
+  .record-fill {
+    transform-origin: left;
+    animation: record-measure .35s ease-out;
+  }
+}
+@media screen and (max-width: 840px) {
+  .record-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .record-picker label {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+  #replica-window label {
+    flex-basis: calc(50% - .6rem);
+  }
+}
+@media screen and (max-width: 550px) {
+  .record-picker label {
+    padding: .6rem .35rem;
+    font-size: .93rem;
+    gap: .35em;
+  }
+  .docket {
+    gap: .4rem;
+  }
+  .docket .slip {
+    padding-inline: .15rem;
+    font-size: .82rem;
+  }
+  .slip code {
+    font-size: .78rem;
+  }
+  .slip svg {
+    display: none;
+  }
+  .record-scene {
+    padding: .9rem .7rem;
+  }
+  .record-line {
+    font-size: .9rem;
+    gap: .45em;
+  }
+}
+@media screen and (max-width: 405px) {
+  #saved-refs label {
+    flex-basis: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .record-picker input:checked + label {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+    text-decoration: underline;
+  }
+  .record-picker input:focus + label {
+    outline-color: CanvasText;
+  }
+  .bands svg {
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .lead, .story {
+    display: block;
+    padding-block: 12pt;
+  }
+  .lead figure {
+    margin-top: 12pt;
+  }
+  .story .stop {
+    break-before: page;
+  }
+  .story {
+    font-size: 10.75pt;
+  }
+  .story p {
+    margin-block: 5pt;
+  }
+  .records {
+    break-before: page;
+    break-after: page;
+    border: 0;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .records h2 {
+    font-size: 15pt;
+    margin-block: 4pt;
+  }
+  .records fieldset {
+    margin-top: 5pt;
+  }
+  .record-picker, .records fieldset {
+    display: block;
+  }
+  .record-picker input, .record-picker label, .records legend {
+    display: none;
+  }
+  .records .record-scene {
+    display: grid;
+    break-inside: avoid;
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+    gap: 12pt;
+    margin: 0;
+    border-top: 1px solid #777;
+    border-radius: 0;
+    padding: 9pt 0;
+    background: white;
+  }
+  .records h3 {
+    font-size: 12pt;
+    margin: 4pt 0;
+  }
+  .record-line,
+  .records .record-marker,
+  .record-links {
+    font-size: 9.5pt;
+  }
+  .docket {
+    gap: 6pt;
+  }
+  .docket .slip {
+    font-size: 9pt;
+    padding-inline: 2pt;
+  }
+  .slip svg {
+    display: none;
+  }
+  .bands svg {
+    height: 9pt;
+    margin-top: 2pt;
+  }
+  .bands svg + div {
+    margin-top: 5pt;
+  }
+  .records .record-action {
+    border-top: 1px solid #777;
+    margin: 0 0 5pt;
+    padding-top: 7pt;
+  }
+  .records + #ubuntu svg {
+    display: block;
+    max-width: 127mm;
+    margin-inline: auto;
+  }
+}

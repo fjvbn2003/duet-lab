@@ -232,6 +232,92 @@ Plain `verify` printed a `NOTE` and exited 0. Adding `--all-managed` gave 2.
 Also requiring both tables with `--require-table` gave 1 because neither managed list included `receipts`.
 Read the message together with the exit status. Hold the handoff and reconcile the ledger, backups and required tables.
 
+<a id="replica-window"></a>
+## Valkey accepted 208 and refused 209
+
+[Compare four runs](https://fjvbn2003.github.io/duet-lab/cases/valkeyduet.html#replica-window) · [Counts for 2,784 writes in 24 runs and timings for three requests](../examples/valkey-receipts.json)
+
+In `f8` A replied `OK` to request 208 at 10,350.454 ms after the cut. About 50 ms later request 209 got `NOREPLICAS`.
+B had neither key. We replayed a copy of A’s files and found 208.
+If you could only read B, how would you tell those two requests apart?
+
+### Find the last accepted request
+
+We ran Valkey 9.2.2 on two Ubuntu 24.04 KubeVirt guests on different workers.
+For each run we started A on a fresh volume, then connected B. A preliminary simultaneous start stopped with exit 78 before the exercise.
+The completed standalone controls therefore retain the names `h2` and `h3`.
+
+1. We read a seed key on both nodes. For that key `WAIT` returned 1 and `WAITAOF` returned `[1, 1]`. The counts exclude the seed.
+2. For the cut runs we dropped all packets leaving A on the dedicated tunnel. Each write used `SET … NX` once with a fresh key. We timed requests and replies on A’s monotonic clock.
+3. At two or fifteen seconds we killed only A’s container. We read keys and values on B and checked that B refused writes. It remained read-only after the link returned. We left A stopped and did not promote B.
+4. We mounted A’s volume read-only and copied the append-only files to a memory filesystem. A separate process replayed that copy with networking disabled. We found all 2,424 writes that returned OK. Power loss and disk loss remain untested.
+
+These four runs used `--require-replica` at 20 writes per second for 15 seconds.
+The lag setting was 10 seconds. Admission depends on [recent replies from the replica](https://valkey.io/topics/replication/). The first refusal varied between runs.
+
+| Client and run | First refusal | OK | NOREPLICAS |
+| --- | ---: | ---: | ---: |
+| [RC2](../examples/rc2/clients.lock.json) · `f7` | 10,350.300 ms | 207 | 93 |
+| [Lab 1879619f](https://github.com/fjvbn2003/duet-lab/tree/1879619f2a1047c829271032398c11bb52c9027d) · `f8` | 10,400.265 ms | 208 | 92 |
+| [a6ffdb36](https://github.com/fjvbn2003/valkeyduet/tree/a6ffdb364e46608d8fc50d73d4a3b349d6cdcfb1) · `f1` | 10,900.380 ms | 218 | 82 |
+| a6ffdb36 · `f2` | 10,350.268 ms | 207 | 93 |
+
+Without the option, `d1`, `d2`, `d7` and `d8` accepted all 300 writes each. B had zero new keys across all eight runs.
+At the same rate for two seconds, A accepted 40 each time. B had all 40 with the link up (`h`) and zero with the link down (`c`).
+
+### When WAIT returns zero
+
+We ran `p` and `w` separately at four writes per second. Each successful `SET` was followed by [`WAIT 1 100`](https://valkey.io/commands/wait/) on the same connection.
+All 32 waits on a healthy link returned 1. All 32 during a cut returned 0. The first wait in `w8` took 178.876 ms. The range during cuts was 100.663–192.847 ms.
+A missing acknowledgement leaves the original write in place. Check [file synchronization](https://valkey.io/commands/waitaof/) separately from replica receipt.
+
+The `acknowledged` field counts writes with a replica acknowledgement. A `null` means no wait was requested. The fields `on_b` and `on_a` count matching keys read on B and in A’s file copy respectively.
+If the outcome is uncertain, reconcile both copies and the business ledger by request ID. Hold automated retries and promotion until an operator resolves any gaps.
+
+<a id="saved-refs"></a>
+## Today’s amount is 900. Can we recover the original 700?
+
+[Follow three steps](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html#saved-refs) · [Full commit and tag IDs](../examples/git-kept.json) · [Exercise source](../examples/git_kept.py)
+
+**Use [standalone gitduet 18b6ed22](https://github.com/fjvbn2003/gitduet/tree/18b6ed221c238f481fea33a2ce40ff99648700ed) for this exercise.**
+RC2 and the Lab kit used here contain earlier revisions. Leave the installed tools in place.
+
+1. On A we recorded 700 for order 43 and annotated `cut/43` with `reviewed 700`. After copying to B we created a separate history on A showing 900. The old commit was unreachable from the new one.
+2. The first replacement was refused. Both refs on B stayed unchanged. We approved a plan naming only `main` and `cut/43` for replacement. B retained the originals under `refs/gitduet/kept/`.
+3. The default bundle contained the two active refs. We created a separate [Git bundle](https://git-scm.com/docs/git-bundle) with just the two reviewed, saved refs.
+4. We restored only the active bundle into an empty repository. The current refs passed `audit`. Neither previous object existed there. We checked the second bundle in another empty repository, then [fetched the saved refs under their saved names](https://git-scm.com/docs/git-fetch). The old tag type, target, text and amount matched. The current amount remained 900.
+
+### Try this without touching a working repository
+
+On Linux or macOS, start at the Lab repository root, or `Duet/duet-lab` in the extracted kit.
+Use Python 3.9 or later, `curl` and a Git build that supports SHA-256 repositories. We tested Git 2.43 and 2.50.1.
+The following downloads a single file to a temporary directory. The exercise checks its SHA-256 before running it against temporary repositories.
+Offline, bring a verified copy and run just `python3 -IB examples/git_kept.py /path/to/gitduet`.
+
+```sh
+(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -f "$work/gitduet" && rmdir "$work"' EXIT
+  rev=18b6ed221c238f481fea33a2ce40ff99648700ed
+  curl --fail --silent --show-error --max-time 45 \
+    "https://raw.githubusercontent.com/fjvbn2003/gitduet/$rev/bin/gitduet" \
+    -o "$work/gitduet"
+  python3 -IB examples/git_kept.py "$work/gitduet"
+)
+```
+
+```text
+sha1 plain active refs 2 kept 0 receipt 43 900 previous absent
+sha1 both active refs 2 kept 2 receipt 43 900 previous 43 700
+sha256 plain active refs 2 kept 0 receipt 43 900 previous absent
+sha256 both active refs 2 kept 2 receipt 43 900 previous 43 700
+```
+
+Expect two lines ending in `previous absent` and two ending in `previous 43 700`. A mismatched client exits with status 2 before execution.
+For real data, keep the pre-change plan and full IDs separately. Prevent concurrent edits on B during the backup. If refs or annotations differ, preserve the originals and stop.
+This exercise does not cover uncommitted files, Git LFS objects, separate submodule repositories or the approver’s identity.
+
 <a id="etcd-space"></a>
 ## A marker arrived and the next three orders failed
 

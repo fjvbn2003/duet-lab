@@ -1,0 +1,423 @@
+{
+  "format": 1,
+  "machines": 2,
+  "workers": 2,
+  "engine": "Valkey 9.2.2",
+  "lab": "1879619f2a1047c829271032398c11bb52c9027d",
+  "image": "docker.io/valkey/valkey@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d",
+  "platform_digest": "sha256:22f273e7b88e7ff2abfac232b271e59fba00108419728a68208be93ca47cb268",
+  "clients": {
+    "standalone": {
+      "commit": "a6ffdb364e46608d8fc50d73d4a3b349d6cdcfb1",
+      "sha256": "6ae34f0e5356cdb1cbcc23e4def6fee318520526a02b91a3b987cc43143a6441"
+    },
+    "rc2": {
+      "commit": "16e3d9ce48f1461ae27cb1480da97a739ad1d496",
+      "sha256": "7fcec8a220ed4cae7a267597a4d9f122eeb2491f75d4dd197591f965555372cc"
+    },
+    "lab": {
+      "commit": "cec3ed2231343a2acc4c172723ea958e1e811055",
+      "sha256": "95019bab84e58cc722ff8c1ffeb882c4d91ca51e29f0c603eb7e067f78f2d542"
+    }
+  },
+  "max_lag_seconds": 10,
+  "conditions": "Fresh AOF volumes. 100% egress loss on the dedicated link from A for cut runs. SIGKILL of A container. B stayed read-only.",
+  "reported": "Counts exclude the healthy seed. OK and present keys form prefixes of the request sequence. Null acknowledgment means no WAIT.",
+  "runs": {
+    "h2": {
+      "build": "standalone",
+      "link": "up",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 40,
+      "ok": 40,
+      "on_b": 40,
+      "on_a": 40,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "c1": {
+      "build": "standalone",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 40,
+      "ok": 40,
+      "on_b": 0,
+      "on_a": 40,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "d1": {
+      "build": "standalone",
+      "link": "cut",
+      "min_replicas": 0,
+      "pace_ms": 50,
+      "attempts": 300,
+      "ok": 300,
+      "on_b": 0,
+      "on_a": 300,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "f1": {
+      "build": "standalone",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 300,
+      "ok": 218,
+      "on_b": 0,
+      "on_a": 218,
+      "first_refusal_us": 10900380,
+      "acknowledged": null
+    },
+    "p1": {
+      "build": "standalone",
+      "link": "up",
+      "min_replicas": 1,
+      "pace_ms": 250,
+      "attempts": 8,
+      "ok": 8,
+      "on_b": 8,
+      "on_a": 8,
+      "first_refusal_us": null,
+      "acknowledged": 8,
+      "wait_us": [
+        8776,
+        9001,
+        1228,
+        1734,
+        1983,
+        2513,
+        1751,
+        1443
+      ]
+    },
+    "w1": {
+      "build": "standalone",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 250,
+      "attempts": 8,
+      "ok": 8,
+      "on_b": 0,
+      "on_a": 8,
+      "first_refusal_us": null,
+      "acknowledged": 0,
+      "wait_us": [
+        126954,
+        177920,
+        128802,
+        179880,
+        130896,
+        173898,
+        133968,
+        184776
+      ]
+    },
+    "h3": {
+      "build": "standalone",
+      "link": "up",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 40,
+      "ok": 40,
+      "on_b": 40,
+      "on_a": 40,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "c2": {
+      "build": "standalone",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 40,
+      "ok": 40,
+      "on_b": 0,
+      "on_a": 40,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "d2": {
+      "build": "standalone",
+      "link": "cut",
+      "min_replicas": 0,
+      "pace_ms": 50,
+      "attempts": 300,
+      "ok": 300,
+      "on_b": 0,
+      "on_a": 300,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "f2": {
+      "build": "standalone",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 300,
+      "ok": 207,
+      "on_b": 0,
+      "on_a": 207,
+      "first_refusal_us": 10350268,
+      "acknowledged": null
+    },
+    "p2": {
+      "build": "standalone",
+      "link": "up",
+      "min_replicas": 1,
+      "pace_ms": 250,
+      "attempts": 8,
+      "ok": 8,
+      "on_b": 8,
+      "on_a": 8,
+      "first_refusal_us": null,
+      "acknowledged": 8,
+      "wait_us": [
+        13637,
+        9220,
+        1757,
+        1849,
+        1619,
+        8572,
+        1845,
+        2282
+      ]
+    },
+    "w2": {
+      "build": "standalone",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 250,
+      "attempts": 8,
+      "ok": 8,
+      "on_b": 0,
+      "on_a": 8,
+      "first_refusal_us": null,
+      "acknowledged": 0,
+      "wait_us": [
+        170832,
+        121747,
+        181736,
+        132870,
+        184934,
+        126768,
+        186754,
+        137713
+      ]
+    },
+    "h7": {
+      "build": "rc2",
+      "link": "up",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 40,
+      "ok": 40,
+      "on_b": 40,
+      "on_a": 40,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "c7": {
+      "build": "rc2",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 40,
+      "ok": 40,
+      "on_b": 0,
+      "on_a": 40,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "d7": {
+      "build": "rc2",
+      "link": "cut",
+      "min_replicas": 0,
+      "pace_ms": 50,
+      "attempts": 300,
+      "ok": 300,
+      "on_b": 0,
+      "on_a": 300,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "f7": {
+      "build": "rc2",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 300,
+      "ok": 207,
+      "on_b": 0,
+      "on_a": 207,
+      "first_refusal_us": 10350300,
+      "acknowledged": null
+    },
+    "p7": {
+      "build": "rc2",
+      "link": "up",
+      "min_replicas": 1,
+      "pace_ms": 250,
+      "attempts": 8,
+      "ok": 8,
+      "on_b": 8,
+      "on_a": 8,
+      "first_refusal_us": null,
+      "acknowledged": 8,
+      "wait_us": [
+        8798,
+        8655,
+        2405,
+        773,
+        1272,
+        8712,
+        1666,
+        1894
+      ]
+    },
+    "w7": {
+      "build": "rc2",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 250,
+      "attempts": 8,
+      "ok": 8,
+      "on_b": 0,
+      "on_a": 8,
+      "first_refusal_us": null,
+      "acknowledged": 0,
+      "wait_us": [
+        106656,
+        165770,
+        116795,
+        167931,
+        118675,
+        161897,
+        121777,
+        172858
+      ]
+    },
+    "h8": {
+      "build": "lab",
+      "link": "up",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 40,
+      "ok": 40,
+      "on_b": 40,
+      "on_a": 40,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "c8": {
+      "build": "lab",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 40,
+      "ok": 40,
+      "on_b": 0,
+      "on_a": 40,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "d8": {
+      "build": "lab",
+      "link": "cut",
+      "min_replicas": 0,
+      "pace_ms": 50,
+      "attempts": 300,
+      "ok": 300,
+      "on_b": 0,
+      "on_a": 300,
+      "first_refusal_us": null,
+      "acknowledged": null
+    },
+    "f8": {
+      "build": "lab",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 50,
+      "attempts": 300,
+      "ok": 208,
+      "on_b": 0,
+      "on_a": 208,
+      "first_refusal_us": 10400265,
+      "acknowledged": null
+    },
+    "p8": {
+      "build": "lab",
+      "link": "up",
+      "min_replicas": 1,
+      "pace_ms": 250,
+      "attempts": 8,
+      "ok": 8,
+      "on_b": 8,
+      "on_a": 8,
+      "first_refusal_us": null,
+      "acknowledged": 8,
+      "wait_us": [
+        8718,
+        8504,
+        1661,
+        1789,
+        2836,
+        8886,
+        3314,
+        1446
+      ]
+    },
+    "w8": {
+      "build": "lab",
+      "link": "cut",
+      "min_replicas": 1,
+      "pace_ms": 250,
+      "attempts": 8,
+      "ok": 8,
+      "on_b": 0,
+      "on_a": 8,
+      "first_refusal_us": null,
+      "acknowledged": 0,
+      "wait_us": [
+        178876,
+        137870,
+        189815,
+        140852,
+        192847,
+        134921,
+        100663,
+        145751
+      ]
+    }
+  },
+  "detail": {
+    "f8": [
+      {
+        "request": 208,
+        "sent_us": 10350154,
+        "reply_us": 10350454,
+        "reply": "OK"
+      },
+      {
+        "request": 209,
+        "sent_us": 10400102,
+        "reply_us": 10400265,
+        "reply": "NOREPLICAS"
+      }
+    ],
+    "w8": [
+      {
+        "request": 1,
+        "sent_us": 5,
+        "reply_us": 8649,
+        "reply": "OK",
+        "wait_start_us": 8653,
+        "wait_end_us": 187529,
+        "acks": 0
+      }
+    ]
+  }
+}

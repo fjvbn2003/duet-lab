@@ -81,6 +81,18 @@ RC2와 [이 저장소의 고정 버전](../clients.lock.json) 모두 `etcdduet s
 [두 명령이 성공한 뒤의 기록](cases/ko/etcdduet.html#etcd-space)에서는 복제본의 파일이 한도보다 컸습니다.
 복제 지연이 0이어도 양쪽의 파일 크기와 경보, 마지막으로 처리한 주문을 확인할 때까지 쓰기를 보류하세요.
 
+### 쓰기 성공과 복제 확인을 따로 기록하기
+
+[Valkey의 208번 주문](cases/ko/valkeyduet.html#replica-window)은 A가 수락했고 B에는 없었습니다.
+연결을 끊고도 한동안 `--require-replica`가 쓰기를 허용했습니다. 대조할 때는 요청 ID, A의 응답,
+같은 연결의 `WAIT` 결과, 양쪽에서 읽은 값을 따로 적으세요. 값이 없거나 다르면 자동 재시도와 전환을 보류합니다.
+
+### Git에서 교체할 참조가 있다면
+
+[처음 승인한 700을 찾는 실습](cases/ko/gitduet.html#saved-refs)은 개별 `gitduet` 18b6ed22를 씁니다.
+묶음 안의 실행 파일을 교체하지 마세요. [빈 저장소에서 재현하는 절차](validation.ko.md#saved-refs)를 따르세요.
+이전 승인도 보존해야 한다면 이전 객체 ID, 태그 대상과 주석을 확인하기 전에는 원본을 폐기하지 마세요.
+
 ### 컨테이너가 떴는데 다음 서버로 넘어가도 될까요?
 
 ClickHouse 시험에서 Podman이 `Up`을 표시했을 때도 서버는 아직 시작 중이었습니다.

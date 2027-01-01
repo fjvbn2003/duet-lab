@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-9OmkpkMLIm0J2SjaakrtE0i0ipO4mIwcT1VMX4ij6ic='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Valkey · 128 successful SETs, 64 keys on the replica | Duet Lab</title>
 <meta name="description" content="Keys after A stopped. A · isolated copy 128 · B · replica 64.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="Valkey · 128 successful SETs, 64 keys on the replica | Duet Lab · Keys after A stopped. A · isolated copy 128 · B · replica 64.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="d796ddc44870b823596b632ae47fd2a95596765cd8e88f508d8fe9da318e92b6">
+<meta name="preview-sha256" content="e7aaef6822c91726c291b44927a596ef8ea4be3bbde08bab0eb30b65326ce061">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -668,6 +668,327 @@ html[data-preview] figure {
 html[data-preview] .lead > div > h1 + p {
   font-size: 1.18rem;
 }
+.records {
+  border-top: 1px solid var(--line);
+  padding: 2.5rem 0;
+  scroll-margin-top: .5rem;
+  font-variant-numeric: tabular-nums;
+}
+.records h2 {
+  max-width: none;
+  margin: .2em 0 .45em;
+}
+.records h3 {
+  margin: .3em 0 .55em;
+  font-size: clamp(1.27rem, 2.4vw, 1.6rem);
+  letter-spacing: -.02em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.records p {
+  max-width: 78ch;
+}
+.records .record-marker {
+  color: var(--blue);
+  font-size: .88rem;
+  font-weight: 650;
+}
+.records fieldset {
+  margin: 1.3rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.records legend {
+  color: var(--dim);
+  padding: 0;
+  margin-bottom: .6rem;
+  font-size: .93rem;
+}
+.record-picker {
+  position: relative;
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.record-picker input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.record-picker label {
+  display: flex;
+  gap: .6em;
+  align-items: baseline;
+  cursor: pointer;
+  padding: .6rem 1rem;
+  border: 1px solid #7889a1;
+  border-radius: 6px;
+  font-weight: 600;
+  min-height: 46px;
+}
+.record-picker label span {
+  font-size: .8rem;
+}
+.record-picker label:hover {
+  background: var(--paper);
+}
+.record-picker input:checked + label {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+  box-shadow: inset 0 -4px var(--mint);
+}
+.record-picker input:focus + label {
+  outline: 3px solid #be4600;
+  outline-offset: 2px;
+}
+.record-scene {
+  display: none;
+  flex: 1 0 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3.4rem);
+  background: var(--paper);
+  padding: clamp(1rem, 3.6vw, 2rem);
+  margin-top: .4rem;
+  border-radius: 8px;
+}
+#run-1:checked ~ .trial-1,
+#run-2:checked ~ .trial-2,
+#run-3:checked ~ .trial-3,
+#run-4:checked ~ .trial-4 {
+  display: grid;
+}
+.record-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+.record-line strong {
+  white-space: nowrap;
+}
+.bands svg {
+  display: block;
+  margin-top: 4px;
+  border: 1px solid transparent;
+}
+.bands svg + div {
+  margin-top: .72rem;
+}
+.docket {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+.docket .slip {
+  display: flex;
+  flex-direction: column;
+  font-size: .89rem;
+  text-align: center;
+  align-items: stretch;
+  border: 1px solid #8ba0b9;
+  border-top: 5px solid var(--blue);
+  background: white;
+  padding: 1rem .55rem .6rem;
+}
+.docket .prior {
+  border-top-color: #98602e;
+}
+.docket .absent {
+  background: transparent;
+  border: 1.8px dashed #647e9c;
+  padding-top: calc(1rem + 3.2px);
+}
+.slip .record-value {
+  font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+  line-height: 1.24;
+}
+.slip code {
+  font-size: .83rem;
+  margin: .45rem 0 1rem;
+  color: var(--dim);
+  background: transparent;
+  padding: 0;
+}
+.slip span:last-child {
+  border-top: 1px dashed #8ba0b9;
+  padding-top: .65rem;
+}
+.slip svg {
+  vertical-align: middle;
+  margin-right: .4em;
+}
+.records .record-action {
+  margin: 1.15rem 0 .6rem;
+  max-width: 86ch;
+}
+.record-links {
+  font-size: .94rem;
+}
+@keyframes record-arrive {
+  from { transform: translateY(5px); opacity: .45; }
+}
+@keyframes record-measure {
+  from { transform: scaleX(0); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .records .record-drawing {
+    animation: record-arrive .24s ease-out;
+  }
+  .record-fill {
+    transform-origin: left;
+    animation: record-measure .35s ease-out;
+  }
+}
+@media screen and (max-width: 840px) {
+  .record-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .record-picker label {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+  #replica-window label {
+    flex-basis: calc(50% - .6rem);
+  }
+}
+@media screen and (max-width: 550px) {
+  .record-picker label {
+    padding: .6rem .35rem;
+    font-size: .93rem;
+    gap: .35em;
+  }
+  .docket {
+    gap: .4rem;
+  }
+  .docket .slip {
+    padding-inline: .15rem;
+    font-size: .82rem;
+  }
+  .slip code {
+    font-size: .78rem;
+  }
+  .slip svg {
+    display: none;
+  }
+  .record-scene {
+    padding: .9rem .7rem;
+  }
+  .record-line {
+    font-size: .9rem;
+    gap: .45em;
+  }
+}
+@media screen and (max-width: 405px) {
+  #saved-refs label {
+    flex-basis: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .record-picker input:checked + label {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+    text-decoration: underline;
+  }
+  .record-picker input:focus + label {
+    outline-color: CanvasText;
+  }
+  .bands svg {
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .lead, .story {
+    display: block;
+    padding-block: 12pt;
+  }
+  .lead figure {
+    margin-top: 12pt;
+  }
+  .story .stop {
+    break-before: page;
+  }
+  .story {
+    font-size: 10.75pt;
+  }
+  .story p {
+    margin-block: 5pt;
+  }
+  .records {
+    break-before: page;
+    break-after: page;
+    border: 0;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .records h2 {
+    font-size: 15pt;
+    margin-block: 4pt;
+  }
+  .records fieldset {
+    margin-top: 5pt;
+  }
+  .record-picker, .records fieldset {
+    display: block;
+  }
+  .record-picker input, .record-picker label, .records legend {
+    display: none;
+  }
+  .records .record-scene {
+    display: grid;
+    break-inside: avoid;
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+    gap: 12pt;
+    margin: 0;
+    border-top: 1px solid #777;
+    border-radius: 0;
+    padding: 9pt 0;
+    background: white;
+  }
+  .records h3 {
+    font-size: 12pt;
+    margin: 4pt 0;
+  }
+  .record-line,
+  .records .record-marker,
+  .record-links {
+    font-size: 9.5pt;
+  }
+  .docket {
+    gap: 6pt;
+  }
+  .docket .slip {
+    font-size: 9pt;
+    padding-inline: 2pt;
+  }
+  .slip svg {
+    display: none;
+  }
+  .bands svg {
+    height: 9pt;
+    margin-top: 2pt;
+  }
+  .bands svg + div {
+    margin-top: 5pt;
+  }
+  .records .record-action {
+    border-top: 1px solid #777;
+    margin: 0 0 5pt;
+    padding-top: 7pt;
+  }
+  .records + #ubuntu svg {
+    display: block;
+    max-width: 127mm;
+    margin-inline: auto;
+  }
+}
 </style>
 </head>
 <body>
@@ -698,7 +1019,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>What happened</h2>
 <p>With append-only files enabled, A replied OK to 128 SETs. The second batch of 64 ran during a replication outage. A then stopped. B held 64 keys and an isolated copy of A held all 128. After the original link and roles were restored, both held all 128.</p>
 <p class="note">This is one observation with test data. Results and recovery times can vary.
-<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p><p class="note"><a href="#replica-window">Where did order 208 survive? ↓</a></p>
 <a href="../flow.html?tool=valkeyduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=valkeyduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>If the old writer is unreachable, preserve both disks and keep B read-only. Check each acknowledged key and value. Record requests with unknown outcomes separately. A recent heartbeat cannot bound the number of missing writes.</p>
@@ -714,7 +1035,83 @@ html[data-preview] .lead > div > h1 + p {
 <p><strong>Trade-off</strong> Clients must reconnect to the right writer. Even within the lag limit, the last write can still be missing. Plan to rebuild caches or reconcile from a separate log.</p>
 <a href="../compare.html?tool=valkeyduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=valkeyduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
 </section>
-<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<section class="records" id="replica-window" aria-labelledby="record-title">
+<p class="record-marker">Valkey 9.2.2 · valkeyduet cec3ed22</p><h2 id="record-title">Where did order 208 survive?</h2>
+<p class="record-lead">Each time we started with empty volumes, wrote orders and killed A’s container. We checked read-only B and a copy of A’s files. Look for 208 in the third run.</p>
+<fieldset><legend>Choose a run</legend>
+<div class="record-picker"><input id="run-1" type="radio" name="record-step" aria-controls="trial-1" checked>
+<label for="run-1"><span aria-hidden="true">01</span> Connected</label><input id="run-2" type="radio" name="record-step" aria-controls="trial-2">
+<label for="run-2"><span aria-hidden="true">02</span> 2 s cut</label><input id="run-3" type="radio" name="record-step" aria-controls="trial-3">
+<label for="run-3"><span aria-hidden="true">03</span> 15 s cut</label><input id="run-4" type="radio" name="record-step" aria-controls="trial-4">
+<label for="run-4"><span aria-hidden="true">04</span> WAIT</label><article class="record-scene trial-1" id="trial-1" aria-labelledby="run-title-1">
+<div><p class="record-marker">h8 · Connected · 20 writes/s</p><h3 id="run-title-1">All 40 reached B</h3><p>We used a fresh key for each write over two seconds. B returned the expected value for every write A accepted.</p></div><div class="record-drawing bands"><div class="record-line"><span>A replied OK</span><strong class="record-value">40 / 40</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="h8-ok" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#h8-ok)"/>
+<rect class="record-fill" width="600" height="19" fill="#184ba7"/><path d="M15 0v19M30 0v19M45 0v19M60 0v19M75 0v19M90 0v19M105 0v19M120 0v19M135 0v19M150 0v19M165 0v19M180 0v19M195 0v19M210 0v19M225 0v19M240 0v19M255 0v19M270 0v19M285 0v19M300 0v19M315 0v19M330 0v19M345 0v19M360 0v19M375 0v19M390 0v19M405 0v19M420 0v19M435 0v19M450 0v19M465 0v19M480 0v19M495 0v19M510 0v19M525 0v19M540 0v19M555 0v19M570 0v19M585 0v19" stroke="white" stroke-width="2"/></svg><div class="record-line"><span>Keys on B</span><strong class="record-value">40 / 40</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="h8-on_b" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#h8-on_b)"/>
+<rect class="record-fill" width="600" height="19" fill="#184ba7"/><path d="M15 0v19M30 0v19M45 0v19M60 0v19M75 0v19M90 0v19M105 0v19M120 0v19M135 0v19M150 0v19M165 0v19M180 0v19M195 0v19M210 0v19M225 0v19M240 0v19M255 0v19M270 0v19M285 0v19M300 0v19M315 0v19M330 0v19M345 0v19M360 0v19M375 0v19M390 0v19M405 0v19M420 0v19M435 0v19M450 0v19M465 0v19M480 0v19M495 0v19M510 0v19M525 0v19M540 0v19M555 0v19M570 0v19M585 0v19" stroke="white" stroke-width="2"/></svg><div class="record-line"><span>Keys in A’s file copy</span><strong class="record-value">40 / 40</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="h8-on_a" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#h8-on_a)"/>
+<rect class="record-fill" width="600" height="19" fill="#184ba7"/><path d="M15 0v19M30 0v19M45 0v19M60 0v19M75 0v19M90 0v19M105 0v19M120 0v19M135 0v19M150 0v19M165 0v19M180 0v19M195 0v19M210 0v19M225 0v19M240 0v19M255 0v19M270 0v19M285 0v19M300 0v19M315 0v19M330 0v19M345 0v19M360 0v19M375 0v19M390 0v19M405 0v19M420 0v19M435 0v19M450 0v19M465 0v19M480 0v19M495 0v19M510 0v19M525 0v19M540 0v19M555 0v19M570 0v19M585 0v19" stroke="white" stroke-width="2"/></svg></div></article><article class="record-scene trial-2" id="trial-2" aria-labelledby="run-title-2">
+<div><p class="record-marker">c8 · Cut · 20 writes/s</p><h3 id="run-title-2">A still said OK 40 times</h3><p>We dropped every packet from A to B on the replication link. B had none of the new keys. A’s file copy held all 40.</p></div><div class="record-drawing bands"><div class="record-line"><span>A replied OK</span><strong class="record-value">40 / 40</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="c8-ok" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#c8-ok)"/>
+<rect class="record-fill" width="600" height="19" fill="#184ba7"/><path d="M15 0v19M30 0v19M45 0v19M60 0v19M75 0v19M90 0v19M105 0v19M120 0v19M135 0v19M150 0v19M165 0v19M180 0v19M195 0v19M210 0v19M225 0v19M240 0v19M255 0v19M270 0v19M285 0v19M300 0v19M315 0v19M330 0v19M345 0v19M360 0v19M375 0v19M390 0v19M405 0v19M420 0v19M435 0v19M450 0v19M465 0v19M480 0v19M495 0v19M510 0v19M525 0v19M540 0v19M555 0v19M570 0v19M585 0v19" stroke="white" stroke-width="2"/></svg><div class="record-line"><span>Keys on B</span><strong class="record-value">0 / 40</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="c8-on_b" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#c8-on_b)"/>
+<rect class="record-fill" width="0" height="19" fill="#184ba7"/><path d="M15 0v19M30 0v19M45 0v19M60 0v19M75 0v19M90 0v19M105 0v19M120 0v19M135 0v19M150 0v19M165 0v19M180 0v19M195 0v19M210 0v19M225 0v19M240 0v19M255 0v19M270 0v19M285 0v19M300 0v19M315 0v19M330 0v19M345 0v19M360 0v19M375 0v19M390 0v19M405 0v19M420 0v19M435 0v19M450 0v19M465 0v19M480 0v19M495 0v19M510 0v19M525 0v19M540 0v19M555 0v19M570 0v19M585 0v19" stroke="white" stroke-width="2"/></svg><div class="record-line"><span>Keys in A’s file copy</span><strong class="record-value">40 / 40</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="c8-on_a" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#c8-on_a)"/>
+<rect class="record-fill" width="600" height="19" fill="#184ba7"/><path d="M15 0v19M30 0v19M45 0v19M60 0v19M75 0v19M90 0v19M105 0v19M120 0v19M135 0v19M150 0v19M165 0v19M180 0v19M195 0v19M210 0v19M225 0v19M240 0v19M255 0v19M270 0v19M285 0v19M300 0v19M315 0v19M330 0v19M345 0v19M360 0v19M375 0v19M390 0v19M405 0v19M420 0v19M435 0v19M450 0v19M465 0v19M480 0v19M495 0v19M510 0v19M525 0v19M540 0v19M555 0v19M570 0v19M585 0v19" stroke="white" stroke-width="2"/></svg></div></article><article class="record-scene trial-3" id="trial-3" aria-labelledby="run-title-3">
+<div><p class="record-marker">f8 · Cut · 20 writes/s</p><h3 id="run-title-3">OK for 208, refusal for 209</h3><p>A accepted writes based on recent replica replies. Only A’s file copy held 208. Request 209 got <code>NOREPLICAS</code> at 10,400.265 ms after the cut.</p></div><div class="record-drawing bands"><div class="record-line"><span>A replied OK</span><strong class="record-value">208 / 300</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="f8-ok" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#f8-ok)"/>
+<rect class="record-fill" width="416" height="19" fill="#184ba7"/></svg><div class="record-line"><span>Keys on B</span><strong class="record-value">0 / 300</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="f8-on_b" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#f8-on_b)"/>
+<rect class="record-fill" width="0" height="19" fill="#184ba7"/></svg><div class="record-line"><span>Keys in A’s file copy</span><strong class="record-value">208 / 300</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="f8-on_a" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#f8-on_a)"/>
+<rect class="record-fill" width="416" height="19" fill="#184ba7"/></svg></div></article><article class="record-scene trial-4" id="trial-4" aria-labelledby="run-title-4">
+<div><p class="record-marker">w8 · Cut · 4 writes/s</p><h3 id="run-title-4">WAIT returned zero</h3><p>Each <code>SET</code> was followed by <code>WAIT 1 100</code> on the same connection. The first wait took 178.876 ms. We got no replica acknowledgement. The value survived in A’s files.</p></div><div class="record-drawing bands"><div class="record-line"><span>A replied OK</span><strong class="record-value">8 / 8</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="w8-ok" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#w8-ok)"/>
+<rect class="record-fill" width="600" height="19" fill="#184ba7"/><path d="M75 0v19M150 0v19M225 0v19M300 0v19M375 0v19M450 0v19M525 0v19" stroke="white" stroke-width="2"/></svg><div class="record-line"><span>Keys on B</span><strong class="record-value">0 / 8</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="w8-on_b" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#w8-on_b)"/>
+<rect class="record-fill" width="0" height="19" fill="#184ba7"/><path d="M75 0v19M150 0v19M225 0v19M300 0v19M375 0v19M450 0v19M525 0v19" stroke="white" stroke-width="2"/></svg><div class="record-line"><span>Keys in A’s file copy</span><strong class="record-value">8 / 8</strong></div>
+<svg aria-hidden="true" viewBox="0 0 600 19" preserveAspectRatio="none" height="19" width="100%">
+<defs><pattern id="w8-on_a" width="14" height="14" patternUnits="userSpaceOnUse">
+<path d="M-2 2L2 -2M-2 16L16 -2M12 16L16 12" stroke="#a86440" stroke-width="2"/></pattern></defs>
+<rect width="600" height="19" fill="#ffe3ce"/><rect width="600" height="19" fill="url(#w8-on_a)"/>
+<rect class="record-fill" width="600" height="19" fill="#184ba7"/><path d="M75 0v19M150 0v19M225 0v19M300 0v19M375 0v19M450 0v19M525 0v19" stroke="white" stroke-width="2"/></svg></div></article></div></fieldset>
+<p class="record-action"><strong>Before retrying,</strong> reconcile both copies and the order ledger by request ID. Zero acknowledgements do not undo the write. Hold retries and keep B read-only until the operator resolves the discrepancy.</p>
+<p class="record-links"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#replica-window">Method and limits</a> ·
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/valkey-receipts.json">Trial records (JSON)</a></p>
+</section><section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
 <p class="kicker">Separate trial · Two Ubuntu VMs</p>
 <h2 id="ubuntu-title">B was back. Valkey was still stopped.</h2>

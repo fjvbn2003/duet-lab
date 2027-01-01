@@ -221,6 +221,92 @@ A는 16.16, B는 19.0이었습니다. 두 구독의 적용을 멈추고 두 서�
 양쪽 관리 목록에 없다는 의미입니다. 오류 문구와 종료 코드를 함께 확인하세요.
 쓰기 전환을 보류하고 업무 원장, 양쪽 백업, 필요한 테이블 목록을 대조하세요.
 
+<a id="replica-window"></a>
+## 208번은 수락했고 209번은 거부했습니다
+
+[네 가지 조건 비교](https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html#replica-window) · [24회, 2,784건의 집계와 세 요청의 시각](../examples/valkey-receipts.json)
+
+`f8`에서 A가 208번에 `OK`를 보냈습니다. 단절 후 10,350.454 ms였습니다. 약 50 ms 뒤 209번에는 `NOREPLICAS`를 보냈습니다.
+B에서는 두 키 다 찾지 못했습니다. A의 파일을 복사해 열었더니 208번이 남았습니다.
+B만 볼 수 있는 상황에서 둘을 구분할 수 있을까요?
+
+### 마지막으로 성공을 알린 요청 찾기
+
+서로 다른 워커의 Ubuntu 24.04 KubeVirt VM 두 대에 Valkey 9.2.2를 한 개씩 띄웠습니다.
+매번 빈 볼륨에서 A를 먼저 시작하고 B를 연결했습니다. 동시 기동 도중 종료 코드 78로 멈춘 예비 시험은 제외했습니다.
+그래서 개별 버전의 정상 대조군 이름은 `h2`와 `h3`입니다.
+
+1. 두 노드에서 기준 키를 확인했습니다. 기준 키에서 `WAIT`은 1, `WAITAOF`는 `[1, 1]`이었습니다. 집계에는 새 요청만 넣었습니다.
+2. 단절 시험에서는 A에서 전용 터널로 나가는 패킷을 모두 버렸습니다. 요청마다 새 키로 `SET … NX`를 한 번 보냈습니다. 송수신 시각은 A의 단조 시계로 쟀습니다.
+3. 2초 또는 15초 뒤 A의 컨테이너만 강제 종료했습니다. B에서 키와 값을 읽고 쓰기가 거부되는지 확인했습니다. 연결을 복구해도 B는 읽기 전용이었습니다. A를 다시 시작하거나 B를 승격하지 않았습니다.
+4. A의 원본 볼륨을 읽기 전용으로 연결하고 쓰기 기록 파일(AOF)을 메모리 파일 시스템에 복사했습니다. 네트워크가 없는 별도 프로세스에서 사본을 읽었습니다. 성공을 알린 2,424건이 모두 있었습니다. VM 전원이나 디스크를 잃으면 어떻게 될지는 이 결과로 알 수 없습니다.
+
+아래 네 회차에서 `--require-replica`를 켜고 15초 동안 초당 20건을 보냈습니다.
+최대 지연은 10초였습니다. 이 설정은 [복제본이 최근에 응답했는지](https://valkey.io/topics/replication/)를 봅니다. 첫 거부 시각은 실행마다 달랐습니다.
+
+| 클라이언트와 회차 | 첫 거부 | OK | NOREPLICAS |
+| --- | ---: | ---: | ---: |
+| [RC2](../examples/rc2/clients.lock.json) · `f7` | 10,350.300 ms | 207 | 93 |
+| [Lab 1879619f](https://github.com/fjvbn2003/duet-lab/tree/1879619f2a1047c829271032398c11bb52c9027d) · `f8` | 10,400.265 ms | 208 | 92 |
+| [a6ffdb36](https://github.com/fjvbn2003/valkeyduet/tree/a6ffdb364e46608d8fc50d73d4a3b349d6cdcfb1) · `f1` | 10,900.380 ms | 218 | 82 |
+| a6ffdb36 · `f2` | 10,350.268 ms | 207 | 93 |
+
+같은 버전에서 옵션을 뺀 `d1`·`d2`·`d7`·`d8`은 300건을 모두 수락했습니다. 여덟 회차 모두 B에서 읽은 새 키는 0개였습니다.
+2초 동안 같은 속도로 보낸 `h`와 `c`에서는 매번 40건을 수락했습니다. 연결이 정상이면 B에 40건, 끊기면 0건이 있었습니다.
+
+### 복제 확인을 기다렸는데 0이 왔다면
+
+`p`와 `w`는 초당 4건을 보낸 별도 시험입니다. 매번 `SET`이 성공하면 같은 연결에서 [`WAIT 1 100`](https://valkey.io/commands/wait/)을 실행했습니다.
+정상 연결에서는 32건 모두 1, 단절 중에는 32건 모두 0이었습니다. `w8`의 첫 호출은 178.876 ms가 걸렸습니다. 단절 중 실제 대기 시간은 100.663~192.847 ms였습니다.
+확인 응답을 받지 못해도 A에 쓴 값이 취소되지는 않습니다. 복제본의 수신과 [파일 동기화](https://valkey.io/commands/waitaof/)도 구분하세요.
+
+기록의 `acknowledged`는 복제 확인을 받은 요청 수입니다. `null`이면 확인을 요청하지 않았습니다. `on_b`와 `on_a`는 각각 B와 A의 파일 사본에서 같은 값을 읽은 키의 수입니다.
+처리 여부가 모호하면 요청 ID로 양쪽 기록과 업무 원장을 대조하세요. 확인할 수 없다면 자동 재시도와 승격을 보류하고 운영자에게 넘기세요.
+
+<a id="saved-refs"></a>
+## 현재 금액은 900입니다. 처음 승인한 700도 남았을까요?
+
+[세 장면으로 보기](https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html#saved-refs) · [커밋과 주석 태그의 전체 ID](../examples/git-kept.json) · [실습 코드](../examples/git_kept.py)
+
+**이 실습에는 [개별 gitduet 18b6ed22](https://github.com/fjvbn2003/gitduet/tree/18b6ed221c238f481fea33a2ce40ff99648700ed)가 필요합니다.**
+RC2와 이 시험에 쓴 Lab 묶음에는 이전 버전이 들어 있습니다. 설치된 도구는 그대로 두세요.
+
+1. A에서 주문 43번을 700으로 기록하고 `cut/43` 태그에 `reviewed 700`을 적었습니다. B에 복사한 뒤 A에 독립적인 이력을 만들어 값을 900으로 바꿨습니다. 새 커밋에서는 이전 커밋을 따라갈 수 없습니다.
+2. 첫 교체 시도는 거부됐고 B의 두 참조는 그대로였습니다. `main`과 `cut/43`만 지정한 교체 계획을 승인했습니다. 이전 참조는 B의 `refs/gitduet/kept/` 아래에 남았습니다.
+3. 기본 번들에는 현재 참조 2개가 들어갔습니다. 검토한 이전 참조 2개만 따로 골라 [Git 번들](https://git-scm.com/docs/git-bundle)을 하나 더 만들었습니다.
+4. 빈 저장소에 기본 번들만 복원했습니다. 현재 참조를 대조하는 `audit`은 통과했고 이전 두 객체는 없었습니다. 별도의 빈 저장소에서 두 번째 번들을 검증한 뒤, 보관한 참조를 [같은 이름으로 가져왔습니다](https://git-scm.com/docs/git-fetch). 이번에는 이전 태그의 종류와 대상, 주석, 금액까지 일치했습니다. 현재 금액은 여전히 900입니다.
+
+### 원본을 건드리지 않고 확인하기
+
+Linux나 macOS에서 Lab 저장소의 최상위 폴더로 이동하세요. 압축을 푼 경우 `Duet/duet-lab`입니다.
+Python 3.9 이상, `curl`, SHA-256 저장소를 만들 수 있는 Git이 필요합니다. Git 2.43과 2.50.1에서 시험했습니다.
+아래 명령은 지정한 파일 한 개를 임시 폴더에 받습니다. 실습 코드가 SHA-256을 대조한 뒤 임시 저장소에서만 실행합니다.
+폐쇄망에서는 미리 확인한 파일을 준비하고 `python3 -IB examples/git_kept.py /path/to/gitduet`만 실행하세요.
+
+```sh
+(
+  set -eu
+  work=$(mktemp -d)
+  trap 'rm -f "$work/gitduet" && rmdir "$work"' EXIT
+  rev=18b6ed221c238f481fea33a2ce40ff99648700ed
+  curl --fail --silent --show-error --max-time 45 \
+    "https://raw.githubusercontent.com/fjvbn2003/gitduet/$rev/bin/gitduet" \
+    -o "$work/gitduet"
+  python3 -IB examples/git_kept.py "$work/gitduet"
+)
+```
+
+```text
+sha1 plain active refs 2 kept 0 receipt 43 900 previous absent
+sha1 both active refs 2 kept 2 receipt 43 900 previous 43 700
+sha256 plain active refs 2 kept 0 receipt 43 900 previous absent
+sha256 both active refs 2 kept 2 receipt 43 900 previous 43 700
+```
+
+`previous absent`와 `previous 43 700`이 각각 두 줄씩 보여야 합니다. 다른 버전은 실행 전에 종료 코드 2로 거부합니다.
+운영에서는 교체 전 계획과 전체 객체 ID를 따로 보존하고 보관본을 만드는 동안 B의 변경을 막으세요. 참조나 주석이 다르면 원본을 보존하고 중단하세요.
+이 실습은 미커밋 파일, Git LFS 객체, 서브모듈의 별도 저장소와 승인자의 신원을 검증하지 않습니다.
+
 <a id="etcd-space"></a>
 ## 확인용 값은 도착했지만 다음 세 주문은 실패했습니다
 

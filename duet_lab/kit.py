@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unicodedata
 import zipfile
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -182,6 +183,17 @@ def check_routes(payload):
         )
 
 
+class CaseSections(HTMLParser):
+    """Match the actual section, ignoring text in styles and comments."""
+
+    def __init__(self):
+        super().__init__()
+        self.ids = []
+
+    def handle_starttag(self, name, attrs):
+        self.ids.extend(value for key, value in attrs if key == "id")
+
+
 def add_pages(payload, rev):
     for lang, filename in [("ko", "START.html"), ("en", "START.en.html")]:
         page = render(payload, lang, rev)
@@ -195,6 +207,11 @@ def add_pages(payload, rev):
             require(
                 not parsed.path or unquote(parsed.path) in payload or parsed.path == "SHA256SUMS", href
             )
+            if parsed.fragment and parsed.path.startswith(LAB + "/docs/cases/"):
+                sections = CaseSections()
+                sections.feed(payload[unquote(parsed.path)][1].decode("utf-8"))
+                sections.close()
+                require(sections.ids.count(unquote(parsed.fragment)) == 1, href)
 
 
 def build(archive, checkouts, *, release):
@@ -429,6 +446,8 @@ def render(payload, lang, rev):
     checks = [
         (cases + "index.html", t("도구별 복구 사례 12개", "12 recovery cases")),
         (cases + "etcdduet.html#etcd-space", t("etcd가 43번을 거부한 이유", "Why etcd refused order 43")),
+        (cases + "valkeyduet.html#replica-window", t("Valkey가 수락한 208번은 어디에?", "Where did Valkey save 208?")),
+        (cases + "gitduet.html#saved-refs", t("Git에서 처음 승인한 금액 찾기", "Recover the first amount in Git")),
         (url("route.html"), t("주문 2번에서 3번까지", "From order 2 to order 3")),
         (url("xa.html"), t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")),
         (url("reply.html"), t("169번을 다시 보내도 될까요?", "Should we send 169 again?")),

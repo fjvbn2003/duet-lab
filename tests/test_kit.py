@@ -142,6 +142,10 @@ class Kit(unittest.TestCase):
             "docs/cases/ko/index.html",
             "docs/cases/etcdduet.html",
             "docs/cases/ko/etcdduet.html",
+            "docs/cases/valkeyduet.html",
+            "docs/cases/ko/valkeyduet.html",
+            "docs/cases/gitduet.html",
+            "docs/cases/ko/gitduet.html",
             *["docs/" + page + ".html" for page in docs],
         ]
         files = {"duet-lab/" + path: (0o644, (make.ROOT / path).read_bytes()) for path in paths}
@@ -164,13 +168,24 @@ class Kit(unittest.TestCase):
             self.assertLess(page.index(backup), page.index("python3 -B duet-lab/duet-lab doctor"))
             self.assertIn('href="duet-lab/docs/guide.html?lang=' + lang + '"', page)
             cases = "duet-lab/docs/cases/" + ("ko/" if suffix else "")
-            for name in ("index.html", "etcdduet.html#etcd-space"):
+            for name in (
+                "index.html", "etcdduet.html#etcd-space", "valkeyduet.html#replica-window", "gitduet.html#saved-refs",
+            ):
                 self.assertIn('href="' + cases + name + '"', page)
                 self.assertIn("<code>" + cases + name + "</code>", page)
                 incomplete = dict(files)
                 del incomplete[cases + name.split("#")[0]]
                 with self.assertRaises(ValueError):
                     make.add_pages(incomplete, "b" * 40)
+                if "#" in name:
+                    path, fragment = name.split("#")
+                    target = cases + path
+                    marker = f'id="{fragment}"'.encode()
+                    mode, content = files[target]
+                    self.assertEqual(content.count(marker), 1)
+                    for altered in [content.replace(marker, b""), content + b"<p " + marker + b"></p>"]:
+                        with self.assertRaises(ValueError):
+                            make.add_pages({**files, target: (mode, altered)}, "b" * 40)
             rollout = "#Client-rollout-KO" if suffix else "#Client-rollout"
             self.assertIn(f'href="duet-lab/docs/guide.html?lang={lang}{rollout}"', page)
             self.assertIn('href="duet-lab/docs/pilot.html?lang=' + lang + '"', page)

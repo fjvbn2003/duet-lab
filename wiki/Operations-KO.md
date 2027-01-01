@@ -80,6 +80,20 @@
 [양쪽에서 `--check-xa`로 확인하세요](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md). 결과가 없으면 0건으로 간주하지 마세요.
 승인 전에 거래 관리자 기록, 실제 주문, 앱이 보낸 응답을 대조합니다.
 
+### A가 OK라고 했는데 B에 주문이 없습니다
+
+[Valkey에서 208번과 209번 비교하기](https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html#replica-window). A에서 B로 가는 연결을 끊었습니다. B에는 두 건 다 없었습니다. A의 파일 사본을 열어 보니 208번만 남았습니다.
+
+같은 연결에서 `SET` 직후에 `WAIT 1 100`을 실행한 별도 시험에서는 0이 돌아왔습니다. B의 수신을 확인하지 못했다는 뜻입니다. A에는 쓰기가 남았습니다.
+
+요청 ID로 양쪽 기록과 주문 원장을 대조하세요. A의 기록을 확인할 수 없으면 미확인으로 남깁니다. 주문을 자동으로 다시 보내거나 B를 승격하지 마세요. [24회 기록 읽기](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#replica-window)
+
+### Git 검사에 통과했는데 처음 승인한 금액이 없습니다
+
+[주문 43번의 이전 태그 찾기](https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html#saved-refs). 처음 검토한 금액은 700이었고 현재 금액은 900입니다. `gitduet audit`은 두 번 다 통과했습니다. 이전 태그의 주석은 별도 보관본을 넣은 뒤에야 읽혔습니다.
+
+교체 전 계획에 적힌 전체 객체 ID와 보관한 이름을 먼저 대조하세요. 빈 저장소에서 태그가 가리키는 커밋과 주석도 확인합니다. 이 실습은 RC2와 Lab 묶음보다 나중에 나온 [개별 버전 18b6ed22](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#saved-refs)를 씁니다.
+
 ### etcd 경보가 꺼지고 두 명령이 0으로 끝났습니다
 
 [주문 42번 다음에 일어난 일](https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html#etcd-space)을 따라가 보세요. RC2의 `etcdduet`과 etcd 3.7.4로 한 시험입니다.

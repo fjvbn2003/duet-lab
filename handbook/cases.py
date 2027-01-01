@@ -8,7 +8,7 @@ from html import unescape
 from duet_lab import catalog, comparison
 from duet_lab.portable import print_links
 
-from . import clock_order, etcd_space, fieldnotes, receipt_inventory, sources
+from . import clock_order, etcd_space, fieldnotes, receipt_inventory, recovery_records, sources
 from .sources import OWNER, ROOT, SITE, WIKI, require
 
 HERE = ROOT / "handbook"
@@ -117,6 +117,8 @@ class Edition:
             css += (HERE / "receipt_inventory.css").read_text(encoding="utf-8")
         elif name == "etcdduet":
             css += (HERE / "etcd_space.css").read_text(encoding="utf-8")
+        elif name in ("valkeyduet", "gitduet"):
+            css += (HERE / "recovery_records.css").read_text(encoding="utf-8")
         other_link = self.t("../", "ko/") + name + ".html"
         url = public(self.lang, name)
         en = public("en", name)
@@ -227,7 +229,7 @@ class Edition:
         compare = self.root + "compare.html?tool=" + name + "&amp;lang=" + self.lang
         alt = row[self.lang]
         native = e(row["alternative"])
-        rejoin = byte = clock = inventory = space = ""
+        rejoin = byte = clock = inventory = space = records = ""
         more = ""
         if name == "sqliteduet":
             link = f"{self.root}backup.html?lang={self.lang}"
@@ -237,6 +239,9 @@ class Edition:
             space = etcd_space.render(self.lang)
             title = t("경보를 지운 뒤 거부된 주문 세 건", "Three refused orders after the alarm cleared")
             more = f'<p class="note"><a href="#etcd-space">{title} ↓</a></p>'
+        elif name in ("valkeyduet", "gitduet"):
+            anchor, title, records = recovery_records.render(name, self.lang)
+            more = f'<p class="note"><a href="#{anchor}">{title} ↓</a></p>'
         elif name == "pgduet":
             link = f"{self.root}route.html?lang={self.lang}#drain-{self.lang}"
             label = t("쓰기 권한을 회수한 뒤에 커밋하면?", "Can the app commit after we revoke writes?")
@@ -297,7 +302,7 @@ class Edition:
 <p><strong>{t("고려할 제약", "Trade-off")}</strong> {e(alt["cost"])}</p>
 <a href="{compare}">{t("기존 방식과 실험 결과 비교", "Compare the alternatives and test results")} {ARROW}</a>
 </section>
-{clock}{inventory}{space}{rejoin}{byte}{ubuntu}
+{clock}{inventory}{space}{records}{rejoin}{byte}{ubuntu}
 <div class="refs">
 <a href="{base}/blob/main/{t("README.ko.md", "README.md")}">{t("로컬에서 시작하기", "Start locally")}</a>
 <a href="{self.guide(name)}">{t("검색 안내서", "Searchable guide")}</a>

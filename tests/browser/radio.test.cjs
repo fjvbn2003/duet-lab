@@ -40,6 +40,8 @@ for (const lang of ["ko", "en"]) {
     ["route", "prepared-" + lang, ["outcome-" + lang]],
     [cases + "pgduet", "", ["clock-key", "coverage"]],
     [cases + "etcdduet", "", ["space-step"]],
+    [cases + "gitduet", "", ["record-step"]],
+    [cases + "valkeyduet", "", ["record-step"]],
     ["scans", "", ["condition-" + lang]],
   ];
   for (const [file, hash, groups] of pages) {

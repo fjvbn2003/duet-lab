@@ -80,6 +80,19 @@ Both RC2 and the [pinned tools](../clients.lock.json) write a marker during `etc
 In the [RC2 trial](cases/etcdduet.html#etcd-space) two commands succeeded while the learner’s file exceeded its quota.
 Even at zero lag, keep writes paused until you have checked both file sizes, alarms and the last acknowledged order.
 
+### Record acceptance and replication separately
+
+[Valkey accepted 208](cases/valkeyduet.html#replica-window), but B never saw it.
+The `--require-replica` setting allowed more writes for a while after the cut. Record the request ID,
+A’s reply, the result of any `WAIT` on that connection and the values read on each side.
+Hold automatic retries and promotion if either copy is missing or they disagree.
+
+### Before replacing Git refs
+
+[Find the original 700](cases/gitduet.html#saved-refs) uses standalone `gitduet` 18b6ed22.
+Keep the installed clients intact. [Repeat the restore in an empty repository](validation.md#saved-refs).
+If the earlier approval matters, retain the originals until you have checked the old IDs, tag target and annotation.
+
 ### The container is up. Can I move to the next host?
 
 On one ClickHouse host we saw `Up` in Podman while the server was still
