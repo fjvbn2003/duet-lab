@@ -1,0 +1,106 @@
+{
+  "architecture": "amd64",
+  "effective_policy": "operator-managed",
+  "engine": "valkey",
+  "finished": "2027-01-01T12:15:39+00:00",
+  "guests": 2,
+  "observations": [
+    {
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_bytes": 0,
+          "local_primary": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "valkeyduet"
+      },
+      "event": "migration",
+      "read_after_write": [
+        "v2",
+        "v2"
+      ],
+      "read_before_write": [
+        "v1",
+        "v1"
+      ],
+      "verified": true
+    },
+    {
+      "automatic_start": false,
+      "boot_id_changed": true,
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_bytes": 0,
+          "local_primary": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "valkeyduet"
+      },
+      "event": "reboot_b",
+      "manual_unit_start": true,
+      "read_after_write": [
+        "v3",
+        "v3"
+      ],
+      "read_before_write": [
+        "v2",
+        "v2"
+      ],
+      "ssh_boot_id_observed_ms": 16797,
+      "verified": true
+    },
+    {
+      "automatic_start": false,
+      "boot_id_changed": true,
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_bytes": 0,
+          "local_primary": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "valkeyduet"
+      },
+      "event": "reboot_a",
+      "manual_unit_start": true,
+      "read_after_write": [
+        "v4",
+        "v4"
+      ],
+      "read_before_write": [
+        "v3",
+        "v3"
+      ],
+      "ssh_boot_id_observed_ms": 18488,
+      "verified": true
+    }
+  ],
+  "os": "Ubuntu 24.04",
+  "pinned": "docker.io/valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91",
+  "post_reboot_promtool": true,
+  "quadlet": true,
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "9.2.2",
+  "source": "a6ffdb364e46608d8fc50d73d4a3b349d6cdcfb1",
+  "source_sha256": "6ae34f0e5356cdb1cbcc23e4def6fee318520526a02b91a3b987cc43143a6441",
+  "started": "2027-01-01T12:12:45+00:00",
+  "tool": "valkeyduet",
+  "transport": "WireGuard"
+}

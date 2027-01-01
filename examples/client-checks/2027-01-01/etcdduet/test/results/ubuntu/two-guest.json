@@ -1,0 +1,88 @@
+{
+  "architecture": "amd64",
+  "down_twice": true,
+  "duration_ms": 18043,
+  "engine": "etcd",
+  "guests": 2,
+  "metrics": [
+    "direct",
+    "collector"
+  ],
+  "observed_at": "2027-01-01T11:46:19+00:00",
+  "os": "Ubuntu 24.04.5 LTS",
+  "pinned": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4",
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "3.7.4",
+  "source": "9418f586b3567693dee5e4c02cb35492fa636413",
+  "source_sha256": {
+    "bin/etcdduet": "dcfdf9fa7d3fc625fb0cd1f02c7bbd2c3232cb74fe24198e4162bca145fdc196"
+  },
+  "steps": [
+    {
+      "a": "v1",
+      "b": "v1",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "certificate_expiration_timestamp_seconds": 2114163969,
+          "lag_entries": 0,
+          "local_lead": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "etcdduet"
+      },
+      "elapsed_ms": 3119,
+      "phase": "connected"
+    },
+    {
+      "a": "v2",
+      "b": "v1",
+      "check": {
+        "healthy": false,
+        "metrics": {
+          "certificate_expiration_timestamp_seconds": 2114163969
+        },
+        "nodes": {
+          "local": true,
+          "peer": false
+        },
+        "reasons": [
+          "peer_unavailable"
+        ],
+        "schema": 1,
+        "tool": "etcdduet"
+      },
+      "elapsed_ms": 9075,
+      "phase": "partitioned"
+    },
+    {
+      "a": "v2",
+      "b": "v2",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "certificate_expiration_timestamp_seconds": 2114163969,
+          "lag_entries": 1,
+          "local_lead": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "etcdduet"
+      },
+      "elapsed_ms": 12774,
+      "phase": "reconnected"
+    }
+  ],
+  "tool": "etcdduet",
+  "transport": "WireGuard",
+  "verified": true
+}

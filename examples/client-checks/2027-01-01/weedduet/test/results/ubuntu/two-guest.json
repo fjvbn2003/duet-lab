@@ -1,0 +1,82 @@
+{
+  "architecture": "amd64",
+  "down_twice": true,
+  "duration_ms": 13961,
+  "engine": "seaweedfs",
+  "guests": 2,
+  "metrics": [
+    "direct",
+    "collector"
+  ],
+  "observed_at": "2027-01-01T11:50:22+00:00",
+  "os": "Ubuntu 24.04.5 LTS",
+  "pinned": "docker.io/chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a",
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "3.85",
+  "source": "21ff7dbd7c7988d10083144b2c881264f43d711c",
+  "source_sha256": {
+    "bin/weedduet": "52c5afb2bae8ddb667170ad4f82e2abed01b68503216d5177c687b94ab0a6fd5"
+  },
+  "steps": [
+    {
+      "a": "v1",
+      "b": "v1",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "heartbeat_age_seconds": 1
+        },
+        "nodes": {
+          "a": true,
+          "b": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "weedduet"
+      },
+      "elapsed_ms": 1713,
+      "phase": "connected"
+    },
+    {
+      "a": "v2",
+      "b": "v1",
+      "check": {
+        "healthy": false,
+        "metrics": {},
+        "nodes": {
+          "a": true,
+          "b": false
+        },
+        "reasons": [
+          "b_unavailable"
+        ],
+        "schema": 1,
+        "tool": "weedduet"
+      },
+      "elapsed_ms": 6800,
+      "phase": "partitioned"
+    },
+    {
+      "a": "v2",
+      "b": "v2",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "heartbeat_age_seconds": 2
+        },
+        "nodes": {
+          "a": true,
+          "b": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "weedduet"
+      },
+      "elapsed_ms": 11420,
+      "phase": "reconnected"
+    }
+  ],
+  "tool": "weedduet",
+  "transport": "WireGuard",
+  "verified": true
+}

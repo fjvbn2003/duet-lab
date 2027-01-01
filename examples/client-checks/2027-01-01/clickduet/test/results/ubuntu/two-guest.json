@@ -1,0 +1,88 @@
+{
+  "architecture": "amd64",
+  "down_twice": true,
+  "duration_ms": 23505,
+  "engine": "clickhouse",
+  "guests": 2,
+  "metrics": [
+    "direct",
+    "collector"
+  ],
+  "observed_at": "2027-01-01T11:48:41+00:00",
+  "os": "Ubuntu 24.04.5 LTS",
+  "pinned": "docker.io/clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6",
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "26.8.61.11",
+  "source": "18d0e09f2d964ccfda71c4490f6da3cb850e5966",
+  "source_sha256": {
+    "bin/clickduet": "f737369e35e939d78d22eba0be3290f4eebc41f13d0ea4008b5bf6cec2c17726"
+  },
+  "steps": [
+    {
+      "a": "v1",
+      "b": "v1",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_seconds": 0,
+          "local_lead": 1,
+          "queue_size": 0
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "clickduet"
+      },
+      "elapsed_ms": 3643,
+      "phase": "connected"
+    },
+    {
+      "a": "v2",
+      "b": "v1",
+      "check": {
+        "healthy": false,
+        "metrics": {
+          "local_lead": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": false
+        },
+        "reasons": [
+          "peer_unavailable"
+        ],
+        "schema": 1,
+        "tool": "clickduet"
+      },
+      "elapsed_ms": 9876,
+      "phase": "partitioned"
+    },
+    {
+      "a": "v2",
+      "b": "v2",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_seconds": 0,
+          "local_lead": 1,
+          "queue_size": 0
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "clickduet"
+      },
+      "elapsed_ms": 13164,
+      "phase": "reconnected"
+    }
+  ],
+  "tool": "clickduet",
+  "transport": "WireGuard",
+  "verified": true
+}

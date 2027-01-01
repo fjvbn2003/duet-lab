@@ -1,0 +1,69 @@
+{
+  "guests": 2,
+  "image": "docker.io/library/registry@sha256:478f5cb50b0be69cec368703677c25cfc92f69b47dc35ad0d79f797f461f00d2",
+  "observed_at": "2027-01-01T11:42:52+00:00",
+  "result": {
+    "archive_bytes": 20480,
+    "archive_members_verified": 6,
+    "archive_sha256": "ac4b5f174c3a573941e3422b25ee3e0f720c00c589749d96291df77f8fc76bf1",
+    "attested_index_objects_verified": 11,
+    "audit_without_source": {
+      "metrics": {
+        "blobs": 3,
+        "manifests": 3,
+        "total_bytes": 11829
+      },
+      "schema": 1,
+      "tool": "ociduet",
+      "verified": true
+    },
+    "independent_gets": 6,
+    "initial": {
+      "healthy": false,
+      "metrics": {
+        "blobs": 3,
+        "manifests": 3,
+        "missing_objects": 6,
+        "total_bytes": 11829
+      },
+      "nodes": {
+        "a": true,
+        "b": true
+      },
+      "reasons": [
+        "missing_objects"
+      ],
+      "schema": 1,
+      "tool": "ociduet"
+    },
+    "missing_release_rejected": true,
+    "platforms": [
+      "linux/amd64",
+      "linux/arm64"
+    ],
+    "reused_previously_uploaded_layer": true,
+    "reviewed_tag_moved_and_apply_refused": true,
+    "root": "sha256:1a888e963a5b453b186e70ade09208e3475c1a49cacd4543a975af53152c1dd0",
+    "source_stopped": true,
+    "unchanged_target_tag": true,
+    "verified": {
+      "healthy": true,
+      "metrics": {
+        "blobs": 3,
+        "manifests": 3,
+        "missing_objects": 0,
+        "total_bytes": 11829
+      },
+      "nodes": {
+        "a": true,
+        "b": true
+      },
+      "reasons": [],
+      "schema": 1,
+      "tool": "ociduet"
+    },
+    "verified_old_digest_after_tag_moved": true
+  },
+  "source_sha256": "668724d01c2a563401b2a473b27932c6e3ede8becc3d68cf324b0f40722b1912",
+  "transport": "WireGuard"
+}

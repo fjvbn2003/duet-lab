@@ -1,0 +1,262 @@
+{
+  "locks": {
+    "clickduet": {
+      "commit": "18d0e09f2d964ccfda71c4490f6da3cb850e5966",
+      "files": {
+        "bin/clickduet": "f737369e35e939d78d22eba0be3290f4eebc41f13d0ea4008b5bf6cec2c17726"
+      },
+      "reports": {
+        "test/results/ubuntu/first-start.json": "b7309fe67cc72fe6d7a5d006b23eed58170d29b9a2db48c0f3991ce3c647dc42",
+        "test/results/ubuntu/rolling-reboot.json": "9adf88ea57bdedfabef95af88d6b52f40ba7d6fd89184f9c05d8568abf0ff725",
+        "test/results/ubuntu/two-guest.json": "5d798059d202c7bd0f6210d8875016fc8c946248c76e9e68a4a457cd557d22b8"
+      }
+    },
+    "couchduet": {
+      "commit": "8c55d3b4c277e587bb2d8fc0c4cd1a9bac99644d",
+      "files": {
+        "bin/couchduet": "91a7340f9f025cf33a561834bac25878817b018535a0e9ae8d3af17a30b8f171"
+      },
+      "reports": {
+        "tests/ubuntu/two-guest.json": "c169af84331b1c38e2d4d74cd0ff72c808ca01b12933aad2a886d63e2a5858f7"
+      }
+    },
+    "etcdduet": {
+      "commit": "9418f586b3567693dee5e4c02cb35492fa636413",
+      "files": {
+        "bin/etcdduet": "dcfdf9fa7d3fc625fb0cd1f02c7bbd2c3232cb74fe24198e4162bca145fdc196"
+      },
+      "reports": {
+        "test/results/ubuntu/rolling-reboot.json": "935bcc8f6c71938bc779735eece89b5d4bce026b995312c760a711841eea04da",
+        "test/results/ubuntu/two-guest.json": "fad7dce8e1feb0de8eca9555d0271d2f326067ab6538b2f37a04ebfc8b757ccb"
+      }
+    },
+    "gitduet": {
+      "commit": "18b6ed221c238f481fea33a2ce40ff99648700ed",
+      "files": {
+        "bin/gitduet": "af7f0e329545125a452b84835e109b6341bf614e15003c44221b0b9264a0c426"
+      },
+      "reports": {
+        "tests/ubuntu/sha1.json": "1f7bd0e80ddf4278e6b6831a099a65772488ec132a0b82f1ca8bd5ab09433e74",
+        "tests/ubuntu/sha256.json": "d9410f819312b294f2afdd9cce0105f2604ccf89d096b07d91fdd8fa37c9d068",
+        "tests/ubuntu/two-guest.json": "d9373352936e1416c911a67f585748f4b70d5d4994c0b543b65411c61ae3bb69"
+      }
+    },
+    "mariaduet": {
+      "commit": "deb7cd82c0170901a9b94eabc127cafcad00f0ac",
+      "files": {
+        "bin/mariaduet": "166b26a22fadc15083aa8ff67cbf2459a46d75c45291a501af171951f689e426"
+      },
+      "reports": {
+        "test/results/ubuntu/client-reply.json": "d4bbbabe6e07e01c7bc9d36d33955827d7192cc6ff95d8cf8357aa80afeb46cc",
+        "test/results/ubuntu/prepared-xa.json": "38455847d6a76e0b4e83fd1f793026b4341ddbf11644b66dd08b53208cdc5b2e",
+        "test/results/ubuntu/rolling-reboot.json": "f9b258a0984c68b10d66a8f33e00e1d2466ebec0eedf0a16420d40b5e51fa07e",
+        "test/results/ubuntu/two-guest.json": "5592c4327d0d7bd4035f11357aeb524bfc138a1e27fa232a62858d1b97d552ad"
+      }
+    },
+    "natsduet": {
+      "commit": "807fa1bf9d73b0e38c0bc3480459a411d95e3b1f",
+      "files": {
+        "bin/natsduet": "a881d31ebcd0e06abf16a8dc3c2a25527c63f0cfc83ab0a9654e32523ac7067b"
+      },
+      "reports": {
+        "tests/ubuntu/two-guest.json": "035f8ba9cbbe4fedfbf481170de225a76a310d7f17cef7a7a655dead67202795"
+      }
+    },
+    "ociduet": {
+      "commit": "16806aa45594a68b579889d1daa22552481efd1b",
+      "files": {
+        "bin/ociduet": "668724d01c2a563401b2a473b27932c6e3ede8becc3d68cf324b0f40722b1912"
+      },
+      "reports": {
+        "tests/ubuntu/two-guest.json": "8dea9259dcc944eb5fd123771bf6b6beca68150c0b4392a6f92710cccf4bd26a"
+      }
+    },
+    "pgduet": {
+      "commit": "2c7166684c6856bb67e7af6fdb4bd83077d3b25f",
+      "files": {
+        "bin/pgduet": "08450404c4e20a3288e8d36932f46a61f7f29d77096448bc9109c48c8e9075cd",
+        "lib/serve.py": "120012270435c855321389bc08c58f158d5894cc7dbe6d4adb497df228f57a49",
+        "sql/pgduet.sql": "eb9f9a2ee9c37203776c5f6e57d8443bfe5b10d4c29b6003025885cfbc4cba08"
+      },
+      "reports": {
+        "test/results/ubuntu/approved-route.json": "46d0d2ca19580682b8b196206032e7e13961561af9585fb267ec8c08c294fd1b",
+        "test/results/ubuntu/rolling-reboot.json": "a304542e8d80c35e101f9bfd579cb4bc23d3f4109960398f8d9a5e9002360f3b",
+        "test/results/ubuntu/two-guest.json": "c69a17714c6dbe8bc2f920530b8c66be42e4797d0ed6ecc3a827ef7e0b04147a"
+      }
+    },
+    "s3duet": {
+      "commit": "02c060f7da7d384bf144a4db4269a2fe81a48ff2",
+      "files": {
+        "bin/s3duet": "431cd29a4a9078723229aef65a974da6dcddadd4af30c48ab67db233a3ff7a6e"
+      },
+      "reports": {
+        "tests/ubuntu/two-guest.json": "1115e6430ba8a5f65a49d4dca0d5c337226599334f18b63b0fd02c00642ebac6"
+      }
+    },
+    "sqliteduet": {
+      "commit": "775bdcea53c5308727eef1804fd60824f0504bb0",
+      "files": {
+        "bin/sqliteduet": "5aad78f048cb0df85ea9c97255422d0e63b2a39437ed3079305be3d70a9a368e"
+      },
+      "reports": {
+        "tests/ubuntu/two-guest.json": "ee706f0c962e027c915d6749009e1d1e1bd1da9c3481ad1fd25b32a0a87a9653"
+      }
+    },
+    "valkeyduet": {
+      "commit": "a6ffdb364e46608d8fc50d73d4a3b349d6cdcfb1",
+      "files": {
+        "bin/valkeyduet": "6ae34f0e5356cdb1cbcc23e4def6fee318520526a02b91a3b987cc43143a6441"
+      },
+      "reports": {
+        "test/results/ubuntu/rolling-reboot.json": "b469efed6cfa3366fcc97c0913c2bccdada42fad3c02a664216f06bb94475143",
+        "test/results/ubuntu/two-guest.json": "40dcd455a4376a1d96db96c0f0a5d5932ad67f1657157fbf883b5bc3bab052f6"
+      }
+    },
+    "weedduet": {
+      "commit": "21ff7dbd7c7988d10083144b2c881264f43d711c",
+      "files": {
+        "bin/weedduet": "52c5afb2bae8ddb667170ad4f82e2abed01b68503216d5177c687b94ab0a6fd5"
+      },
+      "reports": {
+        "test/results/ubuntu/quadlet-start.json": "562eb8eb5b6da34c90982f69a49d5e6b3ffe7f4dfe4ae33f86486633834ce6ed",
+        "test/results/ubuntu/rolling-reboot.json": "7eb7ab24f5ddb3b9e50625ac302d8c42ba34b63eb1afaee431adaf1b4d780a93",
+        "test/results/ubuntu/two-guest.json": "2fc42a7b039a9ea7666a667f5bafd8adba45f691d9d1b055beeaa3ad52b3b9cf"
+      }
+    }
+  },
+  "trials": {
+    "clickduet": {
+      "commit": "18d0e09f2d964ccfda71c4490f6da3cb850e5966",
+      "facts": {
+        "reboots": 2,
+        "rejoined_ms": 13164,
+        "split_ms": 9876
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:48:41+00:00",
+      "source_sha256": "f737369e35e939d78d22eba0be3290f4eebc41f13d0ea4008b5bf6cec2c17726"
+    },
+    "couchduet": {
+      "commit": "8c55d3b4c277e587bb2d8fc0c4cd1a9bac99644d",
+      "facts": {
+        "attachment_bytes": 8756,
+        "conflicts": 2,
+        "documents": 3
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:41:49+00:00",
+      "source_sha256": "91a7340f9f025cf33a561834bac25878817b018535a0e9ae8d3af17a30b8f171"
+    },
+    "etcdduet": {
+      "commit": "9418f586b3567693dee5e4c02cb35492fa636413",
+      "facts": {
+        "reboots": 2,
+        "rejoined_ms": 12774,
+        "split_ms": 9075
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:46:19+00:00",
+      "source_sha256": "dcfdf9fa7d3fc625fb0cd1f02c7bbd2c3232cb74fe24198e4162bca145fdc196"
+    },
+    "gitduet": {
+      "commit": "18b6ed221c238f481fea33a2ce40ff99648700ed",
+      "facts": {
+        "refs": 3,
+        "retag_blocks": 1,
+        "truncation_blocks": 1
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:39:58+00:00",
+      "source_sha256": "af7f0e329545125a452b84835e109b6341bf614e15003c44221b0b9264a0c426"
+    },
+    "mariaduet": {
+      "commit": "deb7cd82c0170901a9b94eabc127cafcad00f0ac",
+      "facts": {
+        "reboots": 2,
+        "rejoined_ms": 12028,
+        "split_ms": 9114
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:47:34+00:00",
+      "source_sha256": "166b26a22fadc15083aa8ff67cbf2459a46d75c45291a501af171951f689e426"
+    },
+    "natsduet": {
+      "commit": "807fa1bf9d73b0e38c0bc3480459a411d95e3b1f",
+      "facts": {
+        "divergent_size": 4,
+        "messages": 3,
+        "pending": 0,
+        "resume_at": 2
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:42:23+00:00",
+      "source_sha256": "a881d31ebcd0e06abf16a8dc3c2a25527c63f0cfc83ab0a9654e32523ac7067b"
+    },
+    "ociduet": {
+      "commit": "16806aa45594a68b579889d1daa22552481efd1b",
+      "facts": {
+        "blobs": 3,
+        "manifests": 3,
+        "verified_gets": 6
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:42:52+00:00",
+      "source_sha256": "668724d01c2a563401b2a473b27932c6e3ede8becc3d68cf324b0f40722b1912"
+    },
+    "pgduet": {
+      "commit": "2c7166684c6856bb67e7af6fdb4bd83077d3b25f",
+      "facts": {
+        "reboots": 2,
+        "rejoined_ms": 12538,
+        "split_ms": 8764
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:44:35+00:00",
+      "source_sha256": "08450404c4e20a3288e8d36932f46a61f7f29d77096448bc9109c48c8e9075cd"
+    },
+    "s3duet": {
+      "commit": "02c060f7da7d384bf144a4db4269a2fe81a48ff2",
+      "facts": {
+        "conditional_status": 412,
+        "objects": 5,
+        "payload_bytes": 1280016
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:43:24+00:00",
+      "source_sha256": "431cd29a4a9078723229aef65a974da6dcddadd4af30c48ab67db233a3ff7a6e"
+    },
+    "sqliteduet": {
+      "commit": "775bdcea53c5308727eef1804fd60824f0504bb0",
+      "facts": {
+        "live_rows": 1556,
+        "restored_rows": 1503,
+        "snapshot_bytes": 6926336
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:40:09+00:00",
+      "source_sha256": "5aad78f048cb0df85ea9c97255422d0e63b2a39437ed3079305be3d70a9a368e"
+    },
+    "valkeyduet": {
+      "commit": "a6ffdb364e46608d8fc50d73d4a3b349d6cdcfb1",
+      "facts": {
+        "reboots": 2,
+        "rejoined_ms": 11346,
+        "split_ms": 8583
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:45:25+00:00",
+      "source_sha256": "6ae34f0e5356cdb1cbcc23e4def6fee318520526a02b91a3b987cc43143a6441"
+    },
+    "weedduet": {
+      "commit": "21ff7dbd7c7988d10083144b2c881264f43d711c",
+      "facts": {
+        "reboots": 2,
+        "rejoined_ms": 11420,
+        "split_ms": 6800
+      },
+      "guests": 2,
+      "observed_at": "2027-01-01T11:50:22+00:00",
+      "source_sha256": "52c5afb2bae8ddb667170ad4f82e2abed01b68503216d5177c687b94ab0a6fd5"
+    }
+  }
+}

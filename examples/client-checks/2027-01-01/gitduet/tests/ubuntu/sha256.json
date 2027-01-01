@@ -1,0 +1,37 @@
+{
+  "advanced": {
+    "different_refs": 0,
+    "missing_refs": 0,
+    "retained_refs": 0,
+    "source_refs": 3
+  },
+  "audit": {
+    "refs": 3
+  },
+  "checked": {
+    "bin/gitduet": "af7f0e329545125a452b84835e109b6341bf614e15003c44221b0b9264a0c426",
+    "tests/integration.py": "956802772b134aba3d772068c8573c2c04116f42604fd99845d91f52f7a09772",
+    "tests/test_mirror.py": "82a6b34dda3cd6b5a639aed7f5ad6acdc7bb5d6d55cad5daf3bf61fa105ab95c"
+  },
+  "finished": "2027-01-01T11:41:30+00:00",
+  "format": "sha256",
+  "guests": 2,
+  "initial": {
+    "different_refs": 0,
+    "missing_refs": 0,
+    "retained_refs": 0,
+    "source_refs": 3
+  },
+  "network_disabled_for_audit": true,
+  "removed_branch_rejected": true,
+  "retag_blocked_without_partial_branch": true,
+  "runtime": "git version 2.43.0",
+  "source": "18b6ed221c238f481fea33a2ce40ff99648700ed",
+  "source_disconnected": true,
+  "stale_approval_no_changes": true,
+  "started": "2027-01-01T11:41:05+00:00",
+  "tool": "gitduet",
+  "transport": "SSH",
+  "truncated_bundle_rc": 1,
+  "verified": true
+}

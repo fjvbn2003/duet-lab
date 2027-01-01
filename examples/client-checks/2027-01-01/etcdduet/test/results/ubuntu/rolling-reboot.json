@@ -1,0 +1,105 @@
+{
+  "architecture": "amd64",
+  "effective_policy": "operator-managed",
+  "engine": "etcd",
+  "finished": "2027-01-01T12:19:18+00:00",
+  "guests": 2,
+  "observations": [
+    {
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "certificate_expiration_timestamp_seconds": 2114165775,
+          "lag_entries": 0,
+          "local_lead": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "etcdduet"
+      },
+      "event": "migration",
+      "read_after_write": [
+        "v2",
+        "v2"
+      ],
+      "read_before_write": [
+        "v1",
+        "v1"
+      ],
+      "verified": true
+    },
+    {
+      "boot_id_changed": true,
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "certificate_expiration_timestamp_seconds": 2114165775,
+          "lag_entries": 0,
+          "local_lead": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "etcdduet"
+      },
+      "event": "reboot_b",
+      "read_after_write": [
+        "v3",
+        "v3"
+      ],
+      "read_before_write": [
+        "v2",
+        "v2"
+      ],
+      "ssh_boot_id_observed_ms": 15545,
+      "verified": true
+    },
+    {
+      "boot_id_changed": true,
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "certificate_expiration_timestamp_seconds": 2114165775,
+          "lag_entries": 0,
+          "local_lead": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "etcdduet"
+      },
+      "event": "reboot_a",
+      "read_after_write": [
+        "v4",
+        "v4"
+      ],
+      "read_before_write": [
+        "v3",
+        "v3"
+      ],
+      "ssh_boot_id_observed_ms": 19975,
+      "verified": true
+    }
+  ],
+  "os": "Ubuntu 24.04",
+  "pinned": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4",
+  "post_reboot_promtool": true,
+  "quadlet": true,
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "3.7.4",
+  "source": "9418f586b3567693dee5e4c02cb35492fa636413",
+  "source_sha256": "dcfdf9fa7d3fc625fb0cd1f02c7bbd2c3232cb74fe24198e4162bca145fdc196",
+  "started": "2027-01-01T12:16:12+00:00",
+  "tool": "etcdduet",
+  "transport": "WireGuard"
+}

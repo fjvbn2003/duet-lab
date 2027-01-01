@@ -1,0 +1,110 @@
+{
+  "architecture": "amd64",
+  "effective_policy": "operator-managed",
+  "engine": "seaweedfs",
+  "finished": "2027-01-01T12:33:54+00:00",
+  "guests": 2,
+  "observations": [
+    {
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "heartbeat_age_seconds": 0
+        },
+        "nodes": {
+          "a": true,
+          "b": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "weedduet"
+      },
+      "event": "migration",
+      "read_after_write": [
+        "v2",
+        "v2"
+      ],
+      "read_before_write": [
+        "v1",
+        "v1"
+      ],
+      "verified": true
+    },
+    {
+      "boot_id_changed": true,
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "heartbeat_age_seconds": 1
+        },
+        "nodes": {
+          "a": true,
+          "b": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "weedduet"
+      },
+      "check_started": "2027-01-01T12:32:28+00:00",
+      "check_to_matching_read_ms": 19444,
+      "check_to_verified_write_ms": 21840,
+      "event": "reboot_b",
+      "matching_read_completed": "2027-01-01T12:32:48+00:00",
+      "read_after_write": [
+        "v3",
+        "v3"
+      ],
+      "read_before_write": [
+        "v2",
+        "v2"
+      ],
+      "ssh_boot_id_observed_ms": 24136,
+      "verification_completed": "2027-01-01T12:32:50+00:00",
+      "verified": true
+    },
+    {
+      "boot_id_changed": true,
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "heartbeat_age_seconds": 1
+        },
+        "nodes": {
+          "a": true,
+          "b": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "weedduet"
+      },
+      "check_started": "2027-01-01T12:33:22+00:00",
+      "check_to_matching_read_ms": 19762,
+      "check_to_verified_write_ms": 21841,
+      "event": "reboot_a",
+      "matching_read_completed": "2027-01-01T12:33:41+00:00",
+      "read_after_write": [
+        "v4",
+        "v4"
+      ],
+      "read_before_write": [
+        "v3",
+        "v3"
+      ],
+      "ssh_boot_id_observed_ms": 23720,
+      "verification_completed": "2027-01-01T12:33:44+00:00",
+      "verified": true
+    }
+  ],
+  "os": "Ubuntu 24.04",
+  "pinned": "docker.io/chrislusf/seaweedfs@sha256:49312939c00c01e5ee6afbd7d728b18027821d3764c35a797a72acd4fdf3296a",
+  "post_reboot_promtool": true,
+  "quadlet": true,
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "3.85",
+  "source": "21ff7dbd7c7988d10083144b2c881264f43d711c",
+  "source_sha256": "52c5afb2bae8ddb667170ad4f82e2abed01b68503216d5177c687b94ab0a6fd5",
+  "started": "2027-01-01T12:27:46+00:00",
+  "sync_restarted_with_server": true,
+  "tool": "weedduet",
+  "transport": "WireGuard"
+}

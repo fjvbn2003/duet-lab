@@ -1,0 +1,56 @@
+{
+  "audit_without_source": {
+    "metrics": {
+      "refs": 3
+    },
+    "schema": 1,
+    "tool": "gitduet",
+    "verified": true
+  },
+  "forward": {
+    "healthy": true,
+    "metrics": {
+      "different_refs": 0,
+      "missing_refs": 0,
+      "retained_refs": 0,
+      "source_refs": 3
+    },
+    "nodes": {
+      "a": true,
+      "b": true
+    },
+    "reasons": [],
+    "schema": 1,
+    "tool": "gitduet"
+  },
+  "guests": 2,
+  "history_repacked": true,
+  "https_pull_verified": true,
+  "initial": {
+    "healthy": true,
+    "metrics": {
+      "different_refs": 0,
+      "missing_refs": 0,
+      "retained_refs": 0,
+      "source_refs": 3
+    },
+    "nodes": {
+      "a": true,
+      "b": true
+    },
+    "reasons": [],
+    "schema": 1,
+    "tool": "gitduet"
+  },
+  "missing_branch_rejected": true,
+  "observed_at": "2027-01-01T11:39:58+00:00",
+  "retag_blocked_without_partial_creation": true,
+  "runtime": "git version 2.43.0",
+  "source_commit": "18b6ed221c238f481fea33a2ce40ff99648700ed",
+  "source_path_detached": true,
+  "source_sha256": "af7f0e329545125a452b84835e109b6341bf614e15003c44221b0b9264a0c426",
+  "stale_checkpoint_rejected": true,
+  "standby_bundles_removed": true,
+  "transport": "SSH",
+  "truncated_bundle_blocked": true
+}

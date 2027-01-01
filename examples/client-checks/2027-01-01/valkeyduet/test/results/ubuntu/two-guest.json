@@ -1,0 +1,84 @@
+{
+  "architecture": "amd64",
+  "down_twice": true,
+  "duration_ms": 15322,
+  "engine": "valkey",
+  "guests": 2,
+  "metrics": [
+    "direct",
+    "collector"
+  ],
+  "observed_at": "2027-01-01T11:45:25+00:00",
+  "os": "Ubuntu 24.04.5 LTS",
+  "pinned": "docker.io/valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91",
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "9.2.2",
+  "source": "a6ffdb364e46608d8fc50d73d4a3b349d6cdcfb1",
+  "source_sha256": {
+    "bin/valkeyduet": "6ae34f0e5356cdb1cbcc23e4def6fee318520526a02b91a3b987cc43143a6441"
+  },
+  "steps": [
+    {
+      "a": "v1",
+      "b": "v1",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_bytes": 0,
+          "local_primary": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "valkeyduet"
+      },
+      "elapsed_ms": 2767,
+      "phase": "connected"
+    },
+    {
+      "a": "v2",
+      "b": "v1",
+      "check": {
+        "healthy": false,
+        "metrics": {},
+        "nodes": {
+          "local": true,
+          "peer": false
+        },
+        "reasons": [
+          "peer_unavailable"
+        ],
+        "schema": 1,
+        "tool": "valkeyduet"
+      },
+      "elapsed_ms": 8583,
+      "phase": "partitioned"
+    },
+    {
+      "a": "v2",
+      "b": "v2",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_bytes": 75,
+          "local_primary": 1
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "valkeyduet"
+      },
+      "elapsed_ms": 11346,
+      "phase": "reconnected"
+    }
+  ],
+  "tool": "valkeyduet",
+  "transport": "WireGuard",
+  "verified": true
+}

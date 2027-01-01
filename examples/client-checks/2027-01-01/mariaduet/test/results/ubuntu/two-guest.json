@@ -1,0 +1,82 @@
+{
+  "architecture": "amd64",
+  "down_twice": true,
+  "duration_ms": 17830,
+  "engine": "mariadb",
+  "guests": 2,
+  "metrics": [
+    "direct",
+    "collector"
+  ],
+  "observed_at": "2027-01-01T11:47:34+00:00",
+  "os": "Ubuntu 24.04.5 LTS",
+  "pinned": "docker.io/library/mariadb@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24",
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "11.8.10",
+  "source": "deb7cd82c0170901a9b94eabc127cafcad00f0ac",
+  "source_sha256": {
+    "bin/mariaduet": "166b26a22fadc15083aa8ff67cbf2459a46d75c45291a501af171951f689e426"
+  },
+  "steps": [
+    {
+      "a": "v1",
+      "b": "v1",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_seconds": 0
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "mariaduet"
+      },
+      "elapsed_ms": 3166,
+      "phase": "connected"
+    },
+    {
+      "a": "v2",
+      "b": "v1",
+      "check": {
+        "healthy": false,
+        "metrics": {},
+        "nodes": {
+          "local": true,
+          "peer": false
+        },
+        "reasons": [
+          "peer_unavailable"
+        ],
+        "schema": 1,
+        "tool": "mariaduet"
+      },
+      "elapsed_ms": 9114,
+      "phase": "partitioned"
+    },
+    {
+      "a": "v2",
+      "b": "v2",
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_seconds": 0
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "mariaduet"
+      },
+      "elapsed_ms": 12028,
+      "phase": "reconnected"
+    }
+  ],
+  "tool": "mariaduet",
+  "transport": "WireGuard",
+  "verified": true
+}

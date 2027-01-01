@@ -14,6 +14,7 @@ from . import (
     collect,
     deploy,
     first_run,
+    identify,
     ledger,
     restore,
     standby,
@@ -177,12 +178,15 @@ def main():
     bundle.options(sub)
     deploy.options(sub)
     first_run.options(sub)
+    identify.options(sub)
     checkpoint.options(sub)
     collect.options(sub)
     ledger.options(sub)
     window.options(sub)
     standby.options(sub)
     args = parser.parse_args()
+    if args.action == "identify":
+        return identify.command(args)
     if args.action == "doctor":
         return first_run.doctor(args)
     if args.action == "demo":

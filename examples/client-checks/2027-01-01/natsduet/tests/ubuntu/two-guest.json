@@ -1,0 +1,80 @@
+{
+  "guests": 2,
+  "image": "docker.io/library/nats@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a",
+  "observed_at": "2027-01-01T11:42:23+00:00",
+  "result": {
+    "audit_without_source": {
+      "metrics": {
+        "messages": 3
+      },
+      "schema": 1,
+      "tool": "natsduet",
+      "verified": true
+    },
+    "deleted_sequence": {
+      "healthy": false,
+      "metrics": {},
+      "nodes": {
+        "a": true,
+        "b": true
+      },
+      "reasons": [
+        "source_invalid"
+      ],
+      "schema": 1,
+      "tool": "natsduet"
+    },
+    "divergent": {
+      "healthy": false,
+      "metrics": {
+        "pending_messages": 0,
+        "source_bytes": 24984,
+        "source_messages": 4,
+        "target_messages": 4
+      },
+      "nodes": {
+        "a": true,
+        "b": true
+      },
+      "reasons": [
+        "divergent_messages"
+      ],
+      "schema": 1,
+      "tool": "natsduet"
+    },
+    "expected_sequence_enforced": true,
+    "extra_message_rejected": true,
+    "preserved_existing_prefix": true,
+    "preserved_repeated_headers": true,
+    "publish_preconditions_not_carried_over": true,
+    "restart_sequence": 2,
+    "server_versions": [
+      "2.15.3",
+      "2.15.3"
+    ],
+    "source_stopped": true,
+    "stale_plan_no_writes": true,
+    "standby_gap_rejected": true,
+    "target_ahead_blocked": true,
+    "target_without_acknowledgements_rejected": true,
+    "verified": {
+      "healthy": true,
+      "metrics": {
+        "pending_messages": 0,
+        "source_bytes": 24975,
+        "source_messages": 3,
+        "target_messages": 3
+      },
+      "nodes": {
+        "a": true,
+        "b": true
+      },
+      "reasons": [],
+      "schema": 1,
+      "tool": "natsduet"
+    },
+    "verified_empty_and_binary_payloads": true
+  },
+  "source_sha256": "a881d31ebcd0e06abf16a8dc3c2a25527c63f0cfc83ab0a9654e32523ac7067b",
+  "transport": "WireGuard"
+}

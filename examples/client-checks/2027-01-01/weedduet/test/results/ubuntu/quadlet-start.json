@@ -1,0 +1,173 @@
+{
+  "architecture": "amd64",
+  "checks": {
+    "cases": {
+      "legacy": {
+        "inspection_read_only": true,
+        "marker_unchanged": true,
+        "mount_count": 1,
+        "refused": true,
+        "replacement_blocked": true,
+        "server": "created",
+        "server_untouched": true,
+        "stopped_sync_removed": false,
+        "sync": "created"
+      },
+      "managed": {
+        "inspection_read_only": true,
+        "marker_unchanged": true,
+        "mount_count": 0,
+        "replacement_blocked": true,
+        "retry_noop": true,
+        "server": "created",
+        "server_untouched": true,
+        "stopped_sync_removed": true,
+        "sync": "created"
+      },
+      "mount": {
+        "inspection_read_only": true,
+        "marker_unchanged": true,
+        "mount_count": 1,
+        "refused": true,
+        "replacement_blocked": true,
+        "server": "created",
+        "server_untouched": true,
+        "stopped_sync_removed": false,
+        "sync": "created"
+      }
+    },
+    "guests": 2,
+    "observed_at": "2027-01-01T12:24:55+00:00",
+    "version": "52c5afb2bae8ddb667170ad4f82e2abed01b68503216d5177c687b94ab0a6fd5"
+  },
+  "local_start": {
+    "guests": {
+      "a": {
+        "activation_lines": 1,
+        "failed": 0,
+        "local_error": 0,
+        "refused_local": 0,
+        "restarts": 0,
+        "source_error": 0
+      },
+      "b": {
+        "activation_lines": 1,
+        "failed": 0,
+        "local_error": 0,
+        "refused_local": 0,
+        "restarts": 0,
+        "source_error": 0
+      }
+    },
+    "observed": "2027-01-01T12:35:05+00:00",
+    "scope": "The sync unit in each guest journal since that guest last booted.",
+    "version": "52c5afb2bae8ddb667170ad4f82e2abed01b68503216d5177c687b94ab0a6fd5"
+  },
+  "os": "Ubuntu 24.04.5 LTS",
+  "runtime": "rootless Podman 4.9.3",
+  "shutdown": {
+    "guests": {
+      "a": {
+        "forced_exit": {
+          "down_exit_codes": [
+            1,
+            1
+          ],
+          "exit": 137,
+          "same_server": true,
+          "volume_kept": true,
+          "wrong_role_readback": true,
+          "wrong_role_refused": true
+        },
+        "paired": {
+          "exit": 0,
+          "ms": 11032,
+          "server_timeout": 60,
+          "signal_timeout": false,
+          "starts_logged": 3,
+          "state": "inactive",
+          "status": "success",
+          "stop_requests_logged": 3,
+          "stops_logged": 2,
+          "systemctl_exit": 0,
+          "systemd_timeout": 90
+        },
+        "stop1": {
+          "exit": 0,
+          "ms": 29244,
+          "readback": true,
+          "server_timeout": 60,
+          "signal_timeout": false,
+          "state": "inactive",
+          "status": "success"
+        },
+        "stop2": {
+          "exit": 0,
+          "ms": 10315,
+          "readback": true,
+          "server_timeout": 60,
+          "signal_timeout": false,
+          "state": "inactive",
+          "status": "success"
+        }
+      },
+      "b": {
+        "forced_exit": {
+          "down_exit_codes": [
+            1,
+            1
+          ],
+          "exit": 137,
+          "same_server": true,
+          "volume_kept": true,
+          "wrong_role_readback": true,
+          "wrong_role_refused": true
+        },
+        "paired": {
+          "exit": 0,
+          "ms": 40607,
+          "server_timeout": 60,
+          "signal_timeout": false,
+          "starts_logged": 3,
+          "state": "inactive",
+          "status": "success",
+          "stop_requests_logged": 3,
+          "stops_logged": 2,
+          "systemctl_exit": 0,
+          "systemd_timeout": 90
+        },
+        "stop1": {
+          "exit": 0,
+          "ms": 10125,
+          "readback": true,
+          "server_timeout": 60,
+          "signal_timeout": false,
+          "state": "inactive",
+          "status": "success"
+        },
+        "stop2": {
+          "exit": 0,
+          "ms": 10130,
+          "readback": true,
+          "server_timeout": 60,
+          "signal_timeout": false,
+          "state": "inactive",
+          "status": "success"
+        }
+      }
+    },
+    "observed_at": {
+      "forced": "2027-01-01T12:27:21+00:00",
+      "paired": "2027-01-01T12:35:05+00:00",
+      "single": "2027-01-01T12:26:36+00:00"
+    },
+    "units": {
+      "ms": "Milliseconds from systemctl --user stop until it returned",
+      "server_timeout": "seconds",
+      "systemd_timeout": "seconds"
+    },
+    "version": "52c5afb2bae8ddb667170ad4f82e2abed01b68503216d5177c687b94ab0a6fd5"
+  },
+  "source": "21ff7dbd7c7988d10083144b2c881264f43d711c",
+  "tool": "weedduet"
+}

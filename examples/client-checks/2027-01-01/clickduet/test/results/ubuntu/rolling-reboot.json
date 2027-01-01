@@ -1,0 +1,106 @@
+{
+  "architecture": "amd64",
+  "effective_policy": "operator-managed",
+  "engine": "clickhouse",
+  "finished": "2027-01-01T12:23:45+00:00",
+  "guests": 2,
+  "observations": [
+    {
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_seconds": 0,
+          "local_lead": 1,
+          "queue_size": 0
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "clickduet"
+      },
+      "event": "migration",
+      "read_after_write": [
+        "v2",
+        "v2"
+      ],
+      "read_before_write": [
+        "v1",
+        "v1"
+      ],
+      "verified": true
+    },
+    {
+      "boot_id_changed": true,
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_seconds": 0,
+          "local_lead": 1,
+          "queue_size": 0
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "clickduet"
+      },
+      "event": "reboot_b",
+      "read_after_write": [
+        "v3",
+        "v3"
+      ],
+      "read_before_write": [
+        "v2",
+        "v2"
+      ],
+      "ssh_boot_id_observed_ms": 19938,
+      "verified": true
+    },
+    {
+      "boot_id_changed": true,
+      "check": {
+        "healthy": true,
+        "metrics": {
+          "lag_seconds": 0,
+          "local_lead": 1,
+          "queue_size": 0
+        },
+        "nodes": {
+          "local": true,
+          "peer": true
+        },
+        "reasons": [],
+        "schema": 1,
+        "tool": "clickduet"
+      },
+      "event": "reboot_a",
+      "read_after_write": [
+        "v4",
+        "v4"
+      ],
+      "read_before_write": [
+        "v3",
+        "v3"
+      ],
+      "ssh_boot_id_observed_ms": 20627,
+      "verified": true
+    }
+  ],
+  "os": "Ubuntu 24.04",
+  "pinned": "docker.io/clickhouse/clickhouse-server@sha256:3ae7c5fd68795510bed0e6dc38d6aeb7d54e60cea1732b16fc3ad787ab5036d6",
+  "post_reboot_promtool": true,
+  "quadlet": true,
+  "runtime": "rootless Podman 4.9.3",
+  "server_version": "26.8.61.11",
+  "source": "18d0e09f2d964ccfda71c4490f6da3cb850e5966",
+  "source_sha256": "f737369e35e939d78d22eba0be3290f4eebc41f13d0ea4008b5bf6cec2c17726",
+  "started": "2027-01-01T12:20:31+00:00",
+  "strict_boot": true,
+  "tool": "clickduet",
+  "transport": "WireGuard"
+}
