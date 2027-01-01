@@ -95,22 +95,33 @@ def present(get, node):
 
 
 def wait_for_control(get, mode):
-    """Keep only the last complete scan. A healthy marker cannot fill in earlier gaps."""
+    """A pass needs all twelve reads in one scan. Keep a bounded history for timeouts only."""
     require(mode in ("live", "late"))
     last = []
+    seen = set()
+    scans = best = 0
 
     def ready():
-        nonlocal last
+        nonlocal last, scans, best
         last = present(get, "b")
+        scans += 1
+        best = max(best, len(last))
+        seen.update(last)
         return last == COMPLETE
+
+    def ids(numbers):
+        return ", ".join(map(str, sorted(numbers))) or "none"
 
     try:
         until(ready, "the complete control group")
     except WaitTimeout:
-        missing = ", ".join(str(i) for i in COMPLETE if i not in last)
+        missing = set(COMPLETE).difference(last)
         raise LabError(
             f"{mode} control timed out. Last scan on B read {len(last)}/{len(COMPLETE)} matching bodies. "
-            f"IDs not found on B: {missing}."
+            f"IDs not found on B: {ids(missing)}.\n"
+            f"Completed scans: {scans}. Best single scan: {best}/{len(COMPLETE)}.\n"
+            f"Missing now but seen earlier: {ids(missing & seen)}. "
+            f"Never seen in these scans: {ids(missing - seen)}."
         ) from None
 
 

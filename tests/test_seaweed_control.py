@@ -1,6 +1,7 @@
 """Keep the interrupted filer drill reproducible without requiring a particular loss count."""
 
 import copy
+import io
 import json
 import tempfile
 import unittest
@@ -18,7 +19,7 @@ PIN = read_pins(ROOT / "engines.lock.json")["seaweedfs"]
 
 
 class StopAndResume(unittest.TestCase):
-    def test_control_timeout_identifies_only_the_final_scan(self):
+    def test_control_timeout_keeps_the_final_scan_separate_from_earlier_reads(self):
         # A partial scan can change between reads. Combining these two would hide the gap.
         for mode in ("live", "late"):
             with self.subTest(mode=mode):
@@ -41,9 +42,59 @@ class StopAndResume(unittest.TestCase):
                 self.assertEqual(
                     str(err.exception),
                     f"{mode} control timed out. Last scan on B read 10/12 matching bodies. "
-                    "IDs not found on B: 3, 11.",
+                    "IDs not found on B: 3, 11.\n"
+                    "Completed scans: 2. Best single scan: 11/12.\n"
+                    "Missing now but seen earlier: 3, 11. Never seen in these scans: none.",
                 )
+                if mode == "late":
+                    for name in ("seaweed.md", "seaweed.ko.md"):
+                        text = (ROOT / "docs" / name).read_text(encoding="utf-8")
+                        self.assertIn(f"```text\n{err.exception}\n```", text)
+
                 pause.assert_called_once_with(0.5)
+
+    def test_an_earlier_match_is_neither_a_success_nor_a_permanent_loss(self):
+        scans = [[1, 2, 4, 8], [1, 2, 3, 4, 5], [1, 2]]
+        with (
+            mock.patch.object(sw, "present", side_effect=scans) as seen,
+            mock.patch("duet_lab.trials.time.monotonic", side_effect=[0, 45, 89, 90]),
+            mock.patch("duet_lab.trials.time.sleep"),
+            self.assertRaises(LabError) as err,
+        ):
+            sw.wait_for_control(None, "late")
+        self.assertEqual(seen.call_args_list, [mock.call(None, "b")] * 3)
+        self.assertEqual(
+            str(err.exception),
+            "late control timed out. Last scan on B read 2/12 matching bodies. "
+            "IDs not found on B: 3, 4, 5, 6, 7, 8, 9, 10, 11, 12.\n"
+            "Completed scans: 3. Best single scan: 5/12.\n"
+            "Missing now but seen earlier: 3, 4, 5, 8. Never seen in these scans: 6, 7, 9, 10, 11, 12.",
+        )
+
+    def test_timed_out_control_leaves_no_success_record(self):
+        def stalled(*unused):
+            with (
+                mock.patch.object(sw, "present", return_value=sw.BASE),
+                mock.patch("duet_lab.trials.time.monotonic", side_effect=[0, 90]),
+            ):
+                sw.wait_for_control(None, "live")
+
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "trial.json"
+            with (
+                mock.patch("sys.argv", ["duet-lab", "compare-seaweedfs", "--json", str(out)]),
+                mock.patch.object(cli, "preflight", return_value="fixture"),
+                mock.patch.object(cli, "load_source"),
+                mock.patch.object(cli, "ensure_image"),
+                mock.patch.object(sw, "compare", side_effect=stalled),
+                mock.patch("sys.stderr", new_callable=io.StringIO) as err,
+            ):
+                self.assertEqual(cli.entrypoint(), 1)
+            self.assertEqual(list(out.parent.iterdir()), [])
+            self.assertIn("live control timed out.", err.getvalue())
+            self.assertIn("Best single scan: 2/12.", err.getvalue())
+            self.assertIn("Missing now but seen earlier: none.", err.getvalue())
+            self.assertIn("Never seen in these scans: 3, 4, 5, 6, 7, 8, 9, 10, 11, 12.", err.getvalue())
 
     def test_control_waits_for_every_body_in_one_scan(self):
         scans = [sw.BASE, sw.COMPLETE]

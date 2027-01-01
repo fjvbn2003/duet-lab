@@ -32,16 +32,24 @@ The macOS Docker 29.7.2 and Ubuntu Docker 29.1.3 recordings agreed. The first re
 
 In [one run](https://github.com/fjvbn2003/duet-lab/actions/runs/52919416793/job/163835654989), all twelve names were still visible in A’s log after the restart. B received a new heartbeat, but no scan in the 90-second wait found all twelve bodies. The error at the time did not list the missing IDs. A [second run of the same commit](https://github.com/fjvbn2003/duet-lab/actions/runs/52919416793/job/163844859154) read all twelve on B. Those were new servers. We do not know which files the first run missed or whether they arrived later.
 
-The error now reports the last scan of all twelve paths. In this **example**, we hid files 3 and 11 from the reader.
+In a [run that recorded the missing IDs](https://github.com/fjvbn2003/duet-lab/actions/runs/53149708103/job/164585901012), A’s log still contained twelve names and B received a new heartbeat. Only **files 1 and 2** matched on B in the final scan. The reader could not find files 3 through 12. A [fresh pair on the same commit](https://github.com/fjvbn2003/duet-lab/actions/runs/53149708103/job/164589536887) returned all twelve. The first pair's log cannot tell us whether those ten files arrived later or were visible in earlier scans.
+
+### Was a missing file ever visible?
+
+Here is a **separate example** from the [test](../tests/test_seaweed_control.py). The reader misses file 5 in the first scan and files 3 and 11 in the last. The last two lines below were added after the runs above.
 
 ```text
 late control timed out. Last scan on B read 10/12 matching bodies. IDs not found on B: 3, 11.
+Completed scans: 2. Best single scan: 11/12.
+Missing now but seen earlier: 3, 11. Never seen in these scans: none.
 ```
 
 Start with `late`. We killed A after all twelve names appeared in its log. In the `live` case, we left A running. Both cases require one scan to read all twelve matching bodies on B before the next check.
 
 - `10/12` counts matches in the last scan. It excludes earlier reads. The scan reads one path at a time, so the results can span changes.
-- `3, 11` identifies files we could not find on B then. The scan cannot tell us if they are gone for good. A different body or an unreachable server gets a separate error.
+- `Best single scan: 11/12` is the highest count in any one scan. Between them, the two scans found every ID. The run fails because neither scan found all twelve.
+- `Missing now but seen earlier` lists files 3 and 11. The reader found them in the first scan. `Never seen in these scans` lists only the files missing throughout this wait. Even if it says `none`, hold the handoff if the last scan has gaps.
+- The scans cannot establish permanent loss. A different body or an unreachable server gets a separate error.
 - If the run stops here it writes no new JSON. Keep the first log. A retry starts with fresh servers. For an incident on an existing pair, preserve both copies and the client records as described below.
 
 ## Separate shutdown and network trials
