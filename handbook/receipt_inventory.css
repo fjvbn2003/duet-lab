@@ -1,0 +1,110 @@
+/* Two physical catalogs and the smaller list selected by the replication tool. */
+#missing-receipt {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.09fr);
+  padding: 46px 0;
+  gap: 22px 5%;
+  scroll-margin-top: 14px;
+}
+#missing-receipt .receipt-kicker, #missing-receipt .receipt-key {
+  font-size: .91rem;
+  color: var(--dim);
+}
+#missing-receipt .receipt-kicker { font-weight: 600; margin-bottom: 12px; }
+#missing-receipt p + p { margin-top: .65rem; }
+.receipt-grid {
+  width: 100%;
+  max-width: 490px;
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin: 20px 0 5px;
+  table-layout: fixed;
+  text-align: center;
+}
+.receipt-grid caption { text-align: left; font-weight: 650; }
+.receipt-grid th:first-child { text-align: left; width: 37%; }
+.receipt-grid tbody th { font-weight: 500; }
+.receipt-grid td { background: #e3f8f0; color: #155945; font-variant-numeric: tabular-nums; font-weight: 700; padding: 8px 2px; border: 1px solid #79af94; }
+.receipt-grid td[data-missing] {
+  color: #843819;
+  background: repeating-linear-gradient(135deg,#fff9f2,#fff9f2 6px,#f9ebd9 6px,#f9ebd9 8px);
+  border: 1px dashed currentColor;
+  font-size: .88rem;
+}
+#missing-receipt fieldset { margin: 0; border: 0; padding: 0; width: 100%; min-width: 0; align-self: center; }
+#missing-receipt legend { font-weight: 650; margin-bottom: 9px; padding: 0; }
+#missing-receipt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#missing-receipt label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc((100% - 14px) / 3);
+  min-height: 46px;
+  padding: 7px 1px;
+  cursor: pointer;
+  text-align: center;
+  vertical-align: top;
+  border: 1px solid #738aa7;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: .9rem;
+  line-height: 1.35;
+}
+#missing-receipt label:not(:last-of-type) { margin-right: 7px; }
+#missing-receipt label:hover { background: #e6efff; }
+#missing-receipt input:checked + label { background: var(--ink); color: white; border-color: var(--ink); }
+#missing-receipt input:focus-visible + label { outline: 3px solid var(--blue); outline-offset: 2px; }
+.receipt-panels { margin-top: 16px; }
+.receipt-panels article { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 18px; }
+.receipt-panels code, .receipt-grid code { padding: 0; background: none; }
+/* Keep both leading hyphens beside the option, even on small screens. */
+.receipt-example p code, .receipt-panels h3 code span {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.receipt-panels h3 { line-height: 1.43; font-size: 1rem; letter-spacing: 0; margin: 0 0 1rem; font-weight: 500; overflow-wrap: anywhere; }
+.receipt-outcome { border-top: 1px solid #c0d0e3; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; padding-top: 10px; }
+.receipt-outcome span { display: inline-flex; align-items: baseline; gap: 7px; color: var(--dim); }
+.receipt-outcome .rc { font-size: 1.82em; line-height: 1.15; color: var(--ink); }
+.receipt-panels .receipt-line code { font-size: .85rem; color: var(--dim); }
+.receipt-next { grid-column: 1 / -1; max-width: 840px; }
+@media screen {
+  #choose-plain:checked ~ .receipt-panels article:not(#read-plain),
+  #choose-all:checked ~ .receipt-panels article:not(#read-all),
+  #choose-required:checked ~ .receipt-panels article:not(#read-required) { display: none; }
+  .receipt-panels article { min-height: 320px; }
+}
+@media screen and (max-width: 935px) {
+  #missing-receipt { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  #missing-receipt fieldset { max-width: 550px; }
+  .receipt-panels article { min-height: 290px; }
+}
+@media screen and (max-width: 460px) {
+  .receipt-panels article { min-height: 315px; padding: 12px; }
+  #missing-receipt label { font-size: .8rem; }
+  .receipt-grid { font-size: .92rem; border-spacing: 3px; }
+  .receipt-grid td[data-missing] { font-size: .8rem; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes receipt-appear { from { opacity: .12; transform: translateY(4px); } }
+  .receipt-panels article { animation: receipt-appear .18s ease-out; }
+}
+@media (forced-colors: active) {
+  #missing-receipt input:checked + label { outline: 2px solid Highlight; outline-offset: -4px; }
+}
+@media print {
+  #missing-receipt { display: block; padding: 12px 0; break-before: page; break-after: page; font-size: 10.2pt; }
+  #missing-receipt input, #missing-receipt label, #missing-receipt legend { display: none; }
+  #missing-receipt h2 { margin: .4rem 0; font-size: 1.35rem; }
+  .receipt-grid { border-spacing: 3px; margin-top: 6px; max-width: none; }
+  .receipt-grid td { padding: 4px; }
+  #missing-receipt .receipt-key, #missing-receipt .receipt-kicker { font-size: 9pt; }
+  .receipt-panels article { padding: 9px; margin-bottom: 5px; break-inside: avoid; }
+  .receipt-panels h3 { font-size: 10pt; margin: 0 0 3px; }
+  .receipt-outcome { justify-content: flex-start; padding: 0; border: none; }
+  .receipt-outcome .rc { font-size: 1.22em; }
+  .receipt-panels .receipt-line code { font-size: 9pt; }
+  #missing-receipt p + p { margin-top: .32rem; }
+}

@@ -38,6 +38,26 @@ Pause writes on both nodes. Find the table and primary key in each node’s `pgd
 Compare `lost_row` with the app’s receipts. Keep the raw log out of public issues because it can contain customer data.
 If the log is missing or a request cannot be accounted for, leave writes closed for operator review.
 
+### Both nodes have order 43. Only B has the receipt.
+
+[Compare three checks on the same data](https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#missing-receipt)
+
+`pgduet init --all --assume-synced` succeeded on the
+[tested revision](https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f).
+The orders table joined replication. The receipts table existed only on B and stayed outside it.
+
+| Check | Exit | What to look for |
+| --- | --- | --- |
+| `pgduet verify` | 0 | A `NOTE` names `public.receipts`. |
+| `pgduet verify --all-managed` | 2 | The same table appears under `FAIL`. |
+| `pgduet verify --all-managed --require-table public.orders --require-table public.receipts` | 1 | Both managed lists lack the required table. |
+
+All three checks omit `--wait` because it writes heartbeats. Other errors can return 1 too.
+Read the message. Keep an independent list of required tables so you can detect a table missing from both nodes.
+
+Stop the handoff. Preserve both copies and check the application ledger before choosing a repair.
+`add-table` does not copy existing rows.
+
 ### Both copies have the same two keys
 
 The copies may have differed before replication started. With orders 41 and 43 on both sides,

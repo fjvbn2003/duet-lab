@@ -214,6 +214,24 @@ The two waits were about 100 ms, but the timestamp differences had opposite sign
 After resuming replication we checked both final reads and each entry’s `resolution` and `lost_row` in `pgduet.conflict_log`.
 Keep a single writer in service. An operator must confirm the old path is closed and account for each order before switching.
 
+<a id="receipt-inventory"></a>
+## Only one node has a receipts table
+
+[Receipt 43](https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#missing-receipt) uses a different fixture from the order status experiment above.
+We compared the tables selected by `init --all` with the actual catalogs on
+[pgduet 2c716668](https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f).
+The observations apply to this revision. We did not test RC2 in this experiment.
+
+1. We ran two containers inside one disposable Linux amd64 VM per run. We swapped PostgreSQL 16.16 and 19.0 and repeated each setup in fresh containers, for four runs.
+2. Both nodes had `public.orders`. Only B had `public.receipts`. Both tables used `id integer PRIMARY KEY, amount integer`. B held receipt 43 for 700. Application writes and migrations stayed paused.
+3. We ran `init --all` with empty orders. In a separate run we inserted order 43 for 700 on both nodes and ran `init --all --assume-synced`. The diagram shows this second case. All four initializations exited 0. Both `pgduet.managed` lists contained only `orders`.
+4. We ran `pgduet wait --timeout 30` separately. It writes heartbeats. We then captured the output and exit status of [three commands](../wiki/Operations.md) in sequence. Heartbeat rows on both nodes were unchanged across those three checks.
+5. We queried both catalogs and both managed lists again. B still had receipt 43 for 700. A had no receipts table. [Four records and the image references](../handbook/receipt_inventory.json)
+
+Plain `verify` printed a `NOTE` and exited 0. Adding `--all-managed` gave 2.
+Also requiring both tables with `--require-table` gave 1 because neither managed list included `receipts`.
+Read the message together with the exit status. Hold the handoff and reconcile the ledger, backups and required tables.
+
 ## Operator exercise
 
 The [four decisions](manual.html) teach two different recovery procedures.

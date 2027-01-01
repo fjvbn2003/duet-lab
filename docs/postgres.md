@@ -5,6 +5,10 @@
 If both servers accept the same order ID, [compare orders 52 and 53](https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#two-clocks).
 In that [separate trial](validation.md#pgduet-pair), B received the second write both times. Its value survived for just one of the two orders.
 
+The orders can match while only one node has a receipts table.
+[Compare exit codes 0, 2 and 1 for receipt 43](https://fjvbn2003.github.io/duet-lab/cases/pgduet.html#missing-receipt)
+and [check the two setup paths](validation.md#receipt-inventory).
+
 [Try five retries after a timeout](https://fjvbn2003.github.io/duet-lab/orders.html?lang=en)
 or inspect the [single-writer reservation function](reservations.md). The
 function checks both request ID and order ID in a separate experiment.

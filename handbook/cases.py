@@ -8,7 +8,7 @@ from html import unescape
 from duet_lab import catalog, comparison
 from duet_lab.portable import print_links
 
-from . import clock_order, fieldnotes, sources
+from . import clock_order, fieldnotes, receipt_inventory, sources
 from .sources import OWNER, ROOT, SITE, WIKI, require
 
 HERE = ROOT / "handbook"
@@ -114,6 +114,7 @@ class Edition:
         css = self.css
         if name == "pgduet":
             css += (HERE / "clock_order.css").read_text(encoding="utf-8")
+            css += (HERE / "receipt_inventory.css").read_text(encoding="utf-8")
         other_link = self.t("../", "ko/") + name + ".html"
         url = public(self.lang, name)
         en = public("en", name)
@@ -224,7 +225,7 @@ class Edition:
         compare = self.root + "compare.html?tool=" + name + "&amp;lang=" + self.lang
         alt = row[self.lang]
         native = e(row["alternative"])
-        rejoin = byte = clock = ""
+        rejoin = byte = clock = inventory = ""
         more = ""
         if name == "sqliteduet":
             link = f"{self.root}backup.html?lang={self.lang}"
@@ -234,9 +235,12 @@ class Edition:
             link = f"{self.root}route.html?lang={self.lang}#drain-{self.lang}"
             label = t("쓰기 권한을 회수한 뒤에 커밋하면?", "Can the app commit after we revoke writes?")
             clock = clock_order.render(self.lang)
+            inventory = receipt_inventory.render(self.lang)
+            check = t("주문은 같지만 영수증이 없을 때", "Matching orders, missing receipts")
             kept = t("같은 키에 두 번 쓴 결과", "Two inserts, one key")
             more = (f'<p class="note"><a href="{link}">{label} →</a></p>'
-                    f'<p class="note"><a href="#two-clocks">{kept} ↓</a></p>')
+                    f'<p class="note"><a href="#two-clocks">{kept} ↓</a></p>'
+                    f'<p class="note"><a href="#missing-receipt">{check} ↓</a></p>')
         elif name == "mariaduet":
             link = f"{self.root}xa.html?lang={self.lang}"
             label = t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")
@@ -287,7 +291,7 @@ class Edition:
 <p><strong>{t("고려할 제약", "Trade-off")}</strong> {e(alt["cost"])}</p>
 <a href="{compare}">{t("기존 방식과 실험 결과 비교", "Compare the alternatives and test results")} {ARROW}</a>
 </section>
-{clock}{rejoin}{byte}{ubuntu}
+{clock}{inventory}{rejoin}{byte}{ubuntu}
 <div class="refs">
 <a href="{base}/blob/main/{t("README.ko.md", "README.md")}">{t("로컬에서 시작하기", "Start locally")}</a>
 <a href="{self.guide(name)}">{t("검색 안내서", "Searchable guide")}</a>

@@ -37,6 +37,27 @@
 `lost_row`와 앱이 응답한 요청을 대조하세요. 원문에 고객 정보가 포함될 수 있으니 공개 이슈에 붙이지 마세요.
 충돌 기록이 없거나 요청을 확인할 수 없다면 운영자가 확인할 때까지 쓰기를 닫아 둡니다.
 
+### 주문 43번은 양쪽에 있는데 영수증은 B에만 있습니다
+
+[같은 데이터에 세 가지 검사 적용하기](https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html#missing-receipt)
+
+`pgduet init --all --assume-synced`는 성공했습니다. 주문 테이블은 복제 목록에
+들어갔지만 B에만 있는 영수증 테이블은 빠졌습니다. 아래 결과는
+[시험한 버전](https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f)의 기록입니다.
+
+| 검사 | 종료 코드 | 화면에서 찾을 문구 |
+| --- | --- | --- |
+| `pgduet verify` | 0 | `NOTE` 행에 `public.receipts`가 있습니다. |
+| `pgduet verify --all-managed` | 2 | 같은 테이블이 `FAIL`로 표시됩니다. |
+| `pgduet verify --all-managed --require-table public.orders --require-table public.receipts` | 1 | 필수 테이블이 양쪽 관리 목록에 없습니다. |
+
+세 명령 모두 `--wait`를 쓰지 않았습니다. 이 옵션을 붙이면 하트비트를 씁니다.
+종료 코드 1은 다른 오류에도 쓰이니 메시지를 읽으세요. 업무에 필요한 목록을
+별도로 보관하세요. 양쪽에서 모두 빠진 테이블은 목록끼리 비교해도 찾기 어렵습니다.
+
+누락이 있으면 쓰기 전환을 보류하세요. 두 사본을 보관하고 업무 원장과
+대조한 뒤 복구 방법을 정하세요. `add-table`은 기존 행을 복사하지 않습니다.
+
 ### 양쪽에 같은 번호가 두 건씩 있습니다
 
 처음부터 두 사본이 다를 수도 있습니다. [pgduet 2c71666](https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f)은

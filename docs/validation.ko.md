@@ -202,6 +202,25 @@ A는 16.16, B는 19.0이었습니다. 두 구독의 적용을 멈추고 두 서�
 구독을 다시 켠 뒤 양쪽 최종값과 `pgduet.conflict_log`의 `resolution`과 `lost_row`를 확인했습니다.
 운영 환경에서는 한 곳에서만 쓰기를 받고, 전환 전에는 기존 경로 차단과 주문별 결과를 운영자가 확인해야 합니다.
 
+<a id="receipt-inventory"></a>
+## 영수증 테이블이 한쪽에만 있을 때
+
+[영수증 43번](https://fjvbn2003.github.io/duet-lab/cases/ko/pgduet.html#missing-receipt)은 앞의 주문 상태 실험과 별개입니다.
+[pgduet 2c716668](https://github.com/fjvbn2003/pgduet/tree/2c7166684c6856bb67e7af6fdb4bd83077d3b25f)에서
+`init --all`이 고른 테이블과 실제 테이블이 일치하는지 확인했습니다.
+다른 버전이나 RC2의 결과로 해석하지 마세요.
+
+1. 폐기할 수 있는 Linux amd64 VM 한 대 안에서 두 컨테이너를 실행했습니다. PostgreSQL 16.16과 19.0의 위치를 바꾸고 아래 두 경우를 각각 새 환경에서 실행해 총 네 번 확인했습니다.
+2. 양쪽에 `public.orders`를, B에만 `public.receipts`를 만들었습니다. 두 표 모두 `id integer PRIMARY KEY, amount integer`입니다. B의 영수증은 43번, 금액은 700입니다. 앱 쓰기와 스키마 변경은 없었습니다.
+3. 주문을 비운 채 `init --all`을 실행했습니다. 다른 실험에서는 두 노드에 주문 43번과 금액 700을 넣고 `init --all --assume-synced`를 실행했습니다. 그림은 두 번째 경우입니다. 네 번 모두 종료 코드는 0이었고 두 노드의 `pgduet.managed`에는 `orders`만 있었습니다.
+4. 별도로 `pgduet wait --timeout 30`을 실행했습니다. 이 단계에서 하트비트를 씁니다. 이후 [세 명령](../wiki/Operations-KO.md)의 출력과 종료 코드를 차례로 기록했습니다. 세 명령 전후로 양쪽 하트비트 행은 같았습니다.
+5. 실제 표와 두 관리 목록을 다시 읽었습니다. B에는 영수증 43번과 금액 700이 남았습니다. A에는 영수증 테이블 자체가 없었습니다. [네 번의 기록과 사용한 이미지](../handbook/receipt_inventory.json)
+
+일반 `verify`는 `NOTE`를 출력하고도 0으로 끝났습니다. `--all-managed`를 붙이면 2,
+두 표를 `--require-table`로도 요구하면 1이었습니다. 이 예에서 1은 `receipts`가
+양쪽 관리 목록에 없다는 의미입니다. 오류 문구와 종료 코드를 함께 확인하세요.
+쓰기 전환을 보류하고 업무 원장, 양쪽 백업, 필요한 테이블 목록을 대조하세요.
+
 ## 운영자 실습
 
 [네 가지 판단](manual.html?lang=ko)에서는 두 가지 복구 절차를 연습합니다.

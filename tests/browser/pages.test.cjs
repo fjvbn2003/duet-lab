@@ -559,6 +559,48 @@ for (const [lang, width] of layouts) {
     await audit(page);
   });
 
+  test("check order and receipt coverage without changing data, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const chapter = "#Operations" + (lang === "ko" ? "-KO" : "");
+    await page.goto(page.url() + chapter);
+    const path = "cases/" + (lang === "ko" ? "ko/" : "") + "pgduet.html#missing-receipt";
+    const link = page.locator(chapter + ' a[href$="pgduet.html#missing-receipt"]');
+    assert.equal(await link.getAttribute("href"), path);
+    const target = new URL(path, page.url()).href;
+    await link.press("Enter");
+    await page.waitForURL(target);
+    const story = page.locator("#missing-receipt");
+    await story.locator("#choose-plain").focus();
+    for (const [choice, exit] of [["plain", "0"], ["all", "2"], ["required", "1"]]) {
+      if (choice !== "plain") await page.keyboard.press("ArrowRight");
+      assert.equal(await story.locator("#choose-" + choice).isChecked(), true);
+      assert.equal(await story.locator("article:visible").count(), 1);
+      assert.equal(await story.locator("article:visible .rc").textContent(), exit);
+      assert.match(await story.locator("article:visible").innerText(), /public\.receipts/);
+      assert.equal(await story.locator(".receipt-grid [data-missing]").count(), 1);
+    }
+    const selected = await story.locator("article:visible h3 code").evaluate((command) => {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const text = selection.toString();
+      selection.removeAllRanges();
+      return text;
+    });
+    assert.equal(selected, "pgduet verify --all-managed --require-table public.orders --require-table public.receipts");
+    await page.evaluate(axeScript);
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await story.locator("article:visible").count(), 3);
+    assert.equal(await story.locator("label:visible").count(), 0);
+    await page.emulateMedia({ media: "screen" });
+    assert.equal(await story.locator("#choose-required").isChecked(), true);
+    await story.locator('label[for="choose-plain"]').click();
+    assert.equal(await story.locator("article:visible .rc").textContent(), "0");
+  });
+
   test("standalone cases, " + lang, async (t) => {
     const folder = lang === "ko" ? "cases/ko/" : "cases/";
     const page = await open(t, folder + "index.html", lang, width);

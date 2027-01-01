@@ -264,6 +264,12 @@ The [preload and payments checks](../examples/pgduet-pair.json) ran separately. 
 3. Compare the evidence with the source records before updating the fingerprint in the [renderer](clock_order.py). The fingerprint is the SHA-256 of compact JSON with sorted keys. Review the [regression tests](../tests/test_clock_order.py) and both translations.
 4. Go offline and follow the operations guide to order 52. Use the arrow keys to select 53. The final and discarded values should trade places. Print with 53 selected. Both orders must appear together on one page.
 
+### Reviewing receipt 43
+
+1. Read the [test conditions](../docs/validation.md#receipt-inventory). Only the preloaded case appears in the diagram. Query the catalogs and `pgduet.managed` independently on both nodes. Distinguish an untracked table from an empty one.
+2. Before updating the [record](receipt_inventory.json), repeat both setups in both version orders. Capture exit codes and the table named by each message. Compare heartbeat rows before and after the three commands. Use only synthetic data.
+3. After comparing with the original records, update the SHA-256 of compact sorted JSON in the [renderer](receipt_inventory.py). Run the [regression tests](../tests/test_receipt_inventory.py). Choose each check with the keyboard. The receipt stays on B. All three outcomes should appear on paper.
+
 ## Check the recovery worksheet
 
 The [worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en)
