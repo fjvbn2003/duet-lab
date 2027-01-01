@@ -29,7 +29,7 @@
 
 이 표는 최신 복제 검사에 적용됩니다. 시료가 180초보다 오래됐거나 60초 넘게 앞서면 각각 `DuetSampleStale`, `DuetClockSkew`가 맡습니다. 시각이 `NaN`이면 새 규칙이 경고합니다. 시각 지표마저 사라질 때를 대비해 [두 대상의 별도 목록](../monitoring/README.md#watch-both-exporters-independently)을 유지하세요.
 
-`tool="duet-lab"`은 [서명한 앱 기록을 대조](../monitoring/window.ko.md)합니다. 수집 성공 여부는 필요하지만 `duet_healthy`는 원래 내보내지 않습니다. 별도 목록을 설정하면 예외 건수와 만료 시각의 누락은 `DuetWindowAuditIncomplete`에서 확인할 수 있습니다.
+`tool="duet-lab"`은 [서명한 앱 기록을 대조](../monitoring/window.ko.md)합니다. 수집 성공 여부는 필요하지만 `duet_healthy`는 원래 내보내지 않습니다. 현재 규칙에서는 고정 목록이 없어도 최신 성공 표본의 예외 건수나 만료 시각이 빠지거나 유효하지 않으면 `DuetWindowAuditIncomplete`가 동작합니다.
 
 ## 실제로 관측한 순서
 

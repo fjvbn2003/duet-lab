@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title about" xml:lang="ko" viewBox="0 0 616 390" width="616" height="390">
+<title id="title">예외가 0.5건이라면?</title>
+<desc id="about">예전 규칙은 0.5를 예외로 셌습니다. 새 규칙은 2분 뒤 잘못된 값을 알렸습니다. 새 표본을 받은 뒤 두 경보가 해제됐습니다.</desc>
+<rect width="616" height="390" fill="#fff"/>
+<g text-anchor="middle" fill="#103052" font-size="20" font-family="system-ui, sans-serif">
+  <text x="24" y="44" font-size="30" font-weight="700" text-anchor="start">예외가 0.5건이라면?</text>
+  <text x="590" y="42" font-size="17" text-anchor="end">2027-01-01 · UTC</text>
+  <path d="M22 69H594V119H22Z" fill="#e7eff8"/>
+  <text x="77" y="102">평가 시각</text>
+  <text x="189" y="102">건수</text>
+  <text x="306" y="102">0dbd058</text>
+  <text x="504" y="102" font-weight="700">수정한 규칙</text>
+  <path d="M413 151V279" stroke="#184caa" stroke-width="3"/>
+  <g transform="translate(0 151)">
+    <path d="M22 -32H594" stroke="#c2d1dc"/>
+    <text x="77" y="7" data-time="1">18:35:24</text>
+    <text x="189" y="7" font-weight="700">0.5</text>
+    <text x="306" y="7" fill="#922849">예외 발생</text>
+    <g stroke="#184caa" fill="#184caa"><circle cx="413" r="8" fill="#fff" stroke-width="3"/></g>
+    <text x="507" y="7" fill="#184caa" font-weight="700">대기 중</text>
+  </g>
+  <g transform="translate(0 215)">
+    <path d="M22 -32H594" stroke="#c2d1dc"/>
+    <text x="77" y="7" data-time="2">18:36:24</text>
+    <text x="189" y="7" font-weight="700">0.5</text>
+    <text x="306" y="7" fill="#922849">예외 발생</text>
+    <g stroke="#184caa" fill="#184caa"><circle cx="413" r="8" fill="#fff" stroke-width="3"/></g>
+    <text x="507" y="7" fill="#184caa" font-weight="700">대기 중</text>
+  </g>
+  <g transform="translate(0 279)">
+    <path d="M22 -32H594" stroke="#c2d1dc"/>
+    <text x="77" y="7" data-time="3">18:37:24</text>
+    <text x="189" y="7" font-weight="700">0.5</text>
+    <text x="306" y="7" fill="#922849">예외 발생</text>
+    <g stroke="#184caa" fill="#184caa"><rect x="405" y="-8" width="16" height="16"/></g>
+    <text x="507" y="7" fill="#184caa" font-weight="700">값 확인</text>
+  </g>
+  <g transform="translate(0 343)">
+    <path d="M22 -32H594" stroke="#c2d1dc"/>
+    <text x="77" y="7" data-time="4">18:38:24</text>
+    <text x="189" y="7" font-weight="700">0</text>
+    <text x="306" y="7" fill="#126448">해제</text>
+    <g stroke="#126448" fill="#126448"><path d="M404 0l6 6 12-14" fill="none" stroke-width="4"/></g>
+    <text x="507" y="7" fill="#126448" font-weight="700">해제</text>
+  </g>
+  <path d="M22 375H594" stroke="#8198ae"/>
+</g>
+</svg>

@@ -56,8 +56,12 @@ class RoleNotices(unittest.TestCase):
         self.assertIs(result["same_review_fingerprint_and_start"], True)
         for key in ("prometheus", "alertmanager", "owner", "receiver", "group_by", "send_resolved"):
             self.assertEqual(result[key], self.data[key])
-        for name, digest in result["rules"].items():
-            self.assertEqual(hashlib.sha256((ROOT / "monitoring" / name).read_bytes()).hexdigest(), digest)
+        # The window experiment used these exact rules as its baseline.
+        windows = json.loads((ROOT / "examples/window-metrics.json").read_bytes())
+        self.assertEqual(result["rules"]["rules.yml"], windows["rules_sha256"]["before"])
+        for name in self.data["rules"]:
+            rule = (ROOT / "monitoring" / name).read_bytes()
+            self.assertEqual(hashlib.sha256(rule).hexdigest(), result["rules"][name])
         self.assertEqual(set(result["rules"]), {"rules.yml", *self.data["rules"]})
         normal, duplicate, stopped, back = result["observations"]
         for observation in (normal, duplicate, stopped, back):

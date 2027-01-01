@@ -75,9 +75,40 @@ duet_expected{tool="duet-lab",pair="shop"} 1
 | --- | --- |
 | `DuetWindowExceptions` | Compare `duet_window_exceptions` with `duet_window_nodes_disagree`. Check `missing`, `changed` and `extra` per node. Review every `duet_window_uncertain` outcome, even `present`. |
 | `DuetWindowReviewExpired` | A previously successful sample outlived the review. Obtain a new independent review. |
-| `DuetWindowAuditIncomplete` | A successful collector lacks a count or expiry for an expected pair. Check the file and scrape. |
+| `DuetWindowAuditIncomplete` | A fresh success has a missing or invalid count or expiration. Check the file and the labels. |
 | `DuetCollectorFailed`, `DuetSampleIncomplete`, `DuetSampleMissing`, `DuetSampleStale`, `DuetClockSkew` | Treat the result as unknown. Check the audit exit, exporter, clocks, expected inventory and schedule. An already expired record fails validation on the next run. |
 
 The supplied rules evaluate every minute. Complete an audit about once a minute while monitoring. Samples older than three minutes fall under the stale rule. Adjust intervals and tests together if an export takes longer. Monitor `up` and `node_textfile_scrape_error` separately. Archive the final evidence and retire the sample together with its inventory entry when review ends.
+
+## The dashboard shows half an order
+
+An order either appears once in the exception list or stays off it. If the
+dashboard shows `0.5`, check the **raw sample** first. A panel that averages
+two points can display a fraction even when the source counts are integers.
+
+```promql
+{tool="duet-lab",pair="shop",
+ __name__=~"duet_sample_timestamp_seconds|duet_collector_success|duet_window_exceptions|duet_window_valid_until_timestamp_seconds"}
+```
+
+Compare the four readings from the same target at the same time. Include any
+extra labels such as `zone` when matching `job`, `instance` and `pair`. Both
+the count and the expiration must be nonnegative whole numbers. The review
+covers its last stated second. A valid expiration in the past can trigger
+an alert even while the count is invalid.
+
+![Three samples read 0.5. The earlier rule reported an exception immediately. The revised rule flagged an invalid count after two minutes. Both alerts cleared after the next audit returned zero.](../docs/window-metrics.en.svg)
+
+Find `partial` in the [observations](../examples/window-metrics.json).
+At 18:35:24 UTC both Prometheus processes saw `0.5`.
+[The earlier rules](https://github.com/fjvbn2003/duet-lab/blob/0dbd058c6678de1c3097d1298b2adc56c0c70132/monitoring/rules.yml)
+reported `DuetWindowExceptions` immediately. The revised rules fired
+`DuetWindowAuditIncomplete` two minutes later. Both alerts cleared on the
+first evaluation after an audit of a newly signed record.
+
+- Two local Prometheus 3.5.0 processes scraped the same nine synthetic targets every two seconds. Three responses came from `audit-window` directly, covering a match, a missing order on B and a missing signature file. For the other six we changed values or labels in the test responses. No notifications left the test.
+- **Before upgrading** check any routes and silences based on labels such as `check` that appear only in inventory. In RC1 and RC2, `DuetWindowAuditIncomplete` uses the inventory labels. The revised rule uses labels from the collector success series.
+- A fresh success now needs a usable count and expiration even without inventory. Keep `duet_expected` for `DuetSampleMissing` when the entire sample disappears. Monitor the exporter separately.
+- Inspect the source file and scrape configuration. Repeat the audit for the same window. Never write a zero or extend the review to clear an alert.
 
 **The age limit applies to the signed record.** Rechecking an old export never proves a live service is current. Only one batch per pair is published at a time. Do not use this check to trigger a retry, promote a node or open writes.

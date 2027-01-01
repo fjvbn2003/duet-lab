@@ -61,6 +61,14 @@ continues to advance. [Follow that alert on both targets](../docs/metric-gap.md)
 Add your own routing and escalation policy. Never connect these alerts to
 a promotion or write-routing command.
 
+For a [signed window](window.md#the-dashboard-shows-half-an-order)
+([한국어](window.ko.md#예외가-05건으로-찍혔습니다)), test the alert route before
+switching rules. `DuetWindowAuditIncomplete` now uses the collector's labels,
+including extra scrape labels. It no longer depends on a separate inventory
+entry. A fresh success with a missing, negative, fractional or nonfinite
+count or expiration leaves the result unknown. The two-minute hold continues
+even if a different field fails in the next evaluation.
+
 For missing files create a **separate, static** inventory textfile per target.
 Keep the instance and job labels aligned with the same exporter. For example,
 

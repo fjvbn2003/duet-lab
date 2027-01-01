@@ -73,9 +73,37 @@ duet_expected{tool="duet-lab",pair="shop"} 1
 | --- | --- |
 | `DuetWindowExceptions` | `duet_window_exceptions`와 `duet_window_nodes_disagree`를 비교합니다. 노드별 `missing`, `changed`, `extra`를 확인하세요. `duet_window_uncertain`은 `present`도 검토합니다. |
 | `DuetWindowReviewExpired` | 앞서 검증한 기록의 유효기간이 지났습니다. 독립적인 재검토를 요청하세요. |
-| `DuetWindowAuditIncomplete` | 수집 성공으로 표시됐지만 집계나 만료 시각이 없습니다. 파일과 수집 결과를 확인하세요. |
+| `DuetWindowAuditIncomplete` | 수집 성공으로 표시됐지만 예외 건수나 만료 시각이 없거나 유효하지 않습니다. 원본 파일과 라벨을 확인하세요. |
 | `DuetCollectorFailed`, `DuetSampleIncomplete`, `DuetSampleMissing`, `DuetSampleStale`, `DuetClockSkew` | 결과를 알 수 없습니다. 종료 코드와 수집기, 시각, 감시 목록, 실행 일정을 확인하세요. 이미 만료된 기록은 다음 검사에서 검증에 실패합니다. |
 
 기본 규칙은 1분마다 평가합니다. 감시 중에는 약 1분마다 검사를 완료하세요. 3분보다 오래된 표본은 별도로 경고합니다. 큰 장부 검사에 시간이 더 필요하면 주기와 테스트를 함께 조정하세요. `up`과 `node_textfile_scrape_error`도 따로 감시합니다. 검토를 마치면 근거를 보관하고 지표 파일과 목록 항목을 함께 정리합니다.
+
+## 예외가 0.5건으로 찍혔습니다
+
+주문 한 건을 대조하면 그 주문은 예외 목록에 한 번 들어가거나 빠집니다.
+화면에 `0.5`가 보이면 먼저 **가공 전 값**을 확인하세요. 대시보드에서
+두 시점의 값을 평균 냈다면 원본이 정수여도 소수로 보일 수 있습니다.
+
+```promql
+{tool="duet-lab",pair="shop",
+ __name__=~"duet_sample_timestamp_seconds|duet_collector_success|duet_window_exceptions|duet_window_valid_until_timestamp_seconds"}
+```
+
+같은 시각에 같은 대상에서 읽은 네 줄을 대조합니다. `job`, `instance`, `pair`뿐 아니라
+`zone` 같은 추가 라벨도 맞아야 합니다. 예외 건수와 만료 시각은 0 이상의 정수입니다.
+만료 시각에 적힌 초까지는 유효합니다. 만료 시각이 지났고 건수도 잘못됐다면 두 경보가 함께 뜰 수 있습니다.
+
+![0.5가 세 번 들어왔습니다. 예전 규칙은 즉시 예외를 알렸고, 새 규칙은 2분 뒤 값 오류를 알렸습니다. 새 검사에서 0건이 들어오자 두 경보가 해제됐습니다.](../docs/window-metrics.ko.svg)
+
+[두 Prometheus의 관측 기록](../examples/window-metrics.json)에서 `partial`을 찾아보세요.
+18시 35분 24초(UTC)에 두 프로세스가 같은 `0.5`를 읽었습니다.
+[이전 규칙](https://github.com/fjvbn2003/duet-lab/blob/0dbd058c6678de1c3097d1298b2adc56c0c70132/monitoring/rules.yml)은
+즉시 `DuetWindowExceptions`를 냈고, 새 규칙은 2분 뒤 `DuetWindowAuditIncomplete`를 냈습니다.
+두 경보 모두 새로 서명해 대조한 결과를 받은 다음 평가에서 해제됐습니다.
+
+- Prometheus 3.5.0 두 개가 같은 모의 응답 9개를 2초마다 읽었습니다. 정상, B에서 한 건 누락, 서명 파일 누락은 실제 `audit-window`의 출력입니다. 나머지 여섯 응답은 시험용 전송 과정에서 값을 바꾸거나 라벨을 추가했습니다. 외부로 알림을 보내지 않았습니다.
+- **교체 전** RC1·RC2의 `DuetWindowAuditIncomplete`는 고정 목록의 라벨을 씁니다. 새 규칙은 수집 성공 지표의 라벨을 씁니다. 목록에만 있는 `check`로 당직자를 정한다면 먼저 알림 경로와 무음 설정을 시험하세요.
+- 고정 목록이 없어도 최신 성공 표본에서 건수나 만료 시각이 빠지거나 잘못되면 경고합니다. 표본 자체가 사라졌을 때 `DuetSampleMissing`이 동작하려면 `duet_expected`가 필요합니다. 수집기가 통째로 사라지는 경우도 따로 감시하세요.
+- 원본 파일과 수집 설정을 확인하고 같은 구간을 다시 검증하세요. 경보를 끄려고 건수를 0으로 덮어쓰거나 만료 시각을 늘리지 마세요.
 
 **유효기간은 서명 대상 기록을 만든 시각이 기준입니다.** 예전 장부를 다시 읽어도 현재 서버의 상태를 알 수 없습니다. 한 쌍에는 한 번에 한 구간만 표시됩니다. 이 결과로 재시도, 승격, 쓰기 재개를 자동 실행하지 마세요.

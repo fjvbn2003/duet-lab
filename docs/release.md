@@ -24,6 +24,16 @@ Rebuilding the checkpoint from a suspect copy can hide the loss.
 The [updated client](https://github.com/fjvbn2003/s3duet/tree/02c060f7da7d384bf144a4db4269a2fe81a48ff2) cannot recover the missing number. Keep both nodes in place.
 Hold the switch until an operator confirms that writes to A are blocked and reconciles the ledger.
 
+## Upgrading receipt alerts
+
+In RC1 and RC2, `DuetWindowAuditIncomplete` requires an inventory entry.
+The revised rule checks the [count and expiration](../monitoring/window.md)
+on each fresh success and takes its labels from the collector. Test routes
+and silences that depend on inventory-only labels in staging. Save the old
+routing configuration and rules together. Run `promtool test rules rules.test.yml`
+in `monitoring/` from the new revision. If you roll back, restore both parts
+and check the raw counts and timestamps by hand while using the older rules.
+
 ## Choose a download
 
 | Release file | Includes | First step |

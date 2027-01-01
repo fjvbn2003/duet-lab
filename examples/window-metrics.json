@@ -1,0 +1,300 @@
+{
+  "schema": 1,
+  "source": "synthetic",
+  "prometheus": "3.5.0",
+  "scrape_seconds": 2,
+  "evaluation_seconds": 60,
+  "for_seconds": 120,
+  "prior_commit": "0dbd058c6678de1c3097d1298b2adc56c0c70132",
+  "rules_sha256": {
+    "before": "c512e4b7bc45d5c30739389e277113bb83b2515e9624442ad1060e39d263a947",
+    "after": "a3b67969787c8db7e3d7b8e820149a7c380592cc055fcb240f371a5527bb1ef8"
+  },
+  "inputs": {
+    "real_ok": {
+      "inventory": 1,
+      "success": 1,
+      "sample": 1798828501,
+      "count": 0,
+      "expiry": 1798829100,
+      "extra": {}
+    },
+    "real_missing": {
+      "inventory": 1,
+      "success": 1,
+      "sample": 1798828501,
+      "count": 1,
+      "expiry": 1798829100,
+      "extra": {}
+    },
+    "real_failed": {
+      "inventory": 1,
+      "success": 0,
+      "sample": 1798828501,
+      "count": null,
+      "expiry": null,
+      "extra": {}
+    },
+    "expired": {
+      "inventory": 1,
+      "success": 1,
+      "sample": 1798828501,
+      "count": 1,
+      "expiry": 1798828496,
+      "extra": {}
+    },
+    "nan": {
+      "inventory": 1,
+      "success": 1,
+      "sample": 1798828501,
+      "count": "NaN",
+      "expiry": 1798829100,
+      "extra": {}
+    },
+    "negative": {
+      "inventory": null,
+      "success": 1,
+      "sample": 1798828501,
+      "count": -1,
+      "expiry": 1798829100,
+      "extra": {}
+    },
+    "forever": {
+      "inventory": 1,
+      "success": 1,
+      "sample": 1798828501,
+      "count": 0,
+      "expiry": "+Inf",
+      "extra": {}
+    },
+    "partial": {
+      "inventory": 1,
+      "success": 1,
+      "sample": 1798828501,
+      "count": "0.5",
+      "expiry": 1798829100,
+      "extra": {}
+    },
+    "foreign": {
+      "inventory": 1,
+      "success": 1,
+      "sample": 1798828501,
+      "count": 0,
+      "expiry": 1798829231,
+      "extra": {
+        "zone": "south"
+      }
+    }
+  },
+  "restored": {
+    "success": 1,
+    "sample": 1798828646,
+    "count": 0,
+    "expiry": 1798829246,
+    "extra": {}
+  },
+  "observations": {
+    "before": [
+      {
+        "observed_utc": "2027-01-01T18:35:25+00:00",
+        "evaluated_utc": "2027-01-01T18:35:24.829980+00:00",
+        "up": 9,
+        "alerts": {
+          "expired": [
+            "DuetWindowReviewExpired",
+            "firing"
+          ],
+          "partial": [
+            "DuetWindowExceptions",
+            "firing"
+          ],
+          "real_failed": [
+            "DuetCollectorFailed",
+            "pending"
+          ],
+          "real_missing": [
+            "DuetWindowExceptions",
+            "firing"
+          ]
+        }
+      },
+      {
+        "observed_utc": "2027-01-01T18:36:26+00:00",
+        "evaluated_utc": "2027-01-01T18:36:24.831228+00:00",
+        "up": 9,
+        "alerts": {
+          "expired": [
+            "DuetWindowReviewExpired",
+            "firing"
+          ],
+          "partial": [
+            "DuetWindowExceptions",
+            "firing"
+          ],
+          "real_failed": [
+            "DuetCollectorFailed",
+            "pending"
+          ],
+          "real_missing": [
+            "DuetWindowExceptions",
+            "firing"
+          ]
+        }
+      },
+      {
+        "observed_utc": "2027-01-01T18:37:26+00:00",
+        "evaluated_utc": "2027-01-01T18:37:24.830408+00:00",
+        "up": 9,
+        "alerts": {
+          "expired": [
+            "DuetWindowReviewExpired",
+            "firing"
+          ],
+          "partial": [
+            "DuetWindowExceptions",
+            "firing"
+          ],
+          "real_failed": [
+            "DuetCollectorFailed",
+            "firing"
+          ],
+          "real_missing": [
+            "DuetWindowExceptions",
+            "firing"
+          ]
+        }
+      },
+      {
+        "observed_utc": "2027-01-01T18:38:25+00:00",
+        "evaluated_utc": "2027-01-01T18:38:24.829618+00:00",
+        "up": 9,
+        "alerts": {}
+      }
+    ],
+    "after": [
+      {
+        "observed_utc": "2027-01-01T18:35:25+00:00",
+        "evaluated_utc": "2027-01-01T18:35:24.829980+00:00",
+        "up": 9,
+        "alerts": {
+          "expired": [
+            "DuetWindowReviewExpired",
+            "firing"
+          ],
+          "foreign": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "forever": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "nan": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "negative": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "partial": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "real_failed": [
+            "DuetCollectorFailed",
+            "pending"
+          ],
+          "real_missing": [
+            "DuetWindowExceptions",
+            "firing"
+          ]
+        }
+      },
+      {
+        "observed_utc": "2027-01-01T18:36:26+00:00",
+        "evaluated_utc": "2027-01-01T18:36:24.831227+00:00",
+        "up": 9,
+        "alerts": {
+          "expired": [
+            "DuetWindowReviewExpired",
+            "firing"
+          ],
+          "foreign": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "forever": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "nan": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "negative": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "partial": [
+            "DuetWindowAuditIncomplete",
+            "pending"
+          ],
+          "real_failed": [
+            "DuetCollectorFailed",
+            "pending"
+          ],
+          "real_missing": [
+            "DuetWindowExceptions",
+            "firing"
+          ]
+        }
+      },
+      {
+        "observed_utc": "2027-01-01T18:37:26+00:00",
+        "evaluated_utc": "2027-01-01T18:37:24.830422+00:00",
+        "up": 9,
+        "alerts": {
+          "expired": [
+            "DuetWindowReviewExpired",
+            "firing"
+          ],
+          "foreign": [
+            "DuetWindowAuditIncomplete",
+            "firing"
+          ],
+          "forever": [
+            "DuetWindowAuditIncomplete",
+            "firing"
+          ],
+          "nan": [
+            "DuetWindowAuditIncomplete",
+            "firing"
+          ],
+          "negative": [
+            "DuetWindowAuditIncomplete",
+            "firing"
+          ],
+          "partial": [
+            "DuetWindowAuditIncomplete",
+            "firing"
+          ],
+          "real_failed": [
+            "DuetCollectorFailed",
+            "firing"
+          ],
+          "real_missing": [
+            "DuetWindowExceptions",
+            "firing"
+          ]
+        }
+      },
+      {
+        "observed_utc": "2027-01-01T18:38:25+00:00",
+        "evaluated_utc": "2027-01-01T18:38:24.829583+00:00",
+        "up": 9,
+        "alerts": {}
+      }
+    ]
+  }
+}

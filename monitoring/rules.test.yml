@@ -285,13 +285,13 @@ tests:
         exp_alerts:
           - exp_labels: {tool: duet-lab, pair: orders, job: node, instance: west, severity: warning}
             exp_annotations:
-              summary: "The receipt audit for orders is missing its result or expiration"
+              summary: "The receipt audit for orders has a missing or invalid count or expiration"
       - eval_time: 3m
         alertname: DuetWindowAuditIncomplete
         exp_alerts:
           - exp_labels: {tool: duet-lab, pair: orders, job: node, instance: west, severity: warning}
             exp_annotations:
-              summary: "The receipt audit for orders is missing its result or expiration"
+              summary: "The receipt audit for orders has a missing or invalid count or expiration"
       - eval_time: 4m
         alertname: DuetWindowAuditIncomplete
         exp_alerts: []
@@ -1117,3 +1117,129 @@ tests:
         exp_samples:
           - labels: 'duet:pair_role_aligned{job="duet-nodes",instance="duet-a.example:9100",pair="west",tool="valkeyduet"}'
             value: 1
+
+  - name: An invalid receipt count or expiry is unknown, even if the bad field changes
+    interval: 1m
+    input_series:
+      - series: 'duet_collector_success{tool="duet-lab",pair="shop"}'
+        values: "1x7"
+      - series: 'duet_sample_timestamp_seconds{tool="duet-lab",pair="shop"}'
+        values: "0+60x7"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="shop"}'
+        values: "NaN -1 0.5 0 0 +Inf 0 1"
+      - series: 'duet_window_valid_until_timestamp_seconds{tool="duet-lab",pair="shop"}'
+        values: "900x2 +Inf -Inf 900 900 420"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: shop, severity: warning}
+            exp_annotations:
+              summary: "The receipt audit for shop has a missing or invalid count or expiration"
+      - eval_time: 2m
+        alertname: DuetWindowExceptions
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: DuetWindowReviewExpired
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: shop, severity: warning}
+            exp_annotations:
+              summary: "The receipt audit for shop has a missing or invalid count or expiration"
+      - eval_time: 5m
+        alertname: DuetWindowExceptions
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: DuetWindowExceptions
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: shop, severity: warning}
+            exp_annotations:
+              summary: "Review client receipts for shop before retrying writes"
+
+  - name: A second stream cannot complete the first stream's receipt audit
+    interval: 1m
+    input_series:
+      - series: 'duet_expected{tool="duet-lab",pair="orders",job="node",instance="west",check="receipts"}'
+        values: "1x5"
+      - series: 'duet_collector_success{tool="duet-lab",pair="orders",job="node",instance="west",zone="a"}'
+        values: "1x4 0"
+      - series: 'duet_sample_timestamp_seconds{tool="duet-lab",pair="orders",job="node",instance="west",zone="a"}'
+        values: "0+60x5"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="orders",job="node",instance="west",zone="a"}'
+        values: "_ _ _ 1 1 stale"
+      - series: 'duet_window_valid_until_timestamp_seconds{tool="duet-lab",pair="orders",job="node",instance="west",zone="a"}'
+        values: "_ _ _ NaN 900.5 stale"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="orders",job="node",instance="west",zone="b"}'
+        values: "0x5"
+      - series: 'duet_window_valid_until_timestamp_seconds{tool="duet-lab",pair="orders",job="node",instance="west",zone="b"}'
+        values: "900x5"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: orders, job: node, instance: west, zone: a, severity: warning}
+            exp_annotations:
+              summary: "The receipt audit for orders has a missing or invalid count or expiration"
+      - eval_time: 4m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: orders, job: node, instance: west, zone: a, severity: warning}
+            exp_annotations:
+              summary: "The receipt audit for orders has a missing or invalid count or expiration"
+      - eval_time: 4m
+        alertname: DuetWindowExceptions
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts: []
+
+  - name: The deadline can be expired even when the receipt count is missing
+    interval: 1m
+    input_series:
+      - series: 'duet_collector_success{tool="duet-lab",pair="shop"}'
+        values: "1x5"
+      - series: 'duet_sample_timestamp_seconds{tool="duet-lab",pair="shop"}'
+        values: "0+60x5"
+      - series: 'duet_window_valid_until_timestamp_seconds{tool="duet-lab",pair="shop"}'
+        values: "-1 -1 119 180 241 301"
+      - series: 'duet_window_exceptions{tool="duet-lab",pair="shop"}'
+        values: "_ _ _ 1 0 0"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DuetWindowReviewExpired
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: DuetWindowReviewExpired
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: shop, severity: warning}
+            exp_annotations:
+              summary: "The signed recovery window for shop has expired"
+      - eval_time: 2m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: shop, severity: warning}
+            exp_annotations:
+              summary: "The receipt audit for shop has a missing or invalid count or expiration"
+      - eval_time: 3m
+        alertname: DuetWindowAuditIncomplete
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetWindowReviewExpired
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: DuetWindowExceptions
+        exp_alerts:
+          - exp_labels: {tool: duet-lab, pair: shop, severity: warning}
+            exp_annotations:
+              summary: "Review client receipts for shop before retrying writes"
+      - eval_time: 4m
+        alertname: DuetWindowExceptions
+        exp_alerts: []

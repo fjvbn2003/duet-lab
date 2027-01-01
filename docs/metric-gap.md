@@ -29,7 +29,7 @@ This query shows all three gauges for the example pair. Inspect the raw values b
 
 The table applies to current replication probes. `DuetSampleStale` covers samples older than 180 seconds. `DuetClockSkew` covers clocks over 60 seconds ahead. The new rule catches `NaN` timestamps. Keep an [independent inventory of both targets](../monitoring/README.md#watch-both-exporters-independently) for the case where the entire timestamp series disappears.
 
-`tool="duet-lab"` [checks a signed window of client receipts](../monitoring/window.md). It publishes collector success and has no `duet_healthy` flag. With inventory configured, `DuetWindowAuditIncomplete` checks for a missing exception count or expiration.
+`tool="duet-lab"` [checks a signed window of client receipts](../monitoring/window.md). It publishes collector success and has no `duet_healthy` flag. The current `DuetWindowAuditIncomplete` rule checks fresh successes for a missing or invalid count or expiration even without inventory.
 
 ## What we observed
 

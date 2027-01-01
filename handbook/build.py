@@ -10,7 +10,7 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 from . import backup, cases, client_files, download, flow, interrupted, pilot, receipts, reply, rollouts, route
-from . import metric_gap, notices, role_flags, same_data, scans, seaweed, shift, sources, xa
+from . import metric_gap, notices, role_flags, same_data, scans, seaweed, shift, sources, window_metrics, xa
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -375,6 +375,7 @@ def main():
             files[f"receipts.{lang}.svg"] = receipts.diagram(lang)
             files[f"seaweed-scan.{lang}.svg"] = seaweed.diagram(lang)
             files[f"metric-gap.{lang}.svg"] = metric_gap.diagram(lang)
+            files[f"window-metrics.{lang}.svg"] = window_metrics.diagram(lang)
             files[f"notice.{lang}.svg"] = notices.poster(lang)
             files[f"role-flags.{lang}.svg"] = role_flags.poster(lang)
         files["route.html"] = route.render()
@@ -399,7 +400,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two request diagrams, two receipt diagrams, two SeaweedFS diagrams, four monitoring diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the client file check and diagrams, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two request diagrams, two receipt diagrams, two SeaweedFS diagrams, six monitoring diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the client file check and diagrams, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":
