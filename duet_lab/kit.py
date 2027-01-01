@@ -424,7 +424,11 @@ def render(payload, lang, rev):
             + "</div></td>"
         )
         rows.append("<tr>" + cells + "</tr>")
+    # These case pages work from the extracted directory even with scripts disabled.
+    cases = "duet-lab/docs/cases/" + t("ko/", "")
     checks = [
+        (cases + "index.html", t("도구별 복구 사례 12개", "12 recovery cases")),
+        (cases + "etcdduet.html#etcd-space", t("etcd가 43번을 거부한 이유", "Why etcd refused order 43")),
         (url("route.html"), t("주문 2번에서 3번까지", "From order 2 to order 3")),
         (url("xa.html"), t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")),
         (url("reply.html"), t("169번을 다시 보내도 될까요?", "Should we send 169 again?")),

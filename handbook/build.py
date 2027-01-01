@@ -303,8 +303,8 @@ def build(pages):
 <button class="action" type="button" id="menu" aria-controls="panel" aria-expanded="false">{icon("menu")}{alternate("목차", "Contents")}</button>
 </div></div></header>
 <noscript><div class="fallback">
-<p lang="ko"><a href="#Home-KO">한국어</a> · 스크립트가 꺼져 있어 모든 페이지가 열려 있습니다. 브라우저의 찾기 기능으로 검색하세요.</p>
-<p lang="en"><a href="#Home">English</a> · Scripts are off. All chapters are open. Use Find in your browser to search.</p>
+<p lang="ko"><a href="#Home-KO">한국어</a> · 스크립트가 꺼져 있어 모든 페이지가 열려 있습니다. 브라우저의 찾기 기능으로 검색하세요. ZIP을 풀었다면 <code>duet-lab/docs/cases/ko/index.html</code>에서 사례 12개를 열 수 있습니다.</p>
+<p lang="en"><a href="#Home">English</a> · Scripts are off. All chapters are open. Use Find in your browser to search. In the extracted ZIP, open <code>duet-lab/docs/cases/index.html</code> for all 12 cases.</p>
 </div></noscript>
 <div class="frame">
 <aside id="panel">

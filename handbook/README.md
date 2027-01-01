@@ -270,6 +270,12 @@ The [preload and payments checks](../examples/pgduet-pair.json) ran separately. 
 2. Before updating the [record](receipt_inventory.json), repeat both setups in both version orders. Capture exit codes and the table named by each message. Compare heartbeat rows before and after the three commands. Use only synthetic data.
 3. After comparing with the original records, update the SHA-256 of compact sorted JSON in the [renderer](receipt_inventory.py). Run the [regression tests](../tests/test_receipt_inventory.py). Choose each check with the keyboard. The receipt stays on B. All three outcomes should appear on paper.
 
+### Follow the quota alarm before order 43
+
+1. Match the client digest in the [recording](etcd_space.json) against the [RC2 list](../examples/rc2/clients.lock.json). Identical client bytes say nothing about the host, container or certificates.
+2. Read the [test conditions](../docs/validation.md#etcd-space). Record which member raised the alarm, both revisions around the marker and the value read from each node for orders 43, 44 and 45.
+3. If the recording changes, review the [renderer](etcd_space.py) and [regression tests](../tests/test_etcd_space.py). Keep both bars on one scale. Check that the learner’s file size is distinct from the bytes in use. With scripts off, open the case from the ZIP start page and step through it using the keyboard. Print all three states.
+
 ## Check the recovery worksheet
 
 The [worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en)

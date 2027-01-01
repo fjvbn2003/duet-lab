@@ -1770,6 +1770,9 @@ html:not(.ready) article {
   font-size: 0.95rem;
   text-align: center;
 }
+.fallback code {
+  overflow-wrap: anywhere;
+}
 .fallback a {
   font-weight: 650;
 }

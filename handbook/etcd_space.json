@@ -1,0 +1,77 @@
+{
+  "release": "v0.1.0-rc.2",
+  "commit": "a9ebd019edb9437c608f5c020348ce8ecbb5b483",
+  "bundle_sha256": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
+  "client_sha256": "e1a39c76b362670c58fc115242b086e7d7d6df5742f07e27c64d73ea643f2090",
+  "engine": "3.7.4",
+  "darwin_arm64_sha256": "8288e23b0c531af38b4daa72d4c3a83886ff773b0950d9b38e1174b0370cb36a",
+  "quota": 16777216,
+  "alarm_before": [
+    "b"
+  ],
+  "alarm_cleared": [],
+  "order_42_on_both": true,
+  "before": {
+    "revision": 129,
+    "in_use": 15482880,
+    "a_file": 15482880,
+    "b_file": 17711104
+  },
+  "check": {
+    "exit": 0,
+    "healthy": true,
+    "reasons": [],
+    "lag": 0
+  },
+  "status": {
+    "exit": 0,
+    "healthy": true,
+    "canary": true,
+    "writes": 1
+  },
+  "after": {
+    "revision": 130,
+    "in_use": 15859712,
+    "a_file": 15859712,
+    "b_file": 17711104
+  },
+  "alarm_after": [
+    "b"
+  ],
+  "check_after": {
+    "exit": 1,
+    "healthy": false,
+    "reasons": [
+      "endpoint_error"
+    ],
+    "lag": 0
+  },
+  "orders": [
+    {
+      "order": 43,
+      "response": "no space",
+      "values": [
+        null,
+        null
+      ]
+    },
+    {
+      "order": 44,
+      "response": "no space",
+      "values": [
+        null,
+        null
+      ]
+    },
+    {
+      "order": 45,
+      "response": "no space",
+      "values": [
+        null,
+        null
+      ]
+    }
+  ],
+  "order_42_still_on_both": true,
+  "members": 2
+}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eD5uOiRrTTZTHQFPC4HD8tNV/qVgp8WXhLbYxnaM6gs='; style-src 'sha256-6EXT3ky3Y0QuwBeu9uDR05cUIxMYZhdYbbigBUAvevg='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="48b84188eca06ddde34efd5852f171d60c876af79cea9837b1cfecbb874ef7eb">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eD5uOiRrTTZTHQFPC4HD8tNV/qVgp8WXhLbYxnaM6gs='; style-src 'sha256-cKm7Bz9SBj1BOXldpb8vxOa1MpJKvgQUELKnTGWHDrQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="cb5b89a000fcc3a518cd2454dbed05133a61473a5cdce4224c3cc554f4879433">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -1780,6 +1780,9 @@ html:not(.ready) article {
   font-size: 0.95rem;
   text-align: center;
 }
+.fallback code {
+  overflow-wrap: anywhere;
+}
 .fallback a {
   font-weight: 650;
 }
@@ -1872,8 +1875,8 @@ html:not(.ready) article {
 <button class="action" type="button" id="menu" aria-controls="panel" aria-expanded="false"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg><span lang="ko" data-lang="ko">목차</span><span lang="en" data-lang="en">Contents</span></button>
 </div></div></header>
 <noscript><div class="fallback">
-<p lang="ko"><a href="#Home-KO">한국어</a> · 스크립트가 꺼져 있어 모든 페이지가 열려 있습니다. 브라우저의 찾기 기능으로 검색하세요.</p>
-<p lang="en"><a href="#Home">English</a> · Scripts are off. All chapters are open. Use Find in your browser to search.</p>
+<p lang="ko"><a href="#Home-KO">한국어</a> · 스크립트가 꺼져 있어 모든 페이지가 열려 있습니다. 브라우저의 찾기 기능으로 검색하세요. ZIP을 풀었다면 <code>duet-lab/docs/cases/ko/index.html</code>에서 사례 12개를 열 수 있습니다.</p>
+<p lang="en"><a href="#Home">English</a> · Scripts are off. All chapters are open. Use Find in your browser to search. In the extracted ZIP, open <code>duet-lab/docs/cases/index.html</code> for all 12 cases.</p>
 </div></noscript>
 <div class="frame">
 <aside id="panel">
@@ -1882,7 +1885,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 48b84188eca06ddde34efd5852f171d60c876af79cea9837b1cfecbb874ef7eb"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 48b84188ec</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 cb5b89a000fcc3a518cd2454dbed05133a61473a5cdce4224c3cc554f4879433"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · cb5b89a000</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2626,6 +2629,16 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 건수만으로 같은 거래인지 알 수 없습니다. 앱의 쓰기를 계속 막고
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md">양쪽에서 <code>--check-xa</code>로 확인하세요</a>. 결과가 없으면 0건으로 간주하지 마세요.
 승인 전에 거래 관리자 기록, 실제 주문, 앱이 보낸 응답을 대조합니다.</p>
+<h2>etcd 경보가 꺼지고 두 명령이 0으로 끝났습니다</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html#etcd-space">주문 42번 다음에 일어난 일</a>을 따라가 보세요. RC2의 <code>etcdduet</code>과 etcd 3.7.4로 한 시험입니다.</p>
+<ol>
+<li><code>check</code>는 읽기만 했습니다. 지연은 0이었고 두 사본에서 주문 42번이 보였습니다. B의 파일은 한도를 912 KiB 넘긴 채였습니다.</li>
+<li><code>status</code>가 확인용 값을 썼습니다. 값은 B에 도착했고 종료 코드는 0이었습니다. B에서 <code>NOSPACE</code> 경보가 다시 울렸습니다.</li>
+<li>다음 <code>check</code>는 <code>endpoint_error</code>를 보고했습니다. A는 43·44·45번을 모두 거부했습니다.</li>
+</ol>
+<p>쓰기 재개를 보류하세요. 양쪽의 파일 크기와 한도를 먼저 대조하세요. 사용 중인 바이트만 보면 파일 안의 빈 공간을 놓칩니다.
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#etcd-space">실험 조건과 측정값</a>에는 경보가 다시 켜진 순서를 남겼습니다.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#etcd-space-vms">별도 VM 두 대에서 다시 시험했을 때</a>는 B의 파일이 한도를 228 KiB 넘었습니다. 이때도 다음 주문 세 건이 거부됐습니다.</p>
 <h2 class="sheet">B에서 공간을 비웠는데도 파일을 쓸 수 없습니다</h2>
 <p>SeaweedFS 3.85에 150 MiB짜리 임시 디스크를 붙여 가득 채웠습니다. 시험 파일을 지우고 60초 뒤 남은 공간은 1,172 KiB였습니다. 서버를 다시 시작하고 60초를 더 기다려도 A는 200, B는 <code>503 no: writes_failed</code>였습니다. 이 시간은 그 시험에서 관찰한 값입니다.</p>
 <p>B로 요청을 보내지 말고 여유 공간이 다시 줄어드는지, 메타데이터 쓰기 오류가 있는지 확인하세요. B에만 남은 파일부터 별도 보관한 뒤 두 서버를 처음 쓴 파일 목록과 대조하세요. 실험에서는 비어 있는 디스크로 다시 시작했지만 운영 디스크를 지우면 B에만 있던 파일을 잃습니다.</p>
@@ -4357,6 +4370,16 @@ If you cannot read both sides or the records differ, stop the handoff and preser
 Counts alone cannot tell you that. Keep writes closed and <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.md">check both hosts with <code>--check-xa</code></a>.
 Treat a missing count as unknown. Before approval, reconcile the coordinator’s record,
 the order list and the reply sent to the customer.</p>
+<h2>The etcd alarm cleared and two commands exited 0</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html#etcd-space">Follow the next request after order 42</a>. We used the RC2 copy of <code>etcdduet</code> with etcd 3.7.4.</p>
+<ol>
+<li>The read-only <code>check</code> reported zero lag. We read order 42 on both nodes. B’s file was still 912 KiB over quota.</li>
+<li><code>status</code> wrote a marker. It reached B and the command exited 0. B raised <code>NOSPACE</code> again.</li>
+<li>The next <code>check</code> reported <code>endpoint_error</code>. A refused orders 43, 44 and 45.</li>
+</ol>
+<p>Keep writes paused. Compare each file with its quota. Bytes in use alone leave out free pages inside the file.
+The <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#etcd-space">trial notes</a> show when the alarm returned.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#etcd-space-vms">On two VMs</a>, B was 228 KiB over quota. The next three orders failed there too.</p>
 <h2 class="sheet">B still refuses writes after freeing disk space</h2>
 <p>We filled a disposable 150 MiB filesystem on SeaweedFS 3.85. Sixty seconds after removing the filler, only 1,172 KiB was free. We restarted B and watched for another minute. A returned 200. B still returned <code>503 no: writes_failed</code>. Those times describe one run.</p>
 <p>Keep B out of the route. Check whether the free space shrinks again and look for metadata write errors. Save anything unique to B separately and compare both servers with the original inventory. The test starts over on an empty disk. Wiping a working disk would lose any files found only on B.</p>

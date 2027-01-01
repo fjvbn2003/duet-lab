@@ -1,0 +1,72 @@
+{
+  "release": "v0.1.0-rc.2",
+  "commit": "a9ebd019edb9437c608f5c020348ce8ecbb5b483",
+  "bundle_sha256": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
+  "client_sha256": "e1a39c76b362670c58fc115242b086e7d7d6df5742f07e27c64d73ea643f2090",
+  "engine": "3.7.4",
+  "quota": 16777216,
+  "image": "gcr.io/etcd-development/etcd@sha256:47d217be8ec4ca943954b5f4bf8029ee9bc0ffb05fbe2a44d579a1f640e03ed4",
+  "platform": "linux/amd64",
+  "environment": "KubeVirt, two Ubuntu 24.04.5 VMs on separate hosts",
+  "members": 2,
+  "voters": 1,
+  "tls": {
+    "client": "TLSv1.3",
+    "peer": "TLSv1.3"
+  },
+  "fill": {
+    "value_bytes": 120000,
+    "accepted": 127,
+    "next_refused": true
+  },
+  "before": {
+    "revision": 131,
+    "a_file": 15372288,
+    "b_file": 17010688,
+    "in_use": 15368192,
+    "nospace": false,
+    "orders": {
+      "a": [
+        42
+      ],
+      "b": [
+        42
+      ]
+    }
+  },
+  "check_exits": {
+    "a": 0,
+    "b": 0
+  },
+  "status_on_a": {
+    "exit": 0,
+    "healthy": true,
+    "marker_arrived": true
+  },
+  "after": {
+    "revision": 132,
+    "a_file": 15732736,
+    "b_file": 17010688,
+    "in_use": 15732736,
+    "nospace": true,
+    "orders": {
+      "a": [
+        42
+      ],
+      "b": [
+        42
+      ]
+    }
+  },
+  "check_after": {
+    "exit": 1,
+    "reasons": [
+      "endpoint_error"
+    ]
+  },
+  "refused": [
+    43,
+    44,
+    45
+  ]
+}

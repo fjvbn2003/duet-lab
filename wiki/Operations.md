@@ -82,6 +82,19 @@ Counts alone cannot tell you that. Keep writes closed and [check both hosts with
 Treat a missing count as unknown. Before approval, reconcile the coordinator’s record,
 the order list and the reply sent to the customer.
 
+### The etcd alarm cleared and two commands exited 0
+
+[Follow the next request after order 42](https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html#etcd-space). We used the RC2 copy of `etcdduet` with etcd 3.7.4.
+
+1. The read-only `check` reported zero lag. We read order 42 on both nodes. B’s file was still 912 KiB over quota.
+2. `status` wrote a marker. It reached B and the command exited 0. B raised `NOSPACE` again.
+3. The next `check` reported `endpoint_error`. A refused orders 43, 44 and 45.
+
+Keep writes paused. Compare each file with its quota. Bytes in use alone leave out free pages inside the file.
+The [trial notes](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#etcd-space) show when the alarm returned.
+
+[On two VMs](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#etcd-space-vms), B was 228 KiB over quota. The next three orders failed there too.
+
 ### B still refuses writes after freeing disk space
 
 We filled a disposable 150 MiB filesystem on SeaweedFS 3.85. Sixty seconds after removing the filler, only 1,172 KiB was free. We restarted B and watched for another minute. A returned 200. B still returned `503 no: writes_failed`. Those times describe one run.

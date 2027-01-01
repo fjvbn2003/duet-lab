@@ -75,6 +75,12 @@ python3 -B duet-lab doctor --tool sqliteduet --evidence .. --lang ko
 | sqliteduet | SQLite가 포함된 Python, 기록할 수 있는 별도 경로와 사본 용량 |
 | couchduet, natsduet, s3duet, ociduet | 해당 서비스 두 곳, 인증 정보, TLS 신뢰 설정과 도구별 권한 |
 
+### etcd 용량 경보가 있었다면
+
+RC2와 [이 저장소의 고정 버전](../clients.lock.json) 모두 `etcdduet status`가 확인용 값을 씁니다.
+[두 명령이 성공한 뒤의 기록](cases/ko/etcdduet.html#etcd-space)에서는 복제본의 파일이 한도보다 컸습니다.
+복제 지연이 0이어도 양쪽의 파일 크기와 경보, 마지막으로 처리한 주문을 확인할 때까지 쓰기를 보류하세요.
+
 ### 컨테이너가 떴는데 다음 서버로 넘어가도 될까요?
 
 ClickHouse 시험에서 Podman이 `Up`을 표시했을 때도 서버는 아직 시작 중이었습니다.

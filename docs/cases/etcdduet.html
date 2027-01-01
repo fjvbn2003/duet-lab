@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-tpcUOQHO/L0SFzozWrHCbiCiSCNLJ2ktEb9eBd+xkWE='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>etcd · The etcd learner was missing 228 writes | Duet Lab</title>
 <meta name="description" content="Rocky Linux · after A stopped. Acknowledged by A 487 · Absent on B 228.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="etcd · The etcd learner was missing 228 writes | Duet Lab · Rocky Linux · after A stopped. Acknowledged by A 487 · Absent on B 228.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="db9ef1e38daad951823d772563b09bacbd32e42ec950270830a23dcc811f6427">
+<meta name="preview-sha256" content="5285939b6b5f117ee9827825ebb7a99210fc1133c7b2ed2a0e048864bbfec5bf">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -668,6 +668,225 @@ html[data-preview] figure {
 html[data-preview] .lead > div > h1 + p {
   font-size: 1.18rem;
 }
+
+/* Keep the scale fixed when the marker advances the revision. */
+#etcd-space {
+  border-top: 1px solid var(--line);
+  padding: 42px 0;
+  scroll-margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#etcd-space .space-byline {
+  color: var(--blue);
+  font-size: .85rem;
+  letter-spacing: .025em;
+  font-weight: 680;
+  margin-bottom: 10px;
+}
+#etcd-space h2 { margin-bottom: 10px; }
+#etcd-space fieldset {
+  position: relative;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 26px 0 22px;
+  border: none;
+}
+#etcd-space legend, #etcd-space input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+}
+#etcd-space label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .62em;
+  font-weight: 650;
+  vertical-align: top;
+  font-size: .95rem;
+  width: calc(100% / 3);
+  border-bottom: 2px solid #97aac2;
+  color: var(--dim);
+  padding: 9px 2px 11px;
+  cursor: pointer;
+  min-height: 48px;
+}
+#etcd-space label span {
+  width: 1.48em;
+  height: 1.48em;
+  line-height: 1.48em;
+  text-align: center;
+  border-radius: 50%;
+  background: #e5ecf6;
+  font-size: .86em;
+}
+#etcd-space label:hover { background: var(--paper); }
+#etcd-space input:checked + label {
+  color: var(--blue);
+  border-color: currentColor;
+  box-shadow: inset 0 -2px currentColor;
+}
+#etcd-space input:checked + label span { background: var(--blue); color: white; }
+#etcd-space input:focus-visible + label { outline: 3px solid #a63b0d; outline-offset: -3px; }
+.space-scenes article {
+  display: none;
+  grid-template-columns: minmax(0,1.17fr) minmax(0,1fr);
+  align-items: center;
+  column-gap: clamp(32px, 5vw, 68px);
+  padding-top: 26px;
+}
+#space-check:checked ~ .space-scenes #space-scene-check,
+#space-status:checked ~ .space-scenes #space-scene-status,
+#space-orders:checked ~ .space-scenes #space-scene-orders { display: grid; }
+.space-chart {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 24px 28px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.space-chart figcaption, .space-node, .space-rev, .space-exit, .space-key {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .2em .8em;
+}
+.space-chart figcaption {
+  font-size: .94rem;
+  font-weight: 700;
+  border-bottom: 1px solid #c8d6ea;
+  padding-bottom: 13px;
+}
+.space-chart figcaption span + span {
+  color: #3a526c;
+  font-weight: 550;
+  font-size: .88rem;
+}
+.space-node {
+  margin-top: 14px;
+  font-size: .91rem;
+}
+.space-node b { margin-right: .28rem; }
+.space-node strong { white-space: nowrap; }
+.space-chart svg {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin-top: 3px;
+}
+.space-key {
+  padding-top: 17px;
+  font-size: .84rem;
+}
+.space-key span { color: #184ba7; }
+.space-key b { white-space: nowrap; margin-left: .12rem; }
+.space-key span + span { color: #923612; }
+.space-key span::before {
+  content: "";
+  display: inline-block;
+  width: .83em;
+  height: .83em;
+  margin-right: .42em;
+  background: currentColor;
+}
+.space-key span + span::before {
+  background: repeating-linear-gradient(110deg,#ab411b 0 3px,#ffdfc8 3px 5px);
+}
+.space-log { min-width: 0; }
+.space-log h3 {
+  font-size: 1.27rem;
+  letter-spacing: -.026em;
+  line-height: 1.32;
+  margin: 18px 0 10px;
+  text-wrap: balance;
+}
+.space-rev {
+  color: var(--dim);
+  font-size: .88rem;
+  font-weight: 600;
+}
+.space-rev span + span { color: #943713; }
+#space-scene-check .space-rev span + span { color: #11644e; }
+.space-exit {
+  margin-top: 21px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: .92rem;
+}
+.space-log code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: .89em;
+}
+.space-hold { max-width: 78ch; }
+.space-hold strong { color: #973914; }
+#etcd-space .note { font-size: .91rem; margin-top: 14px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  #space-scene-status .space-used {
+    transform-origin: left center;
+    animation: space-marker .58s ease-out;
+  }
+  @keyframes space-marker {
+    from { transform: scaleX(.97623967); }
+    to { transform: scaleX(1); }
+  }
+}
+@media (forced-colors: active) {
+  #etcd-space input:checked + label { border-bottom: 4px solid Highlight; }
+  #etcd-space input:checked + label span { outline: 1px solid CanvasText; }
+  .space-chart svg { forced-color-adjust: none; background: white; }
+}
+@media screen and (max-width: 910px) {
+  .space-scenes article {
+    grid-template-columns: minmax(0,1fr);
+    row-gap: 22px;
+  }
+  .space-rev { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+}
+@media screen and (max-width: 540px) {
+  #etcd-space { padding: 32px 0; }
+  #etcd-space label { gap: .33em; font-size: .88rem; }
+  .space-chart { padding: 17px 15px; }
+  .space-chart figcaption, .space-node { font-size: .85rem; }
+  .space-chart figcaption span + span, .space-key { font-size: .79rem; }
+  .space-key { display: grid; gap: .25em; padding-top: 10px; }
+  .space-chart svg { height: 26px; }
+  .space-node { margin-top: 10px; }
+  .space-scenes article { padding-top: 16px; }
+  .space-log h3 { margin-top: 12px; }
+  .space-exit { margin-top: 14px; padding-top: 10px; }
+}
+@media print {
+  #etcd-space { break-before: page; break-after: page; font-size: 10.5pt; padding: 0; border: 0; }
+  #etcd-space h2 { font-size: 15pt; }
+  #etcd-space fieldset { margin: 8pt 0; }
+  #etcd-space label, #etcd-space input, #etcd-space legend { display: none; }
+  #etcd-space .space-scenes article {
+    display: grid;
+    grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr);
+    gap: 15pt;
+    padding: 10pt 0;
+    break-inside: avoid;
+    border-top: 1px solid #888;
+  }
+  #etcd-space .space-chart { padding: 9pt; border-radius: 0; }
+  .space-chart figcaption, .space-chart figcaption span + span, .space-rev, .space-node,
+  .space-exit, .space-key, #etcd-space .note { font-size: 9.5pt; }
+  .space-chart figcaption { padding-bottom: 4pt; }
+  .space-chart svg { height: 16pt; margin: 0; }
+  .space-node, .space-exit { margin-top: 5pt; }
+  .space-exit, .space-key { padding-top: 4pt; }
+  .space-key { display: grid; gap: 0; }
+  .space-log h3 { font-size: 11.5pt; margin: 5pt 0; }
+  #etcd-space .note { margin-top: 6pt; }
+  #etcd-space + #ubuntu svg { display: block; max-width: 127mm; margin-inline: auto; }
+}
 </style>
 </head>
 <body>
@@ -698,7 +917,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>What happened</h2>
 <p>With two voters, losing either host stopped writes. With a learner, A kept writing while B was down. After we cut replication and stopped A in a separate Rocky Linux test, 228 of 487 acknowledged writes were absent on B.</p>
 <p class="note">This is one observation with test data. Results and recovery times can vary.
-<a href="#ubuntu">See the separate trial on two VMs ↓</a></p>
+<a href="#ubuntu">See the separate trial on two VMs ↓</a></p><p class="note"><a href="#etcd-space">Three refused orders after the alarm cleared ↓</a></p>
 <a href="../flow.html?tool=etcdduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&amp;lang=en">Walk through the four illustrated steps <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>When to stop</h2>
 <p>A learner cannot elect itself. Keep writes closed when A cannot be isolated or the required revision is missing. Preserve both original data directories and review an isolated snapshot. Recheck leases, watches and cached state before bringing applications back.</p>
@@ -714,7 +933,96 @@ html[data-preview] .lead > div > h1 + p {
 <p><strong>Trade-off</strong> The learner can be behind and cannot elect itself. Rebuilding from B can discard acknowledged writes. Only the loss of B leaves A writable without intervention.</p>
 <a href="../compare.html?tool=etcdduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=etcdduet&amp;lang=en">Compare the alternatives and test results <span aria-hidden="true">→</span></a>
 </section>
-<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<section id="etcd-space" aria-labelledby="space-title">
+<p class="space-byline">etcdduet RC2 · etcd 3.7.4</p>
+<h2 id="space-title">Two successful checks. Why did order 43 fail?</h2>
+<p>Replay two processes on one Mac. We had just shrunk A’s file and cleared the space alarm. B still had its original file.</p>
+<fieldset><legend>Replay a step</legend>
+<input type="radio" name="space-step" id="space-check" aria-controls="space-scene-check" checked><label for="space-check"><span>1</span> check</label><input type="radio" name="space-step" id="space-status" aria-controls="space-scene-status"><label for="space-status"><span>2</span> status</label><input type="radio" name="space-step" id="space-orders" aria-controls="space-scene-orders"><label for="space-orders"><span>3</span> Orders</label><div class="space-scenes"><article id="space-scene-check">
+<figure class="space-chart" id="space-chart-check">
+<figcaption><span>File size</span>
+<span>Quota 16,384 KiB</span></figcaption>
+<div class="space-node"><span><b>A</b> Writer</span>
+<strong>15,120 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="945" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="945" height="42" fill="#184ba7"/>
+<path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg><div class="space-node"><span><b>B</b> Learner</span>
+<strong>17,296 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="1081" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="945" height="42" fill="#184ba7"/>
+<rect x="1024" y="12" width="57" height="42" fill="#af4219"/><path d="M1027 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1039 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1051 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1063 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="space-key"><span>In use on each <b>15,120 KiB</b></span>
+<span>B over quota <b>912 KiB</b></span></div>
+</figure>
+<div class="space-log">
+<p class="space-rev"><span>Revision 129</span><span>Alarm clear</span></p>
+<h3>Both copies held order 42</h3><p>Replication lag was zero. Both used the same space. Counting free pages, B’s file was 912 KiB over quota.</p>
+<p class="space-exit"><code>etcdduet check --json</code><strong>Exit 0</strong></p>
+</div></article><article id="space-scene-status">
+<figure class="space-chart" id="space-chart-status">
+<figcaption><span>File size</span>
+<span>Quota 16,384 KiB</span></figcaption>
+<div class="space-node"><span><b>A</b> Writer</span>
+<strong>15,488 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="968" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="968" height="42" fill="#184ba7"/>
+<path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg><div class="space-node"><span><b>B</b> Learner</span>
+<strong>17,296 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="1081" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="968" height="42" fill="#184ba7"/>
+<rect x="1024" y="12" width="57" height="42" fill="#af4219"/><path d="M1027 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1039 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1051 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1063 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="space-key"><span>In use on each <b>15,488 KiB</b></span>
+<span>B over quota <b>912 KiB</b></span></div>
+</figure>
+<div class="space-log">
+<p class="space-rev"><span>Revision 130</span><span>B · NOSPACE</span></p>
+<h3>One write brought back the alarm</h3><p>The marker reached B. The revision advanced from 129 to 130. The command reported healthy, but B raised <code>NOSPACE</code> again.</p>
+<p class="space-exit"><code>etcdduet status --json</code><strong>Exit 0</strong></p>
+</div></article><article id="space-scene-orders">
+<figure class="space-chart" id="space-chart-orders">
+<figcaption><span>File size</span>
+<span>Quota 16,384 KiB</span></figcaption>
+<div class="space-node"><span><b>A</b> Writer</span>
+<strong>15,488 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="968" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="968" height="42" fill="#184ba7"/>
+<path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg><div class="space-node"><span><b>B</b> Learner</span>
+<strong>17,296 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="1081" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="968" height="42" fill="#184ba7"/>
+<rect x="1024" y="12" width="57" height="42" fill="#af4219"/><path d="M1027 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1039 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1051 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1063 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="space-key"><span>In use on each <b>15,488 KiB</b></span>
+<span>B over quota <b>912 KiB</b></span></div>
+</figure>
+<div class="space-log">
+<p class="space-rev"><span>Revision 130</span><span>B · NOSPACE</span></p>
+<h3>Orders 43, 44 and 45 were refused</h3><p>The next check returned <code>endpoint_error</code>. Neither copy held any of the three new orders. Both still held order 42.</p>
+<p class="space-exit"><code>etcdduet check --json</code><strong>Exit 1</strong></p>
+</div></article></div>
+</fieldset>
+<p class="space-hold"><strong>Keep writes paused.</strong>
+The whole file counts against the quota. Check both file sizes and alarms, then reconcile both copies through the last order the app acknowledged.</p>
+<p class="note"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#etcd-space">Method and limits</a> ·
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/handbook/etcd_space.json">Measurements from both nodes</a></p>
+</section><section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
 <p class="kicker">Separate trial · Two Ubuntu VMs</p>
 <h2 id="ubuntu-title">The learner could still return a value</h2>

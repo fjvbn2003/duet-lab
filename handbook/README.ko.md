@@ -268,6 +268,12 @@ npm --prefix tests/browser test
 2. [검사 기록](receipt_inventory.json)을 바꾸기 전에 버전 두 가지와 초기화 방식 두 가지를 조합한 네 건을 다시 확인하세요. 세 명령의 종료 코드와 출력에서 이름을 읽고 양쪽 하트비트 행을 전후로 대조합니다. 데이터는 합성 값만 사용하세요.
 3. 원본과 검토한 뒤 [생성 코드](receipt_inventory.py)에서 정렬한 공백 없는 JSON의 SHA-256을 갱신합니다. [회귀 시험](../tests/test_receipt_inventory.py)을 실행하고 키보드로 세 검사를 바꿔 보세요. 영수증 위치는 움직이지 않습니다. 인쇄하면 세 결과가 모두 보입니다.
 
+### etcd의 용량 경보와 주문 43번
+
+1. [측정값](etcd_space.json)의 클라이언트 해시를 [RC2 목록](../examples/rc2/clients.lock.json)과 비교하세요. 실행 파일만 같아도 컨테이너, 인증서, 호스트 구성은 다를 수 있습니다.
+2. [시험 조건](../docs/validation.ko.md#etcd-space)을 읽고 경보를 낸 멤버와 양쪽에서 읽은 마지막 값을 확인합니다. 처음 읽은 리비전, 확인용 쓰기 후의 리비전, 43·44·45번의 두 조회 결과를 모두 보존하세요.
+3. 기록을 바꾸면 [생성 코드](etcd_space.py)와 [시험](../tests/test_etcd_space.py)도 맞춰 봅니다. 두 막대가 같은 눈금을 쓰는지, B의 파일 크기와 사용량이 구별되는지 확인하세요. 자바스크립트를 끈 채 ZIP의 시작 화면에서 열고 키보드로 단계를 바꿔 보세요. 인쇄하면 세 단계가 모두 보여야 합니다.
+
 ## 복구 훈련표 점검하기
 
 [훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)는

@@ -308,6 +308,9 @@ or [read the two-VM log](monitoring/notice.md). Both scrape targets answered whi
 look for a dropped gauge. Filling the gap with zero can make a collection
 problem look like a replication failure.
 
+[Three orders failed after the etcd alarm cleared](https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html#etcd-space).
+In our RC2 trial the marker sent by `status` brought back B’s space alarm. The command exited 0.
+
 After `etcdduet expand` it also reports [the third voting member](monitoring/README.md#etcd-with-three-voting-members).
 Update Duet Lab on all three hosts before you expand. The replay and the experiments stay with two nodes.
 [Audit a signed window](monitoring/window.md) when both copies agree but

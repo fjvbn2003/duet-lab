@@ -127,7 +127,12 @@ sys.stdout.buffer.write(render(payload, sys.argv[1], "a" * 40).encode("utf-8"))
     await page.goto(pathToFileURL(path).href);
     const links = page.locator("a[href]:visible");
     const original = await links.evaluateAll((list) => list.map((a) => a.href));
-    assert.equal(original.length, 35);
+    const cases = "duet-lab/docs/cases/" + (lang === "ko" ? "ko/" : "");
+    const paths = [cases + "index.html", cases + "etcdduet.html#etcd-space"];
+    assert.equal(original.length, 37);
+    for (const file of paths) {
+      assert.ok(original.includes(new URL(file, page.url()).href), file);
+    }
     assert.ok(original.every((url) => url.startsWith("file:")));
     const pdf = await page.pdf({ format: "A4", printBackground: true, displayHeaderFooter: false });
     assert.equal(pdf.includes(Buffer.from("/URI (file:")), false);
@@ -135,7 +140,7 @@ sys.stdout.buffer.write(render(payload, sys.argv[1], "a" * 40).encode("utf-8"))
     assert.equal(await links.count(), 0);
     assert.equal(await page.locator("tbody tr:visible").count(), 12);
     const sheet = await page.locator("main").innerText();
-    for (const file of ["guide.html", "SHA256SUMS", "SOURCES.txt", "backup.html", "duet-lab/docs/"]) {
+    for (const file of ["guide.html", "SHA256SUMS", "SOURCES.txt", "backup.html", ...paths]) {
       assert.ok(sheet.includes(file), file);
     }
     // Release print emulation so the next PDF can switch to its own print media.
@@ -599,6 +604,44 @@ for (const [lang, width] of layouts) {
     assert.equal(await story.locator("#choose-required").isChecked(), true);
     await story.locator('label[for="choose-plain"]').click();
     assert.equal(await story.locator("article:visible .rc").textContent(), "0");
+  });
+
+  test("a passing marker and three rejected orders, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const chapter = "#Operations" + (lang === "ko" ? "-KO" : "");
+    const path = "cases/" + (lang === "ko" ? "ko/" : "") + "etcdduet.html#etcd-space";
+    await page.goto(page.url() + chapter);
+    const link = page.locator(chapter + ' a[href$="etcdduet.html#etcd-space"]');
+    assert.equal(await link.getAttribute("href"), path);
+    const target = new URL(path, page.url()).href;
+    await link.press("Enter");
+    await page.waitForURL(target);
+    const replay = page.locator("#etcd-space");
+    assert.equal(await page.locator("script").count(), 0);
+    await replay.locator("#space-check").focus();
+    for (const [name, revision, exit] of [["check", 129, 0], ["status", 130, 0], ["orders", 130, 1]]) {
+      if (name !== "check") await page.keyboard.press("ArrowRight");
+      const scene = replay.locator("article:visible");
+      assert.equal(await scene.count(), 1);
+      assert.equal(await scene.getAttribute("id"), "space-scene-" + name);
+      assert.ok(await replay.locator("#space-" + name).isChecked());
+      assert.ok((await scene.locator(".space-rev").textContent()).includes(String(revision)));
+      assert.ok((await scene.locator(".space-exit strong").textContent()).endsWith(" " + exit));
+      assert.match(await scene.locator("figure").innerText(), /912 KiB/);
+      assert.equal(await scene.locator(".space-node strong").last().textContent(), "17,296 KiB");
+      assert.equal((await scene.innerText()).includes("NOSPACE"), name !== "check");
+      assert.equal(await scene.locator(".space-used").first().evaluate((el) => getComputedStyle(el).animationName), "none");
+    }
+    assert.match(await replay.locator("article:visible").innerText(), /endpoint_error/);
+    await page.evaluate(axeScript);
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await replay.locator("article:visible").count(), 3);
+    assert.equal(await replay.locator("label:visible").count(), 0);
+    await page.emulateMedia({ media: "screen" });
+    assert.ok(await replay.locator("#space-orders").isChecked());
+    await replay.locator('label[for="space-check"]').click();
+    assert.ok(await replay.locator("#space-scene-check").isVisible());
   });
 
   test("standalone cases, " + lang, async (t) => {

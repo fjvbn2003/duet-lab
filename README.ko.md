@@ -299,6 +299,9 @@ ClickHouse가 삽입 결과를 알 수 없다고 응답한 뒤 A에서 행을 �
 [두 서버가 응답해도 상태가 빠진다면](docs/metric-gap.ko.md) 수집 파일과
 Prometheus에서 같은 지표를 대조하세요. 빈칸을 0으로 채우면 수집 문제를 복제 이상으로 오인할 수 있습니다.
 
+[etcd 경보를 지운 뒤 거부된 주문 세 건](https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html#etcd-space)을 따라가 보세요.
+RC2의 `status`가 확인용 값을 쓰자 B에서 용량 경보가 다시 울렸습니다. 명령은 0으로 끝났습니다.
+
 `etcdduet expand`로 투표 멤버를 셋으로 늘리면 [세 번째 멤버](monitoring/README.md#etcd-with-three-voting-members)의
 상태도 함께 기록합니다. 확장하기 전에 세 서버의 Duet Lab을 먼저 업데이트하세요. 리플레이 화면과 실험은 그대로 두 노드만 다룹니다.
 [서명한 앱 기록과 대조](monitoring/window.ko.md)하면 두 서버가 같은 주문을

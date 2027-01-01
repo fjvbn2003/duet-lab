@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-tpcUOQHO/L0SFzozWrHCbiCiSCNLJ2ktEb9eBd+xkWE='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>etcd · etcd 학습자에 남지 않은 쓰기 228건 | Duet Lab</title>
 <meta name="description" content="Rocky Linux · A가 멈춘 뒤. A에서 쓰기 성공 487건 · B에 없는 요청 228건.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="etcd · etcd 학습자에 남지 않은 쓰기 228건 | Duet Lab · Rocky Linux · A가 멈춘 뒤. A에서 쓰기 성공 487건 · B에 없는 요청 228건.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="37b47fbeaf1fb1083875a311ff8233a11e5e37f42f5d6d148327a03443463e0e">
+<meta name="preview-sha256" content="5ad491fcf3791e80a51b0191a61ed7fd69d04b8735f213b71d36191254825dbc">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -668,6 +668,225 @@ html[data-preview] figure {
 html[data-preview] .lead > div > h1 + p {
   font-size: 1.18rem;
 }
+
+/* Keep the scale fixed when the marker advances the revision. */
+#etcd-space {
+  border-top: 1px solid var(--line);
+  padding: 42px 0;
+  scroll-margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#etcd-space .space-byline {
+  color: var(--blue);
+  font-size: .85rem;
+  letter-spacing: .025em;
+  font-weight: 680;
+  margin-bottom: 10px;
+}
+#etcd-space h2 { margin-bottom: 10px; }
+#etcd-space fieldset {
+  position: relative;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 26px 0 22px;
+  border: none;
+}
+#etcd-space legend, #etcd-space input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+}
+#etcd-space label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .62em;
+  font-weight: 650;
+  vertical-align: top;
+  font-size: .95rem;
+  width: calc(100% / 3);
+  border-bottom: 2px solid #97aac2;
+  color: var(--dim);
+  padding: 9px 2px 11px;
+  cursor: pointer;
+  min-height: 48px;
+}
+#etcd-space label span {
+  width: 1.48em;
+  height: 1.48em;
+  line-height: 1.48em;
+  text-align: center;
+  border-radius: 50%;
+  background: #e5ecf6;
+  font-size: .86em;
+}
+#etcd-space label:hover { background: var(--paper); }
+#etcd-space input:checked + label {
+  color: var(--blue);
+  border-color: currentColor;
+  box-shadow: inset 0 -2px currentColor;
+}
+#etcd-space input:checked + label span { background: var(--blue); color: white; }
+#etcd-space input:focus-visible + label { outline: 3px solid #a63b0d; outline-offset: -3px; }
+.space-scenes article {
+  display: none;
+  grid-template-columns: minmax(0,1.17fr) minmax(0,1fr);
+  align-items: center;
+  column-gap: clamp(32px, 5vw, 68px);
+  padding-top: 26px;
+}
+#space-check:checked ~ .space-scenes #space-scene-check,
+#space-status:checked ~ .space-scenes #space-scene-status,
+#space-orders:checked ~ .space-scenes #space-scene-orders { display: grid; }
+.space-chart {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 24px 28px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.space-chart figcaption, .space-node, .space-rev, .space-exit, .space-key {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .2em .8em;
+}
+.space-chart figcaption {
+  font-size: .94rem;
+  font-weight: 700;
+  border-bottom: 1px solid #c8d6ea;
+  padding-bottom: 13px;
+}
+.space-chart figcaption span + span {
+  color: #3a526c;
+  font-weight: 550;
+  font-size: .88rem;
+}
+.space-node {
+  margin-top: 14px;
+  font-size: .91rem;
+}
+.space-node b { margin-right: .28rem; }
+.space-node strong { white-space: nowrap; }
+.space-chart svg {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin-top: 3px;
+}
+.space-key {
+  padding-top: 17px;
+  font-size: .84rem;
+}
+.space-key span { color: #184ba7; }
+.space-key b { white-space: nowrap; margin-left: .12rem; }
+.space-key span + span { color: #923612; }
+.space-key span::before {
+  content: "";
+  display: inline-block;
+  width: .83em;
+  height: .83em;
+  margin-right: .42em;
+  background: currentColor;
+}
+.space-key span + span::before {
+  background: repeating-linear-gradient(110deg,#ab411b 0 3px,#ffdfc8 3px 5px);
+}
+.space-log { min-width: 0; }
+.space-log h3 {
+  font-size: 1.27rem;
+  letter-spacing: -.026em;
+  line-height: 1.32;
+  margin: 18px 0 10px;
+  text-wrap: balance;
+}
+.space-rev {
+  color: var(--dim);
+  font-size: .88rem;
+  font-weight: 600;
+}
+.space-rev span + span { color: #943713; }
+#space-scene-check .space-rev span + span { color: #11644e; }
+.space-exit {
+  margin-top: 21px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: .92rem;
+}
+.space-log code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: .89em;
+}
+.space-hold { max-width: 78ch; }
+.space-hold strong { color: #973914; }
+#etcd-space .note { font-size: .91rem; margin-top: 14px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  #space-scene-status .space-used {
+    transform-origin: left center;
+    animation: space-marker .58s ease-out;
+  }
+  @keyframes space-marker {
+    from { transform: scaleX(.97623967); }
+    to { transform: scaleX(1); }
+  }
+}
+@media (forced-colors: active) {
+  #etcd-space input:checked + label { border-bottom: 4px solid Highlight; }
+  #etcd-space input:checked + label span { outline: 1px solid CanvasText; }
+  .space-chart svg { forced-color-adjust: none; background: white; }
+}
+@media screen and (max-width: 910px) {
+  .space-scenes article {
+    grid-template-columns: minmax(0,1fr);
+    row-gap: 22px;
+  }
+  .space-rev { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+}
+@media screen and (max-width: 540px) {
+  #etcd-space { padding: 32px 0; }
+  #etcd-space label { gap: .33em; font-size: .88rem; }
+  .space-chart { padding: 17px 15px; }
+  .space-chart figcaption, .space-node { font-size: .85rem; }
+  .space-chart figcaption span + span, .space-key { font-size: .79rem; }
+  .space-key { display: grid; gap: .25em; padding-top: 10px; }
+  .space-chart svg { height: 26px; }
+  .space-node { margin-top: 10px; }
+  .space-scenes article { padding-top: 16px; }
+  .space-log h3 { margin-top: 12px; }
+  .space-exit { margin-top: 14px; padding-top: 10px; }
+}
+@media print {
+  #etcd-space { break-before: page; break-after: page; font-size: 10.5pt; padding: 0; border: 0; }
+  #etcd-space h2 { font-size: 15pt; }
+  #etcd-space fieldset { margin: 8pt 0; }
+  #etcd-space label, #etcd-space input, #etcd-space legend { display: none; }
+  #etcd-space .space-scenes article {
+    display: grid;
+    grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr);
+    gap: 15pt;
+    padding: 10pt 0;
+    break-inside: avoid;
+    border-top: 1px solid #888;
+  }
+  #etcd-space .space-chart { padding: 9pt; border-radius: 0; }
+  .space-chart figcaption, .space-chart figcaption span + span, .space-rev, .space-node,
+  .space-exit, .space-key, #etcd-space .note { font-size: 9.5pt; }
+  .space-chart figcaption { padding-bottom: 4pt; }
+  .space-chart svg { height: 16pt; margin: 0; }
+  .space-node, .space-exit { margin-top: 5pt; }
+  .space-exit, .space-key { padding-top: 4pt; }
+  .space-key { display: grid; gap: 0; }
+  .space-log h3 { font-size: 11.5pt; margin: 5pt 0; }
+  #etcd-space .note { margin-top: 6pt; }
+  #etcd-space + #ubuntu svg { display: block; max-width: 127mm; margin-inline: auto; }
+}
 </style>
 </head>
 <body>
@@ -698,7 +917,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>실험에서 확인한 것</h2>
 <p>투표자 두 대로 시험했을 때는 한 대만 멈춰도 쓰기가 중단됐습니다. 투표자 A와 학습자 B를 둔 경우에는 B가 멈춰도 A가 계속 쓸 수 있었습니다. 별도 Rocky Linux 시험에서 복제를 끊고 A를 중단하자 성공한 쓰기 487건 중 228건이 B에 없었습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
-<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="#etcd-space">경보를 지운 뒤 거부된 주문 세 건 ↓</a></p>
 <a href="../../flow.html?tool=etcdduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=etcdduet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>A를 격리할 수 없거나 필요한 리비전이 B에 없다면 쓰기를 재개하지 마세요. 두 데이터 디렉터리를 보존하고 격리된 환경에서 스냅샷을 확인하세요. 앱을 다시 연결하기 전에는 리스(lease), 변경 구독(watch), 캐시도 점검하세요.</p>
@@ -714,7 +933,96 @@ html[data-preview] .lead > div > h1 + p {
 <p><strong>고려할 제약</strong> B는 뒤처질 수 있고 스스로 리더가 되지 못합니다. B에서 복구하면 이미 승인된 쓰기가 빠질 수 있습니다. 세 투표자처럼 어느 한 대의 장애든 견디는 구조는 아닙니다.</p>
 <a href="../../compare.html?tool=etcdduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=etcdduet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
 </section>
-<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<section id="etcd-space" aria-labelledby="space-title">
+<p class="space-byline">etcdduet RC2 · etcd 3.7.4</p>
+<h2 id="space-title">점검은 통과했는데 43번은 왜 거부됐을까요?</h2>
+<p>A의 파일만 줄이고 용량 경보를 지웠습니다. 한 대의 Mac에서 실행한 두 노드의 기록을 차례로 살펴보세요.</p>
+<fieldset><legend>기록을 볼 단계</legend>
+<input type="radio" name="space-step" id="space-check" aria-controls="space-scene-check" checked><label for="space-check"><span>1</span> check</label><input type="radio" name="space-step" id="space-status" aria-controls="space-scene-status"><label for="space-status"><span>2</span> status</label><input type="radio" name="space-step" id="space-orders" aria-controls="space-scene-orders"><label for="space-orders"><span>3</span> 주문</label><div class="space-scenes"><article id="space-scene-check">
+<figure class="space-chart" id="space-chart-check">
+<figcaption><span>파일 크기</span>
+<span>한도 16,384 KiB</span></figcaption>
+<div class="space-node"><span><b>A</b> 쓰기 노드</span>
+<strong>15,120 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="945" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="945" height="42" fill="#184ba7"/>
+<path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg><div class="space-node"><span><b>B</b> 복제본</span>
+<strong>17,296 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="1081" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="945" height="42" fill="#184ba7"/>
+<rect x="1024" y="12" width="57" height="42" fill="#af4219"/><path d="M1027 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1039 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1051 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1063 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="space-key"><span>양쪽 사용량 <b>15,120 KiB</b></span>
+<span>B 초과분 <b>912 KiB</b></span></div>
+</figure>
+<div class="space-log">
+<p class="space-rev"><span>리비전 129</span><span>경보 없음</span></p>
+<h3>양쪽에서 42번을 읽었습니다</h3><p>복제 지연은 0이었습니다. 실제 사용량은 같았지만 B의 파일은 빈 페이지까지 합쳐 한도를 912 KiB 넘었습니다.</p>
+<p class="space-exit"><code>etcdduet check --json</code><strong>종료 0</strong></p>
+</div></article><article id="space-scene-status">
+<figure class="space-chart" id="space-chart-status">
+<figcaption><span>파일 크기</span>
+<span>한도 16,384 KiB</span></figcaption>
+<div class="space-node"><span><b>A</b> 쓰기 노드</span>
+<strong>15,488 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="968" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="968" height="42" fill="#184ba7"/>
+<path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg><div class="space-node"><span><b>B</b> 복제본</span>
+<strong>17,296 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="1081" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="968" height="42" fill="#184ba7"/>
+<rect x="1024" y="12" width="57" height="42" fill="#af4219"/><path d="M1027 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1039 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1051 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1063 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="space-key"><span>양쪽 사용량 <b>15,488 KiB</b></span>
+<span>B 초과분 <b>912 KiB</b></span></div>
+</figure>
+<div class="space-log">
+<p class="space-rev"><span>리비전 130</span><span>B · NOSPACE</span></p>
+<h3>확인용 값을 쓰자 경보가 다시 울렸습니다</h3><p>확인용 값이 B에 도착하면서 리비전이 129에서 130으로 바뀌었습니다. 명령은 정상으로 끝났습니다. 직후 경보 목록에 B의 <code>NOSPACE</code>가 보였습니다.</p>
+<p class="space-exit"><code>etcdduet status --json</code><strong>종료 0</strong></p>
+</div></article><article id="space-scene-orders">
+<figure class="space-chart" id="space-chart-orders">
+<figcaption><span>파일 크기</span>
+<span>한도 16,384 KiB</span></figcaption>
+<div class="space-node"><span><b>A</b> 쓰기 노드</span>
+<strong>15,488 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="968" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="968" height="42" fill="#184ba7"/>
+<path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg><div class="space-node"><span><b>B</b> 복제본</span>
+<strong>17,296 KiB</strong></div>
+<svg aria-hidden="true" viewBox="0 0 1152 66" preserveAspectRatio="none">
+<rect y="12" width="1152" height="42" fill="#e2eaf3"/>
+<rect y="12" width="1081" height="42" fill="#91b7ed"/>
+<rect class="space-used" y="12" width="968" height="42" fill="#184ba7"/>
+<rect x="1024" y="12" width="57" height="42" fill="#af4219"/><path d="M1027 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1039 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1051 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1063 54l12-42" stroke="#ffdfc8" stroke-width="4"/><path d="M1024 0V66" stroke="#132945" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="space-key"><span>양쪽 사용량 <b>15,488 KiB</b></span>
+<span>B 초과분 <b>912 KiB</b></span></div>
+</figure>
+<div class="space-log">
+<p class="space-rev"><span>리비전 130</span><span>B · NOSPACE</span></p>
+<h3>43·44·45번이 모두 거부됐습니다</h3><p>다음 점검에서는 <code>endpoint_error</code>가 나왔습니다. 이어서 보낸 세 주문은 A와 B 어디에도 없었습니다. 42번은 양쪽에 남았습니다.</p>
+<p class="space-exit"><code>etcdduet check --json</code><strong>종료 1</strong></p>
+</div></article></div>
+</fieldset>
+<p class="space-hold"><strong>쓰기를 보류하세요.</strong>
+한도는 파일 전체에 적용됩니다. 두 노드의 파일 크기와 경보를 확인하고 마지막으로 성공을 알린 주문까지 양쪽 기록을 대조하세요.</p>
+<p class="note"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#etcd-space">시험 조건과 한계</a> ·
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/handbook/etcd_space.json">두 노드의 측정값</a></p>
+</section><section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
 <p class="kicker">별도 시험 · Ubuntu VM 2대</p>
 <h2 id="ubuntu-title">학습 노드에 남아 있던 값</h2>

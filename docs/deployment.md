@@ -74,6 +74,12 @@ Check individual tools with e.g. `python3 -B duet-lab doctor --tool pgduet`. It 
 | sqliteduet | Python with SQLite and space for separate copies in writable directories |
 | couchduet, natsduet, s3duet, ociduet | Two endpoints, credentials, trusted TLS configuration and tool-specific permissions |
 
+### After an etcd space alarm
+
+Both RC2 and the [pinned tools](../clients.lock.json) write a marker during `etcdduet status`.
+In the [RC2 trial](cases/etcdduet.html#etcd-space) two commands succeeded while the learner’s file exceeded its quota.
+Even at zero lag, keep writes paused until you have checked both file sizes, alarms and the last acknowledged order.
+
 ### The container is up. Can I move to the next host?
 
 On one ClickHouse host we saw `Up` in Podman while the server was still

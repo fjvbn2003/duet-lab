@@ -80,6 +80,19 @@
 [양쪽에서 `--check-xa`로 확인하세요](https://github.com/fjvbn2003/mariaduet/blob/main/docs/xa.ko.md). 결과가 없으면 0건으로 간주하지 마세요.
 승인 전에 거래 관리자 기록, 실제 주문, 앱이 보낸 응답을 대조합니다.
 
+### etcd 경보가 꺼지고 두 명령이 0으로 끝났습니다
+
+[주문 42번 다음에 일어난 일](https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html#etcd-space)을 따라가 보세요. RC2의 `etcdduet`과 etcd 3.7.4로 한 시험입니다.
+
+1. `check`는 읽기만 했습니다. 지연은 0이었고 두 사본에서 주문 42번이 보였습니다. B의 파일은 한도를 912 KiB 넘긴 채였습니다.
+2. `status`가 확인용 값을 썼습니다. 값은 B에 도착했고 종료 코드는 0이었습니다. B에서 `NOSPACE` 경보가 다시 울렸습니다.
+3. 다음 `check`는 `endpoint_error`를 보고했습니다. A는 43·44·45번을 모두 거부했습니다.
+
+쓰기 재개를 보류하세요. 양쪽의 파일 크기와 한도를 먼저 대조하세요. 사용 중인 바이트만 보면 파일 안의 빈 공간을 놓칩니다.
+[실험 조건과 측정값](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#etcd-space)에는 경보가 다시 켜진 순서를 남겼습니다.
+
+[별도 VM 두 대에서 다시 시험했을 때](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#etcd-space-vms)는 B의 파일이 한도를 228 KiB 넘었습니다. 이때도 다음 주문 세 건이 거부됐습니다.
+
 ### B에서 공간을 비웠는데도 파일을 쓸 수 없습니다
 
 SeaweedFS 3.85에 150 MiB짜리 임시 디스크를 붙여 가득 채웠습니다. 시험 파일을 지우고 60초 뒤 남은 공간은 1,172 KiB였습니다. 서버를 다시 시작하고 60초를 더 기다려도 A는 200, B는 `503 no: writes_failed`였습니다. 이 시간은 그 시험에서 관찰한 값입니다.

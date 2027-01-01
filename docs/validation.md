@@ -232,6 +232,52 @@ Plain `verify` printed a `NOTE` and exited 0. Adding `--all-managed` gave 2.
 Also requiring both tables with `--require-table` gave 1 because neither managed list included `receipts`.
 Read the message together with the exit status. Hold the handoff and reconcile the ledger, backups and required tables.
 
+<a id="etcd-space"></a>
+## A marker arrived and the next three orders failed
+
+[Replay the sequence](https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html#etcd-space) · [Measurements and SHA-256 digests](../handbook/etcd_space.json) · [RC2 client list](../examples/rc2/clients.lock.json)
+
+We ran the Darwin arm64 binaries from [etcd 3.7.4](https://github.com/etcd-io/etcd/releases/tag/v3.7.4), including the matching etcdctl, on one Mac.
+We loaded the unchanged `bin/etcdduet` from the [RC2 tools archive](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) and called `cmd_check` and `cmd_status`.
+Two local processes used loopback, in-memory client state and a fixed certificate expiry for `check`.
+This exercise did not cover container startup, TLS or host recovery.
+
+1. A was the sole voter. B joined as a learner. Each had a 16 MiB quota. Both held order 42 and the initial `check` and `status` passed.
+2. We wrote 120,000-byte values to distinct keys until B raised the alarm. We compacted history, defragmented A alone and cleared the alarm. **These steps recreate an incident in an isolated lab. Never use them as a production recovery procedure.**
+3. The alarm list was empty. Both copies held order 42. After `check` exited 0, `status` wrote one marker.
+
+| Observation | Revision on both | In use on each | File A | File B | Alarm source |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before marker | 129 | 15,120 KiB | 15,120 KiB | 17,296 KiB | None |
+| After marker | 130 | 15,488 KiB | 15,488 KiB | 17,296 KiB | B |
+
+4. `status` reported healthy. The next alarm list showed `NOSPACE` on B. The following `check` exited 1 with `endpoint_error`.
+5. A refused orders 43, 44 and 45. We read each key on both nodes. All three were absent and order 42 remained. Membership and the write destination stayed the same.
+
+B’s 17,296 KiB file exceeded its 16,384 KiB quota by 912 KiB. Clearing the alarm left the file size unchanged.
+File sizes and which member raises the alarm can vary. As the [etcd quota guide](https://etcd.io/docs/v3.6/op-guide/maintenance/#space-quota) explains, a write that returns an error may still take effect. Check each value before retrying.
+
+<a id="etcd-space-vms"></a>
+### The same failure on two hosts
+
+We recorded [a second set of measurements](../examples/etcd-quota-vms.json) on two Ubuntu 24.04.5 VMs on separate physical hosts.
+Each VM ran the RC2 `etcdduet` client and one etcd 3.7.4 container. A held the only vote. B was a learner.
+From each VM we presented certificates to the other VM and verified TLS 1.3 on both the client and peer ports.
+
+After saving order 42, we wrote 120,000 bytes per key. The first 127 writes succeeded. The next one hit the quota.
+We reproduced the fault as above and ran `etcdduet check --json` on both machines. Both reported zero lag and exited 0.
+
+| Observation | Revision on both | In use on each | File A | File B | `NOSPACE` on both reports |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Before `status` on A | 131 | 15,008 KiB | 15,012 KiB | 16,612 KiB | No |
+| After B received the marker | 132 | 15,364 KiB | 15,364 KiB | 16,612 KiB | Yes |
+
+On A, `status` also exited 0. The next `check` failed with `endpoint_error`.
+A refused orders 43, 44 and 45. Reading all four orders on each machine returned only order 42.
+
+B was **228 KiB** over quota. The amount differed from the first run. The decision stayed the same.
+Keep writes paused and **compare the file size on each member with its own quota**. This run did not measure a host outage or a handover.
+
 ## Operator exercise
 
 The [four decisions](manual.html) teach two different recovery procedures.
