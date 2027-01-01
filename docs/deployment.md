@@ -11,6 +11,8 @@ is RC2. Use its [installation guide](https://github.com/fjvbn2003/duet-lab/blob/
 for that ZIP. The upgrade below uses a [build from a reviewed main commit](bundle.md#build-the-whole-zip).
 Keep each ZIP with its Lab and approval record.
 
+**Only have a folder?** [Compare client files offline](identify.md) with `identify` from a trusted Lab checkout. For example, pgduet from RC1 and RC2 shares the same files. The ClickHouse, etcd and Valkey programs distinguish those two kits.
+
 **Why are there two Valkey commits?** Look in `Duet/duet-lab` inside the ZIP you received.
 [RC2’s `clients.lock.json`](../examples/rc2/clients.lock.json) selects `16e3d9c` for `valkeyduet`.
 The same ZIP’s `engines.lock.json` records `4960316` for the original experiment and pins the Valkey image.

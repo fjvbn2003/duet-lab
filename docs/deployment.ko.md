@@ -11,6 +11,8 @@
 아래 업데이트 예제는 [검토한 main 커밋으로 만든 ZIP](bundle.ko.md#전체-zip-만들기)을 사용합니다.
 각 ZIP과 그 안에 들어 있는 Lab, 승인 기록을 함께 보관하세요.
 
+**폴더만 남았다면** 신뢰할 수 있는 Lab의 `identify`로 [도구 파일을 대조하세요](identify.ko.md). RC1·RC2에 들어 있는 pgduet 파일은 같습니다. 이 둘을 구별하려면 ClickHouse·etcd·Valkey도 확인하세요.
+
 **Valkey 커밋이 두 개인 이유** — 받은 ZIP의 `Duet/duet-lab` 폴더를 확인하세요.
 [RC2의 `clients.lock.json`](../examples/rc2/clients.lock.json)에서 `valkeyduet`는 `16e3d9c`입니다.
 같은 ZIP의 `engines.lock.json`에는 초기 실험에 사용한 `4960316`과 Valkey 이미지 다이제스트가 있습니다.

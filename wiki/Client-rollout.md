@@ -148,6 +148,27 @@ Set `APPROVED_SHA256` to the target tar’s full 64-digit digest from the change
 Check `active` in the status report against the change record. In this trial `path` failed on A and printed a directory only on B.
 If either check fails or the results disagree, save the evidence and stop. Check service write permissions separately.
 
+### Both copies say pgduet 0.1.0
+
+We copied the program and SQL from RC2 into the Lab folder. The newer `lib/serve.py` stayed behind. Both copies still report `0.1.0` with `pgduet --version`.
+
+[![An extra lib/serve.py rules out RC2. With a fresh copy the pgduet files match both RC1 and RC2.](https://fjvbn2003.github.io/duet-lab/identify.en.svg)](https://fjvbn2003.github.io/duet-lab/identify.html?lang=en)
+
+[Switch between the three folders](https://fjvbn2003.github.io/duet-lab/identify.html?lang=en) or check a single executable on this device.
+
+For a folder check, run these commands in a [Lab checkout](https://github.com/fjvbn2003/duet-lab) with `identify`. RC1 and RC2 lack this command.
+The first line reads a copy containing `../pgduet/bin/pgduet`. The second checks twelve tool directories under `../Duet`.
+
+```sh
+python3 -B duet-lab identify pgduet ../pgduet --expect rc2
+python3 -B duet-lab identify all ../Duet --checkouts
+```
+
+If you see `lib/serve.py (unexpected)`, keep the original folder intact. Extract the verified kit into an empty folder and check again.
+A result of `rc1, rc2` means both records have identical files. Compare ClickHouse, etcd and Valkey to tell the kits apart.
+
+[Scope and exit codes](https://github.com/fjvbn2003/duet-lab/blob/main/docs/identify.md) · [Check S3 metadata](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints)
+
 ---
 
 [Check versions before an upgrade](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions) · [Restore SQLite across hosts](https://github.com/fjvbn2003/duet-lab/wiki/SQLite-transfer)

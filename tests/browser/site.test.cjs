@@ -6,7 +6,7 @@ const { resolve } = require("node:path");
 const { test } = require("node:test");
 const engines = require("playwright-core");
 
-test("Every published HTML page loads without a secondary request or a blocked resource", async (t) => {
+test("Every published HTML page loads without a secondary network request or a blocked resource", async (t) => {
   const root = resolve(__dirname, "../../docs");
   const responses = new Map();
   for (const dir of ["", "cases/", "cases/ko/"]) {
@@ -17,6 +17,7 @@ test("Every published HTML page loads without a secondary request or a blocked r
   }
   assert.ok(responses.has("/duet-lab/receipts.html"));
   assert.ok(responses.has("/duet-lab/shift.html"));
+  assert.ok(responses.has("/duet-lab/identify.html"));
   assert.ok(responses.has("/duet-lab/scans.html"));
   assert.ok(responses.has("/duet-lab/xa.html"));
   assert.ok(responses.has("/duet-lab/reply.html"));
@@ -52,6 +53,11 @@ test("Every published HTML page loads without a secondary request or a blocked r
   await page.route("**/*", route => {
     const req = route.request();
     if (req.url().startsWith(origin + "/duet-lab/") && req.isNavigationRequest()) return route.continue();
+    // WebKit draws its native video controls using same-origin, in-memory image blobs.
+    if (engine === "webkit" && req.resourceType() === "image" &&
+        req.url().startsWith("blob:" + origin + "/") && req.frame().url() === origin + "/duet-lab/backup.html") {
+      return route.continue();
+    }
     errors.push("Unexpected " + req.resourceType() + " request");
     return route.abort();
   });

@@ -58,6 +58,8 @@ RC1 predates `--evidence`.
 The illustrated cases and animations are on `main` and the website. They were added after RC2.
 See [prerequisites, installation and rollback](docs/deployment.md).
 
+**Two copies say `pgduet 0.1.0`.** [Find the file left behind after a rollback](https://fjvbn2003.github.io/duet-lab/identify.html?lang=en) or [check a folder without running its programs](docs/identify.md). The `identify` command is available on `main`. RC1 and RC2 predate it.
+
 [What if both servers still use the old kit?](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout) Try steps 1 and 3. On `main`, `deploy compare` checks each host’s installation record against the approved tar.
 
 [Who signed the file for B?](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Signed-clients) Try [the handover exercise](docs/deployment.md#what-if-both-files-came-from-a) with two disposable keys.

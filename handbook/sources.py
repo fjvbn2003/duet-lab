@@ -183,6 +183,15 @@ def rollout_link(lang):
     return f"[![{alt}]({SITE}rollout.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
 
 
+def client_link(lang):
+    alt = (
+        "두 파일을 되돌려도 lib/serve.py가 남으면 RC2와 일치하지 않습니다. 새 폴더의 pgduet은 RC1과 RC2가 같습니다."
+        if lang == "ko" else
+        "An extra lib/serve.py rules out RC2. With a fresh copy the pgduet files match both RC1 and RC2."
+    )
+    return f"[![{alt}]({SITE}identify.{lang}.svg)]({SITE}identify.html?lang={lang})"
+
+
 def requests_link(lang):
     ko = lang == "ko"
     chapter = "Same-data-KO" if ko else "Same-data"
@@ -231,7 +240,7 @@ def chapter_text(name, text):
     # The offline guide draws this sequence itself and never fetches the Wiki image.
     diagrams = {
         "First-restore": (requests_link,),
-        "Client-rollout": (rollout_link,),
+        "Client-rollout": (rollout_link, client_link),
         "SQLite-transfer": (interrupted_link,),
         "Operations": (roles_link, notice_link),
     }

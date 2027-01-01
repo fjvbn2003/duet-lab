@@ -163,7 +163,7 @@ sys.stdout.buffer.write(render(payload, sys.argv[1], "a" * 40).encode("utf-8"))
 
 test("printed demos keep their links portable when opened from disk", async (t) => {
   const site = "https://fjvbn2003.github.io/duet-lab/";
-  const files = ["index", "tools", "manual", "compare", "orders", "pilot", "download", "xa"];
+  const files = ["index", "tools", "manual", "compare", "orders", "pilot", "download", "identify", "xa"];
   const leaks = [];
   for (const javaScriptEnabled of [true, false]) {
     const page = await browser.newPage({ offline: true, serviceWorkers: "block", javaScriptEnabled });
@@ -196,6 +196,7 @@ test("printed demos keep their links portable when opened from disk", async (t) 
         const required = {
           "compare.html": ["index.html"],
           "download.html": ["index.html", "guide.html", "guide.html#First-restore", "route.html", "recovery.html"],
+          "identify.html": ["download.html"],
           "manual.html": ["index.html", "recovery.html", "manual.md", "manual.ko.md"],
           "orders.html": ["index.html", "compare.html?tool=pgduet"],
           "pilot.html": ["guide.html?lang=en#Pilot", "guide.html?lang=ko#Pilot-KO"],
@@ -1373,6 +1374,9 @@ for (const [lang, width] of layouts) {
       ["Switch-output", "전환 결과가 안 보여요", "no output after deploy switch"],
       ["Switch-output", "Switch output failed", "Switch output failed"],
       ["Switch-output", "Broken pipe", "Broken pipe"],
+      ["Identify-files", "버전이 같은데 파일이 달라요", "same version but different files"],
+      ["Identify-files", "pgduet 0.1.0", "pgduet 0.1.0"],
+      ["Identify-files", "--checkouts", "--checkouts"],
       ["Signed-clients", "서명한 파일 두 개", "verify signed client reports"],
       ["Signed-clients", "deploy compare-signed", "deploy compare-signed"],
       ["Client-rollout", "승인한 tar와 두 서버 비교", "compare both servers with the approved tar"],

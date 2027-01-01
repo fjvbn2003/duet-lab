@@ -214,6 +214,26 @@ main에서 다른 CI가 모두 통과한 경우에만
 차례로 B만 선택, 양쪽 선택, 지난 요청, A 파일 복사에 대한 종료 코드는 `1, 0, 2, 2`입니다.
 [배포 묶음 재현 방법](docs/release.ko.md)도 확인하세요.
 
+### `identify`의 시험 기록 확인하기
+
+[pgduet 폴더 세 개](docs/identify.ko.md)를 보고 임시 사본에서 같은 차이를 만들어 보세요.
+RC1·RC2에 공통으로 들어 있는 파일은 두 기록이 다 나와야 합니다. 상태 확인 파일이 남아 있으면 RC2와 일치할 수 없습니다.
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_identify*.py'
+python3 -B tests/verify_client_checks.py --checkouts ../trial
+```
+
+둘째 명령은 `../trial/도구명/bin/도구명`과 PostgreSQL 부속 파일을 읽습니다.
+[날짜별 목록](examples/client-checks/2027-01-01/index.json)의 커밋을 쓰세요.
+온라인으로 확인하려면 `--checkouts ../trial`을 `--fetch`로 바꾸세요. GitHub에서 소스 파일 14개만 받아 옵니다.
+검사기는 클라이언트를 실행하지 않고 로컬 보고서 25개로 요약을 다시 계산합니다.
+보고서에는 한 호스트에서 별도로 진행한 비교 실험도 포함돼 있습니다.
+
+새 측정은 날짜별로 분리하고 원본 보고서에 민감한 정보가 없는지 검토하세요.
+소스와 보고서의 해시, `duet_lab/identify.py`의 목록 해시, [다시 만든 그림](handbook/README.ko.md)을 확인하세요.
+시험 기록을 추가할 때 `clients.lock.json`을 함께 바꾸지 마세요.
+
 ### 결과를 확인하지 못한 요청 시험하기
 
 `python3 -m duet_lab.attempts`로 [오프라인 대조](docs/attempts.ko.md)를 실행하세요.

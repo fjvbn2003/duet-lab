@@ -9,7 +9,7 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-from . import backup, cases, download, flow, interrupted, pilot, receipts, reply, rollouts, route
+from . import backup, cases, client_files, download, flow, interrupted, pilot, receipts, reply, rollouts, route
 from . import metric_gap, notices, role_flags, same_data, scans, seaweed, shift, sources, xa
 
 here = Path(__file__).resolve().parent
@@ -260,6 +260,13 @@ def build(pages):
                 record = json.loads((here.parent / "examples/switch-output.json").read_bytes())
                 doc = (intro + heading + first + "</p>"
                        + rollouts.switch_output(t, lang, record) + rest)
+                files_title = t("pgduet 두 개가 모두 0.1.0이라면", "Both copies say pgduet 0.1.0")
+                intro, rest = doc.split(f"<h2>{files_title}</h2>")
+                story, rest = rest.split("</p>", 1)
+                section = "Identify-files" + suffix
+                heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{files_title}</h2>'
+                poster = f'<figure class="client-files">{client_files.diagram(lang)}</figure>'
+                doc = intro + heading + story + "</p>" + poster + rest
             if key == "Operations":
                 # Keep the two diagrams and the rollout checklist on separate sheets.
                 for page in (
@@ -361,6 +368,7 @@ def main():
         case_count = len(files) - 1
         files.update(flow.render())
         for lang in ("en", "ko"):
+            files[f"identify.{lang}.svg"] = client_files.diagram(lang)
             files[f"rollout.{lang}.svg"] = rollouts.diagram(lang)
             files[f"interrupted.{lang}.svg"] = interrupted.diagram(lang)
             files[f"two-requests.{lang}.svg"] = same_data.poster(lang)
@@ -378,6 +386,7 @@ def main():
         files["scans.html"] = scans.render()
         files["pilot.html"] = pilot.render(pages)
         files["download.html"] = download.render()
+        files["identify.html"] = client_files.render()
         sources.require(
             not dest.is_symlink() and dest.resolve() == dest
             and (not dest.exists() or (dest.is_file() and dest.stat().st_nlink == 1)),
@@ -390,7 +399,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two request diagrams, two receipt diagrams, two SeaweedFS diagrams, four monitoring diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two request diagrams, two receipt diagrams, two SeaweedFS diagrams, four monitoring diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the client file check and diagrams, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

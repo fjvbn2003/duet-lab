@@ -239,6 +239,27 @@ for the swapped and revoked key cases. The bundle check runs the
 must return `1, 0, 2, 2` for B only, both hosts, an old request and a copy of A’s file.
 See [release reproduction](docs/release.md).
 
+### Check the client records behind `identify`
+
+[Compare the three pgduet folders](docs/identify.md) and try the same change on a temporary copy.
+Keep both matches for a file shared by RC1 and RC2. An extra probe must prevent an RC2 match.
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_identify*.py'
+python3 -B tests/verify_client_checks.py --checkouts ../trial
+```
+
+The second command expects `../trial/TOOL/bin/TOOL` and the PostgreSQL side files.
+Use the commits in the [dated index](examples/client-checks/2027-01-01/index.json).
+For a network check replace `--checkouts ../trial` with `--fetch`. Only the 14 source files
+come from GitHub. The verifier reads 25 local reports and recomputes the summaries
+without running a client. The reports include additional single-host controls.
+
+When adding a trial, keep its raw reports under a separate date. Review their contents for
+sensitive information. Verify each source and report hash, the index digest in
+`duet_lab/identify.py` and the [rebuilt illustrations](handbook/README.md).
+A new trial alone must never change `clients.lock.json`.
+
 ### Test missing client responses
 
 Use `python3 -m duet_lab.attempts` for the [offline replay](docs/attempts.md).

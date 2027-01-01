@@ -152,6 +152,27 @@ A는 다른 작업이 잠금을 잡고 있어 RC2에 남았습니다. B에서는
 `status`의 `active`를 승인 기록과 대조하세요. 위 시험에서 `path`는 A에서 경로 없이 실패했고 B에서만 경로를 출력했습니다.
 결과가 다르거나 확인할 수 없다면 기록을 보존하고 여기서 멈추세요. 서비스의 쓰기 권한은 따로 확인하세요.
 
+### pgduet 두 개가 모두 0.1.0이라면
+
+실행 파일과 SQL을 RC2로 되돌렸지만 `lib/serve.py`가 남았습니다. 이때 `pgduet --version`이 보여 주는 `0.1.0`만으로는 차이를 알아낼 수 없습니다.
+
+[![두 파일을 되돌려도 lib/serve.py가 남으면 RC2와 일치하지 않습니다. 새 폴더의 pgduet은 RC1과 RC2가 같습니다.](https://fjvbn2003.github.io/duet-lab/identify.ko.svg)](https://fjvbn2003.github.io/duet-lab/identify.html?lang=ko)
+
+[세 폴더를 바꿔 보세요](https://fjvbn2003.github.io/duet-lab/identify.html?lang=ko). 실행 파일 하나만 골라 이 기기에서 대조할 수도 있습니다.
+
+폴더를 확인하려면 `identify`가 있는 [Lab 소스](https://github.com/fjvbn2003/duet-lab)에서 실행하세요. RC1·RC2에는 이 명령이 없습니다.
+첫 줄은 `../pgduet/bin/pgduet`이 있는 사본, 둘째 줄은 `../Duet` 아래 도구별 폴더 12개를 읽습니다.
+
+```sh
+python3 -B duet-lab identify pgduet ../pgduet --expect rc2 --lang ko
+python3 -B duet-lab identify all ../Duet --checkouts --lang ko
+```
+
+`lib/serve.py (추가)`가 보이면 기존 폴더는 그대로 두세요. 검증한 원본을 빈 폴더에 풀어 다시 확인합니다.
+`rc1, rc2`는 두 기록에 같은 파일이 있다는 뜻입니다. 설치본을 구분하려면 ClickHouse, etcd, Valkey도 대조하세요.
+
+[검사 범위와 종료값](https://github.com/fjvbn2003/duet-lab/blob/main/docs/identify.ko.md) · [S3 사본의 메타데이터 확인](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints-KO)
+
 ---
 
 [시험한 버전과 업그레이드 점검](https://github.com/fjvbn2003/duet-lab/wiki/Engine-versions-KO) · [두 서버에서 SQLite 복원하기](https://github.com/fjvbn2003/duet-lab/wiki/SQLite-transfer-KO)

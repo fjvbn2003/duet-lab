@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9leQrg2PGK+FxvR6aTKztvwtAK80uEIKJ8QFVQ6ZDkE='; style-src 'sha256-b+QvGW0tpRDonAHKdF43ZglkwqUKXilg9nIFtZXrvy8='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="a048acbdbec6e12e98142f37720b1a58c559793271ae944158dd945e69085839">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7OFQXPg2vAL6r9afUv1P3vn+d53YK+eXHQOWOS9j+Cc='; style-src 'sha256-zN0a4YBEB0sXDDa3aD/csRFRhuaHX+jVa0P8y1Wts+g='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="f1460bca07328346ddeb4d3f632d255e8857068dee108ad3ffe628dbbc719a2d">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -1171,6 +1171,18 @@ pre:focus-visible {
   }
 }
 /* Each column is one stop. The two rows stay aligned even on narrow screens. */
+.client-files {
+  margin: 1rem 0;
+  max-width: 834px;
+  break-inside: avoid;
+}
+.client-files svg {
+  display: block;
+  width: 100%;
+}
+@media print {
+  .client-files { max-width: 147mm; margin: .35rem auto; }
+}
 .rollout {
   margin: 1.35rem 0;
   padding: clamp(12px, 2vw, 22px);
@@ -2058,7 +2070,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 a048acbdbec6e12e98142f37720b1a58c559793271ae944158dd945e69085839"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · a048acbdbe</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 f1460bca07328346ddeb4d3f632d255e8857068dee108ad3ffe628dbbc719a2d"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · f1460bca07</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2619,6 +2631,27 @@ B에서 점검을 마친 뒤 A로 넘어갑니다. A를 방금 되돌렸다면 �
 )</code></pre></div>
 <p><code>status</code>의 <code>active</code>를 승인 기록과 대조하세요. 위 시험에서 <code>path</code>는 A에서 경로 없이 실패했고 B에서만 경로를 출력했습니다.
 결과가 다르거나 확인할 수 없다면 기록을 보존하고 여기서 멈추세요. 서비스의 쓰기 권한은 따로 확인하세요.</p>
+<h2 class="sheet" id="Identify-files-KO" data-section tabindex="-1">pgduet 두 개가 모두 0.1.0이라면</h2>
+<p>실행 파일과 SQL을 RC2로 되돌렸지만 <code>lib/serve.py</code>가 남았습니다. 이때 <code>pgduet --version</code>이 보여 주는 <code>0.1.0</code>만으로는 차이를 알아낼 수 없습니다.</p><figure class="client-files"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 467" role="img" xml:lang="ko" aria-labelledby="file-title-ko file-detail-ko" font-family="system-ui, sans-serif" fill="#102644">
+<title id="file-title-ko">두 파일을 되돌리면 무엇이 남을까요?</title>
+<desc id="file-detail-ko">세 폴더에서 pgduet의 버전은 0.1.0입니다. 가운데 폴더에는 새 상태 확인 파일이 남아 있습니다.</desc>
+<rect width="834" height="467" fill="white"/>
+<text x="24" y="44" font-size="31" font-weight="700">두 파일을 되돌리면 무엇이 남을까요?</text>
+<text x="24" y="82" font-size="20">세 사본 모두 pgduet 0.1.0</text>
+<text x="24" y="151" font-size="19" fill="#415670">SHA-256 앞 8자리</text>
+<text x="24" y="199" font-family="monospace" font-size="21">bin/pgduet</text><text x="24" y="263" font-family="monospace" font-size="21">sql/pgduet.sql</text><text x="24" y="327" font-family="monospace" font-size="21">lib/serve.py</text><g transform="translate(229 0)" text-anchor="middle" font-size="21"><path d="M0 145V118Q0 110 8 110H63L76 122H172Q180 122 180 130V398H0Z" fill="#eff5fd"/><text x="90" y="151" font-weight="650" fill="#102644">Lab 원본</text><rect x="12" y="163" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="199" fill="#102644" font-family="monospace">7ce84c87</text><rect x="12" y="227" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="263" fill="#102644" font-family="monospace">eb9f9a2e</text><rect x="12" y="291" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="327" fill="#102644" font-family="monospace">12001227</text><text x="90" y="380" font-weight="700" fill="#102644">lab</text></g><g transform="translate(429 0)" text-anchor="middle" font-size="21"><path d="M0 145V118Q0 110 8 110H63L76 122H172Q180 122 180 130V398H0Z" fill="#fff0df"/><text x="90" y="151" font-weight="650" fill="#913602">두 파일 교체</text><rect x="12" y="163" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="199" fill="#102644" font-family="monospace">9c2bcece</text><text x="-10" y="197" font-size="23" fill="#364c68">≠</text><rect x="12" y="227" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="263" fill="#102644" font-family="monospace">3b6cce44</text><text x="-10" y="261" font-size="23" fill="#364c68">≠</text><rect x="12" y="291" width="156" height="54" rx="5" fill="white" stroke="#913602" stroke-width="2"/><text x="90" y="327" fill="#913602" font-family="monospace">12001227</text><text x="-10" y="325" font-size="23" fill="#364c68">=</text><text x="90" y="380" font-weight="700" fill="#913602">일치 없음</text></g><g transform="translate(629 0)" text-anchor="middle" font-size="21"><path d="M0 145V118Q0 110 8 110H63L76 122H172Q180 122 180 130V398H0Z" fill="#eff5fd"/><text x="90" y="151" font-weight="650" fill="#102644">새 폴더에 RC2</text><rect x="12" y="163" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="199" fill="#102644" font-family="monospace">9c2bcece</text><text x="-10" y="197" font-size="23" fill="#364c68">=</text><rect x="12" y="227" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="263" fill="#102644" font-family="monospace">3b6cce44</text><text x="-10" y="261" font-size="23" fill="#364c68">=</text><rect x="12" y="291" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1" stroke-dasharray="5 4"/><text x="90" y="327" fill="#102644" font-family="monospace">없음</text><text x="-10" y="325" font-size="23" fill="#364c68">≠</text><text x="90" y="380" font-weight="700" fill="#102644">rc1, rc2</text></g>
+<text x="24" y="380" font-size="21" font-weight="650">일치하는 기록</text>
+<text x="24" y="441" font-size="21" fill="#913602">실행 파일과 SQL은 같아도 lib/serve.py가 남으면 RC2와 일치하지 않습니다.</text>
+</svg>
+</figure>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/identify.html?lang=ko">세 폴더를 바꿔 보세요</a>. 실행 파일 하나만 골라 이 기기에서 대조할 수도 있습니다.</p>
+<p>폴더를 확인하려면 <code>identify</code>가 있는 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab">Lab 소스</a>에서 실행하세요. RC1·RC2에는 이 명령이 없습니다.
+첫 줄은 <code>../pgduet/bin/pgduet</code>이 있는 사본, 둘째 줄은 <code>../Duet</code> 아래 도구별 폴더 12개를 읽습니다.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>python3 -B duet-lab identify pgduet ../pgduet --expect rc2 --lang ko
+python3 -B duet-lab identify all ../Duet --checkouts --lang ko</code></pre></div>
+<p><code>lib/serve.py (추가)</code>가 보이면 기존 폴더는 그대로 두세요. 검증한 원본을 빈 폴더에 풀어 다시 확인합니다.
+<code>rc1, rc2</code>는 두 기록에 같은 파일이 있다는 뜻입니다. 설치본을 구분하려면 ClickHouse, etcd, Valkey도 대조하세요.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/identify.ko.md">검사 범위와 종료값</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints-KO">S3 사본의 메타데이터 확인</a></p>
 <div class="pager"><a href="#Engine-versions-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>시험한 버전과 업그레이드 점검</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="SQLite-transfer-KO" lang="ko" data-lang="ko" data-group="설치와 복원"><h1 tabindex="-1">두 서버에서 SQLite 복원하기</h1><p>A에서 주문 42번과 43번을 백업해 B의 새 파일에 복원합니다. 먼저 다른 요청 번호를 넣어 봅니다. 정상적인 백업이라도 요청 번호가 다르면 거절해야 지난번 사본을 잘못 복원하지 않습니다. 쓰기는 계속 A가 맡습니다.</p><p class="online"><a href="#SQLite-stop-KO">전송이 끊겼다면 남은 파일부터 확인하세요.</a></p>
 <h2>준비물</h2>
 <ul>
@@ -4436,6 +4469,27 @@ Set <code>APPROVED_SHA256</code> to the target tar’s full 64-digit digest from
 )</code></pre></div>
 <p>Check <code>active</code> in the status report against the change record. In this trial <code>path</code> failed on A and printed a directory only on B.
 If either check fails or the results disagree, save the evidence and stop. Check service write permissions separately.</p>
+<h2 class="sheet" id="Identify-files" data-section tabindex="-1">Both copies say pgduet 0.1.0</h2>
+<p>We copied the program and SQL from RC2 into the Lab folder. The newer <code>lib/serve.py</code> stayed behind. Both copies still report <code>0.1.0</code> with <code>pgduet --version</code>.</p><figure class="client-files"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 467" role="img" xml:lang="en" aria-labelledby="file-title-en file-detail-en" font-family="system-ui, sans-serif" fill="#102644">
+<title id="file-title-en">What stays behind after copying two files back?</title>
+<desc id="file-detail-en">All three copies of pgduet say 0.1.0. The middle folder still has the newer probe.</desc>
+<rect width="834" height="467" fill="white"/>
+<text x="24" y="44" font-size="31" font-weight="700">What stays behind after copying two files back?</text>
+<text x="24" y="82" font-size="20">All three report pgduet 0.1.0</text>
+<text x="24" y="151" font-size="19" fill="#415670">SHA-256 prefix</text>
+<text x="24" y="199" font-family="monospace" font-size="21">bin/pgduet</text><text x="24" y="263" font-family="monospace" font-size="21">sql/pgduet.sql</text><text x="24" y="327" font-family="monospace" font-size="21">lib/serve.py</text><g transform="translate(229 0)" text-anchor="middle" font-size="21"><path d="M0 145V118Q0 110 8 110H63L76 122H172Q180 122 180 130V398H0Z" fill="#eff5fd"/><text x="90" y="151" font-weight="650" fill="#102644">Lab kit</text><rect x="12" y="163" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="199" fill="#102644" font-family="monospace">7ce84c87</text><rect x="12" y="227" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="263" fill="#102644" font-family="monospace">eb9f9a2e</text><rect x="12" y="291" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="327" fill="#102644" font-family="monospace">12001227</text><text x="90" y="380" font-weight="700" fill="#102644">lab</text></g><g transform="translate(429 0)" text-anchor="middle" font-size="21"><path d="M0 145V118Q0 110 8 110H63L76 122H172Q180 122 180 130V398H0Z" fill="#fff0df"/><text x="90" y="151" font-weight="650" fill="#913602">Two files back</text><rect x="12" y="163" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="199" fill="#102644" font-family="monospace">9c2bcece</text><text x="-10" y="197" font-size="23" fill="#364c68">≠</text><rect x="12" y="227" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="263" fill="#102644" font-family="monospace">3b6cce44</text><text x="-10" y="261" font-size="23" fill="#364c68">≠</text><rect x="12" y="291" width="156" height="54" rx="5" fill="white" stroke="#913602" stroke-width="2"/><text x="90" y="327" fill="#913602" font-family="monospace">12001227</text><text x="-10" y="325" font-size="23" fill="#364c68">=</text><text x="90" y="380" font-weight="700" fill="#913602">No match</text></g><g transform="translate(629 0)" text-anchor="middle" font-size="21"><path d="M0 145V118Q0 110 8 110H63L76 122H172Q180 122 180 130V398H0Z" fill="#eff5fd"/><text x="90" y="151" font-weight="650" fill="#102644">Fresh RC2</text><rect x="12" y="163" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="199" fill="#102644" font-family="monospace">9c2bcece</text><text x="-10" y="197" font-size="23" fill="#364c68">=</text><rect x="12" y="227" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1"/><text x="90" y="263" fill="#102644" font-family="monospace">3b6cce44</text><text x="-10" y="261" font-size="23" fill="#364c68">=</text><rect x="12" y="291" width="156" height="54" rx="5" fill="white" stroke="#aac1d8" stroke-width="1" stroke-dasharray="5 4"/><text x="90" y="327" fill="#102644" font-family="monospace">Absent</text><text x="-10" y="325" font-size="23" fill="#364c68">≠</text><text x="90" y="380" font-weight="700" fill="#102644">rc1, rc2</text></g>
+<text x="24" y="380" font-size="21" font-weight="650">Records</text>
+<text x="24" y="441" font-size="21" fill="#913602">The program and SQL match RC2. The extra lib/serve.py rules it out.</text>
+</svg>
+</figure>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/identify.html?lang=en">Switch between the three folders</a> or check a single executable on this device.</p>
+<p>For a folder check, run these commands in a <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab">Lab checkout</a> with <code>identify</code>. RC1 and RC2 lack this command.
+The first line reads a copy containing <code>../pgduet/bin/pgduet</code>. The second checks twelve tool directories under <code>../Duet</code>.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>python3 -B duet-lab identify pgduet ../pgduet --expect rc2
+python3 -B duet-lab identify all ../Duet --checkouts</code></pre></div>
+<p>If you see <code>lib/serve.py (unexpected)</code>, keep the original folder intact. Extract the verified kit into an empty folder and check again.
+A result of <code>rc1, rc2</code> means both records have identical files. Compare ClickHouse, etcd and Valkey to tell the kits apart.</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/identify.md">Scope and exit codes</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints">Check S3 metadata</a></p>
 <div class="pager"><a href="#Engine-versions"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Check versions before an upgrade</a><a href="#SQLite-transfer">Restore SQLite across hosts<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="SQLite-transfer" lang="en" data-lang="en" data-group="Deployment and restore"><h1 tabindex="-1">Restore SQLite across hosts</h1><p>Back up orders 42 and 43 on A and restore them to a fresh file on B. First, try the wrong request ID. Even a valid snapshot should fail this check, so an old backup cannot pass for today’s copy. A keeps serving writes.</p><p class="online"><a href="#SQLite-stop">Transfer interrupted? Check which files are on B.</a></p>
 <h2>Prepare two accounts</h2>
 <ul>
@@ -5900,6 +5954,8 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     "Client-rollout": [
+      ["버전이 같은데 파일이 달라요", "Same version but different files"],
+      ["pgduet 0.1.0이 어느 사본인지 확인하려면요?", "Which copy of pgduet 0.1.0 do I have?"],
       ["전환 결과가 안 보여요. 어디에서 확인하나요?", "No output after deploy switch. What should I check?"],
       ["Broken pipe가 뜨면 다시 적용해도 되나요?", "Broken pipe after a switch. Can I retry?"],
       ["서명한 파일 두 개를 어떻게 확인하나요?", "How do I verify signed client reports?"],
@@ -6233,7 +6289,9 @@ python3 -B examples/acknowledgements.py</code></pre></div>
         /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
       const sameData = stop?.id.startsWith("Same-data") &&
         /--same-data|같은 db|같은 본문|요청 번호를 다시|same database|same bytes|reuse the request id/i.test(value);
-      const target = interrupted || signed || roles || sameData ? stop : el;
+      const files = el.querySelector('h2[id^="Identify-files"]');
+      const identify = files && /\bidentify\b|--checkouts|lib\/serve\.py|0\.1\.0|버전이 같은데|same version/i.test(value);
+      const target = interrupted || signed || roles || sameData ? stop : identify ? files : el;
       a.href = "#" + (delivery ? notice : lost ? output : target).id;
       if (delivery) {
         a.addEventListener("click", () => {

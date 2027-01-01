@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eyUwbUOeXYDRWALTxkmTo6Ig9ZjBceO2oTtBnEXaGfQ='; style-src 'sha256-z4V+P3/pUeXZEEEODBlt/pi+boL0PgZ5rMvzB0VZLyw='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which pgduet do I have? · Duet Lab</title>
+<meta name="description" content="See why a pgduet rollback can leave an extra file. Compare a Duet executable locally and check a folder without running the clients.">
+<link rel="canonical" href="https://fjvbn2003.github.io/duet-lab/identify.html">
+<style>:root {
+  --ink: #102644;
+  --link: #154fc5;
+  --dim: #415670;
+  --paper: #eff5fd;
+  --line: #becfe1;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font: 17px/1.55 "Avenir Next", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  background: white;
+}
+* { box-sizing: border-box; }
+body, p, h1, h2, pre { margin: 0; }
+body { overflow-wrap: anywhere; }
+[lang=ko] { word-break: keep-all; }
+[hidden] { display: none !important; }
+body:has(#korean:not(:checked)) [lang=ko]:not([data-to]), body:has(#korean:not(:checked)) [data-to=en],
+body:has(#korean:checked) [lang=en]:not([data-to]), body:has(#korean:checked) [data-to=ko] { display: none; }
+@supports not selector(:has(*)) {
+  html[lang=en] [lang=ko]:not([data-to]), html[lang=en] [data-to=en],
+  html[lang=ko] [lang=en]:not([data-to]), html[lang=ko] [data-to=ko] { display: none; }
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+nav, main, footer { width: min(92%, 960px); margin-inline: auto; }
+nav, footer { display: flex; gap: clamp(.8rem, 3vw, 2rem); align-items: center; }
+nav { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+a, button, label { color: var(--link); text-underline-offset: .21em; font-weight: 650; cursor: pointer; }
+a:hover, nav label:hover, button:hover { text-decoration-thickness: 2px; }
+button { font: inherit; font-weight: 600; text-decoration: underline; border: none; background: none; }
+.brand { display: flex; align-items: center; gap: .45rem; color: var(--ink); margin-right: auto; font-size: 1.16rem; text-decoration: none; }
+nav label { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible + label {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+header { padding: clamp(1.7rem, 4vw, 2.7rem) 0 1.7rem; }
+h1 { font-size: clamp(1.85rem, 5.4vw, 3.05rem); letter-spacing: -.038em; line-height: 1.13; text-wrap: balance; }
+header p { max-width: 68ch; margin-top: .85rem; font-size: 1.15rem; }
+code, pre { font: .93em/1.5 var(--mono); }
+pre { white-space: pre-wrap; }
+.arg { white-space: nowrap; }
+.panel h2 { display: none; }
+details { margin-top: .7rem; }
+summary { color: var(--link); cursor: pointer; font-weight: 600; }
+summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+details p { margin-top: .6rem; }
+.drill { display: grid; grid-template-columns: repeat(3, 1fr); min-width: 0; margin: 0; padding: 0; border: none; }
+.drill label {
+  position: relative;
+  display: grid;
+  align-items: center;
+  padding: .66rem .2rem;
+  text-align: center;
+  background: var(--paper);
+  border-bottom: 3px solid var(--line);
+}
+.drill label:hover { text-decoration: underline; }
+.drill input:checked + label { color: white; background: var(--ink); border-color: var(--ink); }
+.drill input:checked + label::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 10px solid transparent;
+  border-top-color: var(--ink);
+  margin-left: -10px;
+}
+.drill input:focus-visible + label { z-index: 1; }
+.panel { display: none; grid-column: 1 / -1; min-width: 0; }
+#step1:checked ~ #view1, #step2:checked ~ #view2, #step3:checked ~ #view3 { display: block; }
+table { width: 100%; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; }
+th, td { padding: .56rem .35rem; }
+th:first-child { text-align: left; padding-left: 1rem; }
+thead { color: var(--dim); font-size: .9rem; }
+thead th { padding-top: 1.35rem; }
+tbody tr { border-top: 1px solid var(--line); }
+tbody td:first-of-type, tbody td:last-child { font: 550 clamp(.95rem, 2.1vw, 1.24rem)/1.3 var(--mono); }
+tbody td:nth-of-type(2) { width: 29%; }
+td svg { display: inline-block; width: min(45%, 105px); vertical-align: middle; margin-right: .76em; }
+td strong { display: inline-block; min-width: 5.5em; font-size: .94rem; text-align: left; }
+.diff { color: #913602; background: #fff2e7; }
+.same td:nth-of-type(2) { color: #006153; }
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1rem;
+  min-height: 5rem;
+  background: var(--paper);
+}
+.answer b { flex-shrink: 0; font-size: 1.16rem; }
+.key { margin: .8rem 0 2rem; color: var(--dim); font-size: .91rem; }
+section { display: grid; grid-template-columns: 2fr 3fr; gap: 3rem; padding: 2rem 0; border-top: 1px solid var(--line); }
+section:focus { outline: none; }
+section > div { min-width: 0; }
+section h2 { font-size: 1.48rem; letter-spacing: -.02em; line-height: 1.23; margin-bottom: .75rem; }
+section p + p { margin-top: .8rem; }
+pre { padding: .78rem; color: #103878; margin: .4rem 0 1rem; background: var(--paper); }
+#picker { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+#picker label { color: white; background: var(--link); padding: .55rem 1.2rem; border-radius: 6px; }
+#picker label:hover { background: var(--ink); }
+#result:not(:empty) { margin-bottom: 1rem; font-size: 1.1rem; }
+#result li { margin-top: .2rem; }
+#result ul { padding-left: 1.25rem; margin: .35rem 0; font-size: .96rem; }
+#result strong { font-family: var(--mono); }
+#warning { margin-bottom: .8rem; padding: .7rem; color: #763008; background: #fff2e7; }
+#warning a { color: inherit; }
+footer { padding-block: 1.5rem; border-top: 1px solid var(--line); color: var(--dim); font-size: .93rem; justify-content: space-between; }
+footer p { max-width: 72ch; }
+footer a { flex: none; }
+@media screen and (max-width: 850px) {
+  th:first-child { padding-left: .4rem; }
+  td svg { width: 36%; margin-right: .42em; }
+  td strong { font-size: .85rem; }
+  section { gap: 1.75rem; }
+}
+@media screen and (max-width: 710px) {
+  :root { font-size: 16px; }
+  nav { gap: .85rem; }
+  .brand { font-size: 1rem; gap: .3rem; }
+  .brand svg { width: 28px; }
+  .drill label { font-size: .94rem; line-height: 1.25; text-wrap: balance; min-height: 3.5rem; }
+  header p { font-size: 1.04rem; }
+  section { grid-template-columns: minmax(0, 1fr); gap: .9rem; padding-block: 1.4rem; }
+  footer { flex-direction: column; align-items: start; }
+  table, thead, tbody { display: block; }
+  tr { display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: center; }
+  th, td { padding: .25rem; min-width: 0; }
+  thead th:first-child { position: absolute; clip-path: inset(50%); }
+  thead th { padding-top: 1.2rem; }
+  tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  tbody td:nth-of-type(2) { width: auto; }
+  td svg { display: block; width: 80px; max-width: 100%; margin: 0 auto; }
+  td strong { display: block; text-align: center; min-width: 0; font-size: .83rem; }
+  .answer { flex-wrap: wrap; gap: .25rem; padding: .8rem; }
+  .answer b { width: 100%; }
+}
+@media screen and (max-width: 390px) {
+  nav { gap: .7rem; font-size: .92rem; }
+  .brand svg { width: 23px; }
+  .drill label { font-size: .86rem; }
+  tbody td:first-of-type, tbody td:last-child { font-size: .9rem; }
+}
+@media screen and (max-width: 340px) {
+  nav { gap: .58rem; font-size: .86rem; }
+  .brand { font-size: .92rem; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes draw {
+    from { stroke-dashoffset: 120; }
+    to { stroke-dashoffset: 0; }
+  }
+  td svg path:first-child { stroke-dasharray: 120; animation: draw .35s ease-out; }
+}
+@media (forced-colors: active) {
+  .drill input:checked + label { border-color: Highlight; text-decoration: underline; }
+  td svg, .brand svg { display: none; }
+}
+@media print {
+  @page { margin: 13mm; }
+  :root { font-size: 10pt; line-height: 1.3; }
+  nav, #mine, .drill label { display: none; }
+  main, footer { width: 100%; }
+  header { padding: 0 0 .6rem; }
+  h1 { font-size: 19pt; }
+  header p { max-width: none; margin-top: .35rem; }
+  .drill, .panel { display: block; }
+  .panel { break-inside: avoid; margin-bottom: .65rem; }
+  .panel h2 { display: block; font-size: 1rem; margin-bottom: .15rem; }
+  .panel + .panel thead { display: none; }
+  th, td, thead th { padding: .25rem; }
+  td svg { width: 46px; }
+  tbody td:first-of-type, tbody td:last-child { font-size: .96rem; }
+  .answer { gap: .7rem; padding: .42rem .6rem; min-height: 0; border: 1px solid var(--line); }
+  .answer b { font-size: 1rem; }
+  .key { margin: .3rem 0 .65rem; }
+  section, footer { gap: 1rem; padding: .6rem 0; }
+  section h2 { font-size: 1.15rem; margin-bottom: .4rem; }
+  pre { padding: 0; margin: .2rem 0 .4rem; }
+  pre code { font-size: .9rem; }
+  footer p { max-width: none; }
+}
+
+@media not print {
+  a[data-paper] { display: none !important; }
+}
+@media print {
+  a[href]:not([href^="https:"]):not([href^="http:"]):not([href^="#"]) { display: none; }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Duet Lab">
+  <a class="brand" href="index.html" data-local>
+    <svg width="40" height="34" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+      <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+    </svg>Duet Lab
+  </a><noscript><a class="brand" data-paper href="https://fjvbn2003.github.io/duet-lab/index.html">
+    <svg width="40" height="34" viewBox="0 0 44 36" fill="none" aria-hidden="true">
+      <path d="M4 5h9C24 5 20 31 31 31H40M4 31h9C24 31 20 5 31 5H40" stroke="#1752ce" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="4" cy="5" r="4" fill="#132947"/><circle cx="40" cy="5" r="4" fill="#132947"/>
+    </svg>Duet Lab
+  </a></noscript>
+  <a href="#mine"><span lang="en">My file</span><span lang="ko">내 파일</span></a>
+  <a href="guide.html#Client-rollout" data-local><span lang="en">Guide</span><span lang="ko">안내서</span></a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/guide.html#Client-rollout"><span lang="en">Guide</span><span lang="ko">안내서</span></a></noscript>
+  <input id="korean" class="sr" type="checkbox" autocomplete="off">
+  <label for="korean"><span data-to="ko" lang="ko">한국어</span><span data-to="en" lang="en">English</span></label>
+</nav>
+<main>
+  <header>
+    <h1><span lang="en">Which pgduet do I have?</span><span lang="ko">내 pgduet은 어느 버전일까요?</span></h1>
+    <p>
+      <span lang="en">The Lab kit and RC2 both say <code>0.1.0</code>. You copy the old program and SQL back into the Lab folder. What stays behind?</span>
+      <span lang="ko">Lab과 RC2의 버전 표시는 둘 다 <code>0.1.0</code>입니다. Lab 폴더에 RC2의 실행 파일과 SQL을 덮어쓰면 어떤 파일이 남을까요?</span>
+    </p>
+  </header>
+  <fieldset class="drill">
+    <legend class="sr"><span lang="en">Compare three example folders to RC2</span><span lang="ko">예시 폴더 세 개를 RC2와 대조하기</span></legend>
+    <input class="sr" type="radio" id="step1" name="step" value="1" autocomplete="off" aria-describedby="answer1">
+    <label for="step1"><span lang="en">Lab kit</span><span lang="ko">Lab 원본</span></label>
+    <input class="sr" type="radio" id="step2" name="step" value="2" autocomplete="off" aria-describedby="answer2" checked>
+    <label for="step2"><span lang="en">Two files back</span><span lang="ko">두 파일 교체</span></label>
+    <input class="sr" type="radio" id="step3" name="step" value="3" autocomplete="off" aria-describedby="answer3">
+    <label for="step3"><span lang="en">Fresh RC2</span><span lang="ko">새 폴더에 RC2</span></label>
+    <div class="panel" id="view1"><h2><span lang="en">Lab kit</span><span lang="ko">Lab 원본</span></h2><table><caption class="sr"><span lang="en">Client files compared with RC2</span><span lang="ko">RC2와 파일 대조</span></caption><thead><tr><th scope="col"><span lang="en">Path</span><span lang="ko">경로</span></th><th scope="col"><span lang="en">Copy</span><span lang="ko">사본</span></th><th scope="col"><span lang="en">Result</span><span lang="ko">결과</span></th><th scope="col">RC2</th></tr></thead><tbody><tr class="diff"><th scope="row"><code>bin/pgduet</code></th><td>7ce84c87</td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H29L41 3M71 12H98"/><path d="m50 6 12 12m0-12L50 18"/></svg><strong><span lang="en">Changed</span><span lang="ko">내용 다름</span></strong></td><td>9c2bcece</td></tr><tr class="diff"><th scope="row"><code>sql/pgduet.sql</code></th><td>eb9f9a2e</td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H29L41 3M71 12H98"/><path d="m50 6 12 12m0-12L50 18"/></svg><strong><span lang="en">Changed</span><span lang="ko">내용 다름</span></strong></td><td>3b6cce44</td></tr><tr class="diff"><th scope="row"><code>lib/serve.py</code></th><td>12001227</td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H29L41 3M71 12H98"/><path d="m50 6 12 12m0-12L50 18"/></svg><strong><span lang="en">Extra</span><span lang="ko">추가</span></strong></td><td><span lang="en">Absent</span><span lang="ko">없음</span></td></tr></tbody></table><p class="answer" id="answer1"><b>lab</b> <span lang="en">All three paths differ. The Lab copy has a separate probe.</span><span lang="ko">세 경로가 모두 다릅니다. Lab 사본에는 상태를 확인하는 파일이 하나 더 있습니다.</span></p></div><div class="panel" id="view2"><h2><span lang="en">Two files back</span><span lang="ko">두 파일 교체</span></h2><table><caption class="sr"><span lang="en">Client files compared with RC2</span><span lang="ko">RC2와 파일 대조</span></caption><thead><tr><th scope="col"><span lang="en">Path</span><span lang="ko">경로</span></th><th scope="col"><span lang="en">Copy</span><span lang="ko">사본</span></th><th scope="col"><span lang="en">Result</span><span lang="ko">결과</span></th><th scope="col">RC2</th></tr></thead><tbody><tr class="same"><th scope="row"><code>bin/pgduet</code></th><td>9c2bcece</td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H98"/><circle cx="50" cy="12" r="10" fill="currentColor"/><path d="m45 12 4 4 6-8" stroke="white"/></svg><strong><span lang="en">Match</span><span lang="ko">일치</span></strong></td><td>9c2bcece</td></tr><tr class="same"><th scope="row"><code>sql/pgduet.sql</code></th><td>3b6cce44</td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H98"/><circle cx="50" cy="12" r="10" fill="currentColor"/><path d="m45 12 4 4 6-8" stroke="white"/></svg><strong><span lang="en">Match</span><span lang="ko">일치</span></strong></td><td>3b6cce44</td></tr><tr class="diff"><th scope="row"><code>lib/serve.py</code></th><td>12001227</td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H29L41 3M71 12H98"/><path d="m50 6 12 12m0-12L50 18"/></svg><strong><span lang="en">Extra</span><span lang="ko">추가</span></strong></td><td><span lang="en">Absent</span><span lang="ko">없음</span></td></tr></tbody></table><p class="answer" id="answer2"><b><span lang="en">No match</span><span lang="ko">일치 없음</span></b> <span lang="en">The program and SQL match RC2. The probe left in <code>lib/</code> rules out both releases.</span><span lang="ko">실행 파일과 SQL은 RC2와 같습니다. <code>lib/</code>에 남은 파일 때문에 RC1과도 RC2와도 일치하지 않습니다.</span></p></div><div class="panel" id="view3"><h2><span lang="en">Fresh RC2</span><span lang="ko">새 폴더에 RC2</span></h2><table><caption class="sr"><span lang="en">Client files compared with RC2</span><span lang="ko">RC2와 파일 대조</span></caption><thead><tr><th scope="col"><span lang="en">Path</span><span lang="ko">경로</span></th><th scope="col"><span lang="en">Copy</span><span lang="ko">사본</span></th><th scope="col"><span lang="en">Result</span><span lang="ko">결과</span></th><th scope="col">RC2</th></tr></thead><tbody><tr class="same"><th scope="row"><code>bin/pgduet</code></th><td>9c2bcece</td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H98"/><circle cx="50" cy="12" r="10" fill="currentColor"/><path d="m45 12 4 4 6-8" stroke="white"/></svg><strong><span lang="en">Match</span><span lang="ko">일치</span></strong></td><td>9c2bcece</td></tr><tr class="same"><th scope="row"><code>sql/pgduet.sql</code></th><td>3b6cce44</td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H98"/><circle cx="50" cy="12" r="10" fill="currentColor"/><path d="m45 12 4 4 6-8" stroke="white"/></svg><strong><span lang="en">Match</span><span lang="ko">일치</span></strong></td><td>3b6cce44</td></tr><tr class="same"><th scope="row"><code>lib/serve.py</code></th><td><span lang="en">Absent</span><span lang="ko">없음</span></td><td><svg viewBox="0 0 100 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 12H98"/><circle cx="50" cy="12" r="10" fill="currentColor"/><path d="m45 12 4 4 6-8" stroke="white"/></svg><strong><span lang="en">Match</span><span lang="ko">일치</span></strong></td><td><span lang="en">Absent</span><span lang="ko">없음</span></td></tr></tbody></table><p class="answer" id="answer3"><b>rc1, rc2</b> <span lang="en">RC1 and RC2 have identical pgduet files. Check the other tools to tell the kits apart.</span><span lang="ko">RC1과 RC2의 pgduet 파일은 같습니다. 두 묶음을 구별하려면 다른 도구도 확인하세요.</span></p></div>
+  </fieldset>
+  <p class="key">
+    <span lang="en">The diagram shows the first eight digits of each SHA-256. Comparisons use all 64. Keep the old folder intact and check a clean copy before you switch.</span>
+    <span lang="ko">그림에는 SHA-256 앞 8자리만 적었습니다. 판정에는 64자리를 모두 씁니다. 기존 폴더는 보존하고 새 폴더에 푼 사본을 확인하세요.</span>
+  </p>
+  <section id="mine" tabindex="-1" aria-labelledby="look">
+    <div>
+      <h2 id="look"><span lang="en">Check one program</span><span lang="ko">내 실행 파일 대조하기</span></h2>
+      <p>
+        <span lang="en">Choose one of the twelve programs in <code>bin/</code> (up to 1 MiB). This page reads it on your device without running it or sending it anywhere.</span>
+        <span lang="ko"><code>bin/</code> 안에 있는 도구 12개 중 파일 하나를 고르세요. 1 MiB까지 이 기기에서만 읽습니다. 실행하거나 전송하지 않습니다.</span>
+      </p>
+      <div id="picker" hidden>
+        <input type="file" id="file" class="sr" autocomplete="off">
+        <label for="file"><span lang="en">Choose a program</span><span lang="ko">실행 파일 선택</span></label>
+        <button id="clear" type="button" hidden><span lang="en">Clear result</span><span lang="ko">결과 지우기</span></button>
+      </div>
+      <noscript><p><span lang="en">Use the terminal commands below with scripts disabled.</span><span lang="ko">스크립트를 껐다면 아래 명령을 쓰세요.</span></p></noscript>
+    </div>
+    <div>
+      <div role="status" aria-atomic="true">
+        <div id="result"></div>
+        <p id="warning" hidden>
+          <span lang="en">RC1 and RC2 can copy an object even after <code>x-amz-missing-meta</code>. <a href="https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints">Check the original ledger first</a>.</span>
+          <span lang="ko">RC1과 RC2는 <code>x-amz-missing-meta</code>가 있어도 객체를 복사할 수 있습니다. <a href="https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints-KO">원래 마감 기록을 확인하세요</a>.</span>
+        </p>
+      </div>
+      <p id="limit">
+        <span lang="en">A match covers the program alone. Check the SQL and probe for pgduet too. You still need the original ZIP to identify the kit.</span>
+        <span lang="ko">실행 파일 하나로는 받은 ZIP을 특정할 수 없습니다. pgduet은 SQL과 상태 확인 파일도 살펴보세요.</span>
+      </p>
+      <details>
+        <summary><span lang="en">Where do the records come from?</span><span lang="ko">어떤 기록을 대조하나요?</span></summary>
+        <p><span lang="en">RC1 and RC2 are prereleases. Lab uses the clients selected when this page was built. The <code>2027-01-01</code> row covers a separate trial on two Ubuntu machines.</span>
+        <span lang="ko">RC1과 RC2는 사전 릴리스입니다. Lab은 이 페이지를 만들 때 선택한 도구들입니다. <code>2027-01-01</code>은 Ubuntu 두 대에서 별도로 시험한 사본입니다.</span></p>
+        <p><span lang="en">Links in a result open the trial’s source commit on GitHub. Different commits can contain the same file.</span>
+        <span lang="ko">결과의 링크를 누르면 해당 시험의 소스 커밋이 GitHub에서 열립니다. 커밋이 달라도 파일이 같을 수 있습니다.</span></p>
+      </details>
+    </div>
+  </section>
+  <section id="folder" aria-labelledby="compare">
+    <div>
+      <h2 id="compare"><span lang="en">Check the folder</span><span lang="ko">폴더에서 도구 대조하기</span></h2>
+      <p>
+        <span lang="en">Run in a trusted <a href="https://github.com/fjvbn2003/duet-lab">Duet Lab checkout</a> with <code>identify</code>. RC1 and RC2 lack this command. Use a stationary copy without symlinks.</span>
+        <span lang="ko"><code>identify</code>가 있는 신뢰할 수 있는 <a href="https://github.com/fjvbn2003/duet-lab">Duet Lab 소스 폴더</a>에서 실행하세요. RC1·RC2에는 이 명령이 없습니다. 심볼릭 링크가 없고 내용이 바뀌지 않는 사본을 쓰세요.</span>
+      </p>
+    </div>
+    <div>
+      <p><span lang="en">One folder with <code>../pgduet/bin/pgduet</code></span><span lang="ko"><code>../pgduet/bin/pgduet</code>이 있을 때</span></p>
+      <pre><code>python3 -B duet-lab identify pgduet ../pgduet <span class="arg">--expect rc2</span><span lang="ko"> <span class="arg">--lang ko</span></span></code></pre>
+      <p><span lang="en">Twelve folders under <code>../Duet</code></span><span lang="ko"><code>../Duet</code> 아래의 폴더 12개</span></p>
+      <pre><code>python3 -B duet-lab identify all ../Duet <span class="arg">--checkouts</span><span lang="ko"> <span class="arg">--lang ko</span></span></code></pre>
+      <p>
+        <span lang="en">Exit 0 means the selected files share a record and meet any requested target. Exit 1 means a difference. Exit 2 means the check could not finish.</span>
+        <span lang="ko">종료값 0은 공통 기록이 있고 지정한 기준도 충족했다는 뜻입니다. 1은 불일치, 2는 검사 불가입니다.</span>
+      </p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><span lang="en">Check build provenance and service health separately. Keep both nodes in place until an operator verifies isolation and reconciles the data.</span><span lang="ko">빌드 출처와 서비스 상태는 따로 확인하세요. 두 노드를 유지하고 운영자가 격리와 데이터 대조를 확인할 때까지 쓰기 전환을 보류하세요.</span></p>
+  <a href="download.html" data-local><span lang="en">Check a ZIP</span><span lang="ko">ZIP 대조하기</span></a><noscript><a data-paper href="https://fjvbn2003.github.io/duet-lab/download.html"><span lang="en">Check a ZIP</span><span lang="ko">ZIP 대조하기</span></a></noscript>
+</footer>
+<script>(() => {
+  "use strict";
+
+  const programs = {"19e4e7abfec32d397114d333377d9296607ee05d80f1efbd3a4d8682576e11ec":{"tool":"clickduet","refs":{"rc1":"883c8fd6effcb27b92a0e37eba8d5dd04b64ac56"},"warn":false},"35ba09e7ec39fa3cb502dccf8d389219282568ea0db4f1a360ae1b4a029f7419":{"tool":"couchduet","refs":{"rc1":"b29ad714494be51aedc7859048c5bfdd25146e21","rc2":"e6ce2da1b57f4b8ae25023a1fb2dfe333336c8e0"},"warn":false},"ee13053babc5d70a39559fc5f2e67b1d365727e6713087cd6a634ff4233723fa":{"tool":"etcdduet","refs":{"rc1":"1641d807751e4ea7a44733e86206c7ea67d004aa"},"warn":false},"4d53fad784accbda1a836fe41747fe4acc3f350d5f728038069b48ea1034bd2c":{"tool":"gitduet","refs":{"rc1":"5247cff7246a26669cee6971cb833bf88b209e91","rc2":"6903aa2c27b08193d531b485bfb36fbfd4c83603"},"warn":false},"756ad87ae55230a82275e47d6034b7e2b3bc23e627ec055056b460b5217ad902":{"tool":"mariaduet","refs":{"rc1":"e06f6717d951a83ab1c9c7901caeb0634c3bc645","rc2":"fe6645eb548fc5af9230376515da515eb965e6e2"},"warn":false},"1ea3db635d13eb4c504d0ce990aad9defab7897c8e530959c894846094ba013f":{"tool":"natsduet","refs":{"rc1":"029f085d8861ae487ac38e8cfd9a1a8e4629b727","rc2":"bca2e26d38e71fa46c24b411fc88b4f1dfbd192e"},"warn":false},"38e390d30995b916f6566eadef6f325b0114f397f876c3f9a026e966cf6297df":{"tool":"ociduet","refs":{"rc1":"1f0c500d52639c5ce20e47410c551f3e14700f77","rc2":"b815eb61d77f8a03a5f5fe9a9dfc59e8d13b0b71"},"warn":false},"9c2bcece931b0d332aa6beb3ef38584197085403ec5f42b010960599bff855e4":{"tool":"pgduet","refs":{"rc1":"d74633660f4ecbe3fd4bf659d893af1697ab3def","rc2":"f4f8e9cbc0eff44155fa4990583b6edaf228d96c"},"warn":false},"02205519ee6598e3d0b6c2b7a6c4fab4b4003eef6fd1f4c6bb8e8a022f7c21d2":{"tool":"s3duet","refs":{"rc1":"5851c89cd0bff021e84e17ba37617e061c39171f","rc2":"2630c15f52ac44de3952c61a6528b286b6236bf6"},"warn":true},"e0840c73068432165a995982defdd0584aa46a6c7ce0858a9829191546f22361":{"tool":"sqliteduet","refs":{"rc1":"bd1063e3334ea434763bd210501bb4c87934dc4a","rc2":"f673fdbd379f277a4cac2f283d52ab90e8fce9d4"},"warn":false},"0bdc5eb0fd867413fdd2addfcf633ddc17430428cb87c8ac5d025ffebfd4b337":{"tool":"valkeyduet","refs":{"rc1":"49603164562df1a22ace9bb188bbe26217671e5a"},"warn":false},"9671fa9429bde4022a6f7c40da0cabf0eab0e176f905f1ed91a16ab1f008c839":{"tool":"weedduet","refs":{"rc1":"3ef5ce00812f95dcff68b0c29eeac3e5ca22d081","rc2":"6af0427331540df82014267e360fd2077237a729"},"warn":false},"988a250f2c3ee6fe7865593a8521fecba08b6b50bd9c9fb7a46be74277fc9ef0":{"tool":"clickduet","refs":{"rc2":"c819218db74cf5541964f345a2eeb294c9bbe727"},"warn":false},"e1a39c76b362670c58fc115242b086e7d7d6df5742f07e27c64d73ea643f2090":{"tool":"etcdduet","refs":{"rc2":"0366a1cb30448d3f4a1a0359a5b15831416ff558"},"warn":false},"7fcec8a220ed4cae7a267597a4d9f122eeb2491f75d4dd197591f965555372cc":{"tool":"valkeyduet","refs":{"rc2":"16e3d9ce48f1461ae27cb1480da97a739ad1d496"},"warn":false},"1da96daf4b3da0799a5b84b6530b9e970210631bbe4f501b82d770c448a92bab":{"tool":"clickduet","refs":{"lab":"d377e6fe7bc7bea9a2e6d7aa778a2f450437dd1b"},"warn":false},"2759c4de083c5e14a76ca27edfebab0ff075aef4a63381839ed5c8913ccc9b4e":{"tool":"couchduet","refs":{"lab":"a0831928ea9fc3ebbfaf2637f09ceccd201fb92f"},"warn":false},"6f36d7d139fb5945f33add83452292b151a7ad547295dc02cbe5bcdd696caf87":{"tool":"etcdduet","refs":{"lab":"a309e3eb4487e40358a6f93e44db85520b344d37"},"warn":false},"802859a887a87ecca4ad0d8abc51ff3026d30ee70608900009a61b6d180450a3":{"tool":"gitduet","refs":{"lab":"48f1fc61d0552785aeada036b3e7057fc8414ffb"},"warn":false},"27e6d695fbb872a1a87239893e405af530f34505199f56e488876137d0d33428":{"tool":"mariaduet","refs":{"lab":"85b930b045a574f701e63bb2bc8b557dbeaf1c37"},"warn":false},"80b9206c108ce0cbac4cd9743b91a998dc1a5e430fbb2d8b4a58960611b84ebc":{"tool":"natsduet","refs":{"lab":"fb651efacc91407455549143e8b7146a25a71470"},"warn":false},"1d617ae41cf57861430bacbb412904f19d60680b3b4dd39a1a6f7dfe2a28ea52":{"tool":"ociduet","refs":{"lab":"f8956587b5c3b90fb5a27286ea7d0980a84f4ba8"},"warn":false},"7ce84c87ff8ab8b910a2c2ec1729cc55e31e2a0ac8b23033f162c4b6acfeed69":{"tool":"pgduet","refs":{"lab":"2f2f344259a765bc8b1cfa88d4e8bb856da5f3d1"},"warn":false},"431cd29a4a9078723229aef65a974da6dcddadd4af30c48ab67db233a3ff7a6e":{"tool":"s3duet","refs":{"lab":"02c060f7da7d384bf144a4db4269a2fe81a48ff2","2027-01-01":"02c060f7da7d384bf144a4db4269a2fe81a48ff2"},"warn":false},"3ca61cd8d65fb3ae589310d8717ed7b7fb73a57a8b5ac8d02deeffcd460a4509":{"tool":"sqliteduet","refs":{"lab":"036f662c57b1c823d8b05003934a3af8f4c56cd5"},"warn":false},"95019bab84e58cc722ff8c1ffeb882c4d91ca51e29f0c603eb7e067f78f2d542":{"tool":"valkeyduet","refs":{"lab":"cec3ed2231343a2acc4c172723ea958e1e811055"},"warn":false},"3ed3ebf7b9a7f02b1489d5579677b7b52024f9772149dea30f4d432eab585b07":{"tool":"weedduet","refs":{"lab":"fc6d9f2ef903f86824772c31bb54a74d53c48905"},"warn":false},"f737369e35e939d78d22eba0be3290f4eebc41f13d0ea4008b5bf6cec2c17726":{"tool":"clickduet","refs":{"2027-01-01":"18d0e09f2d964ccfda71c4490f6da3cb850e5966"},"warn":false},"91a7340f9f025cf33a561834bac25878817b018535a0e9ae8d3af17a30b8f171":{"tool":"couchduet","refs":{"2027-01-01":"8c55d3b4c277e587bb2d8fc0c4cd1a9bac99644d"},"warn":false},"dcfdf9fa7d3fc625fb0cd1f02c7bbd2c3232cb74fe24198e4162bca145fdc196":{"tool":"etcdduet","refs":{"2027-01-01":"9418f586b3567693dee5e4c02cb35492fa636413"},"warn":false},"af7f0e329545125a452b84835e109b6341bf614e15003c44221b0b9264a0c426":{"tool":"gitduet","refs":{"2027-01-01":"18b6ed221c238f481fea33a2ce40ff99648700ed"},"warn":false},"166b26a22fadc15083aa8ff67cbf2459a46d75c45291a501af171951f689e426":{"tool":"mariaduet","refs":{"2027-01-01":"deb7cd82c0170901a9b94eabc127cafcad00f0ac"},"warn":false},"a881d31ebcd0e06abf16a8dc3c2a25527c63f0cfc83ab0a9654e32523ac7067b":{"tool":"natsduet","refs":{"2027-01-01":"807fa1bf9d73b0e38c0bc3480459a411d95e3b1f"},"warn":false},"668724d01c2a563401b2a473b27932c6e3ede8becc3d68cf324b0f40722b1912":{"tool":"ociduet","refs":{"2027-01-01":"16806aa45594a68b579889d1daa22552481efd1b"},"warn":false},"08450404c4e20a3288e8d36932f46a61f7f29d77096448bc9109c48c8e9075cd":{"tool":"pgduet","refs":{"2027-01-01":"2c7166684c6856bb67e7af6fdb4bd83077d3b25f"},"warn":false},"5aad78f048cb0df85ea9c97255422d0e63b2a39437ed3079305be3d70a9a368e":{"tool":"sqliteduet","refs":{"2027-01-01":"775bdcea53c5308727eef1804fd60824f0504bb0"},"warn":false},"6ae34f0e5356cdb1cbcc23e4def6fee318520526a02b91a3b987cc43143a6441":{"tool":"valkeyduet","refs":{"2027-01-01":"a6ffdb364e46608d8fc50d73d4a3b349d6cdcfb1"},"warn":false},"52c5afb2bae8ddb667170ad4f82e2abed01b68503216d5177c687b94ab0a6fd5":{"tool":"weedduet","refs":{"2027-01-01":"21ff7dbd7c7988d10083144b2c881264f43d711c"},"warn":false}};
+  const byId = id => document.getElementById(id);
+  const language = byId("korean");
+  const file = byId("file");
+  const clear = byId("clear");
+  const result = byId("result");
+  const warning = byId("warning");
+  const locationURL = new URL(location.href);
+  const query = locationURL.searchParams;
+  const steps = Array.from(document.querySelectorAll('input[name="step"]'));
+  const local = [...document.querySelectorAll("a[data-local]")].map(a => [a, a.getAttribute("href")]);
+  const messages = {
+    reading: ["Reading the program…", "실행 파일을 읽는 중입니다."],
+    size: ["Choose a nonempty program no larger than 1 MiB.", "비어 있지 않은 1 MiB 이하의 실행 파일을 고르세요."],
+    unknown: [
+      "No executable matches. Check the path and the source of this copy before running it.",
+      "일치하는 실행 파일이 없습니다. 실행하기 전에 경로와 파일 출처를 확인하세요.",
+    ],
+    error: ["Could not read this copy. Try a local file or use the CLI.", "읽지 못했습니다. 로컬 사본이나 아래 명령을 쓰세요."],
+    unavailable: ["This browser cannot check files offline. Use the CLI below.", "이 브라우저에서는 파일 대조를 지원하지 않습니다. 아래 명령을 쓰세요."],
+  };
+  let request = 0;
+  let state = "";
+  let row;
+
+  function show(key, record) {
+    state = key;
+    row = record;
+    const ko = language.checked;
+    result.replaceChildren();
+    warning.hidden = !row?.warn;
+    clear.hidden = !key || key === "unavailable";
+    if (row) {
+      const name = document.createElement("strong");
+      name.textContent = row.tool;
+      const list = document.createElement("ul");
+      for (const [label, commit] of Object.entries(row.refs)) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.textContent = label + " · " + commit.slice(0, 10);
+        link.href = "https://github.com/fjvbn2003/" + row.tool + "/tree/" + commit;
+        item.append(link);
+        list.append(item);
+      }
+      result.append(name, ko ? " 실행 파일과 일치하는 기록" : " matches these records", list);
+    } else if (key) {
+      result.textContent = messages[key][Number(ko)];
+    }
+  }
+
+  function update() {
+    const ko = language.checked;
+    const lang = ko ? "ko" : "en";
+    document.documentElement.lang = lang;
+    document.title = document.querySelector("h1 [lang=" + lang + "]").textContent + " · Duet Lab";
+    for (const [link, href] of local) {
+      const [path, section] = href.split("#");
+      link.href = path + "?lang=" + lang + (section ? "#" + section + (ko ? "-KO" : "") : "");
+    }
+    query.set("lang", lang);
+    query.set("step", steps.find(radio => radio.checked).value);
+    locationURL.hash = location.hash;
+    try {
+      history.replaceState(null, "", locationURL);
+    } catch {
+      // Some browsers disallow query changes when the guide is opened from disk.
+    }
+  }
+
+  // The selection stays in memory only. A late read must never replace a newer result.
+  file.addEventListener("change", async () => {
+    const id = ++request;
+    const selected = file.files[0];
+    file.value = "";
+    if (!selected) return show("");
+    if (!selected.size || selected.size > 1048576) return show("size");
+    show("reading");
+    try {
+      const bytes = await selected.arrayBuffer();
+      if (id !== request) return;
+      if (bytes.byteLength !== selected.size) return show("error");
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+      if (id !== request) return;
+      const key = Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
+      if (programs[key]) show("matched", programs[key]);
+      else show("unknown");
+    } catch {
+      if (id === request) show("error");
+    }
+  });
+  clear.addEventListener("click", () => {
+    request++;
+    show("");
+    file.focus();
+  });
+  language.checked = query.get("lang") === "ko";
+  const chosen = steps.find(radio => radio.value === query.get("step"));
+  if (chosen) chosen.checked = true;
+  steps.forEach(radio => radio.addEventListener("change", update));
+  language.addEventListener("change", () => {
+    update();
+    show(state, row);
+  });
+  if (window.crypto?.subtle && window.File?.prototype.arrayBuffer) byId("picker").hidden = false;
+  else show("unavailable");
+  update();
+})();
+
+// A paper copy may travel beyond the machine that opened the kit.
+(() => {
+  const original = new Map();
+  const folder = new URL(".", location.href).href;
+  const site = location.protocol === "file:" ? "https://fjvbn2003.github.io/duet-lab/" : folder;
+  addEventListener("beforeprint", () => {
+    for (const link of document.querySelectorAll("a[href]")) {
+      if (original.has(link) || !link.href.startsWith(folder)) continue;
+      const path = link.href.slice(folder.length);
+      if (link.getAttribute("href").startsWith("#")) continue;
+      if (!/^(?:cases\/(?:ko\/)?)?[a-z0-9-]+\.html(?:[?#]|$)/.test(path)) continue;
+      original.set(link, link.getAttribute("href"));
+      link.href = new URL(path, site).href;
+    }
+  });
+  addEventListener("afterprint", () => {
+    for (const [link, path] of original) link.setAttribute("href", path);
+    original.clear();
+  });
+})();
+</script>
+</body>
+</html>

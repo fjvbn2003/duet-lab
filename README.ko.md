@@ -57,6 +57,8 @@ python3 -B duet-lab/duet-lab demo --lang ko
 저장소 `main`과 웹에는 그림과 애니메이션이 있습니다. 이 자료는 RC2 배포 뒤에 추가했습니다.
 [설치·업데이트·롤백](docs/deployment.ko.md)에서 도구별 준비 사항을 확인하세요.
 
+**두 폴더 모두 `pgduet 0.1.0`이라면** [되돌린 뒤 남은 파일을 찾아보세요](https://fjvbn2003.github.io/duet-lab/identify.html?lang=ko). [폴더에서 도구를 실행하지 않고 확인](docs/identify.ko.md)할 수도 있습니다. `identify` 명령은 `main`에 있으며 RC1·RC2에는 없습니다.
+
 [두 서버 모두 같은 옛 버전이라면](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)에서 1번과 3번을 눌러 보세요. `main`의 `deploy compare`는 각 서버의 설치 기록을 승인한 tar와 대조합니다.
 
 [B의 파일에 A가 서명했다면](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Signed-clients-KO) 어떤 결과가 나올까요? 임시 키 두 개로 [인수인계 실습](docs/deployment.ko.md#두-파일이-모두-a에서-왔다면)을 해 보세요.

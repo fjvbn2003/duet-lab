@@ -190,6 +190,8 @@
       ],
     ],
     "Client-rollout": [
+      ["버전이 같은데 파일이 달라요", "Same version but different files"],
+      ["pgduet 0.1.0이 어느 사본인지 확인하려면요?", "Which copy of pgduet 0.1.0 do I have?"],
       ["전환 결과가 안 보여요. 어디에서 확인하나요?", "No output after deploy switch. What should I check?"],
       ["Broken pipe가 뜨면 다시 적용해도 되나요?", "Broken pipe after a switch. Can I retry?"],
       ["서명한 파일 두 개를 어떻게 확인하나요?", "How do I verify signed client reports?"],
@@ -523,7 +525,9 @@
         /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
       const sameData = stop?.id.startsWith("Same-data") &&
         /--same-data|같은 db|같은 본문|요청 번호를 다시|same database|same bytes|reuse the request id/i.test(value);
-      const target = interrupted || signed || roles || sameData ? stop : el;
+      const files = el.querySelector('h2[id^="Identify-files"]');
+      const identify = files && /\bidentify\b|--checkouts|lib\/serve\.py|0\.1\.0|버전이 같은데|same version/i.test(value);
+      const target = interrupted || signed || roles || sameData ? stop : identify ? files : el;
       a.href = "#" + (delivery ? notice : lost ? output : target).id;
       if (delivery) {
         a.addEventListener("click", () => {

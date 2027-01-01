@@ -1161,6 +1161,18 @@ pre:focus-visible {
   }
 }
 /* Each column is one stop. The two rows stay aligned even on narrow screens. */
+.client-files {
+  margin: 1rem 0;
+  max-width: 834px;
+  break-inside: avoid;
+}
+.client-files svg {
+  display: block;
+  width: 100%;
+}
+@media print {
+  .client-files { max-width: 147mm; margin: .35rem auto; }
+}
 .rollout {
   margin: 1.35rem 0;
   padding: clamp(12px, 2vw, 22px);
