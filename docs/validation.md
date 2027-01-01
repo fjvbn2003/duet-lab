@@ -274,6 +274,50 @@ A missing acknowledgement leaves the original write in place. Check [file synchr
 The `acknowledged` field counts writes with a replica acknowledgement. A `null` means no wait was requested. The fields `on_b` and `on_a` count matching keys read on B and in A’s file copy respectively.
 If the outcome is uncertain, reconcile both copies and the business ledger by request ID. Hold automated retries and promotion until an operator resolves any gaps.
 
+<a id="saved-invoice"></a>
+## A missing file cost us zero bytes
+
+[Follow invoice 43](https://fjvbn2003.github.io/duet-lab/cases/s3duet.html#saved-invoice) · [Two-VM readings](../examples/s3-invoice.json) · [Source for the exercise](https://github.com/fjvbn2003/s3duet/tree/02c060f7da7d384bf144a4db4269a2fe81a48ff2)
+
+Store 7 closes the day by putting an empty object, `daily/closed`, next to `daily/invoice-43.json`.
+The invoice takes 28 bytes including a final newline. The store number lives in `x-amz-meta-label`.
+Here the accountant needs the amount, the right store and proof that the day closed.
+
+We ran one RustFS 1.0.7 instance on each of two Ubuntu 24.04.5 VMs. We read both stores from B.
+After the initial copy we checked the plan’s `standby_sha256` and kept it separately. We used that same
+value throughout. `verify` compared both stores as they were. `audit` used only B’s credentials and the saved value.
+
+| Change we made | Store on A / B | Objects on B | Bytes on B | `verify` | `audit` |
+| --- | --- | ---: | ---: | --- | --- |
+| At close | 7 / 7 | 2 | 28 | Match | Match |
+| Change B’s label | 7 / 9 | 2 | 28 | Mismatch | Mismatch |
+| Change A’s label too | 9 / 9 | 2 | 28 | Match | Mismatch |
+| Restore both labels | 7 / 7 | 2 | 28 | Match | Match |
+| Remove both closing files | 7 / 7 | 1 | 28 | Match | Mismatch |
+
+We stopped the service on A after the last row. B alone still returned `verified` as `false`.
+Keep the first checkpoint. Pause writes and reconcile the archive with the closing ledger.
+The operator decides whether to recover.
+
+### Replay without a cloud account
+
+Run these commands at the root of the [pinned s3duet checkout](https://github.com/fjvbn2003/s3duet/tree/02c060f7da7d384bf144a4db4269a2fe81a48ff2). The VMs ran `d34c1480`.
+Commit `02c060f7` adds the recordings and replay test with the same executable.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_objects.py -k same_28_bytes
+python3 -B -m unittest discover -s tests -p test_objects.py -k missing_metadata -k incomplete_retained
+```
+
+The first command replays the five rows on two local HTTP servers. The second supplies synthetic
+[GetObject responses](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html) that report
+omitted metadata. We changed actual labels on the VMs. Only the simulated responses exercised the missing metadata header.
+
+This check accepts an absent `x-amz-missing-meta` header or a single `0`. Other values and repeated headers stop the operation.
+If the first scan stops, uploads have yet to begin. A failure during readback can leave a new object on B.
+Keep it and reconcile the keys with the original plan. This exercise cannot account for later writes,
+historical versions or retention policies.
+
 <a id="saved-refs"></a>
 ## Today’s amount is 900. Can we recover the original 700?
 

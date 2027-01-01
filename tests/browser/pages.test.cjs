@@ -130,8 +130,9 @@ sys.stdout.buffer.write(render(payload, sys.argv[1], "a" * 40).encode("utf-8"))
     const cases = "duet-lab/docs/cases/" + (lang === "ko" ? "ko/" : "");
     const paths = [
       "index.html", "etcdduet.html#etcd-space", "valkeyduet.html#replica-window", "gitduet.html#saved-refs",
+      "s3duet.html#saved-invoice",
     ].map((file) => cases + file);
-    assert.equal(original.length, 39);
+    assert.equal(original.length, 40);
     for (const file of paths) {
       assert.ok(original.includes(new URL(file, page.url()).href), file);
     }
@@ -661,6 +662,10 @@ for (const [lang, width] of layouts) {
       ["208 / 300", "0 / 300", "208 / 300"], ["8 / 8", "0 / 8", "8 / 8"],
     ]],
     ["gitduet", "saved-refs", [["700", "900"], ["—", "900"], ["700", "900"]]],
+    ["s3duet", "saved-invoice", [
+      ["store-7", "store-7"], ["store-7", "store-9"], ["store-9", "store-9"],
+      ["store-7", "store-7"], ["store-7", "store-7"],
+    ]],
   ]) {
     test("read both copies in " + tool + ", " + lang, async (t) => {
       const page = await open(t, "guide.html", lang, width);
@@ -692,6 +697,14 @@ for (const [lang, width] of layouts) {
           }));
           if (i === 2) assert.match(await scene.innerText(), /NOREPLICAS/);
           if (i === 3) assert.match(await scene.innerText(), /178\.876/);
+        } else if (tool === "s3duet") {
+          const pass = lang === "ko" ? "일치" : "Match";
+          const fail = lang === "ko" ? "다름" : "Mismatch";
+          assert.deepEqual(await scene.locator(".archive-verdict b").allTextContents(), [
+            i === 1 ? fail : pass, [0, 3].includes(i) ? pass : fail,
+          ]);
+          assert.equal(await scene.locator(".marker-missing").count(), i === 4 ? 2 : 0);
+          assert.match(await scene.innerText(), /28/);
         } else {
           assert.equal((await scene.innerText()).includes("reviewed 700"), i !== 1);
         }

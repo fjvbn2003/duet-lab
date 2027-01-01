@@ -90,6 +90,12 @@ In a separate run we issued `WAIT 1 100` immediately after `SET` on the same con
 
 Check both copies and the order ledger by request ID. If A is inaccessible, leave the outcome unresolved. Hold automatic retries and keep B read-only. [Read the 24 trials](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#replica-window)
 
+### Both stores have 28 bytes. Can accounting proceed?
+
+[Check the store label and closing file on invoice 43](https://fjvbn2003.github.io/duet-lab/cases/s3duet.html#saved-invoice). Both stores agreed after we gave them the same wrong label. They also agreed after both lost the empty closing file.
+
+Keep the reviewed `standby_sha256` separately at closing time. Run `audit` against B using that value. If the check fails, pause writes and consult the closing ledger. [Five steps and an incomplete response](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#saved-invoice)
+
 ### The Git audit passed, but the original amount is missing
 
 [Look for the old tag for order 43](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html#saved-refs). Its first review recorded 700. The current amount is 900. `gitduet audit` passed twice. We could read the first annotation only after adding a separate archive.

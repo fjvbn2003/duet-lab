@@ -1,4 +1,4 @@
-"""A successful SET and a successful Git audit each leave a question open."""
+"""Check what an acknowledgment, an archive comparison or a Git audit can establish."""
 
 from copy import deepcopy
 import json
@@ -12,7 +12,7 @@ from handbook import sources
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = (("valkeyduet", "replica-window", 4), ("gitduet", "saved-refs", 3))
+CASES = (("valkeyduet", "replica-window", 4), ("gitduet", "saved-refs", 3), ("s3duet", "saved-invoice", 5))
 
 
 class RecoveryRecords(unittest.TestCase):
@@ -38,7 +38,14 @@ class RecoveryRecords(unittest.TestCase):
                     self.assertEqual(block.count('class="record-scene '), count)
                     self.assertNotIn("<script", page)
                     self.assertNotIn("bundle-kept", block)
-                    if tool == "gitduet":
+                    if tool == "s3duet":
+                        self.assertEqual(block.count('class="archive-slip record-drawing"'), 5)
+                        self.assertIn("daily/closed", block)
+                        self.assertIn("store-7", block)
+                        self.assertIn("store-9", block)
+                        self.assertIn("x-amz-missing-meta", block)
+                        self.assertIn("same_28_bytes", notes)
+                    elif tool == "gitduet":
                         self.assertIn("18b6ed22", block)
                         self.assertIn("reviewed 700", block)
                         self.assertNotIn("WAIT 1 100", block)
@@ -108,6 +115,37 @@ class RecoveryRecords(unittest.TestCase):
         for bad in [None, {}, dict(data, trials=trials[1:])]:
             with self.assertRaises(ValueError):
                 rr.git_trials(bad)
+
+    def test_saved_invoice_keeps_the_checkpoint_separate_from_agreement(self):
+        from handbook import recovery_records as rr
+
+        doc = json.loads((ROOT / "examples/s3-invoice.json").read_bytes())
+        rows = rr.invoice_rows(doc)
+        self.assertEqual(len(rows), 5)
+        self.assertEqual([r["bytes"] for r in rows], [28] * 5)
+        self.assertEqual([r["objects"] for r in rows], [2, 2, 2, 2, 1])
+        self.assertEqual([r["equal"] for r in rows], [True, False, True, True, True])
+        self.assertEqual([r["saved_match"] for r in rows], [True, False, False, True, False])
+        self.assertIs(doc["result"]["standby_only"]["verified"], False)
+        for change in (
+            lambda d: d["result"]["stages"][2].update(saved_match=True),
+            lambda d: d["result"]["stages"][2].update(equal=False),
+            lambda d: d["result"]["stages"][1].update(source="store-9"),
+            lambda d: d["result"]["stages"][0].update(close_marker=1),
+            lambda d: d["result"]["stages"][3].update(bytes=28.0),
+            lambda d: d["result"]["stages"][4].update(objects=True),
+            lambda d: d["result"]["stages"].pop(),
+            lambda d: d["result"]["stages"].reverse(),
+            lambda d: d["result"]["standby_only"].update(verified=True),
+            lambda d: d["result"].update(source_stopped=False),
+            lambda d: d.update(guests=3),
+            lambda d: d.update(source_sha256="0" * 64),
+            lambda d: d.update(observer="a"),
+        ):
+            bad = deepcopy(doc)
+            change(bad)
+            with self.assertRaises(ValueError):
+                rr.invoice_rows(bad)
 
     def test_rehearsal_refuses_an_unreviewed_executable_before_running_anything(self):
         with tempfile.TemporaryDirectory() as d:

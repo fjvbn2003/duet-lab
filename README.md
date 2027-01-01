@@ -230,6 +230,9 @@ The lab removes both nodes before restoring each backup in isolation.
 [Read the scope of each backup](docs/restore.md) and compare
 [macOS](examples/restores.json) with [Ubuntu](examples/restores.linux.json).
 
+[Invoice 43 takes 28 bytes on both sides. Did the store close?](https://fjvbn2003.github.io/duet-lab/cases/s3duet.html#saved-invoice)
+Losing the empty closing file leaves the total unchanged. [Replay all five steps locally](docs/validation.md#saved-invoice).
+
 [Can you recover the first amount in Git?](https://fjvbn2003.github.io/duet-lab/cases/gitduet.html#saved-refs)
 The branch and tag matched, but the earlier annotation was missing.
 [Repeat the restore](docs/validation.md#saved-refs) with the specified standalone `gitduet` revision.

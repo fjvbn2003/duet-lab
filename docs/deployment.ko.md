@@ -87,6 +87,12 @@ RC2와 [이 저장소의 고정 버전](../clients.lock.json) 모두 `etcdduet s
 연결을 끊고도 한동안 `--require-replica`가 쓰기를 허용했습니다. 대조할 때는 요청 ID, A의 응답,
 같은 연결의 `WAIT` 결과, 양쪽에서 읽은 값을 따로 적으세요. 값이 없거나 다르면 자동 재시도와 전환을 보류합니다.
 
+### 전날 마감한 객체를 확인할 때
+
+[그림에서 마감 파일이 사라진 장면을 보세요](cases/ko/s3duet.html#saved-invoice). 양쪽에서 동시에 사라지면 `verify`가 통과합니다.
+마감 때 검토한 `standby_sha256`을 별도 보관하고 [B를 그 값과 대조](validation.ko.md#saved-invoice)하세요.
+응답이 불완전하거나 마감 대장과 다르면 전환을 보류합니다.
+
 ### Git에서 교체할 참조가 있다면
 
 [처음 승인한 700을 찾는 실습](cases/ko/gitduet.html#saved-refs)은 개별 `gitduet` 18b6ed22를 씁니다.

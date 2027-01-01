@@ -89,15 +89,15 @@
     "source_sha256": "7ce84c87ff8ab8b910a2c2ec1729cc55e31e2a0ac8b23033f162c4b6acfeed69"
   },
   "s3duet": {
-    "commit": "50b551e12ef62e37d4e3db0ba2613749425f6944",
+    "commit": "02c060f7da7d384bf144a4db4269a2fe81a48ff2",
     "facts": {
       "conditional_status": 412,
       "objects": 5,
       "payload_bytes": 1280016
     },
     "guests": 2,
-    "observed_at": "2026-12-30T11:19:59+00:00",
-    "source_sha256": "c31583142727725ca7ba8e7d90409c07296ef1a24604f8223433349d3a2fc205"
+    "observed_at": "2027-01-01T07:04:10+00:00",
+    "source_sha256": "431cd29a4a9078723229aef65a974da6dcddadd4af30c48ab67db233a3ff7a6e"
   },
   "sqliteduet": {
     "commit": "036f662c57b1c823d8b05003934a3af8f4c56cd5",

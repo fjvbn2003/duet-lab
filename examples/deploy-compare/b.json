@@ -1,5 +1,5 @@
 {
-  "active": "8a56be8900367fbd6f7268f27f5133114a919639087c3b07e21286bed4a4019a",
+  "active": "18df762c9e43b6d289e4caca8c5e47fd180b4660bcba38a0ac053ced411b7ae5",
   "file_sha256": {
     "bin/clickduet": "1da96daf4b3da0799a5b84b6530b9e970210631bbe4f501b82d770c448a92bab",
     "bin/couchduet": "2759c4de083c5e14a76ca27edfebab0ff075aef4a63381839ed5c8913ccc9b4e",
@@ -9,7 +9,7 @@
     "bin/natsduet": "80b9206c108ce0cbac4cd9743b91a998dc1a5e430fbb2d8b4a58960611b84ebc",
     "bin/ociduet": "1d617ae41cf57861430bacbb412904f19d60680b3b4dd39a1a6f7dfe2a28ea52",
     "bin/pgduet": "7ce84c87ff8ab8b910a2c2ec1729cc55e31e2a0ac8b23033f162c4b6acfeed69",
-    "bin/s3duet": "c31583142727725ca7ba8e7d90409c07296ef1a24604f8223433349d3a2fc205",
+    "bin/s3duet": "431cd29a4a9078723229aef65a974da6dcddadd4af30c48ab67db233a3ff7a6e",
     "bin/sqliteduet": "3ca61cd8d65fb3ae589310d8717ed7b7fb73a57a8b5ac8d02deeffcd460a4509",
     "bin/valkeyduet": "95019bab84e58cc722ff8c1ffeb882c4d91ca51e29f0c603eb7e067f78f2d542",
     "bin/weedduet": "3ed3ebf7b9a7f02b1489d5579677b7b52024f9772149dea30f4d432eab585b07",

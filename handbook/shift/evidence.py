@@ -9,7 +9,7 @@ from ..sources import ROOT, require
 
 KST = timezone(timedelta(hours=9))
 ARCHIVE = ROOT / "examples/upgrade-rc2.json"
-TRIAL_SHA256 = "efb150f51bffbbadd2f45f09f1ac0ca06348da49df60bd00178a1a4360540620"
+TRIAL_SHA256 = "12c13da0ed76ee01d059e95bb17b3e9281b6a3da9724de95d0c86c57855d7ddf"
 
 
 def installation(pair):
@@ -30,13 +30,14 @@ def installation(pair):
     require(all(t.utcoffset() is not None for t in observed), "Missing time zone in the change log.")
     times = [t.astimezone(KST) for t in observed]
     require(
-        all(t.date().isoformat() == "2026-12-31" and not t.microsecond for t in times)
+        all(t.date() == times[0].date() and not t.microsecond for t in times)
         and all(a < b for a, b in zip(times, times[1:])),
         "Check the day and ordering of the five handover readings.",
     )
     versions = {
         "client": "pgduet " + pair["pgduet_version_both"],
-        "selected_kst_2026_12_31": [
+        "date_kst": times[0].date().isoformat(),
+        "selected_kst": [
             [time.strftime("%H:%M:%S"), *entry["selected"]] for time, entry in zip(times, stages)
         ],
         "tools_tar_sha256": pair["archive_sha256"],

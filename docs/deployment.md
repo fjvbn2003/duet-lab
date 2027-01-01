@@ -87,6 +87,12 @@ The `--require-replica` setting allowed more writes for a while after the cut. R
 A’s reply, the result of any `WAIT` on that connection and the values read on each side.
 Hold automatic retries and promotion if either copy is missing or they disagree.
 
+### Before relying on last night’s archive
+
+[Simulate losing the closing file](cases/s3duet.html#saved-invoice) on both sides and `verify` passes.
+Keep the reviewed `standby_sha256` separately at closing time and [check B against that value](validation.md#saved-invoice).
+Hold the switch if metadata is incomplete or the closing ledger disagrees.
+
 ### Before replacing Git refs
 
 [Find the original 700](cases/gitduet.html#saved-refs) uses standalone `gitduet` 18b6ed22.

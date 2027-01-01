@@ -293,6 +293,11 @@ The [preload and payments checks](../examples/pgduet-pair.json) ran separately. 
 2. Choose the active bundle alone in [Git](../docs/cases/gitduet.html#saved-refs). The amount should read 900 with the old amount missing. The [exercise](../docs/validation.md#saved-refs) needs a different version from the kit.
 3. Start with the [Valkey](../examples/valkey-receipts.json) and [Git](../examples/git-kept.json) records. When replacing them, compare with the original runs before reviewing the digests in the [generator](recovery_records.py), both languages and the [tests](../tests/test_recovery_records.py). Check that print preview and the screen agree.
 
+### Invoice 43 and the empty closing file
+
+1. Compare the [two-VM readings](../examples/s3-invoice.json) with the [client records](https://github.com/fjvbn2003/s3duet/tree/02c060f7da7d384bf144a4db4269a2fe81a48ff2/tests/ubuntu). Review the fingerprint in the [renderer](recovery_records.py) and the [tests](../tests/test_recovery_records.py) when replacing a recording.
+2. [Replay the trial](../docs/validation.md#saved-invoice), then use arrow keys to read [all five scenes](../docs/cases/s3duet.html#saved-invoice) from the ZIP with scripts off. In rows 3 and 5 the live stores agree but B fails the audit. Check both printouts for five scenes and a final count of one object and 28 bytes.
+
 ## Check the recovery worksheet
 
 The [worksheet](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=en)

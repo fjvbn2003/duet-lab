@@ -1,0 +1,170 @@
+#run-5:checked ~ .trial-5 {
+  display: grid;
+}
+.archive-slip {
+  min-width: 0;
+  border: 1px solid #a7bbcf;
+  background: white;
+  border-radius: 5px;
+  box-shadow: 0 3px 0 #d7e1ee;
+}
+.archive-slip svg {
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.archive-original, .archive-label, .archive-marker {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+}
+.archive-original {
+  background: #e2eeff;
+  padding: .7rem 1rem;
+  border-bottom: 1px dashed #7892b0;
+  font-size: .95rem;
+  font-weight: 650;
+  gap: .9em;
+}
+.archive-copy {
+  display: grid;
+  grid-template-columns: 1.75em minmax(0,1fr) minmax(6em, auto);
+  padding: .7rem 1rem;
+  gap: .85em;
+  align-items: center;
+}
+.archive-copy + .archive-copy {
+  border-top: 1px solid var(--line);
+}
+.archive-node {
+  text-align: center;
+  color: var(--dim);
+  font-weight: 650;
+  border: 1px solid #8ba0b9;
+  border-radius: 50%;
+  line-height: 1.65;
+}
+.archive-label {
+  font-size: 1.12em;
+}
+.archive-marker {
+  font-size: .9em;
+  color: #075847;
+  font-weight: 600;
+}
+.archive-slip .marker-missing, .archive-slip .label-changed {
+  color: #923404;
+}
+.marker-missing circle {
+  stroke-dasharray: 4 3;
+}
+.archive-verdict {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  border-top: 1px dashed #7892b0;
+  text-align: center;
+  font-size: .92rem;
+}
+.archive-verdict > div {
+  padding: .75em .2em;
+}
+.archive-verdict div + div {
+  border-left: 1px dashed #7892b0;
+}
+.archive-verdict code {
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.archive-verdict b {
+  display: block;
+  margin: .35em auto 0;
+  padding: .1em .6em;
+  width: fit-content;
+  border-radius: 3px;
+  border: 1px solid;
+}
+.archive-verdict .pass {
+  background: #dcf7eb;
+  color: #075847;
+}
+.archive-verdict .fail {
+  color: #873509;
+  background: #ffebd7;
+}
+@media screen and (max-width: 840px) {
+  #saved-invoice label {
+    flex-basis: calc(33.33% - .6rem);
+  }
+}
+@media screen and (max-width: 550px) {
+  #saved-invoice label {
+    flex-basis: calc(50% - .6rem);
+  }
+  .archive-original, .archive-copy {
+    padding: .65rem .55rem;
+    gap: .5em;
+  }
+  .archive-copy {
+    font-size: .92rem;
+  }
+  .archive-marker, .archive-label {
+    gap: .3em;
+  }
+  .archive-verdict {
+    font-size: .83rem;
+  }
+}
+@media screen and (max-width: 380px) {
+  .archive-marker {\n    font-size: .82em;\n  }\n  .archive-label svg {
+    display: none;
+  }
+  .archive-verdict code {
+    display: block;
+  }
+  .archive-original {
+    font-size: .85rem;
+  }
+}
+@media print {
+  #saved-invoice {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  #saved-invoice .record-scene {
+    padding: 6pt 0;
+  }
+  #saved-invoice .record-action {
+    margin-top: 5pt;
+  }
+  .archive-slip {
+    box-shadow: none;
+  }
+  .archive-original, .archive-copy, .archive-verdict {
+    font-size: 9pt;
+  }
+  .archive-original, .archive-copy, .archive-verdict > div {
+    padding: 2pt 5pt;
+  }
+  .archive-label {
+    font-size: 1em;
+  }
+  .archive-slip svg {
+    height: 12pt;
+    width: 12pt;
+  }
+  .archive-node {
+    border: none;
+    line-height: 1.2;
+  }
+  .archive-verdict b {
+    background: white;
+    margin-top: 1pt;
+    border: 0;
+    padding: 0;
+  }
+}

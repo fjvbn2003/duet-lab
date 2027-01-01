@@ -83,11 +83,11 @@ def version(ko, revealed, record):
             + rule(270, 44, 270, 321, EDGE, 1.4, True)
         )
     s = (
-        txt(50, 35, "12/31 · KST", 17, MUTED, "start", 650, True)
+        txt(50, 35, record["date_kst"][5:].replace("-", "/") + " · KST", 17, MUTED, "start", 650, True)
         + txt(292, 35, "A", 19)
         + txt(435, 35, "B", 19)
     )
-    for i, (stamp, a, b) in enumerate(record["selected_kst_2026_12_31"]):
+    for i, (stamp, a, b) in enumerate(record["selected_kst"]):
         y = 52 + 58 * i
         diff = i in (1, 3)
         r = box(27, y, 485, 47, GOLD if diff else WHITE, INK if diff else EDGE, 4, 1.65 if diff else 1.1)

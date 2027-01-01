@@ -84,12 +84,12 @@
     }
   },
   "s3duet": {
-    "commit": "50b551e12ef62e37d4e3db0ba2613749425f6944",
+    "commit": "02c060f7da7d384bf144a4db4269a2fe81a48ff2",
     "files": {
-      "bin/s3duet": "c31583142727725ca7ba8e7d90409c07296ef1a24604f8223433349d3a2fc205"
+      "bin/s3duet": "431cd29a4a9078723229aef65a974da6dcddadd4af30c48ab67db233a3ff7a6e"
     },
     "reports": {
-      "tests/ubuntu/two-guest.json": "9cfae1151b0b6d2dad86a27cf4e854f9e784553d4668e18097965490d283e996"
+      "tests/ubuntu/two-guest.json": "fee072060c22d62cbe0c03704d94389af2f54081639f22bdb784f48203f7ba73"
     }
   },
   "sqliteduet": {

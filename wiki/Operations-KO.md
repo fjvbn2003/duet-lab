@@ -88,6 +88,12 @@
 
 요청 ID로 양쪽 기록과 주문 원장을 대조하세요. A의 기록을 확인할 수 없으면 미확인으로 남깁니다. 주문을 자동으로 다시 보내거나 B를 승격하지 마세요. [24회 기록 읽기](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#replica-window)
 
+### 두 저장소 모두 28바이트인데 정산을 시작해도 될까요?
+
+[청구서 43번의 매장 번호와 마감 파일을 확인하세요](https://fjvbn2003.github.io/duet-lab/cases/ko/s3duet.html#saved-invoice). 양쪽이 똑같이 틀리거나 빈 마감 파일을 함께 잃어도 `verify`는 통과했습니다.
+
+마감 때 검토한 `standby_sha256`을 따로 보관하고 B만 읽는 `audit`으로 비교하세요. 일치하지 않으면 쓰기를 보류하고 마감 대장과 대조합니다. [다섯 단계와 누락 응답을 구분하는 법](https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#saved-invoice)
+
 ### Git 검사에 통과했는데 처음 승인한 금액이 없습니다
 
 [주문 43번의 이전 태그 찾기](https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html#saved-refs). 처음 검토한 금액은 700이었고 현재 금액은 900입니다. `gitduet audit`은 두 번 다 통과했습니다. 이전 태그의 주석은 별도 보관본을 넣은 뒤에야 읽혔습니다.

@@ -263,6 +263,49 @@ B만 볼 수 있는 상황에서 둘을 구분할 수 있을까요?
 기록의 `acknowledged`는 복제 확인을 받은 요청 수입니다. `null`이면 확인을 요청하지 않았습니다. `on_b`와 `on_a`는 각각 B와 A의 파일 사본에서 같은 값을 읽은 키의 수입니다.
 처리 여부가 모호하면 요청 ID로 양쪽 기록과 업무 원장을 대조하세요. 확인할 수 없다면 자동 재시도와 승격을 보류하고 운영자에게 넘기세요.
 
+<a id="saved-invoice"></a>
+## 마감 파일 하나가 사라졌는데 전체 크기는 같습니다
+
+[청구서 43번 보기](https://fjvbn2003.github.io/duet-lab/cases/ko/s3duet.html#saved-invoice) · [두 VM에서 읽은 값](../examples/s3-invoice.json) · [실습용 소스](https://github.com/fjvbn2003/s3duet/tree/02c060f7da7d384bf144a4db4269a2fe81a48ff2)
+
+7번 매장은 매일 영업을 마치면 `daily/invoice-43.json` 옆에 빈 객체 `daily/closed`를 둡니다.
+청구서 본문은 마지막 줄바꿈을 포함해 28바이트입니다. 매장 번호는 `x-amz-meta-label`에 있습니다.
+이 예시에서는 금액, 매장 번호, 마감 여부가 모두 맞아야 정산할 수 있습니다.
+
+Ubuntu 24.04.5 VM 두 대에서 RustFS 1.0.7을 한 개씩 실행했습니다. B에서 두 저장소를 읽었습니다.
+처음 계획에 있던 `standby_sha256`을 복사 후 확인하고 따로 보관했습니다. 이후에는 그 값을 바꾸지 않았습니다.
+`verify`는 양쪽의 현재 상태를 비교했고 `audit`은 B의 자격 증명과 보관한 값만 사용했습니다.
+
+| 시험자가 바꾼 항목 | A / B 매장 | B의 객체 수 | B의 바이트 수 | `verify` | `audit` |
+| --- | --- | ---: | ---: | --- | --- |
+| 처음 마감한 상태 | 7 / 7 | 2 | 28 | 일치 | 일치 |
+| B의 매장 번호 | 7 / 9 | 2 | 28 | 다름 | 다름 |
+| A의 매장 번호 | 9 / 9 | 2 | 28 | 일치 | 다름 |
+| 두 매장 번호 복원 | 7 / 7 | 2 | 28 | 일치 | 일치 |
+| 양쪽의 마감 파일 삭제 | 7 / 7 | 1 | 28 | 일치 | 다름 |
+
+마지막 상태에서 A의 서비스를 중지했습니다. B만 검사해도 `verified`는 `false`였습니다.
+원래 기준을 덮어쓰지 마세요. 쓰기를 멈추고 마감 대장과 사본을 대조한 뒤 운영자가 복구 여부를 결정합니다.
+
+### 클라우드 계정 없이 다시 해 보기
+
+[고정한 s3duet 소스](https://github.com/fjvbn2003/s3duet/tree/02c060f7da7d384bf144a4db4269a2fe81a48ff2)의 최상위 폴더에서 실행합니다.
+실제 VM에서는 `d34c1480`의 실행 파일을 썼습니다. `02c060f7`은 같은 실행 파일에 실험 기록과 재현 시험을 추가한 커밋입니다.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_objects.py -k same_28_bytes
+python3 -B -m unittest discover -s tests -p test_objects.py -k missing_metadata -k incomplete_retained
+```
+
+첫 명령은 로컬 HTTP 서버 두 개로 표의 다섯 행을 재현합니다. 두 번째는 메타데이터 일부가 빠진
+[GetObject 응답](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)을 모의합니다.
+VM 시험에서는 매장 번호를 직접 바꿨습니다. 누락 헤더는 모의 응답에서만 시험했습니다.
+
+`x-amz-missing-meta`가 없거나 한 번만 나오고 값이 `0`이면 이 검사를 통과합니다.
+그 밖의 값이나 중복 헤더는 거부합니다. 첫 검사에서 멈추면 아직 업로드 전입니다.
+업로드한 객체를 다시 읽다가 멈췄다면 B에 이미 파일이 있을 수 있습니다. 삭제하지 말고 원래 계획과 실제 키를 대조하세요.
+저장한 기준 이후의 주문, 과거 버전과 보존 정책은 이 시험으로 확인할 수 없습니다.
+
 <a id="saved-refs"></a>
 ## 현재 금액은 900입니다. 처음 승인한 700도 남았을까요?
 

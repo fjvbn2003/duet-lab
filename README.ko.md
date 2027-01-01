@@ -223,6 +223,9 @@ PostgreSQL로 직접 해 보려면 [시험 장비를 준비](docs/restore.ko.md)
 [엔진별 복원 범위](docs/restore.ko.md)와 [macOS](examples/restores.json) 및
 [Ubuntu](examples/restores.linux.json)에서 확인한 결과를 공개합니다.
 
+[청구서 43번은 두 곳 모두 28바이트입니다. 마감이 끝났을까요?](https://fjvbn2003.github.io/duet-lab/cases/ko/s3duet.html#saved-invoice)
+빈 마감 파일을 지워도 전체 크기는 같습니다. [로컬에서 다섯 장면을 재현](docs/validation.ko.md#saved-invoice)할 수 있습니다.
+
 [Git에서 처음 승인한 금액 찾기](https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html#saved-refs)에서는
 현재 브랜치와 태그가 맞아도 이전 주석을 복원하지 못했습니다.
 [직접 확인하는 법](docs/validation.ko.md#saved-refs)에 실습용 `gitduet` 버전을 명시했습니다.

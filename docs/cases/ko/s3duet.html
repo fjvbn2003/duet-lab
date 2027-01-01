@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-JhPZCnzbyRzvNuS7KTaVmeGTLVDb4F0bZME2tWUZXwk='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-Z4xUKlKmqbdxlkbxTtISigc0uYicdl5NB151ginHGlc='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>S3 · 키 하나가 충돌하자 새 파일도 복사되지 않았다 | Duet Lab</title>
 <meta name="description" content="다른 키가 충돌할 때 새 키 처리. rclone · immutable 추가 · s3duet 보류.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="S3 · 키 하나가 충돌하자 새 파일도 복사되지 않았다 | Duet Lab · 다른 키가 충돌할 때 새 키 처리. rclone · immutable 추가 · s3duet 보류.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="73bf83db28f4f09c982e1f5903072e97a7eaa428cdf9e93e6d63784963ec4eaf">
+<meta name="preview-sha256" content="dddbf9a936979694f88d88793f575fb8b5ade405e9d957bc961187a68cded9bd">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -668,6 +668,497 @@ html[data-preview] figure {
 html[data-preview] .lead > div > h1 + p {
   font-size: 1.18rem;
 }
+.records {
+  border-top: 1px solid var(--line);
+  padding: 2.5rem 0;
+  scroll-margin-top: .5rem;
+  font-variant-numeric: tabular-nums;
+}
+.records h2 {
+  max-width: none;
+  margin: .2em 0 .45em;
+}
+.records h3 {
+  margin: .3em 0 .55em;
+  font-size: clamp(1.27rem, 2.4vw, 1.6rem);
+  letter-spacing: -.02em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.records p {
+  max-width: 78ch;
+}
+.records .record-marker {
+  color: var(--blue);
+  font-size: .88rem;
+  font-weight: 650;
+}
+.records fieldset {
+  margin: 1.3rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.records legend {
+  color: var(--dim);
+  padding: 0;
+  margin-bottom: .6rem;
+  font-size: .93rem;
+}
+.record-picker {
+  position: relative;
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+.record-picker input {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+}
+.record-picker label {
+  display: flex;
+  gap: .6em;
+  align-items: baseline;
+  cursor: pointer;
+  padding: .6rem 1rem;
+  border: 1px solid #7889a1;
+  border-radius: 6px;
+  font-weight: 600;
+  min-height: 46px;
+}
+.record-picker label span {
+  font-size: .8rem;
+}
+.record-picker label:hover {
+  background: var(--paper);
+}
+.record-picker input:checked + label {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+  box-shadow: inset 0 -4px var(--mint);
+}
+.record-picker input:focus + label {
+  outline: 3px solid #be4600;
+  outline-offset: 2px;
+}
+.record-scene {
+  display: none;
+  flex: 1 0 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.13fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3.4rem);
+  background: var(--paper);
+  padding: clamp(1rem, 3.6vw, 2rem);
+  margin-top: .4rem;
+  border-radius: 8px;
+}
+#run-1:checked ~ .trial-1,
+#run-2:checked ~ .trial-2,
+#run-3:checked ~ .trial-3,
+#run-4:checked ~ .trial-4 {
+  display: grid;
+}
+.record-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+}
+.record-line strong {
+  white-space: nowrap;
+}
+.bands svg {
+  display: block;
+  margin-top: 4px;
+  border: 1px solid transparent;
+}
+.bands svg + div {
+  margin-top: .72rem;
+}
+.docket {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+.docket .slip {
+  display: flex;
+  flex-direction: column;
+  font-size: .89rem;
+  text-align: center;
+  align-items: stretch;
+  border: 1px solid #8ba0b9;
+  border-top: 5px solid var(--blue);
+  background: white;
+  padding: 1rem .55rem .6rem;
+}
+.docket .prior {
+  border-top-color: #98602e;
+}
+.docket .absent {
+  background: transparent;
+  border: 1.8px dashed #647e9c;
+  padding-top: calc(1rem + 3.2px);
+}
+.slip .record-value {
+  font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+  line-height: 1.24;
+}
+.slip code {
+  font-size: .83rem;
+  margin: .45rem 0 1rem;
+  color: var(--dim);
+  background: transparent;
+  padding: 0;
+}
+.slip span:last-child {
+  border-top: 1px dashed #8ba0b9;
+  padding-top: .65rem;
+}
+.slip svg {
+  vertical-align: middle;
+  margin-right: .4em;
+}
+.records .record-action {
+  margin: 1.15rem 0 .6rem;
+  max-width: 86ch;
+}
+.record-links {
+  font-size: .94rem;
+}
+@keyframes record-arrive {
+  from { transform: translateY(5px); opacity: .45; }
+}
+@keyframes record-measure {
+  from { transform: scaleX(0); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .records .record-drawing {
+    animation: record-arrive .24s ease-out;
+  }
+  .record-fill {
+    transform-origin: left;
+    animation: record-measure .35s ease-out;
+  }
+}
+@media screen and (max-width: 840px) {
+  .record-scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .record-picker label {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+  #replica-window label {
+    flex-basis: calc(50% - .6rem);
+  }
+}
+@media screen and (max-width: 550px) {
+  .record-picker label {
+    padding: .6rem .35rem;
+    font-size: .93rem;
+    gap: .35em;
+  }
+  .docket {
+    gap: .4rem;
+  }
+  .docket .slip {
+    padding-inline: .15rem;
+    font-size: .82rem;
+  }
+  .slip code {
+    font-size: .78rem;
+  }
+  .slip svg {
+    display: none;
+  }
+  .record-scene {
+    padding: .9rem .7rem;
+  }
+  .record-line {
+    font-size: .9rem;
+    gap: .45em;
+  }
+}
+@media screen and (max-width: 405px) {
+  #saved-refs label {
+    flex-basis: 100%;
+  }
+}
+@media (forced-colors: active) {
+  .record-picker input:checked + label {
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+    forced-color-adjust: none;
+    text-decoration: underline;
+  }
+  .record-picker input:focus + label {
+    outline-color: CanvasText;
+  }
+  .bands svg {
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .lead, .story {
+    display: block;
+    padding-block: 12pt;
+  }
+  .lead figure {
+    margin-top: 12pt;
+  }
+  .story .stop {
+    break-before: page;
+  }
+  .story {
+    font-size: 10.75pt;
+  }
+  .story p {
+    margin-block: 5pt;
+  }
+  .records {
+    break-before: page;
+    break-after: page;
+    border: 0;
+    padding: 0;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .records h2 {
+    font-size: 15pt;
+    margin-block: 4pt;
+  }
+  .records fieldset {
+    margin-top: 5pt;
+  }
+  .record-picker, .records fieldset {
+    display: block;
+  }
+  .record-picker input, .record-picker label, .records legend {
+    display: none;
+  }
+  .records .record-scene {
+    display: grid;
+    break-inside: avoid;
+    grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+    gap: 12pt;
+    margin: 0;
+    border-top: 1px solid #777;
+    border-radius: 0;
+    padding: 9pt 0;
+    background: white;
+  }
+  .records h3 {
+    font-size: 12pt;
+    margin: 4pt 0;
+  }
+  .record-line,
+  .records .record-marker,
+  .record-links {
+    font-size: 9.5pt;
+  }
+  .docket {
+    gap: 6pt;
+  }
+  .docket .slip {
+    font-size: 9pt;
+    padding-inline: 2pt;
+  }
+  .slip svg {
+    display: none;
+  }
+  .bands svg {
+    height: 9pt;
+    margin-top: 2pt;
+  }
+  .bands svg + div {
+    margin-top: 5pt;
+  }
+  .records .record-action {
+    border-top: 1px solid #777;
+    margin: 0 0 5pt;
+    padding-top: 7pt;
+  }
+  .records + #ubuntu svg {
+    display: block;
+    max-width: 127mm;
+    margin-inline: auto;
+  }
+}
+#run-5:checked ~ .trial-5 {
+  display: grid;
+}
+.archive-slip {
+  min-width: 0;
+  border: 1px solid #a7bbcf;
+  background: white;
+  border-radius: 5px;
+  box-shadow: 0 3px 0 #d7e1ee;
+}
+.archive-slip svg {
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+.archive-original, .archive-label, .archive-marker {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+}
+.archive-original {
+  background: #e2eeff;
+  padding: .7rem 1rem;
+  border-bottom: 1px dashed #7892b0;
+  font-size: .95rem;
+  font-weight: 650;
+  gap: .9em;
+}
+.archive-copy {
+  display: grid;
+  grid-template-columns: 1.75em minmax(0,1fr) minmax(6em, auto);
+  padding: .7rem 1rem;
+  gap: .85em;
+  align-items: center;
+}
+.archive-copy + .archive-copy {
+  border-top: 1px solid var(--line);
+}
+.archive-node {
+  text-align: center;
+  color: var(--dim);
+  font-weight: 650;
+  border: 1px solid #8ba0b9;
+  border-radius: 50%;
+  line-height: 1.65;
+}
+.archive-label {
+  font-size: 1.12em;
+}
+.archive-marker {
+  font-size: .9em;
+  color: #075847;
+  font-weight: 600;
+}
+.archive-slip .marker-missing, .archive-slip .label-changed {
+  color: #923404;
+}
+.marker-missing circle {
+  stroke-dasharray: 4 3;
+}
+.archive-verdict {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  border-top: 1px dashed #7892b0;
+  text-align: center;
+  font-size: .92rem;
+}
+.archive-verdict > div {
+  padding: .75em .2em;
+}
+.archive-verdict div + div {
+  border-left: 1px dashed #7892b0;
+}
+.archive-verdict code {
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.archive-verdict b {
+  display: block;
+  margin: .35em auto 0;
+  padding: .1em .6em;
+  width: fit-content;
+  border-radius: 3px;
+  border: 1px solid;
+}
+.archive-verdict .pass {
+  background: #dcf7eb;
+  color: #075847;
+}
+.archive-verdict .fail {
+  color: #873509;
+  background: #ffebd7;
+}
+@media screen and (max-width: 840px) {
+  #saved-invoice label {
+    flex-basis: calc(33.33% - .6rem);
+  }
+}
+@media screen and (max-width: 550px) {
+  #saved-invoice label {
+    flex-basis: calc(50% - .6rem);
+  }
+  .archive-original, .archive-copy {
+    padding: .65rem .55rem;
+    gap: .5em;
+  }
+  .archive-copy {
+    font-size: .92rem;
+  }
+  .archive-marker, .archive-label {
+    gap: .3em;
+  }
+  .archive-verdict {
+    font-size: .83rem;
+  }
+}
+@media screen and (max-width: 380px) {
+  .archive-marker {\n    font-size: .82em;\n  }\n  .archive-label svg {
+    display: none;
+  }
+  .archive-verdict code {
+    display: block;
+  }
+  .archive-original {
+    font-size: .85rem;
+  }
+}
+@media print {
+  #saved-invoice {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  #saved-invoice .record-scene {
+    padding: 6pt 0;
+  }
+  #saved-invoice .record-action {
+    margin-top: 5pt;
+  }
+  .archive-slip {
+    box-shadow: none;
+  }
+  .archive-original, .archive-copy, .archive-verdict {
+    font-size: 9pt;
+  }
+  .archive-original, .archive-copy, .archive-verdict > div {
+    padding: 2pt 5pt;
+  }
+  .archive-label {
+    font-size: 1em;
+  }
+  .archive-slip svg {
+    height: 12pt;
+    width: 12pt;
+  }
+  .archive-node {
+    border: none;
+    line-height: 1.2;
+  }
+  .archive-verdict b {
+    background: white;
+    margin-top: 1pt;
+    border: 0;
+    padding: 0;
+  }
+}
 </style>
 </head>
 <body>
@@ -698,7 +1189,7 @@ html[data-preview] .lead > div > h1 + p {
 <section><h2>실험에서 확인한 것</h2>
 <p>RustFS에서 키 세 개로 비교했습니다. <code>rclone copy --immutable</code>은 내용이 다른 기존 객체를 덮어쓰지 않고 새 키를 추가했습니다. s3duet는 복사 작업을 통째로 보류했습니다. 운영자가 충돌을 해결하고 새 계획을 승인한 뒤에야 새 키가 복사됐습니다.</p>
 <p class="note">합성 데이터로 관측한 한 사례입니다. 같은 결과나 복구 시간을 보장하지 않습니다.
-<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p>
+<a href="#ubuntu">두 VM에서 따로 한 시험 보기 ↓</a></p><p class="note"><a href="#saved-invoice">28바이트가 그대로인데 마감 파일은 어디 갔을까요? ↓</a></p>
 <a href="../../flow.html?tool=s3duet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=s3duet&amp;lang=ko">그림으로 네 단계 따라가기 <span aria-hidden="true">→</span></a></section>
 <section class="stop"><h2>중단할 때</h2>
 <p>시험용 버킷에서 조건부 쓰기로 같은 키를 두 번 생성해 보세요. 두 번째 생성에 성공하거나 첫 객체가 바뀌면 그 환경에서 복사를 중단하세요. 승인한 접두사 아래의 본문과 메타데이터를 대조할 때는 크기가 0인 객체도 포함하세요.</p>
@@ -714,7 +1205,130 @@ html[data-preview] .lead > div > h1 + p {
 <p><strong>고려할 제약</strong> 양쪽 저장소가 필요한 조건부 요청을 지원해야 합니다. 전체 읽기에는 비용이 듭니다. 과거 버전과 삭제 마커, 객체 잠금, 태그, ACL은 복사하지 않습니다. 남겨 둔 키는 계속 차이로 표시됩니다.</p>
 <a href="../../compare.html?tool=s3duet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a><a data-paper href="https://fjvbn2003.github.io/duet-lab/compare.html?tool=s3duet&amp;lang=ko">기존 방식과 실험 결과 비교 <span aria-hidden="true">→</span></a>
 </section>
-<section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
+<section class="records" id="saved-invoice" aria-labelledby="record-title">
+<p class="record-marker">RustFS 1.0.7 · s3duet d34c1480</p><h2 id="record-title">28바이트가 그대로인데 마감 파일은 어디 갔을까요?</h2>
+<p class="record-lead">7번 매장의 청구서 한 장과 빈 파일 <code>daily/closed</code>를 보관했습니다. 이 매장은 빈 파일을 올려 하루를 마감합니다. <code>verify</code>는 지금의 A와 B를, <code>audit</code>은 B와 처음 승인한 기록을 비교합니다.</p>
+<fieldset><legend>바이트 수와 파일 수를 비교해 보세요</legend>
+<div class="record-picker"><input id="run-1" type="radio" name="record-step" aria-controls="trial-1" checked>
+<label for="run-1"><span aria-hidden="true">01</span> 마감 직후</label><input id="run-2" type="radio" name="record-step" aria-controls="trial-2">
+<label for="run-2"><span aria-hidden="true">02</span> B만 변경</label><input id="run-3" type="radio" name="record-step" aria-controls="trial-3">
+<label for="run-3"><span aria-hidden="true">03</span> A도 변경</label><input id="run-4" type="radio" name="record-step" aria-controls="trial-4">
+<label for="run-4"><span aria-hidden="true">04</span> 번호 복원</label><input id="run-5" type="radio" name="record-step" aria-controls="trial-5">
+<label for="run-5"><span aria-hidden="true">05</span> 마감 파일 삭제</label><article class="record-scene trial-1" id="trial-1" aria-labelledby="run-title-1">
+<div><p class="record-marker">B에서 확인한 객체 2개 · 28바이트</p><h3 id="run-title-1">두 파일을 확인하고 기록을 남겼습니다</h3><p>청구서 43번의 금액은 700입니다. 매장 번호는 본문 밖에 있습니다. 두 사본의 <code>x-amz-meta-label</code>이 모두 <code>store-7</code>입니다.</p></div><div class="archive-slip record-drawing">
+<div class="archive-original"><svg aria-hidden="true" width="32" height="38" viewBox="0 0 32 38">
+<path d="M3 2h17l9 9v25l-6-3-7 3-7-3-6 3z" fill="white"/>
+<path d="M20 2v9h9" fill="#bad5ff"/><path d="M8 11h6m-6 6h16m-16 6h10"/></svg>
+<span>승인본 · store-7 · 마감</span></div>
+<div class="archive-copy">
+<span class="archive-node">A</span>
+<span class="archive-label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-7</strong></span>
+<span class="archive-marker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m5 10 3 3 7-7"/></svg>마감</span></div><div class="archive-copy">
+<span class="archive-node">B</span>
+<span class="archive-label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-7</strong></span>
+<span class="archive-marker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m5 10 3 3 7-7"/></svg>마감</span></div>
+<div class="archive-verdict">
+<div><code>verify</code> A ↔ B<b class="pass">일치</b></div>
+<div><code>audit</code> B ↔ 승인본<b class="pass">일치</b></div>
+</div></div></article><article class="record-scene trial-2" id="trial-2" aria-labelledby="run-title-2">
+<div><p class="record-marker">B에서 확인한 객체 2개 · 28바이트</p><h3 id="run-title-2">B의 매장 번호만 바꿨습니다</h3><p>청구서 본문은 손대지 않았습니다. B의 매장 번호가 A와도, 마감 때 남긴 기록과도 다릅니다.</p></div><div class="archive-slip record-drawing">
+<div class="archive-original"><svg aria-hidden="true" width="32" height="38" viewBox="0 0 32 38">
+<path d="M3 2h17l9 9v25l-6-3-7 3-7-3-6 3z" fill="white"/>
+<path d="M20 2v9h9" fill="#bad5ff"/><path d="M8 11h6m-6 6h16m-16 6h10"/></svg>
+<span>승인본 · store-7 · 마감</span></div>
+<div class="archive-copy">
+<span class="archive-node">A</span>
+<span class="archive-label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-7</strong></span>
+<span class="archive-marker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m5 10 3 3 7-7"/></svg>마감</span></div><div class="archive-copy">
+<span class="archive-node">B</span>
+<span class="archive-label label-changed"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-9</strong></span>
+<span class="archive-marker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m5 10 3 3 7-7"/></svg>마감</span></div>
+<div class="archive-verdict">
+<div><code>verify</code> A ↔ B<b class="fail">다름</b></div>
+<div><code>audit</code> B ↔ 승인본<b class="fail">다름</b></div>
+</div></div></article><article class="record-scene trial-3" id="trial-3" aria-labelledby="run-title-3">
+<div><p class="record-marker">B에서 확인한 객체 2개 · 28바이트</p><h3 id="run-title-3">두 사본이 똑같이 틀렸습니다</h3><p>A에도 9번 매장을 적었습니다. 두 저장소끼리 비교하면 통과합니다. 이 상태로 기준을 새로 만들면 7번 매장의 기록을 놓칩니다.</p></div><div class="archive-slip record-drawing">
+<div class="archive-original"><svg aria-hidden="true" width="32" height="38" viewBox="0 0 32 38">
+<path d="M3 2h17l9 9v25l-6-3-7 3-7-3-6 3z" fill="white"/>
+<path d="M20 2v9h9" fill="#bad5ff"/><path d="M8 11h6m-6 6h16m-16 6h10"/></svg>
+<span>승인본 · store-7 · 마감</span></div>
+<div class="archive-copy">
+<span class="archive-node">A</span>
+<span class="archive-label label-changed"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-9</strong></span>
+<span class="archive-marker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m5 10 3 3 7-7"/></svg>마감</span></div><div class="archive-copy">
+<span class="archive-node">B</span>
+<span class="archive-label label-changed"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-9</strong></span>
+<span class="archive-marker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m5 10 3 3 7-7"/></svg>마감</span></div>
+<div class="archive-verdict">
+<div><code>verify</code> A ↔ B<b class="pass">일치</b></div>
+<div><code>audit</code> B ↔ 승인본<b class="fail">다름</b></div>
+</div></div></article><article class="record-scene trial-4" id="trial-4" aria-labelledby="run-title-4">
+<div><p class="record-marker">B에서 확인한 객체 2개 · 28바이트</p><h3 id="run-title-4">두 곳 모두 다시 7번입니다</h3><p>시험자가 양쪽 매장 번호를 복원했습니다. 마감 파일도 남아 있어 처음 보관한 기록과 일치합니다.</p></div><div class="archive-slip record-drawing">
+<div class="archive-original"><svg aria-hidden="true" width="32" height="38" viewBox="0 0 32 38">
+<path d="M3 2h17l9 9v25l-6-3-7 3-7-3-6 3z" fill="white"/>
+<path d="M20 2v9h9" fill="#bad5ff"/><path d="M8 11h6m-6 6h16m-16 6h10"/></svg>
+<span>승인본 · store-7 · 마감</span></div>
+<div class="archive-copy">
+<span class="archive-node">A</span>
+<span class="archive-label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-7</strong></span>
+<span class="archive-marker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m5 10 3 3 7-7"/></svg>마감</span></div><div class="archive-copy">
+<span class="archive-node">B</span>
+<span class="archive-label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-7</strong></span>
+<span class="archive-marker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m5 10 3 3 7-7"/></svg>마감</span></div>
+<div class="archive-verdict">
+<div><code>verify</code> A ↔ B<b class="pass">일치</b></div>
+<div><code>audit</code> B ↔ 승인본<b class="pass">일치</b></div>
+</div></div></article><article class="record-scene trial-5" id="trial-5" aria-labelledby="run-title-5">
+<div><p class="record-marker">B에서 확인한 객체 1개 · 28바이트</p><h3 id="run-title-5">사라진 파일의 크기는 0입니다</h3><p>양쪽의 마감 파일을 지웠습니다. 청구서와 총 바이트 수는 그대로입니다. A를 멈춘 뒤 B에서 다시 검사해도 승인본과 달랐습니다.</p></div><div class="archive-slip record-drawing">
+<div class="archive-original"><svg aria-hidden="true" width="32" height="38" viewBox="0 0 32 38">
+<path d="M3 2h17l9 9v25l-6-3-7 3-7-3-6 3z" fill="white"/>
+<path d="M20 2v9h9" fill="#bad5ff"/><path d="M8 11h6m-6 6h16m-16 6h10"/></svg>
+<span>승인본 · store-7 · 마감</span></div>
+<div class="archive-copy">
+<span class="archive-node">A</span>
+<span class="archive-label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-7</strong></span>
+<span class="archive-marker marker-missing"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m7 7 6 6m0-6-6 6"/></svg>마감 파일 없음</span></div><div class="archive-copy">
+<span class="archive-node">B</span>
+<span class="archive-label"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">store-7</strong></span>
+<span class="archive-marker marker-missing"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/><path d="m7 7 6 6m0-6-6 6"/></svg>마감 파일 없음</span></div>
+<div class="archive-verdict">
+<div><code>verify</code> A ↔ B<b class="pass">일치</b></div>
+<div><code>audit</code> B ↔ 승인본<b class="fail">다름</b></div>
+</div></div></article></div></fieldset>
+<p class="record-action"><strong>마감 기록은 따로 보관하세요.</strong> 승인본과 다르거나 <code>x-amz-missing-meta</code>에 누락 건수가 표시되면 멈추세요. 운영자가 마감 대장과 대조할 때까지 B로 쓰기를 넘기지 마세요.</p>
+<p class="record-links"><a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#saved-invoice">시험 방법과 한계</a> ·
+<a href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/s3-invoice.json">실험 기록 (JSON)</a></p>
+</section><section class="story" id="ubuntu" aria-labelledby="ubuntu-title">
 <div>
 <p class="kicker">별도 시험 · Ubuntu VM 2대</p>
 <h2 id="ubuntu-title">다섯 개씩 있는데 빠진 키가 있었다</h2>
@@ -723,8 +1337,8 @@ html[data-preview] .lead > div > h1 + p {
 </div>
 <div>
 <svg width="100%" viewBox="0 0 336 124" role="img" aria-label="A와 B의 객체를 키별로 비교. 같은 키 충돌 / A에만 / B에만. 1 / 1 / 1" font-weight="600"><rect width="336" height="124" rx="10" fill="#f3f7fc"/><text x="16" y="30" fill="#102644" font-size="16" text-anchor="start">A와 B의 객체를 키별로 비교</text><path d="M14 75h308" stroke="#a6b8cf"/><text x="63" y="64" fill="#184cb4" font-size="16" text-anchor="middle">같은 키 충돌</text><text x="168" y="64" fill="#184cb4" font-size="16" text-anchor="middle">A에만</text><text x="273" y="64" fill="#184cb4" font-size="16" text-anchor="middle">B에만</text><text x="63" y="100" fill="#102644" font-size="17" text-anchor="middle">1</text><text x="168" y="100" fill="#102644" font-size="17" text-anchor="middle">1</text><text x="273" y="100" fill="#102644" font-size="17" text-anchor="middle">1</text></svg>
-<p class="note"><time datetime="2026-12-30">2026-12-30</time> · UTC · GitHub JSON</p>
-<div class="actions"><a href="https://github.com/fjvbn2003/s3duet/blob/50b551e12ef62e37d4e3db0ba2613749425f6944/tests/ubuntu/two-guest.json">두 VM의 기록 ↗</a></div>
+<p class="note"><time datetime="2027-01-01">2027-01-01</time> · UTC · GitHub JSON</p>
+<div class="actions"><a href="https://github.com/fjvbn2003/s3duet/blob/02c060f7da7d384bf144a4db4269a2fe81a48ff2/tests/ubuntu/two-guest.json">두 VM의 기록 ↗</a></div>
 </div>
 </section>
 <div class="refs">

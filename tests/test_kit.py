@@ -11,6 +11,33 @@ from duet_lab.portable import ICON_LINK
 
 
 class Kit(unittest.TestCase):
+    def test_invoice_exercise_matches_the_packaged_client_and_its_own_copy(self):
+        example = "duet-lab/examples/s3-invoice.json"
+        client = "s3duet/tests/ubuntu/invoice.json"
+        tool = "s3duet/bin/s3duet"
+        command = b"test executable"
+        digest = hashlib.sha256(command).hexdigest().encode()
+        record = b'{"source_sha256":"' + digest + b'"}'
+        payload = {
+            client: (0o644, record),
+            example: (0o644, record),
+            tool: (0o755, command),
+        }
+        make.check_invoice(payload)
+        for key in payload:
+            with self.subTest(key=key):
+                changed = dict(payload)
+                del changed[key]
+                with self.assertRaisesRegex(ValueError, "invoice"):
+                    make.check_invoice(changed)
+                changed[key] = (payload[key][0], payload[key][1] + b"\\n")
+                with self.assertRaisesRegex(ValueError, "invoice"):
+                    make.check_invoice(changed)
+        for invalid in (b"", b"[]", b"{}", b"\\xff", b'{"source_sha256":0,' + record[1:]):
+            changed = {**payload, client: (0o644, invalid), example: (0o644, invalid)}
+            with self.subTest(record=invalid), self.assertRaisesRegex(ValueError, "invoice"):
+                make.check_invoice(changed)
+
     def test_routing_examples_are_reviewed_together(self):
         expected = {
             "duet-lab/examples/approved_route/approval.lua",
@@ -146,6 +173,8 @@ class Kit(unittest.TestCase):
             "docs/cases/ko/valkeyduet.html",
             "docs/cases/gitduet.html",
             "docs/cases/ko/gitduet.html",
+            "docs/cases/s3duet.html",
+            "docs/cases/ko/s3duet.html",
             *["docs/" + page + ".html" for page in docs],
         ]
         files = {"duet-lab/" + path: (0o644, (make.ROOT / path).read_bytes()) for path in paths}
@@ -170,6 +199,7 @@ class Kit(unittest.TestCase):
             cases = "duet-lab/docs/cases/" + ("ko/" if suffix else "")
             for name in (
                 "index.html", "etcdduet.html#etcd-space", "valkeyduet.html#replica-window", "gitduet.html#saved-refs",
+                "s3duet.html#saved-invoice",
             ):
                 self.assertIn('href="' + cases + name + '"', page)
                 self.assertIn("<code>" + cases + name + "</code>", page)

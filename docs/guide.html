@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eD5uOiRrTTZTHQFPC4HD8tNV/qVgp8WXhLbYxnaM6gs='; style-src 'sha256-5VlDBDxB6QdJV78axflbXxqoiMMGCi7fjI9OvVAuJfo='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="846c4023c0aedbf3f68e65a2f843b5d40238f12c65f33a5d5123c5df0c065604">
+<meta name="wiki-sha256" content="b5d9e65c46c369599a94f608f9b64c42a596b2e39ce8888ee51b8069543f396b">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -1885,7 +1885,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 846c4023c0aedbf3f68e65a2f843b5d40238f12c65f33a5d5123c5df0c065604"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 846c4023c0</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 b5d9e65c46c369599a94f608f9b64c42a596b2e39ce8888ee51b8069543f396b"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · b5d9e65c46</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2266,17 +2266,17 @@ git --version</code></pre></div>
  <thead><tr><th scope="col">기준</th>
  <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
  <tbody><tr data-approved="candidate"><th scope="row">새 버전</th><td class="diff">다름</td><td class="diff">다름</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">일치</td><td class="equal">일치</td><td>0</td></tr></tbody>
-</table></div><div data-note="1"><p><strong>2. B만 교체</strong> 여기서 작업이 끊기면 A는 여전히 RC2입니다. B의 경로 끝에 새 tar의 해시가 있는지 확인한 뒤 A로 넘어가세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+</table></div><div data-note="1"><p><strong>2. B만 교체</strong> 여기서 작업이 끊기면 A는 여전히 RC2입니다. B의 경로 끝에 새 tar의 해시가 있는지 확인한 뒤 A로 넘어가세요.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/18df762c9e43…</code></span></span></p><table class="approval">
  <caption>승인한 tar에 따라 결과가 달라집니다</caption>
  <thead><tr><th scope="col">기준</th>
  <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
  <tbody><tr data-approved="candidate"><th scope="row">새 버전</th><td class="diff">다름</td><td class="equal">일치</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">일치</td><td class="diff">다름</td><td>1</td></tr></tbody>
-</table></div><div data-note="2"><p><strong>3. A도 교체</strong> 이제 두 서버 모두 새 도구를 씁니다. 복제 상태와 쓰기 권한을 확인하세요.<span class="selected-paths"><span>A <code>…/versions/8a56be890036…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+</table></div><div data-note="2"><p><strong>3. A도 교체</strong> 이제 두 서버 모두 새 도구를 씁니다. 복제 상태와 쓰기 권한을 확인하세요.<span class="selected-paths"><span>A <code>…/versions/18df762c9e43…</code></span><span>B <code>…/versions/18df762c9e43…</code></span></span></p><table class="approval">
  <caption>승인한 tar에 따라 결과가 달라집니다</caption>
  <thead><tr><th scope="col">기준</th>
  <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
  <tbody><tr data-approved="candidate"><th scope="row">새 버전</th><td class="equal">일치</td><td class="equal">일치</td><td>0</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="diff">다름</td><td class="diff">다름</td><td>1</td></tr></tbody>
-</table></div><div data-note="3"><p><strong>4. A부터 되돌리기</strong> 2단계와 같은 모습입니다. 작업 기록을 확인하세요. 지금은 B를 RC2로 되돌릴 차례입니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+</table></div><div data-note="3"><p><strong>4. A부터 되돌리기</strong> 2단계와 같은 모습입니다. 작업 기록을 확인하세요. 지금은 B를 RC2로 되돌릴 차례입니다.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/18df762c9e43…</code></span></span></p><table class="approval">
  <caption>승인한 tar에 따라 결과가 달라집니다</caption>
  <thead><tr><th scope="col">기준</th>
  <th scope="col">A</th><th scope="col">B</th><th scope="col">종료 코드</th></tr></thead>
@@ -2633,6 +2633,9 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/valkeyduet.html#replica-window">Valkey에서 208번과 209번 비교하기</a>. A에서 B로 가는 연결을 끊었습니다. B에는 두 건 다 없었습니다. A의 파일 사본을 열어 보니 208번만 남았습니다.</p>
 <p>같은 연결에서 <code>SET</code> 직후에 <code>WAIT 1 100</code>을 실행한 별도 시험에서는 0이 돌아왔습니다. B의 수신을 확인하지 못했다는 뜻입니다. A에는 쓰기가 남았습니다.</p>
 <p>요청 ID로 양쪽 기록과 주문 원장을 대조하세요. A의 기록을 확인할 수 없으면 미확인으로 남깁니다. 주문을 자동으로 다시 보내거나 B를 승격하지 마세요. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#replica-window">24회 기록 읽기</a></p>
+<h2>두 저장소 모두 28바이트인데 정산을 시작해도 될까요?</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/s3duet.html#saved-invoice">청구서 43번의 매장 번호와 마감 파일을 확인하세요</a>. 양쪽이 똑같이 틀리거나 빈 마감 파일을 함께 잃어도 <code>verify</code>는 통과했습니다.</p>
+<p>마감 때 검토한 <code>standby_sha256</code>을 따로 보관하고 B만 읽는 <code>audit</code>으로 비교하세요. 일치하지 않으면 쓰기를 보류하고 마감 대장과 대조합니다. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#saved-invoice">다섯 단계와 누락 응답을 구분하는 법</a></p>
 <h2>Git 검사에 통과했는데 처음 승인한 금액이 없습니다</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/ko/gitduet.html#saved-refs">주문 43번의 이전 태그 찾기</a>. 처음 검토한 금액은 700이었고 현재 금액은 900입니다. <code>gitduet audit</code>은 두 번 다 통과했습니다. 이전 태그의 주석은 별도 보관본을 넣은 뒤에야 읽혔습니다.</p>
 <p>교체 전 계획에 적힌 전체 객체 ID와 보관한 이름을 먼저 대조하세요. 빈 저장소에서 태그가 가리키는 커밋과 주석도 확인합니다. 이 실습은 RC2와 Lab 묶음보다 나중에 나온 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.ko.md#saved-refs">개별 버전 18b6ed22</a>를 씁니다.</p>
@@ -4016,17 +4019,17 @@ git --version</code></pre></div>
  <thead><tr><th scope="col">Target</th>
  <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
  <tbody><tr data-approved="candidate"><th scope="row">New</th><td class="diff">Differs</td><td class="diff">Differs</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">Match</td><td class="equal">Match</td><td>0</td></tr></tbody>
-</table></div><div data-note="1"><p><strong>2. Switch B first</strong> If you stop here, A still uses RC2. Check that the path on B ends in the approved digest of the new tar before moving to A.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+</table></div><div data-note="1"><p><strong>2. Switch B first</strong> If you stop here, A still uses RC2. Check that the path on B ends in the approved digest of the new tar before moving to A.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/18df762c9e43…</code></span></span></p><table class="approval">
  <caption>Compare each host with the approved tar</caption>
  <thead><tr><th scope="col">Target</th>
  <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
  <tbody><tr data-approved="candidate"><th scope="row">New</th><td class="diff">Differs</td><td class="equal">Match</td><td>1</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="equal">Match</td><td class="diff">Differs</td><td>1</td></tr></tbody>
-</table></div><div data-note="2"><p><strong>3. Switch A</strong> Both hosts now use the new tools. Check replication and confirm which accounts can write.<span class="selected-paths"><span>A <code>…/versions/8a56be890036…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+</table></div><div data-note="2"><p><strong>3. Switch A</strong> Both hosts now use the new tools. Check replication and confirm which accounts can write.<span class="selected-paths"><span>A <code>…/versions/18df762c9e43…</code></span><span>B <code>…/versions/18df762c9e43…</code></span></span></p><table class="approval">
  <caption>Compare each host with the approved tar</caption>
  <thead><tr><th scope="col">Target</th>
  <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
  <tbody><tr data-approved="candidate"><th scope="row">New</th><td class="equal">Match</td><td class="equal">Match</td><td>0</td></tr><tr data-approved="RC2"><th scope="row">RC2</th><td class="diff">Differs</td><td class="diff">Differs</td><td>1</td></tr></tbody>
-</table></div><div data-note="3"><p><strong>4. Roll back A first</strong> This looks just like step 2. Check the change log. This time the next move is to return B to RC2.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/8a56be890036…</code></span></span></p><table class="approval">
+</table></div><div data-note="3"><p><strong>4. Roll back A first</strong> This looks just like step 2. Check the change log. This time the next move is to return B to RC2.<span class="selected-paths"><span>A <code>…/versions/49cd6b6b7c1c…</code></span><span>B <code>…/versions/18df762c9e43…</code></span></span></p><table class="approval">
  <caption>Compare each host with the approved tar</caption>
  <thead><tr><th scope="col">Target</th>
  <th scope="col">A</th><th scope="col">B</th><th scope="col">Exit code</th></tr></thead>
@@ -4381,6 +4384,9 @@ the order list and the reply sent to the customer.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/valkeyduet.html#replica-window">Compare Valkey orders 208 and 209</a>. We cut the link from A to B. Neither order appeared on B. When we opened a copy of A’s files we found 208.</p>
 <p>In a separate run we issued <code>WAIT 1 100</code> immediately after <code>SET</code> on the same connection. A zero meant we lacked confirmation from B. The write survived on A.</p>
 <p>Check both copies and the order ledger by request ID. If A is inaccessible, leave the outcome unresolved. Hold automatic retries and keep B read-only. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#replica-window">Read the 24 trials</a></p>
+<h2>Both stores have 28 bytes. Can accounting proceed?</h2>
+<p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/s3duet.html#saved-invoice">Check the store label and closing file on invoice 43</a>. Both stores agreed after we gave them the same wrong label. They also agreed after both lost the empty closing file.</p>
+<p>Keep the reviewed <code>standby_sha256</code> separately at closing time. Run <code>audit</code> against B using that value. If the check fails, pause writes and consult the closing ledger. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#saved-invoice">Five steps and an incomplete response</a></p>
 <h2>The Git audit passed, but the original amount is missing</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/cases/gitduet.html#saved-refs">Look for the old tag for order 43</a>. Its first review recorded 700. The current amount is 900. <code>gitduet audit</code> passed twice. We could read the first annotation only after adding a separate archive.</p>
 <p>Match the saved names to the full object IDs in the plan from before the replacement. Check the tag target and text in an empty restore. This exercise uses <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/validation.md#saved-refs">standalone revision 18b6ed22</a>, newer than the clients in RC2 and the Lab kit.</p>

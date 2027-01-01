@@ -1,4 +1,4 @@
-"""Two questions for an operator after a successful response.
+"""Compare a successful response with the records an operator needs.
 
 The excerpts describe particular trials. Check the relationships used in
 the drawings, then pin even the fields that only appear in the field notes.
@@ -16,6 +16,7 @@ EXAMPLES = ROOT / "examples"
 LAB = OWNER + "/duet-lab/blob/main/"
 VALKEY = "bb6ae29402a186720c7d20a35a621ff26f3804902ab3477a9448849f2995164a"
 GIT = "e66b6e9f3aec0f566009ed8219a074e344a091394b59cbba7a8cddd883a37645"
+INVOICE = "559a8322a7476e77b94a86deda0db6ffe63a5c2e5d20c026d578fbef413e4950"
 
 
 def pinned(doc, expected, name):
@@ -193,11 +194,101 @@ def git(t, data):
     return header, title, lead, t("세 장면에서 700을 찾아보세요", "Find the original 700"), scenes, action
 
 
+def invoice_rows(doc):
+    """Keep the approved state fixed even when both live copies agree."""
+    pinned(doc, INVOICE, "the invoice trial")
+    sample = doc["result"]
+    rows = sample["stages"]
+    reviewed = rows[0]["standby"]
+    require(doc["guests"] == 2 and doc["observer"] == "b" and sample["source_stopped"],
+            "Repeat the last audit on B with A stopped.")
+    for row in rows:
+        closed = row["close_marker"]
+        require(row["equal"] is (row["source"] == row["standby"]),
+                "Recheck the two live stores.")
+        require(row["saved_match"] is (closed and row["standby"] == reviewed),
+                "Keep the first checkpoint throughout the trial.")
+        require(row["objects"] == 1 + int(closed) and row["bytes"] == sample["size"],
+                "Check the invoice length and the empty object separately.")
+    require(sample["standby_only"] == dict(objects=1, bytes=sample["size"], verified=False),
+            "The last audit should still flag the missing marker.")
+    return rows
+
+
+def invoice_drawing(t, row, reviewed):
+    def copy(node, label):
+        changed = " label-changed" if label != reviewed else ""
+        present = row["close_marker"]
+        marker = t("마감", "Closed") if present else t("마감 파일 없음", "Missing")
+        icon = '<path d="m5 10 3 3 7-7"/>' if present else '<path d="m7 7 6 6m0-6-6 6"/>'
+        missing = "" if present else " marker-missing"
+        return f'''<div class="archive-copy">
+<span class="archive-node">{node}</span>
+<span class="archive-label{changed}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24">
+<path d="M2 2h10l10 10-10 10L2 12Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+<strong class="record-value">{label}</strong></span>
+<span class="archive-marker{missing}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+<circle cx="10" cy="10" r="8.5"/>{icon}</svg>{marker}</span></div>'''
+
+    def outcome(command, question, ok):
+        answer = t("일치", "Match") if ok else t("다름", "Mismatch")
+        cls = "pass" if ok else "fail"
+        return f'<div><code>{command}</code> {question}<b class="{cls}">{answer}</b></div>'
+
+    saved = t("승인본", "Saved")
+    return f'''<div class="archive-slip record-drawing">
+<div class="archive-original"><svg aria-hidden="true" width="32" height="38" viewBox="0 0 32 38">
+<path d="M3 2h17l9 9v25l-6-3-7 3-7-3-6 3z" fill="white"/>
+<path d="M20 2v9h9" fill="#bad5ff"/><path d="M8 11h6m-6 6h16m-16 6h10"/></svg>
+<span>{saved} · {reviewed} · {t("마감", "Closed")}</span></div>
+{copy("A", row["source"])}{copy("B", row["standby"])}
+<div class="archive-verdict">
+{outcome("verify", "A ↔ B", row["equal"])}
+{outcome("audit", "B ↔ " + saved, row["saved_match"])}
+</div></div>'''
+
+
+def invoice(t, data):
+    rows = invoice_rows(data)
+    header = "RustFS 1.0.7 · s3duet " + data["source_commit"][:8]
+    title = t("28바이트가 그대로인데 마감 파일은 어디 갔을까요?", "Still 28 bytes. Where did the closing file go?")
+    lead = t("7번 매장의 청구서 한 장과 빈 파일 <code>daily/closed</code>를 보관했습니다. 이 매장은 빈 파일을 올려 하루를 마감합니다. <code>verify</code>는 지금의 A와 B를, <code>audit</code>은 B와 처음 승인한 기록을 비교합니다.",
+             "Store 7 closes its books by uploading an empty file, <code>daily/closed</code>, alongside the invoice. <code>verify</code> compares A and B now. <code>audit</code> compares B with the record we saved at closing time.")
+    steps = [
+        (t("마감 직후", "At close"), t("두 파일을 확인하고 기록을 남겼습니다", "We saved a record of both objects"),
+         t("청구서 43번의 금액은 700입니다. 매장 번호는 본문 밖에 있습니다. 두 사본의 <code>x-amz-meta-label</code>이 모두 <code>store-7</code>입니다.",
+           "Invoice 43 shows an amount of 700. The store number lives outside the body. Both copies have <code>store-7</code> in <code>x-amz-meta-label</code>.")),
+        (t("B만 변경", "Change B"), t("B의 매장 번호만 바꿨습니다", "B now says store 9"),
+         t("청구서 본문은 손대지 않았습니다. B의 매장 번호가 A와도, 마감 때 남긴 기록과도 다릅니다.",
+           "We left the invoice body alone. The label on B disagrees with A and with the saved record.")),
+        (t("A도 변경", "Change A"), t("두 사본이 똑같이 틀렸습니다", "Both copies name the wrong store"),
+         t("A에도 9번 매장을 적었습니다. 두 저장소끼리 비교하면 통과합니다. 이 상태로 기준을 새로 만들면 7번 매장의 기록을 놓칩니다.",
+           "We set A to store 9 as well. The live comparison passes. Taking a new checkpoint now would accept the wrong store.")),
+        (t("번호 복원", "Restore labels"), t("두 곳 모두 다시 7번입니다", "Both labels are back to 7"),
+         t("시험자가 양쪽 매장 번호를 복원했습니다. 마감 파일도 남아 있어 처음 보관한 기록과 일치합니다.",
+           "We put the original label back on each copy. The closing file is still present, so B matches the first checkpoint again.")),
+        (t("마감 파일 삭제", "Remove file"), t("사라진 파일의 크기는 0입니다", "The lost file was empty"),
+         t("양쪽의 마감 파일을 지웠습니다. 청구서와 총 바이트 수는 그대로입니다. A를 멈춘 뒤 B에서 다시 검사해도 승인본과 달랐습니다.",
+           "We removed the closing file on both sides. The invoice and byte count stayed the same. After we stopped A, B alone still failed the audit.")),
+    ]
+    scenes = []
+    for row, (label, heading, text) in zip(rows, steps):
+        count = row["objects"]
+        objects = t(f"객체 {count}개", "1 object" if count == 1 else f"{count} objects")
+        marker = t(f'B에서 확인한 {objects} · {row["bytes"]}바이트', f'On B · {objects} · {row["bytes"]} bytes')
+        drawing = invoice_drawing(t, row, rows[0]["standby"])
+        scenes.append((label, marker, heading, text, drawing))
+    action = t("<strong>마감 기록은 따로 보관하세요.</strong> 승인본과 다르거나 <code>x-amz-missing-meta</code>에 누락 건수가 표시되면 멈추세요. 운영자가 마감 대장과 대조할 때까지 B로 쓰기를 넘기지 마세요.",
+               "<strong>Keep the original checkpoint separately.</strong> If the audit fails or the response reports omitted metadata (<code>x-amz-missing-meta</code>), keep writes off B until the operator checks the closing ledger.")
+    return header, title, lead, t("바이트 수와 파일 수를 비교해 보세요", "Watch the object count and the byte total"), scenes, action
+
+
 def render(name, lang):
     def t(ko, en):
         return ko if lang == "ko" else en
 
     anchor, filename, describe = {
+        "s3duet": ("saved-invoice", "s3-invoice.json", invoice),
         "gitduet": ("saved-refs", "git-kept.json", git),
         "valkeyduet": ("replica-window", "valkey-receipts.json", valkey),
     }[name]

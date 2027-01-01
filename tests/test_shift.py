@@ -32,7 +32,7 @@ class ShiftNotes(unittest.TestCase):
         for control in re.findall(r'aria-controls="([^"]+)"', text):
             self.assertIn(control, names)
         self.assertIn("r-003", text)
-        for phrase in ("교대 수첩", "Shift notes", "28번", "File 28", "10:55:07", "10:55:24"):
+        for phrase in ("교대 수첩", "Shift notes", "28번", "File 28", "16:40:14", "16:40:36"):
             self.assertIn(phrase, text)
 
     def test_each_expanded_record_uses_the_checked_input(self):
@@ -41,12 +41,31 @@ class ShiftNotes(unittest.TestCase):
         self.assertEqual([json.loads(unescape(text)) for text in cells], list(readings) * 2)
         choices, orders, pg, files, receipts_reading = readings
         self.assertEqual(
-            choices["selected_kst_2026_12_31"][1][1:], choices["selected_kst_2026_12_31"][3][1:]
+            choices["selected_kst"][1][1:], choices["selected_kst"][3][1:]
         )
         self.assertEqual(orders["restored"], [[42], [42, 43], [42, 43]])
         self.assertEqual([r["connections_closed"] for r in pg], [35, 35])
         self.assertEqual(files["a_get_404_for_b"], [28, *range(33, 51)])
         self.assertEqual(receipts_reading["rows"][0], ["r-003", "ack", "missing", "missing", "equal"])
+
+    def test_handover_date_follows_the_record_in_korea(self):
+        pair = json.loads(evidence.ARCHIVE.read_bytes())
+        for i, stage in enumerate(pair["selections"]):
+            stage["checked"] = f"2026-12-31T15:01:0{i}+00:00"
+        choices, orders = evidence.installation(pair)
+        self.assertEqual(choices["date_kst"], "2027-01-01")
+        self.assertEqual(choices["selected_kst"][1], ["00:01:01", "RC2", "candidate"])
+        with patch.object(evidence, "records", return_value=(choices, orders, *evidence.records()[2:])):
+            sample = render()
+            self.assertIn("01/01 · KST", sample)
+            self.assertNotIn("12/31 · KST", sample)
+            self.assertIn("00:01:01에는 B", sample)
+            self.assertIn("At 00:01:03, A", sample)
+        # A time-only row would hide the day change and confuse the handover.
+        for invalid in ("2027-01-01T15:01:04+00:00", "2026-12-31T15:01:04.500+00:00"):
+            pair["selections"][-1]["checked"] = invalid
+            with self.assertRaises(ValueError):
+                evidence.installation(pair)
 
     def test_read_both_times_from_the_record_and_reject_out_of_order_readings(self):
         pair = json.loads(evidence.ARCHIVE.read_bytes())

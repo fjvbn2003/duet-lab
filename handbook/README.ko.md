@@ -291,6 +291,11 @@ npm --prefix tests/browser test
 2. [Git](../docs/cases/ko/gitduet.html#saved-refs)에서 기본 번들만 고르세요. 현재 금액 900은 보이고 이전 금액은 빈칸이어야 합니다. [실습](../docs/validation.ko.md#saved-refs)에는 묶음과 다른 버전이 필요합니다.
 3. 기록의 출처는 [Valkey](../examples/valkey-receipts.json)와 [Git](../examples/git-kept.json)입니다. 기록을 갱신할 때는 원본을 대조한 뒤 [생성기](recovery_records.py)의 체크섬, 양쪽 언어의 설명과 [검사](../tests/test_recovery_records.py)를 같이 검토하세요. 페이지와 인쇄 미리보기에서 수치가 같은지 확인하세요.
 
+### 청구서와 빈 마감 파일
+
+1. [두 VM의 기록](../examples/s3-invoice.json)을 [도구 쪽 원본](https://github.com/fjvbn2003/s3duet/tree/02c060f7da7d384bf144a4db4269a2fe81a48ff2/tests/ubuntu)과 대조합니다. 기록을 바꾸면 [생성기](recovery_records.py)의 지문과 [검사](../tests/test_recovery_records.py)를 함께 검토하세요.
+2. [로컬 재현](../docs/validation.ko.md#saved-invoice) 후 ZIP에서 자바스크립트를 끄고 [다섯 장면](../docs/cases/ko/s3duet.html#saved-invoice)을 방향키로 바꿔 보세요. 3번과 5번은 양쪽이 일치해도 승인본과 다릅니다. 인쇄본에는 다섯 장면 모두, 마지막 장면에는 객체 한 개와 28바이트가 보여야 합니다.
+
 ## 복구 훈련표 점검하기
 
 [훈련표](https://fjvbn2003.github.io/duet-lab/pilot.html?lang=ko)는

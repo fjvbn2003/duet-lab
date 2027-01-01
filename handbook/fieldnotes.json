@@ -353,7 +353,7 @@
   },
   "s3duet": {
     "report": "two-guest.json",
-    "report_sha256": "9cfae1151b0b6d2dad86a27cf4e854f9e784553d4668e18097965490d283e996",
+    "report_sha256": "fee072060c22d62cbe0c03704d94389af2f54081639f22bdb784f48203f7ba73",
     "form": "matrix",
     "ko": {
       "title": "다섯 개씩 있는데 빠진 키가 있었다",

@@ -117,8 +117,10 @@ class Edition:
             css += (HERE / "receipt_inventory.css").read_text(encoding="utf-8")
         elif name == "etcdduet":
             css += (HERE / "etcd_space.css").read_text(encoding="utf-8")
-        elif name in ("valkeyduet", "gitduet"):
+        elif name in ("valkeyduet", "gitduet", "s3duet"):
             css += (HERE / "recovery_records.css").read_text(encoding="utf-8")
+            if name == "s3duet":
+                css += (HERE / "invoice.css").read_text(encoding="utf-8")
         other_link = self.t("../", "ko/") + name + ".html"
         url = public(self.lang, name)
         en = public("en", name)
@@ -239,7 +241,7 @@ class Edition:
             space = etcd_space.render(self.lang)
             title = t("경보를 지운 뒤 거부된 주문 세 건", "Three refused orders after the alarm cleared")
             more = f'<p class="note"><a href="#etcd-space">{title} ↓</a></p>'
-        elif name in ("valkeyduet", "gitduet"):
+        elif name in ("valkeyduet", "gitduet", "s3duet"):
             anchor, title, records = recovery_records.render(name, self.lang)
             more = f'<p class="note"><a href="#{anchor}">{title} ↓</a></p>'
         elif name == "pgduet":

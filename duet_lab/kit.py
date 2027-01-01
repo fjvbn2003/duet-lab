@@ -20,6 +20,7 @@ from urllib.parse import unquote, urlparse
 from . import bundle, catalog, clients, sbom
 from .arena import LabError
 from .portable import ICON_LINK, prepare
+from .protocol import parse_json
 from .report import ROOT, atomic_output
 
 MAX_TREE = 16 << 20
@@ -183,6 +184,23 @@ def check_routes(payload):
         )
 
 
+def check_invoice(payload):
+    """The guide and the client replay describe the same two-guest run."""
+    example = payload.get(LAB + "/examples/s3-invoice.json")
+    replay = payload.get("s3duet/tests/ubuntu/invoice.json")
+    tool = payload.get("s3duet/bin/s3duet")
+    require(example and replay and tool, "Missing a file for the invoice exercise.")
+    require(example[1] == replay[1], "The two copies of the invoice trial differ.")
+    try:
+        trial = parse_json(example[1].decode("utf-8"))
+    except (LabError, UnicodeError) as exc:
+        raise ValueError("Invalid invoice trial.") from exc
+    require(
+        isinstance(trial, dict) and trial.get("source_sha256") == bundle.sha(tool[1]),
+        "Check the s3duet executable against the invoice trial.",
+    )
+
+
 class CaseSections(HTMLParser):
     """Match the actual section, ignoring text in styles and comments."""
 
@@ -247,6 +265,7 @@ def build(archive, checkouts, *, release):
     payload["duet-tools.tar"] = (0o644, raw)
     payload["SOURCES.txt"] = (0o644, sbom.sources(rev, tools))
     check_routes(payload)
+    check_invoice(payload)
     add_pages(payload, rev)
     blob = encode(payload)
     return sbom.assets(blob, tools, rev) if release else {sbom.KIT: blob}
@@ -447,6 +466,7 @@ def render(payload, lang, rev):
         (cases + "index.html", t("도구별 복구 사례 12개", "12 recovery cases")),
         (cases + "etcdduet.html#etcd-space", t("etcd가 43번을 거부한 이유", "Why etcd refused order 43")),
         (cases + "valkeyduet.html#replica-window", t("Valkey가 수락한 208번은 어디에?", "Where did Valkey save 208?")),
+        (cases + "s3duet.html#saved-invoice", t("S3에서 사라진 마감 파일 찾기", "Find the missing closing file on S3")),
         (cases + "gitduet.html#saved-refs", t("Git에서 처음 승인한 금액 찾기", "Recover the first amount in Git")),
         (url("route.html"), t("주문 2번에서 3번까지", "From order 2 to order 3")),
         (url("xa.html"), t("주문 2번이 두 번 들어갔나요?", "Did order 2 go through twice?")),

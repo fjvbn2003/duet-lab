@@ -41,6 +41,7 @@ for (const lang of ["ko", "en"]) {
     [cases + "pgduet", "", ["clock-key", "coverage"]],
     [cases + "etcdduet", "", ["space-step"]],
     [cases + "gitduet", "", ["record-step"]],
+    [cases + "s3duet", "", ["record-step"]],
     [cases + "valkeyduet", "", ["record-step"]],
     ["scans", "", ["condition-" + lang]],
   ];
