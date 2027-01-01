@@ -10,6 +10,8 @@ An earlier source tree with a `backup` server can redirect traffic to B before a
 
 [![A runs RC2 and B runs the new tools at both steps 2 and 4. Check the log for the direction of travel.](https://fjvbn2003.github.io/duet-lab/rollout.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Client-rollout)
 
+**11 passed, 12 trials matched?** In `Duet/duet-lab`, `python3 -B duet-lab doctor --all --evidence ..` can [check pgduet](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md) without `psql`. RC1 and RC2 lack `--all`.
+
 ### Prepare a review
 
 1. [Verify the build and digests](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md) for the ZIP, tool tar and both inventories. Retain the approved record separately.

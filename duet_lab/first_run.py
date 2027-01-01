@@ -23,17 +23,20 @@ def options(sub):
     doctor = sub.add_parser(
         "doctor", help="check an offline archive and local prerequisites only", allow_abbrev=False
     )
-    doctor.add_argument(
+    profiles = doctor.add_mutually_exclusive_group()
+    profiles.add_argument(
         "--tool",
         choices=sorted(catalog.FIELDS),
-        default=TOOL,
         help="local profile to check (default sqliteduet)",
+    )
+    profiles.add_argument(
+        "--all", action="store_true", dest="all_tools", help="check every tool in one pass"
     )
     doctor.add_argument(
         "--evidence",
         metavar="DIR",
         type=Path,
-        help="also check the selected tool and its archived two-guest trial inside the extracted Duet directory",
+        help="also check archived two-guest trials for the selected tools in the extracted Duet directory",
     )
     demo = sub.add_parser(
         "demo", help="recover two sample SQLite orders in a temporary directory", allow_abbrev=False
@@ -127,71 +130,126 @@ def advice(tool, ko):
     )
 
 
+def matched_trials(root, names, files):
+    """Check the same manifest and reviewed selection for every requested tool."""
+    try:
+        manifest = json.loads(files[bundle.MANIFEST])
+        selected = clients.selection()
+    except (ValueError, LabError, OSError):
+        return {}
+    matched = {}
+    for name in names:
+        try:
+            matched[name] = clients.archived_trial(root, name, manifest, selected=selected)
+        except (ValueError, LabError, OSError):
+            # An unreadable report for one tool must not hide the others.
+            continue
+    return matched
+
+
+def show_summary(rows, pin, evidence, ko):
+    count = len(rows)
+    passed = sum(row["ready"] for row in rows.values())
+    print("로컬 검사 통과" if ko else "Local checks passed", f"{passed}/{count}")
+    if pin:
+        print("SHA-256", pin)
+    else:
+        print(
+            "duet-tools.tar를 검증할 수 없습니다. 전체 ZIP을 다시 확인하세요."
+            if ko
+            else "Could not verify duet-tools.tar. Check the full ZIP."
+        )
+    if evidence:
+        if pin:
+            matched = sum(row["evidence"] is not None for row in rows.values())
+            print("시험 기록 일치" if ko else "Archived trials matched", f"{matched}/{count}")
+        else:
+            print("시험 기록 검사 생략" if ko else "Archived trials skipped")
+    for name, row in rows.items():
+        items = [
+            ("시험 기록" if ko else "archived trial") if item == "evidence" else item
+            for item in row["missing"]
+        ]
+        result = "통과" if ko else "OK"
+        if items:
+            result = ("확인 필요 · " if ko else "Check · ") + ", ".join(items)
+        print(f"{name:<12}  {result}")
+
+
+def show_profile(args, row, pin, ko):
+    missing = row["missing"]
+    evidence = row.get("evidence")
+    print(args.tool or TOOL, ("· 로컬 준비 확인" if ko else "· local prerequisites"))
+    if pin:
+        print("SHA-256", pin)
+    if evidence:
+        print(
+            "두 노드 시험 기록 일치" if ko else "Matched archived two-guest trial",
+            evidence["observed_at"],
+        )
+        print("도구 커밋" if ko else "Tool commit", evidence["commit"])
+        for group in ("files", "reports"):
+            for path, digest in sorted(evidence[group].items()):
+                print(digest, " " + path)
+    elif pin and args.evidence is not None:
+        print(
+            "시험 기록을 확인하지 못했습니다. 같은 배포본의 Duet 폴더에서 다시 검사하세요."
+            if ko
+            else "Could not verify the trial. Check the Duet directory from this exact build."
+        )
+    if missing:
+        print("필요하거나 검증 실패" if ko else "Missing or failed verification", ", ".join(missing))
+        if not pin:
+            print(
+                "전체 ZIP을 풀거나 --archive로 일치하는 파일을 지정하세요."
+                if ko
+                else "Extract the full ZIP or use --archive with the matching file."
+            )
+    else:
+        print("로컬 검사 통과" if ko else "Local checks passed")
+    print(row["note"])
+
+
 def doctor(args):
-    missing = dependencies(args.tool)
-    pin = None
+    names = sorted(catalog.FIELDS) if args.all_tools else [args.tool or TOOL]
     ko = args.lang == "ko"
     try:
         files, pin = receive(args.archive)
-        bundle.require("bin/" + args.tool in files)
+        bundle.require(all("bin/" + name in files for name in names))
     except (ValueError, LabError, OSError):
-        missing.append("duet-tools.tar")
-    evidence = None
-    if args.evidence is not None and pin:
-        try:
-            manifest = json.loads(files[bundle.MANIFEST])
-            evidence = clients.archived_trial(args.evidence, args.tool, manifest)
-        except (OSError, ValueError, LabError):
+        pin = None
+    evidence = args.evidence is not None
+    trials = matched_trials(args.evidence, names, files) if evidence and pin else {}
+    rows = {}
+    for name in names:
+        missing = dependencies(name)
+        if not pin:
+            missing.append("duet-tools.tar")
+        elif evidence and name not in trials:
             missing.append("evidence")
-    row = dict(
-        schema=1,
-        scope="local_only",
-        tool=args.tool,
-        sha256=pin,
-        missing=missing,
-        ready=not missing,
-        note=advice(args.tool, ko),
-    )
-    if args.evidence is not None:
-        row["evidence"] = evidence
-    if args.json:
-        print(json.dumps(row, sort_keys=True, ensure_ascii=False))
-    else:
-        print(args.tool, ("· 로컬 준비 확인" if ko else "· local prerequisites"))
-        if pin:
-            print("SHA-256", pin)
+        rows[name] = dict(missing=missing, ready=not missing, note=advice(name, ko))
         if evidence:
-            print(
-                "두 노드 시험 기록 일치" if ko else "Matched archived two-guest trial",
-                evidence["observed_at"],
-            )
-            print("도구 커밋" if ko else "Tool commit", evidence["commit"])
-            for group in ("files", "reports"):
-                for path, digest in sorted(evidence[group].items()):
-                    print(digest, " " + path)
-        elif pin and args.evidence is not None:
-            print(
-                "시험 기록을 확인하지 못했습니다. 같은 배포본의 Duet 폴더에서 다시 검사하세요."
-                if ko
-                else "Could not verify the trial. Check the Duet directory from this exact build."
-            )
-        if missing:
-            print("필요하거나 검증 실패" if ko else "Missing or failed verification", ", ".join(missing))
-            if not pin:
-                print(
-                    "전체 ZIP을 풀거나 --archive로 일치하는 파일을 지정하세요."
-                    if ko
-                    else "Extract the full ZIP or use --archive with the matching file."
-                )
+            rows[name]["evidence"] = trials.get(name)
+
+    ready = all(row["ready"] for row in rows.values())
+    if args.json:
+        result = dict(schema=1, scope="local_only", sha256=pin)
+        if args.all_tools:
+            result.update(ready=ready, tools=rows)
         else:
-            print("로컬 검사 통과" if ko else "Local checks passed")
-        print(row["note"])
+            result.update(tool=names[0], **rows[names[0]])
+        print(json.dumps(result, sort_keys=True, ensure_ascii=False))
+    else:
+        if args.all_tools:
+            show_summary(rows, pin, evidence, ko)
+        else:
+            show_profile(args, rows[names[0]], pin, ko)
         print(
             "서버에 접속하지 않았습니다. 외부 명령은 PATH에서만 확인했습니다."
             if ko
             else "No server contacted. External commands checked on PATH only."
         )
-    return int(bool(missing))
+    return int(not ready)
 
 
 def run_client(folder, *args, refusal=False):

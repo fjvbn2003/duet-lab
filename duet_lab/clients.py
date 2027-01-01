@@ -87,8 +87,8 @@ def read_member(root, name, path):
     return data
 
 
-def archived_trial(root, name, manifest):
-    locks, records = selection()
+def archived_trial(root, name, manifest, *, selected=None):
+    locks, records = selection() if selected is None else selected
     lock, row = locks[name], records[name]
     if driver(lock) != manifest["tools"][name]:
         raise LabError("The verified client archive and the approved trial differ.")

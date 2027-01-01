@@ -64,6 +64,28 @@ Look for **Matched archived two-guest trial**, a timestamp, a tool commit and th
 
 The test records what happened with synthetic data at the displayed time. It cannot confirm current server health, client receipts or permission to resume writes.
 
+### Why did only 11 tools pass when all 12 trials matched?
+
+If `doctor --help` lists `--all`, check every profile from `Duet/duet-lab`. RC1 and RC2 lack this option. For a single tool, use `--tool` as shown above.
+
+```sh
+python3 -B duet-lab doctor --all --evidence ..
+```
+
+On a Mac without `psql` on the search path, three lines explained the result.
+
+```text
+Local checks passed 11/12
+Archived trials matched 12/12
+pgduet        Check · psql
+```
+
+Checking the files against the archived trials takes no PostgreSQL connection. To use `pgduet` here, put `psql` on the path and repeat the check with `--tool pgduet`. For the SQLite exercise, `--tool sqliteduet` is enough.
+
+- Choose either `--all` or `--tool`. Omit both to check SQLite alone. Exit 0 means every requested check passed. Exit 1 means at least one needs attention. Conflicting options return 2.
+- Add `--json` to see `["psql"]` in `tools.pgduet.missing`. The top-level `ready` covers the whole request. `tools.pgduet.ready` covers that tool alone.
+- With `--evidence`, an `evidence` entry in `missing` means the tool files or trial could not be verified. A `duet-tools.tar` entry means archive verification failed first, so the trial checks were skipped. In either case the `evidence` field is `null`. Without `--evidence` the field is absent.
+
 ## Before using real services
 
 Check individual tools with e.g. `python3 -B duet-lab doctor --tool pgduet`. It verifies the complete archive and the basic local prerequisites without invoking external programs or contacting a server. Check external program versions, access, ports, disk space and restore procedures separately.

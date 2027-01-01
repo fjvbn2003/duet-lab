@@ -163,6 +163,14 @@ class Wiki(unittest.TestCase):
             with self.subTest(page=key, replacement=after), self.assertRaises(ValueError):
                 sources.validate(self.change(key, before, after.replace("\\u202e", "\u202e")))
 
+    def test_inline_examples_match_their_chapter_even_around_the_rollout_diagram(self):
+        for suffix in ("", " --lang ko"):
+            command = f"<code>python3 -B duet-lab doctor --all --evidence ..{suffix}</code>"
+            self.assertEqual(self.html.count(command), 1)
+            for replacement in ("", command * 2, command.replace("--all", "--tool sqliteduet")):
+                with self.subTest(command=command, replacement=replacement), self.assertRaises(ValueError):
+                    sources.check_render(self.source, self.html.replace(command, replacement))
+
     def test_stale_guide_and_changed_commands_fail(self):
         changed = self.change("Home", "## 주문", "## 새 주문")
         self.assertNotEqual(sources.identity(changed), sources.identity(self.source))
@@ -170,6 +178,7 @@ class Wiki(unittest.TestCase):
             sources.check_render(changed, self.html)
         for before, after in [
             ("python3 -B duet-lab doctor", "python3 -B duet-lab apply"),
+            ("python3 -B duet-lab/duet-lab doctor --evidence .", "python3 -B duet-lab/duet-lab demo"),
             ("<script>", '<script src="https://example.org/h.js">'),
             ("<script>", "<script> /*changed*/"),
             ("<style>", "<style> /*changed*/"),

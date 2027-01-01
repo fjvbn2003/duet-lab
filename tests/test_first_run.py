@@ -78,21 +78,151 @@ class FirstRun(unittest.TestCase):
             self.archive.write_bytes(self.good[:-1])
             self.run_cli("doctor", "--archive", self.archive, "--json", code=1)
 
-    def test_local_requirements_are_specific_to_each_tool(self):
-        real = bundle.inventory(None)
-        fake = {
+    def full_archive(self):
+        tools = {
             name: dict(commit="2" * 40, files={f: bundle.sha(b"x") for f in lock["files"]})
-            for name, lock in real.items()
+            for name, lock in bundle.inventory(None).items()
         }
-        _, meta = bundle.layout(fake)
-        self.archive.write_bytes(
-            bundle.encode({**meta, **{f: b"x" for name in fake for f in fake[name]["files"]}})
-        )
+        _, meta = bundle.layout(tools)
+        data = {f: b"x" for lock in tools.values() for f in lock["files"]}
+        self.archive.write_bytes(bundle.encode({**meta, **data}))
+        patch = mock.patch.object(bundle, "inventory", return_value=tools)
+        patch.start()
+        self.addCleanup(patch.stop)
+        return sorted(tools)
+
+    def test_all_reads_one_archive_and_agrees_with_individual_checks(self):
+        from duet_lab import first_run
+
+        names = self.full_archive()
         with (
-            mock.patch.object(bundle, "inventory", return_value=fake),
+            mock.patch.dict(os.environ, {"PATH": ""}, clear=True),
+            mock.patch.object(first_run, "receive", wraps=first_run.receive) as read,
+            mock.patch("subprocess.run", side_effect=AssertionError("unexpected client")),
+            mock.patch.object(bundle, "fetch", side_effect=AssertionError("unexpected download")),
+        ):
+            args = ("doctor", "--archive", self.archive, "--json")
+            out, err = self.run_cli(*args, "--all", code=1)
+            read.assert_called_once_with(self.archive)
+            self.assertEqual(err, "")
+            batch = json.loads(out)
+            self.assertEqual(batch["scope"], "local_only")
+            self.assertEqual(batch["schema"], 1)
+            self.assertEqual(batch["sha256"], bundle.sha(self.archive.read_bytes()))
+            self.assertFalse(batch["ready"])
+            self.assertEqual(list(batch["tools"]), names)
+            for name, row in batch["tools"].items():
+                self.assertNotIn("evidence", row)
+                single, _ = self.run_cli(*args, "--tool", name, code=int(not row["ready"]))
+                expected = dict(schema=1, scope="local_only", sha256=batch["sha256"], tool=name)
+                self.assertEqual(json.loads(single), {**expected, **row})
+
+    def test_all_reports_each_unverified_trial_even_with_missing_dependencies(self):
+        from duet_lab import clients
+
+        names = self.full_archive()
+        failed = {"clickduet", "weedduet"}
+
+        def trial(root, name, manifest, **kwargs):
+            self.assertEqual(root, self.home)
+            self.assertIn(name, manifest["tools"])
+            if name in failed:
+                raise OSError("private path should not appear")
+            return {"commit": "2" * 40, "guests": 2, "observed_at": "2026-01-01T00:00:00+00:00"}
+
+        args = ("doctor", "--all", "--archive", self.archive, "--evidence", self.home)
+        with (
+            mock.patch.object(clients, "archived_trial", side_effect=trial) as check,
             mock.patch.dict(os.environ, {"PATH": ""}, clear=True),
         ):
-            for name in real:
+            out, err = self.run_cli(*args, "--json", code=1)
+            self.assertFalse(err)
+            self.assertNotIn("private path", out)
+            self.assertEqual(check.call_count, len(names))
+            rows = json.loads(out)["tools"]
+            for name in names:
+                self.assertEqual(rows[name]["evidence"] is None, name in failed)
+                self.assertEqual("evidence" in rows[name]["missing"], name in failed)
+            self.assertIn("Podman / Docker", rows["clickduet"]["missing"])
+            self.assertTrue(rows["sqliteduet"]["ready"])
+            self.assertIn("psql", rows["pgduet"]["missing"])
+            for lang, text in (("ko", "시험 기록"), ("en", "Archived trials")):
+                shown, _ = self.run_cli(*args, "--lang", lang, code=1)
+                self.assertIn(text, shown)
+                self.assertIn("10/12", shown)
+                self.assertIn("psql", shown)
+                self.assertNotIn("private path", shown)
+                for name in names:
+                    self.assertIn(name, shown)
+
+    def test_unverified_trial_blocks_the_batch_even_when_no_program_is_missing(self):
+        from duet_lab import clients
+
+        names = self.full_archive()
+        args = ("doctor", "--all", "--archive", self.archive, "--evidence", self.home, "--json")
+        with (
+            mock.patch("duet_lab.first_run.dependencies", side_effect=lambda name: []),
+            mock.patch.object(clients, "archived_trial", return_value={"guests": 2}),
+        ):
+            out, _ = self.run_cli(*args)
+            self.assertTrue(json.loads(out)["ready"])
+            # A broken selection applies to the whole evidence directory.
+            with mock.patch.object(clients, "selection", side_effect=ValueError("bad trial index")):
+                out, _ = self.run_cli(*args, code=1)
+            batch = json.loads(out)
+            self.assertFalse(batch["ready"])
+            self.assertEqual(list(batch["tools"]), names)
+            for row in batch["tools"].values():
+                self.assertEqual(row["missing"], ["evidence"])
+                self.assertIsNone(row["evidence"])
+
+    def test_all_skips_every_trial_if_the_archive_is_incomplete(self):
+        from duet_lab import clients
+
+        names = self.full_archive()
+        self.archive.write_bytes(self.archive.read_bytes()[:-1])
+        with mock.patch.object(clients, "archived_trial", side_effect=AssertionError("untrusted")):
+            args = ("doctor", "--all", "--archive", self.archive, "--evidence", self.home)
+            raw, _ = self.run_cli(*args, "--json", code=1)
+            batch = json.loads(raw)
+            self.assertIsNone(batch["sha256"])
+            self.assertFalse(batch["ready"])
+            self.assertEqual(list(batch["tools"]), names)
+            for row in batch["tools"].values():
+                self.assertFalse(row["ready"])
+                self.assertIn("duet-tools.tar", row["missing"])
+                self.assertNotIn("evidence", row["missing"])
+                self.assertIsNone(row["evidence"])
+            for lang, text in (("ko", "시험 기록 검사 생략"), ("en", "Archived trials skipped")):
+                shown, _ = self.run_cli(*args, "--lang", lang, code=1)
+                self.assertIn(text, shown)
+                self.assertNotIn("0/12", shown.split(text)[-1].splitlines()[0])
+
+    def test_all_passes_only_when_every_tool_passes(self):
+        names = self.full_archive()
+        args = ("doctor", "--all", "--archive", self.archive)
+        with mock.patch("duet_lab.first_run.dependencies", side_effect=lambda name: []):
+            raw, _ = self.run_cli(*args, "--json")
+            batch = json.loads(raw)
+            self.assertTrue(batch["ready"])
+            self.assertEqual(list(batch["tools"]), names)
+            self.assertTrue(all(row["ready"] for row in batch["tools"].values()))
+            for lang in ("ko", "en"):
+                shown, _ = self.run_cli(*args, "--lang", lang)
+                self.assertIn("12/12", shown)
+                self.assertNotIn("Archived trials", shown)
+                self.assertNotIn("시험 기록", shown)
+
+    def test_all_and_a_single_profile_are_mutually_exclusive(self):
+        for name in ("sqliteduet", "pgduet"):
+            self.run_cli("doctor", "--tool", name, "--all", code=2)
+            self.run_cli("doctor", "--all", "--tool", name, code=2)
+        self.run_cli("doctor", "--al", code=2)
+
+    def test_local_requirements_are_specific_to_each_tool(self):
+        names = self.full_archive()
+        with mock.patch.dict(os.environ, {"PATH": ""}, clear=True):
+            for name in names:
                 blocked = name in (
                     "pgduet",
                     "valkeyduet",

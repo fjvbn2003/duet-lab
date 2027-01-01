@@ -10,6 +10,8 @@
 
 [![2단계와 4단계 모두 A는 RC2, B는 새 버전입니다. 작업 기록에서 업데이트와 롤백을 구분합니다.](https://fjvbn2003.github.io/duet-lab/rollout.ko.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Client-rollout-KO)
 
+**시험 기록은 12개가 맞는데 11개만 통과했나요?** `Duet/duet-lab`에서 `python3 -B duet-lab doctor --all --evidence .. --lang ko`로 확인하세요. `psql`이 없어도 [pgduet의 시험 기록](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md)은 대조할 수 있습니다. RC1·RC2에는 `--all`이 없습니다.
+
 ### 반입과 준비
 
 1. [검증 절차](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md)를 따라 ZIP, 도구 tar, 구성 목록 두 개의 빌드 출처와 해시를 확인합니다. 승인 기록은 반입 파일과 분리합니다.

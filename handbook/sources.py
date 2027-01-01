@@ -285,6 +285,9 @@ class Reader(HTMLParser):
         self.links = set()
         self.article_links = {}
         self.commands = {}
+        self.spans = {}
+        self.in_span = False
+        self.in_figure = False
         self.project_sources = {}
         self.article = None
         self.in_code = False
@@ -327,9 +330,16 @@ class Reader(HTMLParser):
         if tag == "article":
             self.article = a["id"]
             self.commands[self.article] = []
+            self.spans[self.article] = []
             self.article_links[self.article] = set()
             if "data-source" in a:
                 self.project_sources[self.article] = a["data-source"]
+        elif tag == "figure":
+            # The renderer inserts diagrams with generated path labels into the chapter.
+            self.in_figure = True
+        elif tag == "code" and self.article and not (self.in_code or self.in_figure):
+            self.in_span = True
+            self.spans[self.article].append("")
         elif tag == "pre":
             self.in_code = True
             self.commands[self.article].append("")
@@ -339,12 +349,18 @@ class Reader(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "pre":
             self.in_code = False
+        elif tag == "figure":
+            self.in_figure = False
+        elif tag == "code":
+            self.in_span = False
         elif tag == "article":
             self.article = None
 
     def handle_data(self, text):
         if self.in_code:
             self.commands[self.article][-1] += text
+        elif self.in_span:
+            self.spans[self.article][-1] += text
 
 
 def preview_digest(page):
@@ -406,7 +422,12 @@ def check_render(pages, html, *, homes=None):
         if name not in extra:
             body = body.split("\n\n", 2)[2].rsplit("\n\n---\n\n", 1)[0]
         body = chapter_text(name, body)
-        for url in re.findall(r"\]\((https://[^)]+)\)", BLOCK.sub("", body)):
+        inline = BLOCK.sub("", body)
+        require(
+            reader.spans[name] == re.findall(r"`([^`\n]+)`", inline),
+            f"Rebuild the inline examples in {name}.",
+        )
+        for url in re.findall(r"\]\((https://[^)]+)\)", inline):
             target = local_target(url, "-KO" if name.endswith("-KO") else "")
             require(target in reader.article_links[name], f"Missing destination from {name}.")
 

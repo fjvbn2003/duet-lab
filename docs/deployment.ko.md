@@ -65,6 +65,28 @@ python3 -B duet-lab doctor --tool sqliteduet --evidence .. --lang ko
 
 기록은 표시된 시점에 합성 데이터로 얻은 결과입니다. 현재 서버 상태, 실제 고객 요청의 보존 여부나 쓰기 재개 가능 여부는 따로 확인해야 합니다.
 
+### 시험 기록은 12개가 맞는데 왜 11개만 통과했나요?
+
+`doctor --help`에 `--all`이 있으면 `Duet/duet-lab`에서 열두 도구를 한 번에 확인할 수 있습니다. RC1과 RC2에는 이 옵션이 없습니다. 한 도구만 쓴다면 위의 `--tool` 검사를 선택하세요.
+
+```sh
+python3 -B duet-lab doctor --all --evidence .. --lang ko
+```
+
+`psql`이 실행 경로에 없던 Mac에서 출력 일부를 옮겼습니다.
+
+```text
+로컬 검사 통과 11/12
+시험 기록 일치 12/12
+pgduet        확인 필요 · psql
+```
+
+시험 기록을 대조할 때는 PostgreSQL에 접속하지 않습니다. 이 Mac에서 `pgduet`을 쓰려면 `psql`을 준비한 뒤 `--tool pgduet`으로 다시 확인하세요. SQLite 실습만 하려면 `--tool sqliteduet`으로 충분합니다.
+
+- `--all`과 `--tool` 중 하나를 선택합니다. 둘 다 생략하면 SQLite만 검사합니다. 요청한 항목이 모두 통과하면 종료 코드 0, 하나라도 확인이 필요하면 1입니다. 잘못된 옵션 조합은 2입니다.
+- `--json`을 붙이면 `tools.pgduet.missing`에서 `["psql"]`을 확인할 수 있습니다. `ready`는 요청한 전체 검사, `tools.pgduet.ready`는 해당 도구의 결과입니다.
+- `--evidence`를 지정했을 때 `missing`에 `evidence`가 있으면 그 도구의 기록이나 파일을 검증하지 못했습니다. `duet-tools.tar`가 있으면 묶음 검사부터 실패해 기록 대조를 건너뛰었습니다. 두 경우 모두 `evidence` 값은 `null`입니다. `--evidence`를 생략하면 이 필드가 없습니다.
+
 ## 실제 도구를 사용하기 전
 
 `python3 -B duet-lab doctor --tool pgduet --lang ko`처럼 도구별로 검사하세요. 전체 묶음의 내용과 기본 로컬 준비 사항을 확인합니다. 서버에 접속하거나 외부 프로그램을 실행하지 않습니다. 별도 클라이언트의 버전, 인증, 포트, 디스크 여유와 백업 복원 가능성은 직접 확인하세요.
