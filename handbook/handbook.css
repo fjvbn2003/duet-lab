@@ -1958,6 +1958,11 @@ html:not(.ready) article {
   article h2 {
     break-after: avoid;
   }
+  /* Keep the response table with the two exports of B on the second sheet. */
+  article[id^="Verify-data"] > .table {
+    break-before: page;
+    break-inside: avoid;
+  }
   .listing,
   pre,
   .table,

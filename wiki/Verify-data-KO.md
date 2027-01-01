@@ -30,6 +30,13 @@ python3 -B -m duet_lab.attempts
 | 주문만 같고 요청 번호가 달라짐 | 기존 결과 조회와 중복 차단을 먼저 확인합니다. 금액이나 수량이 다르면 별도 검토합니다. |
 | A가 사라져 B만 볼 수 있음 | 승인한 시점과 범위로 B만 검사하고 A는 미검사로 남깁니다. |
 
+### 파일 순서만 바꿨는데 주문이 돌아왔습니다
+
+마감 때 보이던 43번이 복원한 B에는 없습니다. RC1·RC2에서 `reconcile`에 `--b`를 두 번 주면
+마지막 파일만 읽습니다. 현재 소스는 종료 코드 2로 멈춥니다.
+[마감본과 복원본을 따로 대조하세요](https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.ko.md).
+이전 실행의 정상 지표가 남아 있을 수 있어 [표본 시각](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md)도 확인합니다.
+
 ### 기록을 따라가 보기
 
 [주문과 요청 번호를 모두 바꿔 보기](https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&lang=ko)에서 재고가 세 개 더 예약되는 이유를 확인하세요. [주문 SQL](https://github.com/fjvbn2003/duet-lab/blob/main/docs/reservations.ko.md)은 단일 쓰기 예시입니다. 발송, 결제 등 외부 효과에는 별도의 중복 방지와 대조가 필요합니다.

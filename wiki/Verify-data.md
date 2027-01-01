@@ -30,6 +30,13 @@ python3 -B -m duet_lab.attempts
 | The order is the same but the request ID changed | Look up the existing result and check duplicate protection. Review any difference in amount or quantity. |
 | Only B is available | Audit B against the approved scope and point in time. Leave A explicitly unchecked. |
 
+### Order 43 came back when I reversed the files
+
+B held order 43 at close. The restored copy is missing it. Given two `--b` options,
+`reconcile` in RC1 and RC2 reads only the last file. Current source stops with exit 2.
+[Check each export separately](https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.md).
+A previous success metric can remain in place. [Check the sample time](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md).
+
 ### Follow a real example
 
 [Change both IDs](https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&lang=en) to see why the application reserved three more units. The [order SQL](https://github.com/fjvbn2003/duet-lab/blob/main/docs/reservations.md) assumes one writer. Shipping, payments and other external effects need their own duplicate checks and reconciliation.

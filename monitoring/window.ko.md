@@ -41,6 +41,12 @@ python3 examples/acknowledgements.py --signed --uncertain
 | 1 | 쓰기를 막고 같은 검증값으로 비공개 경로에서 [`reconcile --details`](../docs/attempts.ko.md)를 실행합니다. 최초 요청 ID로 실제 처리 결과부터 확인하세요. |
 | 2 | 중단하고 두 사본, 구간, 시각, 승인자, 키와 출력 경로를 확인합니다. B만 남았다면 아래 절차를 따르세요. |
 
+**종료 코드 2인데 지표에 성공이 남아 있습니다.** 예를 들어 현재 소스에서 `--window`를
+두 번 주면 `audit-window`는 파일을 열기 전에 멈춥니다. 이전 `.prom` 파일과 시각은 그대로입니다.
+옵션을 한 번만 주고 서명 기록의 구간과 달라서 검증이 실패하면, 지표를 정상적으로 게시할 수 있는
+경우 `duet_collector_success`가 0으로 바뀝니다. 마지막 실행의 종료 코드와 표본 시각을 함께 확인하세요.
+[한 구간에서 서로 다른 두 사본을 읽은 예](../docs/reconciliation.ko.md)
+
 ## B만 남은 경우
 
 위 명령에서 `--a a.ledger`를 `--survivor b`로 바꾸고 `--directory "$OUT"`을 뺍니다.

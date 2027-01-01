@@ -109,6 +109,26 @@ and payloads. Files use mode `0600` and existing outputs are never replaced.
 presence or values between A and B. The two counters can differ. Check the
 exit code before consuming any file. A previous run's output may still exist.
 
+### Which export of B did the command read?
+
+At close, B held orders 42 and 43. After a restore, only 42 remained.
+The app and A still had both orders. Both exports of B carry the same window label.
+
+| Arguments to `reconcile`, in order | RC1 and RC2 | Current source |
+| --- | --- | --- |
+| `--b b.at-close` | 0 · match | 0 · match |
+| `--b b.after` | 1 · 43 missing | 1 · 43 missing |
+| `--b b.after --b b.at-close` | 0 · match | 2 · stopped |
+| `--b b.at-close --b b.after` | 1 · 43 missing | 2 · stopped |
+
+RC1 and RC2 read only the last `--b`. That explains the apparent recovery of order 43 in the third row.
+**Record the filename and collection time in the handoff.** To compare both snapshots, run the
+command twice with one export of B each time. Give each `--details` file a fresh path.
+
+Current source exits with 2 even if the same file appears twice. Check whether both a wrapper and
+the calling script add the option. An earlier result file may still be present.
+[Check the metrics](../monitoring/window.md) · [Regression test](../tests/test_ledger.py)
+
 ## Check one surviving node
 
 To bind the client hash to a reviewer and a specific recovery window,

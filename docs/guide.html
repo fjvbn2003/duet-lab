@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7OFQXPg2vAL6r9afUv1P3vn+d53YK+eXHQOWOS9j+Cc='; style-src 'sha256-zN0a4YBEB0sXDDa3aD/csRFRhuaHX+jVa0P8y1Wts+g='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="f1460bca07328346ddeb4d3f632d255e8857068dee108ad3ffe628dbbc719a2d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7OFQXPg2vAL6r9afUv1P3vn+d53YK+eXHQOWOS9j+Cc='; style-src 'sha256-ukUbR7VXr0e7Tx4kh1aa1d0kKeeP63ZPC4J2j6wTWoM='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="f68e63836f4457a45a15522ec622ccf389da26c4b95a040a979549d9333c81b5">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -1968,6 +1968,11 @@ html:not(.ready) article {
   article h2 {
     break-after: avoid;
   }
+  /* Keep the response table with the two exports of B on the second sheet. */
+  article[id^="Verify-data"] > .table {
+    break-before: page;
+    break-inside: avoid;
+  }
   .listing,
   pre,
   .table,
@@ -2070,7 +2075,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 f1460bca07328346ddeb4d3f632d255e8857068dee108ad3ffe628dbbc719a2d"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · f1460bca07</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 f68e63836f4457a45a15522ec622ccf389da26c4b95a040a979549d9333c81b5"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · f68e63836f</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2823,6 +2828,11 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 </tr>
 </tbody>
 </table></div>
+<h2>파일 순서만 바꿨는데 주문이 돌아왔습니다</h2>
+<p>마감 때 보이던 43번이 복원한 B에는 없습니다. RC1·RC2에서 <code>reconcile</code>에 <code>--b</code>를 두 번 주면
+마지막 파일만 읽습니다. 현재 소스는 종료 코드 2로 멈춥니다.
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.ko.md">마감본과 복원본을 따로 대조하세요</a>.
+이전 실행의 정상 지표가 남아 있을 수 있어 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md">표본 시각</a>도 확인합니다.</p>
 <h2>기록을 따라가 보기</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&amp;lang=ko">주문과 요청 번호를 모두 바꿔 보기</a>에서 재고가 세 개 더 예약되는 이유를 확인하세요. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/reservations.ko.md">주문 SQL</a>은 단일 쓰기 예시입니다. 발송, 결제 등 외부 효과에는 별도의 중복 방지와 대조가 필요합니다.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.ko.md">승인 기록 대조</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/attempts.ko.md">불확실한 요청</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/signed-window.ko.md">서명한 구간</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/confirmations.ko.md">복제 확인의 한계</a></p>
@@ -4661,6 +4671,11 @@ python3 -B -m duet_lab.attempts</code></pre></div>
 </tr>
 </tbody>
 </table></div>
+<h2>Order 43 came back when I reversed the files</h2>
+<p>B held order 43 at close. The restored copy is missing it. Given two <code>--b</code> options,
+<code>reconcile</code> in RC1 and RC2 reads only the last file. Current source stops with exit 2.
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.md">Check each export separately</a>.
+A previous success metric can remain in place. <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md">Check the sample time</a>.</p>
 <h2>Follow a real example</h2>
 <p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/orders.html?case=new_id_new_order&amp;lang=en">Change both IDs</a> to see why the application reserved three more units. The <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/reservations.md">order SQL</a> assumes one writer. Shipping, payments and other external effects need their own duplicate checks and reconciliation.</p>
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.md">Reconcile receipts</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/attempts.md">Uncertain attempts</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/signed-window.md">Signed windows</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/confirmations.md">What B confirmed</a></p>

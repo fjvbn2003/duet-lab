@@ -41,6 +41,12 @@ Omit `--uncertain uncertain.ledger` only if the approved record contains the sin
 | 1 | Hold writes. Use [`reconcile --details`](../docs/attempts.md) with the same verified hashes in a private workspace. Investigate the original IDs before retrying. |
 | 2 | Stop. Check both exports, scope, clock, signers, key and output location. If only B is available, use the procedure below. |
 
+**The command exited with 2 but the metric still says success.** In current source, passing
+`--window` twice stops `audit-window` before it opens any files. The previous `.prom` file
+keeps its timestamp. With a single window that disagrees with the signed record, verification
+runs and publishes `duet_collector_success` as 0 if it can write the file. Check the last
+exit code and sample time together. [Two exports with one label](../docs/reconciliation.md)
+
 ## If only B is available
 
 Replace `--a a.ledger` with `--survivor b` and remove `--directory "$OUT"`
