@@ -5,8 +5,9 @@ import json
 import os
 import re
 import stat
+import sys
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 from . import bundle, catalog, deploy_compare, deploy_signed
@@ -215,6 +216,12 @@ def command(args):
         return deploy_compare.command(args, deploy_signed.compare)
     root = args.root.absolute()
     require(str(root).isprintable(), "Choose a printable deployment path.")
+    applying = op == "switch" and args.apply
+    if applying:
+        require(
+            sys.stdout is not None and not getattr(sys.stdout, "closed", False),
+            "Switch needs standard output. Check the output destination and review the preview.",
+        )
     if op == "stage":
         pin, files, hashes = prepare(args)
     with locked(root, create=op == "stage", write=op in ("stage", "switch")):
@@ -237,13 +244,33 @@ def command(args):
         print(root / "versions" / current)
     elif op == "capture":
         print(json.dumps(deploy_signed.observation(args, result, started), sort_keys=True))
-    elif args.json:
+    elif applying:
+        try:
+            display(args, result)
+            sys.stdout.flush()
+        except (OSError, ValueError) as exc:
+            # The lock is released. A failed receipt must never reverse or repeat a switch.
+            if sys.stdout is sys.__stdout__:
+                # Avoid another flush of the broken stream during interpreter shutdown.
+                with suppress(OSError, ValueError):
+                    sys.stdout.close()
+            raise LabError(
+                "Switch output failed. The active version may already have changed. "
+                "Check deploy status and deploy path --expect-sha256 before any retry."
+            ) from exc
+    else:
+        display(args, result)
+    return 0
+
+
+def display(args, result):
+    if args.json:
         print(json.dumps(result, sort_keys=True))
     else:
-        if op == "stage":
+        if args.operation == "stage":
             print("Staged", result["staged"], ", ".join(result["staged_tools"]))
-        if op == "switch":
-            print("Applied" if args.apply else "Preview", current, "->", result["target"])
+        if args.operation == "switch":
+            print("Applied" if args.apply else "Preview", result["previous"], "->", result["target"])
             print("Added", ", ".join(result["added"]) or "-")
             print("Added files", ", ".join(result["added_files"]) or "-")
             print("Removed files", ", ".join(result["removed_files"]) or "-")
@@ -251,4 +278,3 @@ def command(args):
             print("Removed", ", ".join(result["removed"]) or "-")
         print("Active", result["active"])
         print("Tools", ", ".join(result["tools"]) or "-")
-    return 0

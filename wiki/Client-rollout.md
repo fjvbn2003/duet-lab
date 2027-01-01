@@ -119,8 +119,32 @@ we switched back to RC2. We saw both orders, 42 and 43. The change
 covered the client tools. Test any database server downgrade separately.
 
 - Read the [update and rollback procedure](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md). Use the approved directory from `deploy path`. Verify each client version and run its read-only checks. Confirm replication and write restrictions before proceeding to A.
-- After an interruption inspect `status` and `path` again. The switch may have taken effect despite an error. Preserve the evidence if the selection differs.
+- [If the reply is lost](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Switch-output), inspect `status` and `path` again. The switch may have taken effect despite an error. Preserve the evidence if the selection differs.
 - Keep the previous Lab, tar and approved digest together. Review the reverse plan with the current and previous digests as `--from` and `--to`. Reverting a client leaves applied SQL and data in place.
+
+### Both commands exited with 1. Which host switched?
+
+We tried to update the RC2 clients on [two test hosts](https://github.com/fjvbn2003/duet-lab/blob/main/examples/switch-output.json).
+On both, `deploy switch --apply` exited with 1 and returned no JSON.
+
+A stayed on RC2 because another operation held the lock. B selected the new clients but the reader of its output pipe had closed.
+If you see `Switch output failed` or lose the reply, **do not repeat the switch**.
+
+Wait for other operations to finish. Use a working terminal, the Lab used for the update, the same account and the same installation root.
+Set `APPROVED_SHA256` to the target tar’s full 64-digit digest from the change record.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin"
+)
+```
+
+Check `active` in the status report against the change record. In this trial `path` failed on A and printed a directory only on B.
+If either check fails or the results disagree, save the evidence and stop. Check service write permissions separately.
 
 ---
 

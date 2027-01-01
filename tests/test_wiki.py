@@ -48,6 +48,47 @@ class Wiki(unittest.TestCase):
                 self.assertIn('"$tools/bin/pgduet" --version', block)
             self.assertEqual(targets, ["$pin", "$pin", "$old"])
 
+    def test_interrupted_update_check_is_read_only_and_uses_the_approved_tar(self):
+        check = """(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin"
+)"""
+        for suffix, wiki_suffix in ((".ko", "-KO"), ("", "")):
+            guide = (ROOT / "docs" / f"deployment{suffix}.md").read_text(encoding="utf-8")
+            wiki = self.source["Client-rollout" + wiki_suffix]
+            for text in (guide, wiki):
+                after = text.split("`Switch output failed`", 1)
+                self.assertEqual(len(after), 2)
+                block = re.search(r"```sh\n(.+?)\n```", after[1], re.S)
+                self.assertIsNotNone(block)
+                self.assertEqual(block[1], check)
+                self.assertIn("examples/switch-output.json", text)
+            self.assertIn('id="Switch-output' + wiki_suffix + '"', self.html)
+
+    def test_switch_output_follows_the_failure_when_the_hosts_swap_places(self):
+        trial = json.loads((ROOT / "examples/switch-output.json").read_bytes())
+        old, new = trial["previous"], trial["target"]
+        self.assertNotEqual(old, new)
+        for digest in [old, new]:
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+            self.assertIn(digest[:8], self.html)
+        first, second = trial["rounds"]
+        self.assertEqual(first["A"], second["B"])
+        self.assertEqual(first["B"], second["A"])
+        for row in first.values():
+            self.assertEqual(row["switch_exit"], 1)
+            self.assertFalse(row["stdout_received"])
+            self.assertEqual(row["end_of_trial"], old)
+        for side, case, observed, path in [("A", "lock", old, 1), ("B", "closed_pipe", new, 0)]:
+            row = first[side]
+            self.assertEqual(row["treatment"], case)
+            self.assertEqual(row["active"], observed)
+            self.assertEqual(row["target_path_exit"], path)
+            self.assertEqual(row["previous_path_exit"], 1 - path)
+
     def test_rollout_image_matches_the_five_host_selections_offline(self):
         from xml.etree import ElementTree
 

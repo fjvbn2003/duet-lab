@@ -506,7 +506,7 @@ pre:focus-visible {
   outline-offset: -4px;
 }
 /* The radio groups also work offline with scripts disabled. Print every result. */
-:is(.interruption, .signed-drill, .role-drill, .notice-drill) {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
   min-inline-size: 0;
   margin: 1.5rem 0;
   padding: 0;
@@ -514,11 +514,11 @@ pre:focus-visible {
   line-height: 1.5;
   break-inside: avoid;
 }
-:is(.interruption, .signed-drill, .role-drill, .notice-drill) legend {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) legend {
   padding: 0 0 0.6em;
   font-weight: 700;
 }
-:is(.interruption, .signed-drill, .role-drill, .notice-drill) .outcomes {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .outcomes {
   border-bottom: 1px solid var(--line);
 }
 .interruption [data-stop] {
@@ -548,19 +548,19 @@ pre:focus-visible {
   font-size: 0.95rem;
 }
 @media screen {
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: relative;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
     margin: 0;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) label {
     display: grid;
     place-items: center;
     text-align: center;
@@ -573,16 +573,16 @@ pre:focus-visible {
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:checked + label {
     color: #006650;
     background: #e1f1e9;
     border-bottom-color: currentColor;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:focus + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:focus + label {
     outline: 3px solid #b34800;
     outline-offset: -3px;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .outcomes {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .outcomes {
     display: grid;
     grid-column: 1 / -1;
   }
@@ -590,7 +590,7 @@ pre:focus-visible {
     grid-area: 1 / 1;
     visibility: hidden;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .when {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .when {
     display: none;
   }
   .interruption input[value="1"]:checked ~ .outcomes [data-stop="1"],
@@ -607,7 +607,7 @@ pre:focus-visible {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:checked + label {
     transition: background-color 180ms ease-out;
   }
 }
@@ -637,15 +637,15 @@ pre:focus-visible {
     line-height: 1.42;
     padding: 0.75rem;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
     margin: 0.9rem 0;
     line-height: 1.34;
   }
   .interruption svg {
     max-width: 17rem;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input,
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input,
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) label {
     display: none;
   }
   .interruption [data-stop] {
@@ -654,11 +654,86 @@ pre:focus-visible {
     background: white;
     break-inside: avoid;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .when {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .when {
     display: block;
     color: var(--quiet);
   }
 }
+/* Exit codes alone cannot distinguish the two installations. */
+.switch-drill [data-step] {
+  display: grid;
+  gap: 0.55rem 1.25rem;
+  padding: 1.1rem;
+  background: var(--paper);
+  align-content: start;
+}
+.switch-drill .reading {
+  display: grid;
+  grid-template-columns: 2.1em 1fr auto;
+  align-items: center;
+  gap: 0.7em;
+  color: var(--quiet);
+}
+.switch-drill .reading b {
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  line-height: 2;
+  text-align: center;
+  color: var(--ink);
+}
+.switch-drill .reading span {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.switch-drill .reading span::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px dotted #8799ab;
+}
+.switch-drill samp {
+  text-align: right;
+  color: var(--ink);
+  font-size: 1.05em;
+  font-weight: bold;
+}
+.switch-drill [data-step="status"] .reading + .reading samp {
+  color: var(--blue);
+}
+.switch-drill .explain {
+  border-top: 1px solid var(--line);
+  padding-top: 0.7em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@media screen {
+  .switch-drill [data-step] {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .switch-drill input[value="switch"]:checked ~ .outcomes [data-step="switch"],
+  .switch-drill input[value="status"]:checked ~ .outcomes [data-step="status"],
+  .switch-drill input[value="path"]:checked ~ .outcomes [data-step="path"] {
+    visibility: visible;
+  }
+}
+@media print {
+  .switch-drill [data-step] {
+    background: white;
+    grid-template-columns: 4em 1fr 1fr;
+    border-top: 1px solid var(--line);
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 10pt;
+    gap: 0.25em 1.2em;
+  }
+  .switch-drill .explain {
+    grid-column: 2 / -1;
+    border: none;
+    padding: 0;
+  }
+}
+
 /* A file name, the request in that file and the key that actually signed it. */
 .signed-drill .key-note {
   grid-column: 1 / -1;
@@ -753,17 +828,21 @@ pre:focus-visible {
   }
 }
 @media print {
+  /* Keep the MariaDB and PostgreSQL checks beside the commands on A4 and Letter. */
   article[id^="Client-rollout"] .listing {
     break-inside: avoid;
-    margin: 0.85rem 0;
+    margin: 0.55rem 0;
   }
   article[id^="Client-rollout"] pre {
-    line-height: 1.4;
-    padding: 0.8em;
+    line-height: 1.36;
+    padding: 0.6em;
+  }
+  article[id^="Client-rollout"] :is(p, li) code {
+    white-space: nowrap;
   }
   article[id^="Client-rollout"] :is(li, p) {
-    line-height: 1.48;
-    margin-block: 0.6rem;
+    line-height: 1.42;
+    margin-block: 0.42rem;
     font-size: 10.5pt;
   }
   article[id^="Client-rollout"] p:has(+ .listing) {
@@ -1196,7 +1275,7 @@ pre:focus-visible {
     margin-bottom: 0.18rem;
   }
   article[id^="Client-rollout"] > h2 {
-    margin: 1rem 0 0.4rem;
+    margin: 0.7rem 0 0.4rem;
     font-size: 1.28rem;
   }
   article[id^="Client-rollout"] > :is(p, li, ol, ul) {

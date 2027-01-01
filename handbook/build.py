@@ -241,6 +241,15 @@ def build(pages):
                 heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{signed_title}</h2>'
                 doc = (first + "</p>" + rollout(t) + intro + heading + story + "</p>"
                        + rollouts.signed(t, lang) + rest)
+                question = t("종료 코드가 둘 다 1인데 어느 쪽이 바뀌었을까요?",
+                             "Both commands exited with 1. Which host switched?")
+                intro, rest = doc.split(f"<h2>{question}</h2>")
+                first, rest = rest.split("</p>", 1)
+                section = "Switch-output" + suffix
+                heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{question}</h2>'
+                record = json.loads((here.parent / "examples/switch-output.json").read_bytes())
+                doc = (intro + heading + first + "</p>"
+                       + rollouts.switch_output(t, lang, record) + rest)
             if key == "Operations":
                 # Keep the two diagrams and the rollout checklist on separate sheets.
                 for page in (

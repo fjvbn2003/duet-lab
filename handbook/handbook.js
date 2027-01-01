@@ -177,6 +177,8 @@
       ],
     ],
     "Client-rollout": [
+      ["전환 결과가 안 보여요. 어디에서 확인하나요?", "No output after deploy switch. What should I check?"],
+      ["Broken pipe가 뜨면 다시 적용해도 되나요?", "Broken pipe after a switch. Can I retry?"],
       ["서명한 파일 두 개를 어떻게 확인하나요?", "How do I verify signed client reports?"],
       ["요청 값이 다른 기록도 쓸 수 있나요?", "The signer on B is wrong"],
       [
@@ -500,12 +502,14 @@
       const interrupted = stop?.id.startsWith("SQLite-stop") && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
       const signed = stop?.id.startsWith("Signed-clients") &&
         /compare-signed|서명|요청 값|signed (?:client|report)|signer/i.test(value);
+      const output = el.querySelector('h2[id^="Switch-output"]');
+      const lost = output && /broken pipe|switch output|no output|전환 결과|출력이 없|응답이 끊/.test(value);
       const notice = el.querySelector('h2[id^="Role-notices"]');
       const delivery = notice && /duetpairrolereview|alertmanager|\bresolved\b|경보 해제|알림 해제|118\.8|검토 요청/i.test(value);
       const roles = !delivery && stop?.id.startsWith("Pair-roles") &&
         /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
       const target = interrupted || signed || roles ? stop : el;
-      a.href = "#" + (delivery ? notice : target).id;
+      a.href = "#" + (delivery ? notice : lost ? output : target).id;
       if (delivery) {
         a.addEventListener("click", () => {
           const resolved = value.includes("resolved") && value.includes("duetpairrolereview");
@@ -570,7 +574,7 @@
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
     if (switched) {
-      for (const selector of [".interruption", ".signed-drill", ".role-drill", ".notice-drill"]) {
+      for (const selector of [".interruption", ".signed-drill", ".switch-drill", ".role-drill", ".notice-drill"]) {
         const choice = active.querySelector(selector + " input:checked");
         if (!choice) continue;
         for (const option of article.querySelectorAll(selector + " input"))
@@ -613,11 +617,13 @@
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption, .signed-drill, .role-drill, .notice-drill")) {
+  for (const trial of all(".interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill")) {
     trial.addEventListener("change", () => {
-      const section = trial.matches(".notice-drill")
-        ? trial.closest("article").querySelector('h2[id^="Role-notices"]')
-        : trial.closest("article").querySelector("h2[data-section]");
+      // A chapter can contain several drills. Link to the one the reader used.
+      const headings = trial.closest("article").querySelectorAll("h2[data-section]");
+      const section = [...headings]
+        .reverse()
+        .find((h) => h.compareDocumentPosition(trial) & Node.DOCUMENT_POSITION_FOLLOWING);
       language.href = "#" + other(section.id);
     });
   }

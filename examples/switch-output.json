@@ -1,0 +1,54 @@
+{
+  "scope": "Two disposable Linux VMs. Only the client selection changed. Each test started and ended on RC2.",
+  "lab": "20b296a1a510feb09e525b3b5336e5a158da1d16",
+  "python": "3.12.3",
+  "command": "python3 -E -s -B -u duet-lab/duet-lab deploy switch --root ROOT --from PREVIOUS --to TARGET --json --apply",
+  "treatment": {
+    "lock": "Held a shared lock on the deployment root during switch. Released it before reading status.",
+    "closed_pipe": "Closed the reader of the standard output pipe before starting switch. Kept standard error open."
+  },
+  "previous": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
+  "target": "18df762c9e43b6d289e4caca8c5e47fd180b4660bcba38a0ac053ced411b7ae5",
+  "rounds": [
+    {
+      "A": {
+        "treatment": "lock",
+        "switch_exit": 1,
+        "stdout_received": false,
+        "active": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
+        "target_path_exit": 1,
+        "previous_path_exit": 0,
+        "end_of_trial": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a"
+      },
+      "B": {
+        "treatment": "closed_pipe",
+        "switch_exit": 1,
+        "stdout_received": false,
+        "active": "18df762c9e43b6d289e4caca8c5e47fd180b4660bcba38a0ac053ced411b7ae5",
+        "target_path_exit": 0,
+        "previous_path_exit": 1,
+        "end_of_trial": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a"
+      }
+    },
+    {
+      "A": {
+        "treatment": "closed_pipe",
+        "switch_exit": 1,
+        "stdout_received": false,
+        "active": "18df762c9e43b6d289e4caca8c5e47fd180b4660bcba38a0ac053ced411b7ae5",
+        "target_path_exit": 0,
+        "previous_path_exit": 1,
+        "end_of_trial": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a"
+      },
+      "B": {
+        "treatment": "lock",
+        "switch_exit": 1,
+        "stdout_received": false,
+        "active": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a",
+        "target_path_exit": 1,
+        "previous_path_exit": 0,
+        "end_of_trial": "49cd6b6b7c1cfa1c274ef8ca62ef647861070ccf7e93fc8262547835de05b75a"
+      }
+    }
+  ]
+}

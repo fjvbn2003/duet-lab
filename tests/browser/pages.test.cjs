@@ -254,7 +254,7 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
   );
   // The only controls without JavaScript are the native, CSS-operated radios.
   const controls = page.locator("button:visible, input:visible");
-  assert.equal(await controls.count(), 2 * (3 + 4 + 6 + 4));
+  assert.equal(await controls.count(), 2 * (3 + 4 + 3 + 6 + 4));
   for (const suffix of ["", "-KO"]) {
     const stop = page.locator("#SQLite-transfer" + suffix + " .interruption");
     const radios = stop.getByRole("radio");
@@ -275,6 +275,13 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
       assert.equal(await signed.nth(i).isChecked(), true);
       assert.equal(await visible.getAttribute("id"), await signed.nth(i).getAttribute("aria-describedby"));
       assert.equal(await visible.getAttribute("data-verdict"), code);
+    }
+    const output = page.locator("#Client-rollout" + suffix + " .switch-drill");
+    for (const [i, stage] of ["switch", "status", "path"].entries()) {
+      await output.locator("label").nth(i).click();
+      const shown = output.locator("[data-step]:visible");
+      assert.equal(await shown.getAttribute("data-step"), stage);
+      assert.equal(await shown.getAttribute("id"), await output.locator("input:checked").getAttribute("aria-describedby"));
     }
     const roles = page.locator("#Operations" + suffix + " .role-drill");
     assert.equal(await roles.getByRole("radio").count(), 6);
@@ -1074,6 +1081,41 @@ for (const [lang, width] of layouts) {
     assert.equal(await page.locator("article:visible .signed-drill input:checked").inputValue(), "4");
   });
 
+  test("same switch exit, different active clients, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const slug = "Switch-output" + (lang === "ko" ? "-KO" : "");
+    await page.goto(new URL("#" + slug, page.url()).href);
+    const trial = example("switch-output.json").rounds[0];
+    const output = page.locator("article:visible .switch-drill");
+    const radio = output.getByRole("radio");
+    assert.equal(await radio.count(), 3);
+    await radio.first().focus();
+    for (const [i, key] of ["switch_exit", "active", "target_path_exit"].entries()) {
+      if (i) await page.keyboard.press("ArrowRight");
+      assert.ok(await radio.nth(i).isChecked());
+      const shown = output.locator("[data-step]:visible");
+      assert.equal(await shown.count(), 1);
+      assert.equal(await shown.getAttribute("id"), await radio.nth(i).getAttribute("aria-describedby"));
+      const expected = ["A", "B"].map((host) => String(trial[host][key]).slice(0, 8));
+      assert.deepEqual(await shown.locator("samp").allTextContents(), expected);
+      await checkWidth(page);
+    }
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await output.locator("[data-step]:visible").count(), 3);
+    await page.emulateMedia({ media: "screen" });
+    await page.locator("#language").press("Enter");
+    const other = lang === "ko" ? "" : "-KO";
+    await page.waitForURL((url) => url.hash === "#Switch-output" + other);
+    // The URL may change before the old chapter is hidden.
+    const translated = page.locator("#Client-rollout" + other);
+    await translated.waitFor({ state: "visible" });
+    assert.equal(await translated.locator(".switch-drill input:checked").inputValue(), "path");
+    await translated.locator(".signed-drill label").nth(1).click();
+    const original = lang === "ko" ? "-KO" : "";
+    assert.equal(await page.locator("#language").getAttribute("href"), "#Signed-clients" + original);
+  });
+
   test("review the two hosts through an update and a rollback, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const slug = "Client-rollout" + (lang === "ko" ? "-KO" : "");
@@ -1268,6 +1310,9 @@ for (const [lang, width] of layouts) {
       ["SQLite-transfer", "두 계정으로 SQLite 파일 복원", "transfer a SQLite snapshot over SSH"],
       ["valkeyduet", "Valkey 단절 중 저장한 키는 어떻게 되나요", "Valkey after a partition"],
       ["Client-rollout", "업데이트 후 롤백", "rollback an update"],
+      ["Switch-output", "전환 결과가 안 보여요", "no output after deploy switch"],
+      ["Switch-output", "Switch output failed", "Switch output failed"],
+      ["Switch-output", "Broken pipe", "Broken pipe"],
       ["Signed-clients", "서명한 파일 두 개", "verify signed client reports"],
       ["Signed-clients", "deploy compare-signed", "deploy compare-signed"],
       ["Client-rollout", "승인한 tar와 두 서버 비교", "compare both servers with the approved tar"],

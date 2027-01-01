@@ -4,6 +4,8 @@ import fcntl
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -301,6 +303,85 @@ class Deployment(unittest.TestCase):
         self.assertEqual(self.call("status")["active"], new)
         self.switch(old, new, "--apply", code=1)
         self.switch(new, old, "--apply")
+
+    def test_no_output_stream_stops_apply_before_changing_the_selection(self):
+        old = self.install()
+        new = self.stage("b")
+        argv = [
+            "duet-lab", "deploy", "switch", "--root", str(self.root),
+            "--from", old, "--to", new, "--apply",
+        ]
+        closed = io.StringIO()
+        closed.close()
+        for output in [closed, None]:
+            with self.subTest(output=output):
+                err = io.StringIO()
+                with mock.patch("sys.argv", argv), redirect_stdout(output), redirect_stderr(err):
+                    code = cli.entrypoint()
+                self.assertEqual(self.call("status")["active"], old)
+                self.assertEqual(code, 1)
+                self.assertIn("standard output", err.getvalue())
+
+    def test_closed_output_pipe_after_switch_requires_status_even_when_buffered(self):
+        old = self.install()
+        new = self.stage("b")
+        command = Path(cli.__file__).resolve().parents[1] / "duet-lab"
+        for flags, form in [([], ["--json"]), (["-u"], [])]:
+            with self.subTest(flags=flags, form=form):
+                # Close the only reader before launch. No sleep or scheduler race.
+                reader, writer = os.pipe()
+                os.close(reader)
+                with os.fdopen(writer, "wb") as pipe:
+                    call = subprocess.run(
+                        [sys.executable, "-E", "-s", "-B", *flags, command, "deploy", "switch",
+                         "--root", self.root, "--from", old, "--to", new, "--apply", *form],
+                        cwd=self.home, stdout=pipe, stderr=subprocess.PIPE, text=True, timeout=30,
+                    )
+                self.assertEqual(self.call("status")["active"], new)
+                self.assertEqual(self.path(new).strip(), str(self.releases / new))
+                self.path(old, code=1)
+                self.switch(old, new, code=1)
+                self.switch(new, old, "--apply")
+                self.assertEqual(call.returncode, 1, call.stderr)
+                self.assertIn("deploy status", call.stderr)
+                self.assertIn("deploy path", call.stderr)
+                self.assertIn("--expect-sha256", call.stderr)
+                self.assertNotIn("Traceback", call.stderr)
+                self.assertNotIn("Exception ignored", call.stderr)
+
+    def test_failed_switch_flush_preserves_the_selection_and_borrowed_stream(self):
+        old = self.install()
+        new = self.stage("b")
+        out = io.StringIO()
+        err = io.StringIO()
+        argv = [
+            "duet-lab", "deploy", "switch", "--root", str(self.root),
+            "--from", old, "--to", new, "--apply", "--json",
+        ]
+        with mock.patch("sys.argv", argv), redirect_stdout(out), redirect_stderr(err):
+            with mock.patch.object(out, "flush", side_effect=OSError("full output device")):
+                code = cli.entrypoint()
+        self.assertEqual(self.call("status")["active"], new)
+        self.assertEqual(code, 1)
+        self.assertIn("deploy status", err.getvalue())
+        self.assertIn("deploy path", err.getvalue())
+        self.assertFalse(out.closed)
+
+    def test_failed_output_during_preview_does_not_report_an_applied_switch(self):
+        old = self.install()
+        new = self.stage("b")
+        out = io.StringIO()
+        err = io.StringIO()
+        argv = [
+            "duet-lab", "deploy", "switch", "--root", str(self.root),
+            "--from", old, "--to", new,
+        ]
+        with mock.patch("sys.argv", argv), redirect_stdout(out), redirect_stderr(err):
+            with mock.patch.object(out, "write", side_effect=BrokenPipeError("closed output")):
+                code = cli.entrypoint()
+        self.assertEqual(code, 1)
+        self.assertNotIn("already", err.getvalue())
+        self.assertEqual(self.call("status")["active"], old)
 
     def test_concurrent_operation_and_interrupted_replace_leave_previous_selection(self):
         old = self.install()

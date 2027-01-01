@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eD5uOiRrTTZTHQFPC4HD8tNV/qVgp8WXhLbYxnaM6gs='; style-src 'sha256-5VlDBDxB6QdJV78axflbXxqoiMMGCi7fjI9OvVAuJfo='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="3f40d95cf049ff683ba0eb88592b821cd492e588e7eeb4c0d52b02ff3023b894">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iO/sCtNIfZpWgwBN3n8VyaMNUj7uCPT4FwoZr/seri8='; style-src 'sha256-oQXP08dFRzGmdBTI2s4GlzbbRkRdYqVsrYLRkeOh8Ak='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="7874db26342ddf72709066706d3f5ab68afd732935bce085263928ded798b01a">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -516,7 +516,7 @@ pre:focus-visible {
   outline-offset: -4px;
 }
 /* The radio groups also work offline with scripts disabled. Print every result. */
-:is(.interruption, .signed-drill, .role-drill, .notice-drill) {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
   min-inline-size: 0;
   margin: 1.5rem 0;
   padding: 0;
@@ -524,11 +524,11 @@ pre:focus-visible {
   line-height: 1.5;
   break-inside: avoid;
 }
-:is(.interruption, .signed-drill, .role-drill, .notice-drill) legend {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) legend {
   padding: 0 0 0.6em;
   font-weight: 700;
 }
-:is(.interruption, .signed-drill, .role-drill, .notice-drill) .outcomes {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .outcomes {
   border-bottom: 1px solid var(--line);
 }
 .interruption [data-stop] {
@@ -558,19 +558,19 @@ pre:focus-visible {
   font-size: 0.95rem;
 }
 @media screen {
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: relative;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
     margin: 0;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) label {
     display: grid;
     place-items: center;
     text-align: center;
@@ -583,16 +583,16 @@ pre:focus-visible {
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:checked + label {
     color: #006650;
     background: #e1f1e9;
     border-bottom-color: currentColor;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:focus + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:focus + label {
     outline: 3px solid #b34800;
     outline-offset: -3px;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .outcomes {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .outcomes {
     display: grid;
     grid-column: 1 / -1;
   }
@@ -600,7 +600,7 @@ pre:focus-visible {
     grid-area: 1 / 1;
     visibility: hidden;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .when {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .when {
     display: none;
   }
   .interruption input[value="1"]:checked ~ .outcomes [data-stop="1"],
@@ -617,7 +617,7 @@ pre:focus-visible {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:checked + label {
     transition: background-color 180ms ease-out;
   }
 }
@@ -647,15 +647,15 @@ pre:focus-visible {
     line-height: 1.42;
     padding: 0.75rem;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
     margin: 0.9rem 0;
     line-height: 1.34;
   }
   .interruption svg {
     max-width: 17rem;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input,
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input,
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) label {
     display: none;
   }
   .interruption [data-stop] {
@@ -664,11 +664,86 @@ pre:focus-visible {
     background: white;
     break-inside: avoid;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) .when {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .when {
     display: block;
     color: var(--quiet);
   }
 }
+/* Exit codes alone cannot distinguish the two installations. */
+.switch-drill [data-step] {
+  display: grid;
+  gap: 0.55rem 1.25rem;
+  padding: 1.1rem;
+  background: var(--paper);
+  align-content: start;
+}
+.switch-drill .reading {
+  display: grid;
+  grid-template-columns: 2.1em 1fr auto;
+  align-items: center;
+  gap: 0.7em;
+  color: var(--quiet);
+}
+.switch-drill .reading b {
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  line-height: 2;
+  text-align: center;
+  color: var(--ink);
+}
+.switch-drill .reading span {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.switch-drill .reading span::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px dotted #8799ab;
+}
+.switch-drill samp {
+  text-align: right;
+  color: var(--ink);
+  font-size: 1.05em;
+  font-weight: bold;
+}
+.switch-drill [data-step="status"] .reading + .reading samp {
+  color: var(--blue);
+}
+.switch-drill .explain {
+  border-top: 1px solid var(--line);
+  padding-top: 0.7em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+@media screen {
+  .switch-drill [data-step] {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .switch-drill input[value="switch"]:checked ~ .outcomes [data-step="switch"],
+  .switch-drill input[value="status"]:checked ~ .outcomes [data-step="status"],
+  .switch-drill input[value="path"]:checked ~ .outcomes [data-step="path"] {
+    visibility: visible;
+  }
+}
+@media print {
+  .switch-drill [data-step] {
+    background: white;
+    grid-template-columns: 4em 1fr 1fr;
+    border-top: 1px solid var(--line);
+    align-items: center;
+    padding: 0.5rem 0;
+    font-size: 10pt;
+    gap: 0.25em 1.2em;
+  }
+  .switch-drill .explain {
+    grid-column: 2 / -1;
+    border: none;
+    padding: 0;
+  }
+}
+
 /* A file name, the request in that file and the key that actually signed it. */
 .signed-drill .key-note {
   grid-column: 1 / -1;
@@ -763,17 +838,21 @@ pre:focus-visible {
   }
 }
 @media print {
+  /* Keep the MariaDB and PostgreSQL checks beside the commands on A4 and Letter. */
   article[id^="Client-rollout"] .listing {
     break-inside: avoid;
-    margin: 0.85rem 0;
+    margin: 0.55rem 0;
   }
   article[id^="Client-rollout"] pre {
-    line-height: 1.4;
-    padding: 0.8em;
+    line-height: 1.36;
+    padding: 0.6em;
+  }
+  article[id^="Client-rollout"] :is(p, li) code {
+    white-space: nowrap;
   }
   article[id^="Client-rollout"] :is(li, p) {
-    line-height: 1.48;
-    margin-block: 0.6rem;
+    line-height: 1.42;
+    margin-block: 0.42rem;
     font-size: 10.5pt;
   }
   article[id^="Client-rollout"] p:has(+ .listing) {
@@ -1206,7 +1285,7 @@ pre:focus-visible {
     margin-bottom: 0.18rem;
   }
   article[id^="Client-rollout"] > h2 {
-    margin: 1rem 0 0.4rem;
+    margin: 0.7rem 0 0.4rem;
     font-size: 1.28rem;
   }
   article[id^="Client-rollout"] > :is(p, li, ol, ul) {
@@ -1885,7 +1964,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 3f40d95cf049ff683ba0eb88592b821cd492e588e7eeb4c0d52b02ff3023b894"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 3f40d95cf0</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 7874db26342ddf72709066706d3f5ab68afd732935bce085263928ded798b01a"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 7874db2634</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2376,9 +2455,25 @@ B에서 점검을 마친 뒤 A로 넘어갑니다. A를 방금 되돌렸다면 �
 돌릴 수 있는지는 따로 확인해야 합니다.</p>
 <ul>
 <li><a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md">업데이트·롤백 절차</a>를 참고하세요. <code>deploy path</code>로 얻은 승인 경로에서 사용할 도구의 버전과 읽기 전용 검사를 실행합니다. 복제와 쓰기 제한을 확인한 뒤 A로 넘어갑니다.</li>
-<li>중단되면 <code>status</code>와 <code>path</code>를 다시 조회하세요. 오류가 발생했어도 선택이 바뀌었을 수 있습니다. 예상과 다르면 증거를 남기고 덮어쓰지 마세요.</li>
+<li><a href="#Switch-output-KO">전환 결과가 안 보이면</a> <code>status</code>와 <code>path</code>를 다시 조회하세요. 오류가 발생했어도 선택이 바뀌었을 수 있습니다. 예상과 다르면 증거를 남기고 덮어쓰지 마세요.</li>
 <li>이전 Lab과 tar, 승인 해시를 함께 보관합니다. 되돌릴 때 현재 해시와 이전 해시를 각각 <code>--from</code>과 <code>--to</code>로 지정해 계획부터 검토합니다. 클라이언트를 되돌려도 이미 적용한 SQL과 데이터는 남습니다.</li>
 </ul>
+<h2 class="sheet" id="Switch-output-KO" data-section tabindex="-1">종료 코드가 둘 다 1인데 어느 쪽이 바뀌었을까요?</h2>
+<p>A와 B에서 RC2 클라이언트를 바꾸는 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/switch-output.json">시험을 했습니다</a>.
+두 곳 모두 <code>deploy switch --apply</code>가 1로 끝났고 JSON은 한 줄도 오지 않았습니다.</p><fieldset class="switch-drill"><legend>A와 B의 기록을 차례로 보세요</legend><input type="radio" id="output-ko-switch" name="output-ko" value="switch" checked aria-describedby="output-ko-switch-result"><label for="output-ko-switch">switch</label><input type="radio" id="output-ko-status" name="output-ko" value="status" aria-describedby="output-ko-status-result"><label for="output-ko-status">status</label><input type="radio" id="output-ko-path" name="output-ko" value="path" aria-describedby="output-ko-path-result"><label for="output-ko-path">path</label><div class="outcomes"><div id="output-ko-switch-result" data-step="switch"><b class="when">switch</b><div class="reading"><b>A</b><span>종료 코드</span><samp>1</samp></div><div class="reading"><b>B</b><span>종료 코드</span><samp>1</samp></div><div class="explain">둘 다 JSON을 받지 못했습니다. 어느 쪽에 RC2가 남았을까요?</div></div><div id="output-ko-status-result" data-step="status"><b class="when">status</b><div class="reading"><b>A</b><span>active</span><samp>49cd6b6b</samp></div><div class="reading"><b>B</b><span>active</span><samp>18df762c</samp></div><div class="explain">해시 앞 8자리입니다. A는 RC2에 남았고 B의 선택은 바뀌었습니다.</div></div><div id="output-ko-path-result" data-step="path"><b class="when">path</b><div class="reading"><b>A</b><span>종료 코드</span><samp>1</samp></div><div class="reading"><b>B</b><span>종료 코드</span><samp>0</samp></div><div class="explain">승인한 tar의 전체 해시로 조회하니 B에서만 경로가 나왔습니다.</div></div></div></fieldset>
+<p>A는 다른 작업이 잠금을 잡고 있어 RC2에 남았습니다. B에서는 새 도구로 바뀌었습니다. 결과를 보낼 때 파이프를 읽는 쪽이 이미 닫혀 있었습니다.
+<code>Switch output failed</code>가 뜨거나 응답이 끊기면 <strong>다시 적용하지 마세요</strong>.</p>
+<p>다른 배포 작업이 끝나면 출력을 받을 수 있는 터미널에서 확인합니다.
+업데이트 때 쓴 Lab, 계정, 설치 경로를 그대로 쓰세요. 변경 기록에서 대상 tar의 64자리 해시를 찾아 <code>APPROVED_SHA256</code>에 넣습니다.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>(
+  set -eu
+  root=&quot;$HOME/duet-clients&quot;
+  pin=&quot;${APPROVED_SHA256:?approved tar digest required}&quot;
+  python3 -B duet-lab deploy status --root &quot;$root&quot; --json
+  python3 -B duet-lab deploy path --root &quot;$root&quot; --expect-sha256 &quot;$pin&quot;
+)</code></pre></div>
+<p><code>status</code>의 <code>active</code>를 승인 기록과 대조하세요. 위 시험에서 <code>path</code>는 A에서 경로 없이 실패했고 B에서만 경로를 출력했습니다.
+결과가 다르거나 확인할 수 없다면 기록을 보존하고 여기서 멈추세요. 서비스의 쓰기 권한은 따로 확인하세요.</p>
 <div class="pager"><a href="#Engine-versions-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>시험한 버전과 업그레이드 점검</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="SQLite-transfer-KO" lang="ko" data-lang="ko" data-group="설치와 복원"><h1 tabindex="-1">두 서버에서 SQLite 복원하기</h1><p>A에서 주문 42번과 43번을 백업해 B의 새 파일에 복원합니다. 먼저 다른 요청 번호를 넣어 봅니다. 정상적인 백업이라도 요청 번호가 다르면 거절해야 지난번 사본을 잘못 복원하지 않습니다. 쓰기는 계속 A가 맡습니다.</p><p class="online"><a href="#SQLite-stop-KO">전송이 끊겼다면 남은 파일부터 확인하세요.</a></p>
 <h2>준비물</h2>
 <ul>
@@ -4126,9 +4221,25 @@ we switched back to RC2. We saw both orders, 42 and 43. The change
 covered the client tools. Test any database server downgrade separately.</p>
 <ul>
 <li>Read the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.md">update and rollback procedure</a>. Use the approved directory from <code>deploy path</code>. Verify each client version and run its read-only checks. Confirm replication and write restrictions before proceeding to A.</li>
-<li>After an interruption inspect <code>status</code> and <code>path</code> again. The switch may have taken effect despite an error. Preserve the evidence if the selection differs.</li>
+<li><a href="#Switch-output">If the reply is lost</a>, inspect <code>status</code> and <code>path</code> again. The switch may have taken effect despite an error. Preserve the evidence if the selection differs.</li>
 <li>Keep the previous Lab, tar and approved digest together. Review the reverse plan with the current and previous digests as <code>--from</code> and <code>--to</code>. Reverting a client leaves applied SQL and data in place.</li>
 </ul>
+<h2 class="sheet" id="Switch-output" data-section tabindex="-1">Both commands exited with 1. Which host switched?</h2>
+<p>We tried to update the RC2 clients on <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/examples/switch-output.json">two test hosts</a>.
+On both, <code>deploy switch --apply</code> exited with 1 and returned no JSON.</p><fieldset class="switch-drill"><legend>Read the two hosts’ records in order</legend><input type="radio" id="output-en-switch" name="output-en" value="switch" checked aria-describedby="output-en-switch-result"><label for="output-en-switch">switch</label><input type="radio" id="output-en-status" name="output-en" value="status" aria-describedby="output-en-status-result"><label for="output-en-status">status</label><input type="radio" id="output-en-path" name="output-en" value="path" aria-describedby="output-en-path-result"><label for="output-en-path">path</label><div class="outcomes"><div id="output-en-switch-result" data-step="switch"><b class="when">switch</b><div class="reading"><b>A</b><span>Exit code</span><samp>1</samp></div><div class="reading"><b>B</b><span>Exit code</span><samp>1</samp></div><div class="explain">Neither host returned JSON. Is either still on RC2?</div></div><div id="output-en-status-result" data-step="status"><b class="when">status</b><div class="reading"><b>A</b><span>active</span><samp>49cd6b6b</samp></div><div class="reading"><b>B</b><span>active</span><samp>18df762c</samp></div><div class="explain">First eight digits of each digest. A still has RC2. B’s selection changed.</div></div><div id="output-en-path-result" data-step="path"><b class="when">path</b><div class="reading"><b>A</b><span>Exit code</span><samp>1</samp></div><div class="reading"><b>B</b><span>Exit code</span><samp>0</samp></div><div class="explain">We checked the full approved tar digest. Only B printed a directory.</div></div></div></fieldset>
+<p>A stayed on RC2 because another operation held the lock. B selected the new clients but the reader of its output pipe had closed.
+If you see <code>Switch output failed</code> or lose the reply, <strong>do not repeat the switch</strong>.</p>
+<p>Wait for other operations to finish. Use a working terminal, the Lab used for the update, the same account and the same installation root.
+Set <code>APPROVED_SHA256</code> to the target tar’s full 64-digit digest from the change record.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>(
+  set -eu
+  root=&quot;$HOME/duet-clients&quot;
+  pin=&quot;${APPROVED_SHA256:?approved tar digest required}&quot;
+  python3 -B duet-lab deploy status --root &quot;$root&quot; --json
+  python3 -B duet-lab deploy path --root &quot;$root&quot; --expect-sha256 &quot;$pin&quot;
+)</code></pre></div>
+<p>Check <code>active</code> in the status report against the change record. In this trial <code>path</code> failed on A and printed a directory only on B.
+If either check fails or the results disagree, save the evidence and stop. Check service write permissions separately.</p>
 <div class="pager"><a href="#Engine-versions"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Check versions before an upgrade</a><a href="#SQLite-transfer">Restore SQLite across hosts<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="SQLite-transfer" lang="en" data-lang="en" data-group="Deployment and restore"><h1 tabindex="-1">Restore SQLite across hosts</h1><p>Back up orders 42 and 43 on A and restore them to a fresh file on B. First, try the wrong request ID. Even a valid snapshot should fail this check, so an old backup cannot pass for today’s copy. A keeps serving writes.</p><p class="online"><a href="#SQLite-stop">Transfer interrupted? Check which files are on B.</a></p>
 <h2>Prepare two accounts</h2>
 <ul>
@@ -5580,6 +5691,8 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       ],
     ],
     "Client-rollout": [
+      ["전환 결과가 안 보여요. 어디에서 확인하나요?", "No output after deploy switch. What should I check?"],
+      ["Broken pipe가 뜨면 다시 적용해도 되나요?", "Broken pipe after a switch. Can I retry?"],
       ["서명한 파일 두 개를 어떻게 확인하나요?", "How do I verify signed client reports?"],
       ["요청 값이 다른 기록도 쓸 수 있나요?", "The signer on B is wrong"],
       [
@@ -5903,12 +6016,14 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       const interrupted = stop?.id.startsWith("SQLite-stop") && /receipt_invalid|copy\.db|\.sqliteduet-/.test(value);
       const signed = stop?.id.startsWith("Signed-clients") &&
         /compare-signed|서명|요청 값|signed (?:client|report)|signer/i.test(value);
+      const output = el.querySelector('h2[id^="Switch-output"]');
+      const lost = output && /broken pipe|switch output|no output|전환 결과|출력이 없|응답이 끊/.test(value);
       const notice = el.querySelector('h2[id^="Role-notices"]');
       const delivery = notice && /duetpairrolereview|alertmanager|\bresolved\b|경보 해제|알림 해제|118\.8|검토 요청/i.test(value);
       const roles = !delivery && stop?.id.startsWith("Pair-roles") &&
         /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
       const target = interrupted || signed || roles ? stop : el;
-      a.href = "#" + (delivery ? notice : target).id;
+      a.href = "#" + (delivery ? notice : lost ? output : target).id;
       if (delivery) {
         a.addEventListener("click", () => {
           const resolved = value.includes("resolved") && value.includes("duetpairrolereview");
@@ -5973,7 +6088,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
     if (switched) {
-      for (const selector of [".interruption", ".signed-drill", ".role-drill", ".notice-drill"]) {
+      for (const selector of [".interruption", ".signed-drill", ".switch-drill", ".role-drill", ".notice-drill"]) {
         const choice = active.querySelector(selector + " input:checked");
         if (!choice) continue;
         for (const option of article.querySelectorAll(selector + " input"))
@@ -6016,11 +6131,13 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption, .signed-drill, .role-drill, .notice-drill")) {
+  for (const trial of all(".interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill")) {
     trial.addEventListener("change", () => {
-      const section = trial.matches(".notice-drill")
-        ? trial.closest("article").querySelector('h2[id^="Role-notices"]')
-        : trial.closest("article").querySelector("h2[data-section]");
+      // A chapter can contain several drills. Link to the one the reader used.
+      const headings = trial.closest("article").querySelectorAll("h2[data-section]");
+      const section = [...headings]
+        .reverse()
+        .find((h) => h.compareDocumentPosition(trial) & Node.DOCUMENT_POSITION_FOLLOWING);
       language.href = "#" + other(section.id);
     });
   }

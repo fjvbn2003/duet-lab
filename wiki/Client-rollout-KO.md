@@ -123,8 +123,32 @@ B에서 점검을 마친 뒤 A로 넘어갑니다. A를 방금 되돌렸다면 �
 돌릴 수 있는지는 따로 확인해야 합니다.
 
 - [업데이트·롤백 절차](https://github.com/fjvbn2003/duet-lab/blob/main/docs/deployment.ko.md)를 참고하세요. `deploy path`로 얻은 승인 경로에서 사용할 도구의 버전과 읽기 전용 검사를 실행합니다. 복제와 쓰기 제한을 확인한 뒤 A로 넘어갑니다.
-- 중단되면 `status`와 `path`를 다시 조회하세요. 오류가 발생했어도 선택이 바뀌었을 수 있습니다. 예상과 다르면 증거를 남기고 덮어쓰지 마세요.
+- [전환 결과가 안 보이면](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Switch-output-KO) `status`와 `path`를 다시 조회하세요. 오류가 발생했어도 선택이 바뀌었을 수 있습니다. 예상과 다르면 증거를 남기고 덮어쓰지 마세요.
 - 이전 Lab과 tar, 승인 해시를 함께 보관합니다. 되돌릴 때 현재 해시와 이전 해시를 각각 `--from`과 `--to`로 지정해 계획부터 검토합니다. 클라이언트를 되돌려도 이미 적용한 SQL과 데이터는 남습니다.
+
+### 종료 코드가 둘 다 1인데 어느 쪽이 바뀌었을까요?
+
+A와 B에서 RC2 클라이언트를 바꾸는 [시험을 했습니다](https://github.com/fjvbn2003/duet-lab/blob/main/examples/switch-output.json).
+두 곳 모두 `deploy switch --apply`가 1로 끝났고 JSON은 한 줄도 오지 않았습니다.
+
+A는 다른 작업이 잠금을 잡고 있어 RC2에 남았습니다. B에서는 새 도구로 바뀌었습니다. 결과를 보낼 때 파이프를 읽는 쪽이 이미 닫혀 있었습니다.
+`Switch output failed`가 뜨거나 응답이 끊기면 **다시 적용하지 마세요**.
+
+다른 배포 작업이 끝나면 출력을 받을 수 있는 터미널에서 확인합니다.
+업데이트 때 쓴 Lab, 계정, 설치 경로를 그대로 쓰세요. 변경 기록에서 대상 tar의 64자리 해시를 찾아 `APPROVED_SHA256`에 넣습니다.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin"
+)
+```
+
+`status`의 `active`를 승인 기록과 대조하세요. 위 시험에서 `path`는 A에서 경로 없이 실패했고 B에서만 경로를 출력했습니다.
+결과가 다르거나 확인할 수 없다면 기록을 보존하고 여기서 멈추세요. 서비스의 쓰기 권한은 따로 확인하세요.
 
 ---
 

@@ -409,6 +409,40 @@ Check that the plan goes from the new digest to the previous one. Removing `lib/
 - Use a private local directory with a trusted parent and trusted account. Cooperating Duet commands coordinate with `flock` and replace one `ACTIVE` file. `status` checks internal consistency only. Retain independent approval records.
 - If an installation is incomplete, linked, tampered with or has changed permissions, preserve evidence and start in a fresh root from trusted originals. Keep the previous archive with its matching Lab checkout. A rollback leaves any previous database changes in place.
 
+### No output after a switch
+
+[Both VMs started on RC2](../examples/switch-output.json). We used Lab `20b296a1` with `python3 -u` for unbuffered output.
+[See if you can tell which host switched](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Switch-output).
+
+| First trial | `switch` exit | First 8 digits of `active` from `status` | `path` against the target tar |
+| --- | --- | --- | --- |
+| Another operation held the lock on A | 1 | `49cd6b6b` · RC2 | No path, exit 1 |
+| The pipe reader on B had closed | 1 | `18df762c` · new clients | Printed directory, exit 0 |
+
+We swapped the two conditions and only A switched the second time.
+The older Lab reported `Broken pipe`. The new Lab stops before applying if its standard output stream is absent or already closed.
+If writing or flushing the result fails, it prints `Switch output failed` on standard error.
+You might miss that warning if the terminal disconnects.
+
+**Do not repeat the update.** Wait for other operations to finish. Use a working terminal, the same Lab, account and installation root.
+The example uses the default location from this guide.
+Set `APPROVED_SHA256` to the **full 64-digit digest** of the target tar from an independent change record.
+
+```sh
+(
+  set -eu
+  root="$HOME/duet-clients"
+  pin="${APPROVED_SHA256:?approved tar digest required}"
+  python3 -B duet-lab deploy status --root "$root" --json
+  python3 -B duet-lab deploy path --root "$root" --expect-sha256 "$pin"
+)
+```
+
+Stop if `status` fails. Otherwise compare `active` with the change record.
+A successful `path` confirms the selected client directory at that moment.
+If results differ or output is missing, save both hosts’ records and errors. Hold the rollout.
+For an interrupted rollback use the rollback target’s digest. Check database write access and replication separately.
+
 ## What the two-VM trial covered
 
 ### From RC2 to the new kit

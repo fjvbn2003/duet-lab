@@ -99,6 +99,44 @@ def signed(t, lang):
     )
 
 
+def switch_output(t, lang, trial):
+    """Follow the first pair of observations from exit status to verified path."""
+    first = trial["rounds"][0]
+    rows = [
+        ("switch", "switch_exit", t("종료 코드", "Exit code"),
+         t("둘 다 JSON을 받지 못했습니다. 어느 쪽에 RC2가 남았을까요?",
+           "Neither host returned JSON. Is either still on RC2?")),
+        ("status", "active", "active",
+         t("해시 앞 8자리입니다. A는 RC2에 남았고 B의 선택은 바뀌었습니다.",
+           "First eight digits of each digest. A still has RC2. B’s selection changed.")),
+        ("path", "target_path_exit", t("종료 코드", "Exit code"),
+         t("승인한 tar의 전체 해시로 조회하니 B에서만 경로가 나왔습니다.",
+           "We checked the full approved tar digest. Only B printed a directory.")),
+    ]
+    fields, panels = [], []
+    for command, key, label, note in rows:
+        name = f"output-{lang}-{command}"
+        checked = " checked" if command == "switch" else ""
+        fields.append(
+            f'<input type="radio" id="{name}" name="output-{lang}" value="{command}"{checked} '
+            f'aria-describedby="{name}-result"><label for="{name}">{command}</label>'
+        )
+        pair = "".join(
+            f'<div class="reading"><b>{side}</b><span>{label}</span>'
+            f'<samp>{escape(str(first[side][key])[:8])}</samp></div>'
+            for side in "AB"
+        )
+        panels.append(
+            f'<div id="{name}-result" data-step="{command}"><b class="when">{command}</b>'
+            f'{pair}<div class="explain">{note}</div></div>'
+        )
+    title = t("A와 B의 기록을 차례로 보세요", "Read the two hosts’ records in order")
+    return (
+        f'<fieldset class="switch-drill"><legend>{title}</legend>{"".join(fields)}'
+        f'<div class="outcomes">{"".join(panels)}</div></fieldset>'
+    )
+
+
 def diagram(lang):
     def t(ko, en):
         return ko if lang == "ko" else en
