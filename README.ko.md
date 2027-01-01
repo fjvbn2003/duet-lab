@@ -32,7 +32,9 @@ python3 -B duet-lab demo --fetch --lang ko
 4. 다시 백업하고 복원해 주문 42와 43을 모두 확인했습니다.
 ```
 
-두 번째 백업을 요청할 때는 새 요청 ID를 보냅니다. 첫 백업은 처음 요청의 ID에 묶여 있어 다시 쓸 수 없습니다. 복구할 때는 요청 ID뿐 아니라 앱이 성공으로 기록한 주문 번호도 복원본과 대조하세요.
+첫 백업의 영수증에는 첫 요청 ID가 들어 있습니다. 새 요청에 이 사본을 보내면 B는 저장을 거부합니다. 복원 뒤에는 앱이 성공으로 기록한 주문 번호와 실제로 읽은 번호를 대조하세요.
+
+**두 번의 백업에 같은 주문이 들어 있다면?** [B에 어떤 파일이 남는지 골라 보세요](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#Same-data-KO). 위에서 받은 소스 폴더에서 `python3 -B duet-lab demo --same-data --fetch --lang ko`로 직접 확인할 수 있습니다. RC1과 RC2에는 이 옵션이 없습니다.
 
 주문 두 건이 모두 보이는데도 복원이 거부될 때가 있습니다. [어느 시점에 멈췄는지](https://fjvbn2003.github.io/duet-lab/guide.html?lang=ko#SQLite-stop-KO) 고르거나 [36초 영상](https://fjvbn2003.github.io/duet-lab/clips/backup.ko.mp4)에서 12초와 19초를 비교해 보세요.
 

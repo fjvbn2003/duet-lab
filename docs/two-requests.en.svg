@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 604" role="img" xml:lang="en" aria-labelledby="title detail" font-family="system-ui, sans-serif" fill="#112643">
+<title id="title">B is waiting for request 02</title>
+<desc id="detail">B asked for 02. The receipt says 01. B refuses the transfer before saving a new file. B accepts 02 and keeps the backup. A wrong digest stops the restore before it creates a database. Use the digest from A for that same backup. Open the new database and read orders 42, 43 and 44.</desc>
+<rect width="760" height="604" fill="white"/>
+<text x="22" y="45" font-weight="750" font-size="32">B is waiting for request 02</text>
+<text x="22" y="82" font-size="21">Both backups hold the same orders. What stays on B?</text>
+<g transform="translate(20 114)"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#fff0df"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#983b15">Receipt</text>
+<text data-id="01" x="50" y="79" font-size="39" fill="#983b15">01</text>
+<text x="236" y="30">Database</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">Approved digest</text>
+<text x="362" y="122" text-anchor="end" fill="#475f77">Not checked</text>
+</g><path d="M398 68H434m-10-10 10 10-10 10" stroke="#49607b" stroke-width="2" fill="none"/><text x="457" y="55" font-size="20" fill="#475f77">Old backup</text><text x="457" y="94" font-weight="700" font-size="28" fill="#983b15">No new copy</text></g><g transform="translate(20 272)"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#def7ee"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#08614e">Receipt</text>
+<text data-id="02" x="50" y="79" font-size="39" fill="#08614e">02</text>
+<text x="236" y="30">Database</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">Approved digest</text>
+<text x="362" y="122" text-anchor="end" fill="#983b15">Mismatch</text>
+</g><path d="M398 68H434m-10-10 10 10-10 10" stroke="#49607b" stroke-width="2" fill="none"/><text x="457" y="55" font-size="20" fill="#475f77">Wrong digest</text><text x="457" y="94" font-weight="700" font-size="28" fill="#983b15">Backup only</text></g><g transform="translate(20 430)"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#def7ee"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#08614e">Receipt</text>
+<text data-id="02" x="50" y="79" font-size="39" fill="#08614e">02</text>
+<text x="236" y="30">Database</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">Approved digest</text>
+<text x="362" y="122" text-anchor="end" fill="#08614e">Match</text>
+</g><path d="M398 68H434m-10-10 10 10-10 10" stroke="#49607b" stroke-width="2" fill="none"/><text x="457" y="55" font-size="20" fill="#475f77">Approved digest</text><text x="457" y="94" font-weight="700" font-size="28" fill="#08614e">Orders restored</text></g>
+</svg>

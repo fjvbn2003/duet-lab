@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iO/sCtNIfZpWgwBN3n8VyaMNUj7uCPT4FwoZr/seri8='; style-src 'sha256-oQXP08dFRzGmdBTI2s4GlzbbRkRdYqVsrYLRkeOh8Ak='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
-<meta name="wiki-sha256" content="47d988aff74152000f04db91d302151441b2be31d75c0aa64dc32744a252dbd4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-o+N+Pwj2PjA88IV90ZlyRjNS0zADbpj+O7KZwQUiCyE='; style-src 'sha256-b+QvGW0tpRDonAHKdF43ZglkwqUKXilg9nIFtZXrvy8='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta name="wiki-sha256" content="a048acbdbec6e12e98142f37720b1a58c559793271ae944158dd945e69085839">
 <meta name="projects-sha256" content="7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="두 노드의 복구를 실습하는 Duet Lab 한영 안내서입니다. 주문 두 건을 직접 복원하고 도구별 사례 12개와 수동 복구 조건을 검색하세요.">
@@ -516,7 +516,7 @@ pre:focus-visible {
   outline-offset: -4px;
 }
 /* The radio groups also work offline with scripts disabled. Print every result. */
-:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) {
   min-inline-size: 0;
   margin: 1.5rem 0;
   padding: 0;
@@ -524,13 +524,68 @@ pre:focus-visible {
   line-height: 1.5;
   break-inside: avoid;
 }
-:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) legend {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) legend {
   padding: 0 0 0.6em;
   font-weight: 700;
 }
-:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .outcomes {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) .outcomes {
   border-bottom: 1px solid var(--line);
 }
+.request-drill [data-request] {
+  display: grid;
+  align-items: center;
+  gap: 1.1rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  padding: 1.1rem 0;
+}
+.request-drill [data-request] strong {
+  display: block;
+  font-size: 1.14em;
+  margin-bottom: 0.2em;
+}
+.request-drill [data-request] svg {
+  width: 100%;
+  height: auto;
+  max-width: 24rem;
+  justify-self: center;
+}
+@media screen {
+  .request-drill [data-request] {
+    display: none;
+    grid-area: 1 / 1;
+  }
+  .request-drill input[value="stale"]:checked ~ .outcomes [data-request="stale"],
+  .request-drill input[value="held"]:checked ~ .outcomes [data-request="held"],
+  .request-drill input[value="restored"]:checked ~ .outcomes [data-request="restored"] {
+    display: grid;
+  }
+}
+@media screen and (max-width: 620px) {
+  .request-drill [data-request] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .request-drill [data-request] svg {
+    animation: present-backup 220ms ease-out;
+  }
+  @keyframes present-backup {
+    from { transform: translateY(-0.4rem); opacity: 0.65; }
+  }
+}
+@media print {
+  article[id^="First-restore"] .sheet {
+    break-before: page;
+  }
+  .request-drill [data-request] {
+    grid-template-columns: 42% 1fr;
+    padding: 0.4em 0;
+    break-inside: avoid;
+    font-size: 10pt;
+  }
+}
+
 .interruption [data-stop] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
@@ -558,19 +613,19 @@ pre:focus-visible {
   font-size: 0.95rem;
 }
 @media screen {
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: relative;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
     margin: 0;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) label {
     display: grid;
     place-items: center;
     text-align: center;
@@ -583,16 +638,16 @@ pre:focus-visible {
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input:checked + label {
     color: #006650;
     background: #e1f1e9;
     border-bottom-color: currentColor;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:focus + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input:focus + label {
     outline: 3px solid #b34800;
     outline-offset: -3px;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .outcomes {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) .outcomes {
     display: grid;
     grid-column: 1 / -1;
   }
@@ -600,7 +655,7 @@ pre:focus-visible {
     grid-area: 1 / 1;
     visibility: hidden;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .when {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) .when {
     display: none;
   }
   .interruption input[value="1"]:checked ~ .outcomes [data-stop="1"],
@@ -617,7 +672,7 @@ pre:focus-visible {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input:checked + label {
     transition: background-color 180ms ease-out;
   }
 }
@@ -647,15 +702,15 @@ pre:focus-visible {
     line-height: 1.42;
     padding: 0.75rem;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) {
     margin: 0.9rem 0;
     line-height: 1.34;
   }
   .interruption svg {
     max-width: 17rem;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input,
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input,
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) label {
     display: none;
   }
   .interruption [data-stop] {
@@ -664,7 +719,7 @@ pre:focus-visible {
     background: white;
     break-inside: avoid;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .when {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) .when {
     display: block;
     color: var(--quiet);
   }
@@ -1939,6 +1994,45 @@ html:not(.ready) article {
     color: black;
   }
 }
+/* Keep setup with its expected output and give the second exercise its own sheet. */
+@media print {
+  article[id^="First-restore"] {
+    font-size: 10pt;
+    line-height: 1.32;
+  }
+  article[id^="First-restore"] h1 {
+    margin-bottom: 7pt;
+  }
+  article[id^="First-restore"] h2 {
+    font-size: 13pt;
+    margin: 9pt 0 4pt;
+  }
+  article[id^="First-restore"] h2.sheet {
+    margin-top: 0;
+  }
+  article[id^="First-restore"] > p,
+  article[id^="First-restore"] blockquote,
+  article[id^="First-restore"] .listing {
+    font-size: inherit;
+    max-width: none;
+    margin: 5pt 0;
+  }
+  article[id^="First-restore"] .code-actions {
+    display: none;
+  }
+  article[id^="First-restore"] pre {
+    padding: 5pt 8pt;
+    line-height: 1.25;
+  }
+  article[id^="First-restore"] code {
+    font-size: 9pt;
+    line-height: 1.25;
+  }
+  article[id^="First-restore"] .request-drill {
+    margin: 8pt 0;
+    line-height: 1.35;
+  }
+}
 </style></head>
 <body>
 <a class="skip" href="#read"><span lang="ko" data-lang="ko">본문 바로가기</span><span lang="en" data-lang="en">Skip to article</span></a>
@@ -1964,7 +2058,7 @@ html:not(.ready) article {
 <nav aria-label="목차" id="contents"><div class="chapters" lang="ko" data-lang="ko"><a href="#Home-KO" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>처음으로</a><h2>시작하기</h2><a href="#First-restore-KO">주문 두 건 복원하기</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개</a><a href="#Choose-a-tool-KO">도구 12개 비교하기</a><a href="#Engine-versions-KO">시험한 버전과 업그레이드 점검</a><h2>설치와 복원</h2><a href="#Client-rollout-KO">설치·업데이트·롤백</a><a href="#SQLite-transfer-KO">두 서버에서 SQLite 복원하기</a><h2>장애 대응</h2><a href="#Recovery-decisions-KO">장애 시 쓰기 판단</a><a href="#Verify-data-KO">누락·중복·불확실한 요청</a><a href="#Operations-KO">관측과 운영 도입 기준</a><a href="#Pilot-KO">우리 팀에서 도입 시험하기</a><a href="#Troubleshooting-KO">실패한 단계부터 확인하기</a><h2>참여하기</h2><a href="#Contributing-KO">첫 기여와 브랜치 전략</a><h2>도구별 사례</h2><a href="#clickduet-KO">clickduet</a><a href="#couchduet-KO">couchduet</a><a href="#etcdduet-KO">etcdduet</a><a href="#gitduet-KO">gitduet</a><a href="#mariaduet-KO">mariaduet</a><a href="#natsduet-KO">natsduet</a><a href="#ociduet-KO">ociduet</a><a href="#pgduet-KO">pgduet</a><a href="#s3duet-KO">s3duet</a><a href="#sqliteduet-KO">sqliteduet</a><a href="#valkeyduet-KO">valkeyduet</a><a href="#weedduet-KO">weedduet</a></div><div class="chapters" lang="en" data-lang="en"><a href="#Home" class="overview"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8m-16-1v11h5v-6h4v6h5V10"/></svg>Overview</a><h2>Getting started</h2><a href="#First-restore">Restore two orders</a><a href="#Visual-drills">12 illustrated recovery cases</a><a href="#Choose-a-tool">Choose one of 12 tools</a><a href="#Engine-versions">Check versions before an upgrade</a><h2>Deployment and restore</h2><a href="#Client-rollout">Install and roll back</a><a href="#SQLite-transfer">Restore SQLite across hosts</a><h2>Incident response</h2><a href="#Recovery-decisions">Decide when to resume writes</a><a href="#Verify-data">Find gaps and uncertain writes</a><a href="#Operations">Monitor and assess readiness</a><a href="#Pilot">Run a pilot with your team</a><a href="#Troubleshooting">Troubleshoot a failed step</a><h2>Contributing</h2><a href="#Contributing">Make a first contribution</a><h2>Tool cases</h2><a href="#clickduet">clickduet</a><a href="#couchduet">couchduet</a><a href="#etcdduet">etcdduet</a><a href="#gitduet">gitduet</a><a href="#mariaduet">mariaduet</a><a href="#natsduet">natsduet</a><a href="#ociduet">ociduet</a><a href="#pgduet">pgduet</a><a href="#s3duet">s3duet</a><a href="#sqliteduet">sqliteduet</a><a href="#valkeyduet">valkeyduet</a><a href="#weedduet">weedduet</a></div></nav>
 <div class="stamp">
 <div><span lang="ko" data-lang="ko">문서 버전</span><span lang="en" data-lang="en">Guide version</span></div>
-<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 47d988aff74152000f04db91d302151441b2be31d75c0aa64dc32744a252dbd4"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · 47d988aff7</a>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/wiki" title="SHA-256 a048acbdbec6e12e98142f37720b1a58c559793271ae944158dd945e69085839"><span lang="ko" data-lang="ko">문서 원본</span><span lang="en" data-lang="en">Source</span> · a048acbdbe</a>
 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/tree/main/handbook/projects" title="SHA-256 7d3c8e1018697f9829c6174e7ec7e13b96ff576dd1a6ca74f53343f29807ca30"><span lang="ko" data-lang="ko">도구별 사례</span><span lang="en" data-lang="en">Tool cases</span> · 7d3c8e1018</a>
 </div>
 </aside>
@@ -2026,6 +2120,56 @@ python3 -B duet-lab demo --fetch --lang ko</code></pre></div>
 <p>백업 검사는 파일을 읽을 수 있는지 확인합니다. 주문 43이 들어 있는지는 승인된 주문 목록과 복원된 행을 비교해야 알 수 있습니다.</p>
 <p>정상 종료 시 임시 DB와 키를 정리합니다. 이 시험은 한 호스트에서 실행합니다. 두 호스트 사이의 전송과 현재 운영 데이터의 최신성은 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/standby.ko.md">따로 검증</a>하세요.</p>
 <p><strong>결과가 다르면</strong> <code>python3 -c &quot;import sqlite3, sys; print(sys.version, sqlite3.sqlite_version)&quot;</code>으로 실제 런타임을 확인하세요. 네트워크를 쓸 수 없다면 <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md">반입 절차</a>를 따르세요. 해시 오류가 나면 실행을 멈추고 검토한 원본을 다시 확인하세요.</p>
+<h2 class="sheet" id="Same-data-KO" data-section tabindex="-1">같은 DB를 두 번 백업하면 어느 쪽을 쓸 수 있나요?</h2>
+<p>주문 44번이 들어온 뒤 A에서 백업을 두 번 만들었습니다. 중간에 바뀐 주문은 없습니다. DB 본문은 한 바이트도 다르지 않습니다. B는 방금 두 번째 백업을 요청했습니다. 그림의 01과 02는 서로 다른 두 요청 번호를 짧게 표시한 것입니다.</p><fieldset class="request-drill"><legend>요청 02를 기다리는 B에 무엇이 남을까요?</legend><input type="radio" id="req-ko-stale" name="requests-ko" value="stale" aria-describedby="req-ko-stale-answer" checked><label for="req-ko-stale">첫 백업</label><input type="radio" id="req-ko-held" name="requests-ko" value="held" aria-describedby="req-ko-held-answer"><label for="req-ko-held">다른 해시</label><input type="radio" id="req-ko-restored" name="requests-ko" value="restored" aria-describedby="req-ko-restored-answer"><label for="req-ko-restored">승인한 해시</label><div class="outcomes"><div data-request="stale" id="req-ko-stale-answer"><svg aria-hidden="true" viewBox="0 0 380 135" font-family="system-ui, sans-serif"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#fff0df"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#983b15">영수증</text>
+<text data-id="01" x="50" y="79" font-size="39" fill="#983b15">01</text>
+<text x="236" y="30">DB 본문</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">승인한 SHA-256</text>
+<text x="362" y="122" text-anchor="end" fill="#475f77">검사 전</text>
+</g></svg><div><strong>저장 거부</strong>요청은 02인데 영수증에는 01이 적혀 있습니다. B에 새 수신 파일이 생기지 않습니다.</div></div><div data-request="held" id="req-ko-held-answer"><svg aria-hidden="true" viewBox="0 0 380 135" font-family="system-ui, sans-serif"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#def7ee"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#08614e">영수증</text>
+<text data-id="02" x="50" y="79" font-size="39" fill="#08614e">02</text>
+<text x="236" y="30">DB 본문</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">승인한 SHA-256</text>
+<text x="362" y="122" text-anchor="end" fill="#983b15">불일치</text>
+</g></svg><div><strong>백업만 보관</strong>02로 받은 백업은 남습니다. 복원할 때 잘못된 해시를 주면 새 DB가 생기지 않습니다.</div></div><div data-request="restored" id="req-ko-restored-answer"><svg aria-hidden="true" viewBox="0 0 380 135" font-family="system-ui, sans-serif"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#def7ee"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#08614e">영수증</text>
+<text data-id="02" x="50" y="79" font-size="39" fill="#08614e">02</text>
+<text x="236" y="30">DB 본문</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">승인한 SHA-256</text>
+<text x="362" y="122" text-anchor="end" fill="#08614e">일치</text>
+</g></svg><div><strong>새 DB에 복원</strong>같은 백업에 A에서 확인한 해시를 씁니다. 새 DB에서 주문 42, 43, 44를 읽습니다.</div></div></div></fieldset>
+<p><strong>직접 해 보려면</strong> <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab">Duet Lab 소스</a> 폴더에서 <code>python3 -B duet-lab demo --help</code>에 <code>--same-data</code>가 있는지 확인하세요. RC1과 RC2에는 없습니다. 다음 명령은 지정된 버전의 <code>sqliteduet</code>을 내려받아 검사한 뒤 한 컴퓨터의 임시 폴더 A와 B를 씁니다.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="명령 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">명령 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>python3 -B duet-lab demo --same-data --fetch --lang ko</code></pre></div>
+<p>인터넷이 차단된 곳에서는 이 옵션이 있는 시험용 ZIP을 풀고 <code>Duet/duet-lab</code>에서 <code>--fetch</code>만 빼고 실행하세요.</p>
+<div class="listing"><div class="code-actions"><span>TXT</span><button type="button" class="copy" data-done="복사 완료" data-note="선택한 내용을 복사하세요" data-default="양식 복사"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">양식 복사</span></button></div><pre tabindex="0" aria-label="명령 또는 서식"><code>A에서 주문 42, 43, 44를 두 번 백업했습니다. 두 DB 파일은 한 바이트도 다르지 않았습니다.
+두 번째 요청에 첫 백업을 보내자 B가 저장을 거부했습니다.
+새 백업은 저장됐습니다. 잘못된 해시로 복원을 요청하자 B가 거부했습니다.
+A에서 확인한 해시로 복원하자 B에서 42, 43, 44가 모두 보였습니다.
+이 컴퓨터에서 실습에 쓴 임시 폴더 A와 B를 지웠습니다.</code></pre></div>
+<p><strong>해시는 어떤 DB를 승인했는지, 요청 번호는 어느 전송에 답했는지 알려 줍니다.</strong> 실습에서는 프로그램이 A에서 해시를 계산합니다. 이전 사본을 검토할 때는 원래 요청 번호와 그때 승인한 해시를 쓰세요. 새 요청이 들어왔다면 새 영수증이 필요합니다. 실제 복원에서는 A에서 별도로 확인한 DB 본문의 SHA-256을 쓰고, 마지막에 앱의 성공 기록과 주문 번호를 대조하세요. <a href="#SQLite-transfer-KO">두 서버에서 실습하기</a></p>
 <div class="pager"><a href="#Home-KO"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>처음으로</a><a href="#Visual-drills-KO">그림으로 보는 복구 사례 12개<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Visual-drills-KO" lang="ko" data-lang="ko" data-group="시작하기"><h1 tabindex="-1">그림으로 보는 복구 사례 12개</h1><p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&amp;lang=ko&amp;step=1">첫 백업을 복원하는 장면</a>에서 <strong>재생</strong>을 누르면 세 번째 장면에서 멈춥니다. 원본에는 주문이 두 건인데, 복원한 파일에는 한 건뿐입니다. 파일 검사 결과는 <code>ok</code>입니다.</p>
 <h2>둘이서 교대 연습하기</h2>
 <p>A는 RC2이고 B에는 새 도구가 있습니다. 지금 막 B를 바꾼 걸까요, 방금 A를 되돌린 걸까요? <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/shift.html?lang=ko">교대 수첩</a>을 열어 다음 작업을 종이에 적은 뒤 <strong>작업 일지 펼치기</strong>를 누르세요. 두 사람이 다른 답을 골랐다면 일지의 어느 줄에서 갈렸는지 비교해 보세요.</p>
@@ -3797,6 +3941,56 @@ python3 -B duet-lab demo --fetch</code></pre></div>
 <p>The backup check tells you whether the file is readable. To tell whether order 43 is present, compare restored rows with the list of accepted orders.</p>
 <p>The lab removes temporary keys and databases on normal exit. This single-host exercise leaves <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/standby.md">transfer and freshness checks</a> for your own pair.</p>
 <p><strong>If your output differs</strong>, inspect the actual interpreter with <code>python3 -c &quot;import sqlite3, sys; print(sys.version, sqlite3.sqlite_version)&quot;</code>. On a disconnected machine follow the <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md">offline guide</a>. Stop on a checksum mismatch and recheck the reviewed source.</p>
+<h2 class="sheet" id="Same-data" data-section tabindex="-1">Can I use either backup of the same database?</h2>
+<p>A backs up orders 42, 43 and 44 twice. No orders change in between. The database bytes match exactly. B has just made the second request. The drawing uses 01 and 02 as short labels for the two request IDs.</p><fieldset class="request-drill"><legend>B is waiting for request 02. What stays on disk?</legend><input type="radio" id="req-en-stale" name="requests-en" value="stale" aria-describedby="req-en-stale-answer" checked><label for="req-en-stale">Old backup</label><input type="radio" id="req-en-held" name="requests-en" value="held" aria-describedby="req-en-held-answer"><label for="req-en-held">Wrong digest</label><input type="radio" id="req-en-restored" name="requests-en" value="restored" aria-describedby="req-en-restored-answer"><label for="req-en-restored">Approved digest</label><div class="outcomes"><div data-request="stale" id="req-en-stale-answer"><svg aria-hidden="true" viewBox="0 0 380 135" font-family="system-ui, sans-serif"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#fff0df"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#983b15">Receipt</text>
+<text data-id="01" x="50" y="79" font-size="39" fill="#983b15">01</text>
+<text x="236" y="30">Database</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">Approved digest</text>
+<text x="362" y="122" text-anchor="end" fill="#475f77">Not checked</text>
+</g></svg><div><strong>No new copy</strong>B asked for 02. The receipt says 01. B refuses the transfer before saving a new file.</div></div><div data-request="held" id="req-en-held-answer"><svg aria-hidden="true" viewBox="0 0 380 135" font-family="system-ui, sans-serif"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#def7ee"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#08614e">Receipt</text>
+<text data-id="02" x="50" y="79" font-size="39" fill="#08614e">02</text>
+<text x="236" y="30">Database</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">Approved digest</text>
+<text x="362" y="122" text-anchor="end" fill="#983b15">Mismatch</text>
+</g></svg><div><strong>Backup only</strong>B accepts 02 and keeps the backup. A wrong digest stops the restore before it creates a database.</div></div><div data-request="restored" id="req-en-restored-answer"><svg aria-hidden="true" viewBox="0 0 380 135" font-family="system-ui, sans-serif"><g fill="#122941" font-weight="600" font-size="17">
+<rect x="1" y="1" width="378" height="133" rx="9" fill="#f1f6fc" stroke="#aac1d8"/>
+<path d="M10 1H99V98H1V10Q1 1 10 1" fill="#def7ee"/>
+<path d="M99 1V98" stroke="#66809b" stroke-dasharray="4 5"/>
+<g text-anchor="middle">
+<text x="50" y="27" fill="#08614e">Receipt</text>
+<text data-id="02" x="50" y="79" font-size="39" fill="#08614e">02</text>
+<text x="236" y="30">Database</text>
+<rect x="122" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="156" y="74" font-size="27">42</text><rect x="202" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="236" y="74" font-size="27">43</text><rect x="282" y="43" width="68" height="44" rx="4" fill="#fff" stroke="#aac1d8"/><text data-order="" x="316" y="74" font-size="27">44</text>
+</g>
+<path d="M1 98H379" stroke="#aac1d8"/>
+<text x="17" y="122">Approved digest</text>
+<text x="362" y="122" text-anchor="end" fill="#08614e">Match</text>
+</g></svg><div><strong>Orders restored</strong>Use the digest from A for that same backup. Open the new database and read orders 42, 43 and 44.</div></div></div></fieldset>
+<p><strong>Try it locally.</strong> In a <a target="_blank" rel="noopener noreferrer" href="https://github.com/fjvbn2003/duet-lab">Duet Lab checkout</a>, look for <code>--same-data</code> in <code>python3 -B duet-lab demo --help</code>. RC1 and RC2 do not include this option. The command fetches and checks the pinned <code>sqliteduet</code> client, then uses two temporary folders on this computer.</p>
+<div class="listing"><div class="code-actions"><span>Bash</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy code"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy code</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>python3 -B duet-lab demo --same-data --fetch</code></pre></div>
+<p>Offline, unpack a kit with this option. Run the command from <code>Duet/duet-lab</code> without <code>--fetch</code>.</p>
+<div class="listing"><div class="code-actions"><span>TXT</span><button type="button" class="copy" data-done="Copied" data-note="Copy the selection" data-default="Copy form"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h3"/></svg><span aria-live="polite">Copy form</span></button></div><pre tabindex="0" aria-label="Commands or form"><code>A backed up orders 42, 43 and 44 twice. The database bytes matched exactly.
+B refused the first backup for the second request without saving a file.
+B accepted the new backup but refused to restore it with the wrong digest.
+With the digest from A, B restored orders 42, 43 and 44.
+Both temporary folders, A and B, were removed from this computer.</code></pre></div>
+<p><strong>The digest identifies the approved bytes. The request ID ties the receipt to a transfer.</strong> The demo computes the digest on A. You can review the earlier backup with its original request ID and approved digest. A new request needs its own receipt. In a real restore, check the SHA-256 of the database body independently on A, then compare the restored orders with the application's acknowledgements. <a href="#SQLite-transfer">Practice on two hosts</a></p>
 <div class="pager"><a href="#Home"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Overview</a><a href="#Visual-drills">12 illustrated recovery cases<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></article><article tabindex="-1" id="Visual-drills" lang="en" data-lang="en" data-group="Getting started"><h1 tabindex="-1">12 illustrated recovery cases</h1><p><a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/flow.html?tool=sqliteduet&amp;lang=en&amp;step=1">Play the first restore</a>. At step 3, the source has two orders and the restored file has one. The integrity check returned <code>ok</code>.</p>
 <h2>Practise handing over a shift</h2>
 <p>A runs RC2. B has the new tools. Did someone just update B or roll back A? Open <a target="_blank" rel="noopener noreferrer" href="https://fjvbn2003.github.io/duet-lab/shift.html?lang=en">Shift notes</a>. Write down the next step before choosing <strong>Read the change log</strong>. If you picked different steps, find the two entries that led you there.</p>
@@ -5614,6 +5808,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
         "The backup passed its checks. Why is an order missing after restore?",
       ],
       ["누락된 주문 43을 어느 시점에서 복구할 수 있나요?", "How can I recover missing order 43?"],
+      ["같은 DB를 두 번 받으면 요청 번호를 다시 써도 되나요?", "Can I reuse the request ID if I back up the same database twice?"],
       ["오프라인 ZIP을 어디서 받을 수 있나요?", "Where can I download the offline ZIP?"],
     ],
     "Recovery-decisions": [
@@ -6024,7 +6219,9 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       const delivery = notice && /duetpairrolereview|alertmanager|\bresolved\b|경보 해제|알림 해제|118\.8|검토 요청/i.test(value);
       const roles = !delivery && stop?.id.startsWith("Pair-roles") &&
         /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
-      const target = interrupted || signed || roles ? stop : el;
+      const sameData = stop?.id.startsWith("Same-data") &&
+        /--same-data|같은 db|같은 본문|요청 번호를 다시|same database|same bytes|reuse the request id/i.test(value);
+      const target = interrupted || signed || roles || sameData ? stop : el;
       a.href = "#" + (delivery ? notice : lost ? output : target).id;
       if (delivery) {
         a.addEventListener("click", () => {
@@ -6090,7 +6287,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
     if (switched) {
-      for (const selector of [".interruption", ".signed-drill", ".switch-drill", ".role-drill", ".notice-drill"]) {
+      for (const selector of [".interruption", ".signed-drill", ".switch-drill", ".role-drill", ".notice-drill", ".request-drill"]) {
         const choice = active.querySelector(selector + " input:checked");
         if (!choice) continue;
         for (const option of article.querySelectorAll(selector + " input"))
@@ -6133,7 +6330,7 @@ python3 -B examples/acknowledgements.py</code></pre></div>
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill")) {
+  for (const trial of all(".interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill")) {
     trial.addEventListener("change", () => {
       // A chapter can contain several drills. Link to the one the reader used.
       const headings = trial.closest("article").querySelectorAll("h2[data-section]");

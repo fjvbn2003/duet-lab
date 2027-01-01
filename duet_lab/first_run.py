@@ -1,4 +1,4 @@
-"""Show local prerequisites and rehearse a missing order using a real, verified SQLite client."""
+"""Check local prerequisites and rehearse recovery with the verified SQLite client."""
 
 import json
 import secrets
@@ -39,7 +39,12 @@ def options(sub):
         help="also check archived two-guest trials for the selected tools in the extracted Duet directory",
     )
     demo = sub.add_parser(
-        "demo", help="recover two sample SQLite orders in a temporary directory", allow_abbrev=False
+        "demo", help="restore sample SQLite orders in temporary storage", allow_abbrev=False
+    )
+    demo.add_argument(
+        "--same-data",
+        action="store_true",
+        help="send the same three orders twice and test the request ID and approved digest separately",
     )
     source = demo.add_mutually_exclusive_group()
     source.add_argument(
@@ -252,7 +257,7 @@ def doctor(args):
     return int(not ready)
 
 
-def run_client(folder, *args, refusal=False):
+def client_process(folder, *args, packet=None):
     command = [
         sys.executable,
         "-I",
@@ -268,16 +273,21 @@ def run_client(folder, *args, refusal=False):
         "10",
     ]
     try:
-        process = subprocess.run(
+        return subprocess.run(
             command,
             cwd=folder,
             env={"HOME": str(folder)},
-            stdin=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL if packet is None else None,
+            input=packet,
             capture_output=True,
             timeout=15,
         )
     except subprocess.TimeoutExpired as exc:
         raise LabError("The temporary SQLite exercise timed out.") from exc
+
+
+def run_client(folder, *args, refusal=False, packet=None):
+    process = client_process(folder, *args, packet=packet)
     if refusal:
         bundle.require(
             process.returncode == 1 and not process.stdout and b"receipt identity" in process.stderr,
@@ -349,6 +359,90 @@ def exercise(folder, client):
     )
 
 
+def require_refusal(process, target, reason):
+    """A failed transport or a partially published file is not a successful refusal."""
+    bundle.require(
+        process.returncode == 1
+        and not process.stdout
+        and process.stderr == f"sqliteduet: {reason}\n".encode("ascii")
+        and not any(target.parent.glob(target.name + "*")),
+        "The client did not reject the sample as expected. Stopping the exercise.",
+    )
+
+
+def two_requests(folder, client):
+    """Two local directories, a tiny in-memory transfer and an independent digest on A."""
+    import sqlite3
+
+    a, b = folder / "A", folder / "B"
+    key = secrets.token_bytes(32)
+    for node in (a, b):
+        node.mkdir(mode=0o700)
+        (node / TOOL).write_bytes(client)
+        (node / "receipt.key").write_bytes(key)
+        (node / "receipt.key").chmod(0o600)
+
+    orders = [42, 43, 44]
+    with closing(sqlite3.connect(a / "orders.db")) as db, db:
+        db.execute("CREATE TABLE orders(id INTEGER PRIMARY KEY)")
+        db.executemany("INSERT INTO orders VALUES (?)", [(i,) for i in orders])
+
+    def send(challenge):
+        result = client_process(a, "snapshot", "orders.db", "--out", "-", "--challenge", challenge)
+        header, _, body = result.stdout.partition(b"\n")
+        bundle.require(
+            result.returncode == 0 and bool(header) and bool(body),
+            "Could not produce a sample backup on A.",
+        )
+        return result.stdout, body
+
+    def receive_and_restore(challenge, packet, digest, label, try_wrong=False):
+        copy = label + ".db"
+        options = ("--challenge", challenge)
+        run_client(b, "receive", "--out", copy, *options, packet=packet)
+        bundle.require(bundle.sha((b / copy).read_bytes()) == digest, "B received different bytes.")
+        target = b / ("restored-" + copy)
+        args = ("restore", copy, "--out", target.name, *options, "--expect-sha256")
+        if try_wrong:
+            wrong = ("0" if digest[0] != "0" else "1") + digest[1:]
+            require_refusal(
+                client_process(b, *args, wrong), target, "reviewed digest differs from the receipt"
+            )
+        run_client(b, *args, digest)
+        with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as restored:
+            bundle.require(
+                restored.execute("PRAGMA integrity_check").fetchall() == [("ok",)],
+                "The restored sample failed its integrity check.",
+            )
+            ids = [row[0] for row in restored.execute("SELECT id FROM orders ORDER BY id")]
+        bundle.require(ids == orders, "B did not restore all three sample orders.")
+        return ids
+
+    first, second = secrets.token_hex(32), secrets.token_hex(32)
+    bundle.require(first != second, "The two request IDs must differ.")
+    previous, body = send(first)
+    earlier = receive_and_restore(first, previous, bundle.sha(body), "first")
+    current, repeated = send(second)
+    bundle.require(
+        body == repeated and previous != current,
+        "Expected identical database bytes in two distinct transfers.",
+    )
+    # The same packet passed for the first request. Use a fresh path for the second.
+    stale = client_process(b, "receive", "--out", "next.db", "--challenge", second, packet=previous)
+    require_refusal(stale, b / "next.db", "receipt identity, size or format is invalid")
+    later = receive_and_restore(second, current, bundle.sha(repeated), "next", try_wrong=True)
+    return dict(
+        schema=1,
+        tool=TOOL,
+        client_sha256=bundle.sha(client),
+        identical_payloads=True,
+        stale_request_refused=True,
+        wrong_digest_refused=True,
+        first_restore=earlier,
+        second_restore=later,
+    )
+
+
 def demo(args):
     missing = dependencies(TOOL)
     if missing:
@@ -362,13 +456,27 @@ def demo(args):
 
     try:
         with tempfile.TemporaryDirectory(prefix="duet-demo-") as folder:
-            row = exercise(Path(folder).resolve(), files[PROGRAM])
+            run = two_requests if args.same_data else exercise
+            row = run(Path(folder).resolve(), files[PROGRAM])
     except sqlite3.Error as exc:
         raise LabError(
             "Cannot build the temporary SQLite example. Check free space and permissions."
         ) from exc
     if args.json:
         print(json.dumps(row, sort_keys=True))
+    elif args.same_data:
+        if args.lang == "ko":
+            print("A에서 주문 42, 43, 44를 두 번 백업했습니다. 두 DB 파일은 한 바이트도 다르지 않았습니다.")
+            print("두 번째 요청에 첫 백업을 보내자 B가 저장을 거부했습니다.")
+            print("새 백업은 저장됐습니다. 잘못된 해시로 복원을 요청하자 B가 거부했습니다.")
+            print("A에서 확인한 해시로 복원하자 B에서 42, 43, 44가 모두 보였습니다.")
+            print("이 컴퓨터에서 실습에 쓴 임시 폴더 A와 B를 지웠습니다.")
+        else:
+            print("A backed up orders 42, 43 and 44 twice. The database bytes matched exactly.")
+            print("B refused the first backup for the second request without saving a file.")
+            print("B accepted the new backup but refused to restore it with the wrong digest.")
+            print("With the digest from A, B restored orders 42, 43 and 44.")
+            print("Both temporary folders, A and B, were removed from this computer.")
     elif args.lang == "ko":
         print("1. 주문 42를 백업한 다음 주문 43을 추가했습니다.")
         print("2. 첫 백업은 검사에 통과했지만 복원 결과는 주문 42뿐입니다. 주문 43이 빠졌습니다.")

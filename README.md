@@ -32,7 +32,9 @@ python3 -B duet-lab demo --fetch
 4. A new backup restored both orders, 42 and 43.
 ```
 
-The second backup request carries a fresh ID. The old snapshot is bound to the first request, so it fails verification against the second. During recovery, also check the restored rows against the orders your application accepted.
+The receipt binds the first backup to the first request. B refuses it for the second request. After a restore, compare the rows you can read with the orders your application accepted.
+
+**What if the database bytes match exactly?** [See which files B keeps](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Same-data). Run `python3 -B duet-lab demo --same-data --fetch` in the checkout above to try it. RC1 and RC2 do not include this option.
 
 You can read both orders and still have a backup that `restore` refuses. [Choose a stopping point](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#SQLite-stop) or compare 00:12 and 00:19 in the [36-second film](https://fjvbn2003.github.io/duet-lab/clips/backup.en.mp4).
 

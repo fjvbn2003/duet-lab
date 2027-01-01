@@ -361,6 +361,76 @@ class FirstRun(unittest.TestCase):
         self.run_cli("demo", str(self.home / "user.db"), code=2)
         self.run_cli("demo", "--fe", code=2)
 
+    def test_two_requests_never_use_a_different_archive_or_a_live_database(self):
+        with mock.patch("subprocess.run", side_effect=AssertionError("must not start")):
+            self.run_cli("demo", "--same-data", "--archive", self.archive, code=1)
+            self.run_cli("demo", "--same-data", "--archive", self.archive, "--fetch", code=2)
+            self.run_cli("demo", "--same-data", self.home / "orders.db", code=2)
+            self.run_cli("demo", "--same", code=2)
+            self.run_cli("doctor", "--same-data", code=2)
+
+    def test_fresh_ids_are_required_before_a_repeated_transfer(self):
+        from duet_lab import first_run
+
+        with (
+            mock.patch.object(bundle, "inventory", return_value=self.pins),
+            mock.patch.object(first_run.secrets, "token_hex", return_value="a" * 64),
+            mock.patch("subprocess.run", side_effect=AssertionError("reused request ID")),
+        ):
+            out, err = self.run_cli("demo", "--same-data", "--archive", self.archive, "--json", code=1)
+            self.assertEqual(out, "")
+            self.assertIn("request IDs", err)
+            self.assertNotIn("a" * 64, err)
+
+    def test_two_requests_fail_closed_on_an_empty_or_broken_sender(self):
+        from duet_lab import first_run
+
+        for status, output in ((0, b""), (1, b"private-output"), (0, b"invalid-packet")):
+            with (
+                self.subTest(status=status, size=len(output)),
+                mock.patch.object(bundle, "inventory", return_value=self.pins),
+                mock.patch.object(first_run.subprocess, "run") as client,
+            ):
+                client.return_value = first_run.subprocess.CompletedProcess(
+                    [], status, output, b"private-diagnostic"
+                )
+                out, err = self.run_cli("demo", "--same-data", "--archive", self.archive, "--json", code=1)
+                self.assertEqual(out, "")
+                self.assertNotIn("private-", err)
+                self.assertGreater(client.call_count, 0)
+                for call in client.call_args_list:
+                    self.assertEqual(call.args[0][:4], [sys.executable, "-I", "-B", "-S"])
+                    self.assertNotIn("PATH", call.kwargs["env"])
+                    self.assertFalse(Path(call.kwargs["cwd"]).exists())
+
+    def test_a_failed_transfer_is_not_automatically_a_refusal(self):
+        from duet_lab import first_run
+        from duet_lab.arena import LabError
+
+        # An interrupted child, a storage error, an unexpected success or
+        # leftover files must stop the exercise even if an error was printed.
+        reason = "receipt identity, size or format is invalid"
+        identity = f"sqliteduet: {reason}\n".encode("ascii")
+        for code, output, message in (
+            (0, b"", identity),
+            (-1, b"", identity),
+            (1, b"unexpected", identity),
+            (1, b"", b"sqliteduet: unable to complete operation"),
+            (1, b"", identity + b"other failure"),
+        ):
+            with self.subTest(code=code, message=message), self.assertRaises(LabError):
+                failed = first_run.subprocess.CompletedProcess([], code, output, message)
+                first_run.require_refusal(failed, self.home / "copy.db", reason)
+        refused = first_run.subprocess.CompletedProcess([], 1, b"", identity)
+        for suffix in ("", ".duet.json", "-wal"):
+            path = self.home / ("copy.db" + suffix)
+            path.write_bytes(b"keep")
+            with self.assertRaises(LabError):
+                first_run.require_refusal(refused, self.home / "copy.db", reason)
+            self.assertEqual(path.read_bytes(), b"keep")
+            path.unlink()
+        first_run.require_refusal(refused, self.home / "copy.db", reason)
+
     def test_only_isolated_python_runs_for_the_local_drill(self):
         from duet_lab import first_run
 
@@ -375,3 +445,23 @@ class FirstRun(unittest.TestCase):
             self.assertEqual(start.call_args.args[0][:4], [sys.executable, "-I", "-B", "-S"])
             self.assertNotIn("PATH", start.call_args.kwargs["env"])
             self.assertFalse(Path(start.call_args.kwargs["cwd"]).exists())
+
+
+class RequestIllustrations(unittest.TestCase):
+    def test_each_wiki_plate_shows_two_different_receipts_but_the_same_orders(self):
+        from xml.etree import ElementTree
+        from handbook import same_data, sources
+
+        for language, suffix in (("en", ""), ("ko", "-KO")):
+            with self.subTest(language=language):
+                repo = Path(__file__).resolve().parents[1]
+                chapter = (repo / "wiki" / f"First-restore{suffix}.md").read_text(encoding="utf-8")
+                self.assertIn(sources.requests_link(language), chapter)
+                image = repo / "docs" / f"two-requests.{language}.svg"
+                self.assertEqual(image.read_text(encoding="utf-8"), same_data.poster(language))
+                root = ElementTree.fromstring(image.read_bytes())
+                self.assertEqual(root.attrib["role"], "img")
+                self.assertEqual([e.text for e in root.findall(".//*[@data-id]")], ["01", "02", "02"])
+                self.assertEqual([e.text for e in root.findall(".//*[@data-order]")], ["42", "43", "44"] * 3)
+                self.assertNotIn("https:", same_data.drill(language))
+                self.assertIn("--same-data --fetch", chapter)

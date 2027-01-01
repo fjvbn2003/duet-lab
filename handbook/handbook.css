@@ -506,7 +506,7 @@ pre:focus-visible {
   outline-offset: -4px;
 }
 /* The radio groups also work offline with scripts disabled. Print every result. */
-:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) {
   min-inline-size: 0;
   margin: 1.5rem 0;
   padding: 0;
@@ -514,13 +514,68 @@ pre:focus-visible {
   line-height: 1.5;
   break-inside: avoid;
 }
-:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) legend {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) legend {
   padding: 0 0 0.6em;
   font-weight: 700;
 }
-:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .outcomes {
+:is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) .outcomes {
   border-bottom: 1px solid var(--line);
 }
+.request-drill [data-request] {
+  display: grid;
+  align-items: center;
+  gap: 1.1rem;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  padding: 1.1rem 0;
+}
+.request-drill [data-request] strong {
+  display: block;
+  font-size: 1.14em;
+  margin-bottom: 0.2em;
+}
+.request-drill [data-request] svg {
+  width: 100%;
+  height: auto;
+  max-width: 24rem;
+  justify-self: center;
+}
+@media screen {
+  .request-drill [data-request] {
+    display: none;
+    grid-area: 1 / 1;
+  }
+  .request-drill input[value="stale"]:checked ~ .outcomes [data-request="stale"],
+  .request-drill input[value="held"]:checked ~ .outcomes [data-request="held"],
+  .request-drill input[value="restored"]:checked ~ .outcomes [data-request="restored"] {
+    display: grid;
+  }
+}
+@media screen and (max-width: 620px) {
+  .request-drill [data-request] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .request-drill [data-request] svg {
+    animation: present-backup 220ms ease-out;
+  }
+  @keyframes present-backup {
+    from { transform: translateY(-0.4rem); opacity: 0.65; }
+  }
+}
+@media print {
+  article[id^="First-restore"] .sheet {
+    break-before: page;
+  }
+  .request-drill [data-request] {
+    grid-template-columns: 42% 1fr;
+    padding: 0.4em 0;
+    break-inside: avoid;
+    font-size: 10pt;
+  }
+}
+
 .interruption [data-stop] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr);
@@ -548,19 +603,19 @@ pre:focus-visible {
   font-size: 0.95rem;
 }
 @media screen {
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     position: relative;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
     margin: 0;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) label {
     display: grid;
     place-items: center;
     text-align: center;
@@ -573,16 +628,16 @@ pre:focus-visible {
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input:checked + label {
     color: #006650;
     background: #e1f1e9;
     border-bottom-color: currentColor;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:focus + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input:focus + label {
     outline: 3px solid #b34800;
     outline-offset: -3px;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .outcomes {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) .outcomes {
     display: grid;
     grid-column: 1 / -1;
   }
@@ -590,7 +645,7 @@ pre:focus-visible {
     grid-area: 1 / 1;
     visibility: hidden;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .when {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) .when {
     display: none;
   }
   .interruption input[value="1"]:checked ~ .outcomes [data-stop="1"],
@@ -607,7 +662,7 @@ pre:focus-visible {
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input:checked + label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input:checked + label {
     transition: background-color 180ms ease-out;
   }
 }
@@ -637,15 +692,15 @@ pre:focus-visible {
     line-height: 1.42;
     padding: 0.75rem;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) {
     margin: 0.9rem 0;
     line-height: 1.34;
   }
   .interruption svg {
     max-width: 17rem;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) input,
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) label {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) input,
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) label {
     display: none;
   }
   .interruption [data-stop] {
@@ -654,7 +709,7 @@ pre:focus-visible {
     background: white;
     break-inside: avoid;
   }
-  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill) .when {
+  :is(.interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill) .when {
     display: block;
     color: var(--quiet);
   }
@@ -1927,5 +1982,44 @@ html:not(.ready) article {
   }
   a {
     color: black;
+  }
+}
+/* Keep setup with its expected output and give the second exercise its own sheet. */
+@media print {
+  article[id^="First-restore"] {
+    font-size: 10pt;
+    line-height: 1.32;
+  }
+  article[id^="First-restore"] h1 {
+    margin-bottom: 7pt;
+  }
+  article[id^="First-restore"] h2 {
+    font-size: 13pt;
+    margin: 9pt 0 4pt;
+  }
+  article[id^="First-restore"] h2.sheet {
+    margin-top: 0;
+  }
+  article[id^="First-restore"] > p,
+  article[id^="First-restore"] blockquote,
+  article[id^="First-restore"] .listing {
+    font-size: inherit;
+    max-width: none;
+    margin: 5pt 0;
+  }
+  article[id^="First-restore"] .code-actions {
+    display: none;
+  }
+  article[id^="First-restore"] pre {
+    padding: 5pt 8pt;
+    line-height: 1.25;
+  }
+  article[id^="First-restore"] code {
+    font-size: 9pt;
+    line-height: 1.25;
+  }
+  article[id^="First-restore"] .request-drill {
+    margin: 8pt 0;
+    line-height: 1.35;
   }
 }

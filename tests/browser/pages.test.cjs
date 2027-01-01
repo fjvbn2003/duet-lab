@@ -254,8 +254,18 @@ test("read all Wiki pages and commands when scripts are disabled", async (t) => 
   );
   // The only controls without JavaScript are the native, CSS-operated radios.
   const controls = page.locator("button:visible, input:visible");
-  assert.equal(await controls.count(), 2 * (3 + 4 + 3 + 6 + 4));
+  assert.equal(await controls.count(), 2 * (3 + 3 + 4 + 3 + 6 + 4));
   for (const suffix of ["", "-KO"]) {
+    const copies = page.locator("#First-restore" + suffix + " .request-drill");
+    assert.equal(await copies.getByRole("radio").count(), 3);
+    for (const [i, stage] of ["stale", "held", "restored"].entries()) {
+      await copies.locator("label").nth(i).click();
+      const result = copies.locator("[data-request]:visible");
+      const control = copies.getByRole("radio").nth(i);
+      assert.ok(await control.isChecked());
+      assert.equal(await result.getAttribute("data-request"), stage);
+      assert.equal(await result.getAttribute("id"), await control.getAttribute("aria-describedby"));
+    }
     const stop = page.locator("#SQLite-transfer" + suffix + " .interruption");
     const radios = stop.getByRole("radio");
     const active = stop.locator("[data-stop]:visible");
@@ -1081,6 +1091,37 @@ for (const [lang, width] of layouts) {
     assert.equal(await page.locator("article:visible .signed-drill input:checked").inputValue(), "4");
   });
 
+  test("same bytes, two requests and an independently reviewed digest, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const slug = "Same-data" + (lang === "ko" ? "-KO" : "");
+    await page.goto(new URL("#" + slug, page.url()).href);
+    const field = page.locator("article:visible .request-drill");
+    const radio = field.getByRole("radio");
+    assert.equal(await radio.count(), 3);
+    await radio.first().focus();
+    for (const [i, stage] of ["stale", "held", "restored"].entries()) {
+      if (i) await page.keyboard.press("ArrowRight");
+      assert.ok(await radio.nth(i).isChecked());
+      const panel = field.locator("[data-request]:visible");
+      assert.equal(await panel.count(), 1);
+      assert.equal(await panel.getAttribute("data-request"), stage);
+      assert.equal(await panel.getAttribute("id"), await radio.nth(i).getAttribute("aria-describedby"));
+      assert.equal(await panel.locator("[data-id]").getAttribute("data-id"), i === 0 ? "01" : "02");
+      assert.deepEqual(await panel.locator("[data-order]").allTextContents(), ["42", "43", "44"]);
+      await checkWidth(page);
+    }
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await field.locator("[data-request]:visible").count(), 3);
+    await page.emulateMedia({ media: "screen" });
+    await page.locator("#language").press("Enter");
+    await page.waitForURL((u) => u.hash === (lang === "ko" ? "#Same-data" : "#Same-data-KO"));
+    const translated = lang === "ko" ? "#First-restore" : "#First-restore-KO";
+    await page.locator(translated + " .request-drill").waitFor({ state: "visible" });
+    assert.equal(await field.locator("input:checked").inputValue(), "restored");
+    assert.equal(await field.locator("[data-request]:visible").getAttribute("data-request"), "restored");
+  });
+
   test("same switch exit, different active clients, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const slug = "Switch-output" + (lang === "ko" ? "-KO" : "");
@@ -1274,6 +1315,8 @@ for (const [lang, width] of layouts) {
     if (width <= 880) await page.locator("#menu").press("Enter");
     const cases = [
       ["First-restore", "복원했는데 주문이 없어요", "missing order after restore"],
+      ["Same-data", "--same-data", "--same-data"],
+      ["Same-data", "같은 DB를 두 번", "same database twice"],
       ["Recovery-decisions", "A가 안 보이는데 B를 열어도 되나요?", "A is unreachable. Can I promote B?"],
       ["Verify-data", "중복 요청", "duplicate requests"],
       ["Pilot", "팀과 10분 동안 테스트해 보기", "ten minute team exercise"],

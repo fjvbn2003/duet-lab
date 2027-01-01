@@ -183,6 +183,17 @@ def rollout_link(lang):
     return f"[![{alt}]({SITE}rollout.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
 
 
+def requests_link(lang):
+    ko = lang == "ko"
+    chapter = "Same-data-KO" if ko else "Same-data"
+    alt = (
+        "첫 백업은 저장되지 않습니다. 새 백업은 저장되지만 승인한 해시가 맞아야 복원됩니다."
+        if ko else
+        "B refuses the old transfer. It saves the new backup and restores it only with the approved digest."
+    )
+    return f"[![{alt}]({SITE}two-requests.{lang}.svg)]({SITE}guide.html?lang={lang}#{chapter})"
+
+
 def interrupted_link(lang):
     ko = lang == "ko"
     chapter = "SQLite-stop-KO" if ko else "SQLite-stop"
@@ -219,6 +230,7 @@ def notice_link(lang):
 def chapter_text(name, text):
     # The offline guide draws this sequence itself and never fetches the Wiki image.
     diagrams = {
+        "First-restore": (requests_link,),
         "Client-rollout": (rollout_link,),
         "SQLite-transfer": (interrupted_link,),
         "Operations": (roles_link, notice_link),

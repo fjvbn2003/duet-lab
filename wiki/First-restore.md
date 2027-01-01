@@ -53,6 +53,30 @@ The lab removes temporary keys and databases on normal exit. This single-host ex
 
 **If your output differs**, inspect the actual interpreter with `python3 -c "import sqlite3, sys; print(sys.version, sqlite3.sqlite_version)"`. On a disconnected machine follow the [offline guide](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md). Stop on a checksum mismatch and recheck the reviewed source.
 
+### Can I use either backup of the same database?
+
+A backs up orders 42, 43 and 44 twice. No orders change in between. The database bytes match exactly. B has just made the second request. The drawing uses 01 and 02 as short labels for the two request IDs.
+
+[![B refuses the old transfer. It saves the new backup and restores it only with the approved digest.](https://fjvbn2003.github.io/duet-lab/two-requests.en.svg)](https://fjvbn2003.github.io/duet-lab/guide.html?lang=en#Same-data)
+
+**Try it locally.** In a [Duet Lab checkout](https://github.com/fjvbn2003/duet-lab), look for `--same-data` in `python3 -B duet-lab demo --help`. RC1 and RC2 do not include this option. The command fetches and checks the pinned `sqliteduet` client, then uses two temporary folders on this computer.
+
+```sh
+python3 -B duet-lab demo --same-data --fetch
+```
+
+Offline, unpack a kit with this option. Run the command from `Duet/duet-lab` without `--fetch`.
+
+```text
+A backed up orders 42, 43 and 44 twice. The database bytes matched exactly.
+B refused the first backup for the second request without saving a file.
+B accepted the new backup but refused to restore it with the wrong digest.
+With the digest from A, B restored orders 42, 43 and 44.
+Both temporary folders, A and B, were removed from this computer.
+```
+
+**The digest identifies the approved bytes. The request ID ties the receipt to a transfer.** The demo computes the digest on A. You can review the earlier backup with its original request ID and approved digest. A new request needs its own receipt. In a real restore, check the SHA-256 of the database body independently on A, then compare the restored orders with the application's acknowledgements. [Practice on two hosts](https://github.com/fjvbn2003/duet-lab/wiki/SQLite-transfer)
+
 ---
 
 [12 illustrated recovery cases](https://github.com/fjvbn2003/duet-lab/wiki/Visual-drills)

@@ -98,6 +98,7 @@
         "The backup passed its checks. Why is an order missing after restore?",
       ],
       ["누락된 주문 43을 어느 시점에서 복구할 수 있나요?", "How can I recover missing order 43?"],
+      ["같은 DB를 두 번 받으면 요청 번호를 다시 써도 되나요?", "Can I reuse the request ID if I back up the same database twice?"],
       ["오프라인 ZIP을 어디서 받을 수 있나요?", "Where can I download the offline ZIP?"],
     ],
     "Recovery-decisions": [
@@ -508,7 +509,9 @@
       const delivery = notice && /duetpairrolereview|alertmanager|\bresolved\b|경보 해제|알림 해제|118\.8|검토 요청/i.test(value);
       const roles = !delivery && stop?.id.startsWith("Pair-roles") &&
         /DuetPairRole|local_primary|주 서버로|역할 값|both targets say primary|role flag/i.test(value);
-      const target = interrupted || signed || roles ? stop : el;
+      const sameData = stop?.id.startsWith("Same-data") &&
+        /--same-data|같은 db|같은 본문|요청 번호를 다시|same database|same bytes|reuse the request id/i.test(value);
+      const target = interrupted || signed || roles || sameData ? stop : el;
       a.href = "#" + (delivery ? notice : lost ? output : target).id;
       if (delivery) {
         a.addEventListener("click", () => {
@@ -574,7 +577,7 @@
       setBackup(article.querySelector(".ledger"), active.querySelector(".hosts").dataset.state);
     }
     if (switched) {
-      for (const selector of [".interruption", ".signed-drill", ".switch-drill", ".role-drill", ".notice-drill"]) {
+      for (const selector of [".interruption", ".signed-drill", ".switch-drill", ".role-drill", ".notice-drill", ".request-drill"]) {
         const choice = active.querySelector(selector + " input:checked");
         if (!choice) continue;
         for (const option of article.querySelectorAll(selector + " input"))
@@ -617,7 +620,7 @@
     clear();
     input.focus();
   }
-  for (const trial of all(".interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill")) {
+  for (const trial of all(".interruption, .signed-drill, .switch-drill, .role-drill, .notice-drill, .request-drill")) {
     trial.addEventListener("change", () => {
       // A chapter can contain several drills. Link to the one the reader used.
       const headings = trial.closest("article").querySelectorAll("h2[data-section]");

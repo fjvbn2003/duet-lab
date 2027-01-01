@@ -10,7 +10,7 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 from . import backup, cases, download, flow, interrupted, pilot, receipts, reply, rollouts, route
-from . import metric_gap, notices, role_flags, scans, seaweed, shift, sources, xa
+from . import metric_gap, notices, role_flags, same_data, scans, seaweed, shift, sources, xa
 
 here = Path(__file__).resolve().parent
 wiki = sources.WIKI
@@ -232,6 +232,16 @@ def build(pages):
             else:
                 doc = render(sources.chapter_text(slug, text), lang)
             doc = doc.replace("<h3>", "<h2>").replace("</h3>", "</h2>")
+            if key == "First-restore":
+                title_text = t(
+                    "같은 DB를 두 번 백업하면 어느 쪽을 쓸 수 있나요?",
+                    "Can I use either backup of the same database?",
+                )
+                intro, rest = doc.split(f"<h2>{title_text}</h2>")
+                story, rest = rest.split("</p>", 1)
+                section = "Same-data" + suffix
+                heading = f'<h2 class="sheet" id="{section}" data-section tabindex="-1">{title_text}</h2>'
+                doc = intro + heading + story + "</p>" + same_data.drill(lang) + rest
             if key == "Client-rollout":
                 first, rest = doc.split("</p>", 1)
                 signed_title = t("두 파일이 모두 A에서 왔다면", "What if both files came from A?")
@@ -353,6 +363,7 @@ def main():
         for lang in ("en", "ko"):
             files[f"rollout.{lang}.svg"] = rollouts.diagram(lang)
             files[f"interrupted.{lang}.svg"] = interrupted.diagram(lang)
+            files[f"two-requests.{lang}.svg"] = same_data.poster(lang)
             files[f"receipts.{lang}.svg"] = receipts.diagram(lang)
             files[f"seaweed-scan.{lang}.svg"] = seaweed.diagram(lang)
             files[f"metric-gap.{lang}.svg"] = metric_gap.diagram(lang)
@@ -379,7 +390,7 @@ def main():
         cases.publish(files, write=args.write)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two receipt diagrams, two SeaweedFS diagrams, four monitoring diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
+    print(f"Checked {len(page):,} bytes in docs/guide.html, {case_count} case pages, 24 tool diagrams, two rollout diagrams, two backup diagrams, two request diagrams, two receipt diagrams, two SeaweedFS diagrams, four monitoring diagrams, the file drill, the shift workbook, the walkthroughs, the download page, the worksheet and the sitemap.")
 
 
 if __name__ == "__main__":

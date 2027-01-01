@@ -69,9 +69,9 @@ def check_postgres_probe(folder, env):
 
 
 def first_use(archive, digest):
-    def cli(action):
+    def cli(action, *options):
         output = subprocess.check_output(
-            [*LAB, action, "--archive", archive, "--json"],
+            [*LAB, action, *options, "--archive", archive, "--json"],
             timeout=120,
             env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"},
         )
@@ -90,6 +90,18 @@ def first_use(archive, digest):
         or sample["second_restore"] != [42, 43]
     ):
         raise SystemExit("The SQLite exercise deviated from the published steps.")
+    repeat = cli("demo", "--same-data")
+    if repeat != {
+        "schema": 1,
+        "tool": "sqliteduet",
+        "client_sha256": sample["client_sha256"],
+        "identical_payloads": True,
+        "stale_request_refused": True,
+        "wrong_digest_refused": True,
+        "first_restore": [42, 43, 44],
+        "second_restore": [42, 43, 44],
+    }:
+        raise SystemExit("The two requests for the same orders gave an unexpected result.")
     # Compare the human-readable examples with the real client.
     for language, suffix in (("en", ""), ("ko", "-KO")):
         chapter = (ROOT / "wiki" / f"First-restore{suffix}.md").read_text(encoding="utf-8")
@@ -101,6 +113,13 @@ def first_use(archive, digest):
         quoted = [line[3:-1] for line in chapter.splitlines() if line.startswith("> `") and line.endswith("`")]
         if not quoted or actual.splitlines() != quoted:
             raise SystemExit(f"Review the expected output in First-restore{suffix}.md.")
+        second = subprocess.check_output(
+            [*LAB, "demo", "--same-data", "--archive", archive, "--lang", language],
+            env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"},
+            timeout=120,
+        ).decode("utf-8")
+        if not second or f"```text\n{second}```" not in chapter:
+            raise SystemExit(f"Review the two-request exercise in First-restore{suffix}.md.")
     print("First use verified with an empty PATH and disposable SQLite orders.")
 
 
