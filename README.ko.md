@@ -38,6 +38,8 @@ python3 -B duet-lab demo --fetch --lang ko
 
 ### 인터넷이 없는 곳에서 실습하기
 
+**RC1·RC2에서 s3duet을 쓴다면** 객체 본문이 같아도 매장 번호 같은 메타데이터가 빠질 수 있습니다. [복구 전 확인할 기록](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints-KO)을 먼저 읽으세요.
+
 **[오프라인 실습 묶음 받기](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)** · [평가판 v0.1.0-rc.2](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [파일 검증](docs/release.ko.md) · [한 단계씩 따라 하기](https://github.com/fjvbn2003/duet-lab/wiki/First-restore-KO)
 
 `Duet-offline.zip`을 검증한 뒤 빈 폴더에 풀고 `Duet/START.html`을 열면 실험 기록을 볼 수 있습니다. 직접 복원하려면 위와 같은 Python과 SQLite 환경에서 **압축을 푼 `Duet` 폴더**로 이동합니다.

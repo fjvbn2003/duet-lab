@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NhyQzXM0xAf/I9oFUS8WXGXcfc/j0tm6JX77/xeHxLs='; style-src 'sha256-voVzpuyMoi6OufH2jcaOmwdIhDj5eYy0qqTwsjOE6CQ='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ogqPoGO5nrfS4FdREmn+8KKWDRD02nakMEABhDb+wpY='; style-src 'sha256-3PoZPg9DfYwGVqs/8ElTNdCJp38ClxpdB+0xkhx69A0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,6 +50,8 @@ header { display: grid; grid-template-columns: 1.52fr 1fr; align-items: center; 
 h1 { margin: .6rem 0 .9rem; font-size: clamp(2.35rem, 4.7vw, 3.55rem); line-height: 1.12; letter-spacing: -.047em; }
 html:lang(ko) h1 { font-size: clamp(2.05rem, 4vw, 3rem); line-height: 1.23; }
 .lead { max-width: 53ch; font-size: 1.11rem; color: var(--dim); }
+#s3-notice { margin-top: 1.1rem; padding-left: .85rem; border-left: .2rem solid var(--bad); font-size: .96rem; }
+#s3-notice strong { color: var(--bad); }
 .actions { flex-wrap: wrap; gap: .95rem 1.25rem; margin-block: 1.6rem .8rem; }
 #get, .choose { justify-content: center; gap: .65rem; padding: .74rem 1.12rem; border-radius: .52rem; border: 1px solid var(--blue); }
 #get { background: var(--blue); color: white; text-decoration: none; font-size: 1.05rem; }
@@ -152,8 +154,22 @@ footer a { flex-shrink: 0; }
   #get { width: 100%; }
   header { padding-block: 1.55rem; }
 }
+@media not print {
+  .print-check { display: none; }
+}
 @media print {
-  .copy-row, .controls, nav button, #limit, #get { display: none; }
+  .copy-row, .controls, nav button, #limit, #get, .picker-help,
+  #result[data-state="idle"], #result[data-state="checking"], details:not([open]) {
+    display: none;
+  }
+  .stage { grid-template-columns: 2.5rem minmax(0, 1fr); gap: .9rem; padding-block: 1.55rem; }
+  .number { grid-column: 1; }
+  .number::before { margin-top: -1.93rem; margin-bottom: 1.55rem; }
+  .review, .commands { grid-column: 1 / -1; }
+  .hash-title { margin-top: 0; }
+  #result:not(:empty), #old-release { margin-bottom: .75rem; }
+  .stage[aria-labelledby="verify"], .stage:has(details[open]) + .stage { break-before: page; }
+  #sha, pre code { font-size: 10pt; }
   header, .stage, .review { break-inside: avoid; }
   .proof { background: white; }
   .paper { box-shadow: none; }
@@ -191,6 +207,10 @@ footer a { flex-shrink: 0; }
       <p class="edition">v0.1.0-rc.2 <span aria-hidden="true"> / </span><span lang="en">Evaluation</span><span lang="ko">평가판</span></p>
       <h1><span lang="en">Get the offline kit</span><span lang="ko">오프라인 실습 시작하기</span></h1>
       <p class="lead"><span lang="en">Restore two SQLite snapshots and find the missing order. All twelve clients are included. No server or account needed for this exercise.</span><span lang="ko">SQLite 백업 두 개를 복원해 누락된 주문을 찾아보세요. 도구 12개가 들어 있습니다. 첫 실습에는 서버나 계정이 필요 없습니다.</span></p>
+      <p id="s3-notice">
+        <span lang="en"><strong>Using s3duet?</strong> RC1 and RC2 can copy an object with missing metadata. <a href="https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints">Check the original record before recovery</a>.</span>
+        <span lang="ko"><strong>s3duet을 쓰시나요?</strong> RC1과 RC2에서는 메타데이터가 빠진 채 객체가 복사될 수 있습니다. <a href="https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints-KO">복구 전에 원래 기록을 대조하세요</a>.</span>
+      </p>
       <div class="actions">
         <a id="get" href="https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
@@ -220,7 +240,11 @@ footer a { flex-shrink: 0; }
     <div class="number" aria-hidden="true">01</div>
     <div class="step">
       <h2 id="verify"><span lang="en">Check your ZIP</span><span lang="ko">받은 ZIP 대조하기</span></h2>
-      <p><span lang="en">Compare the file size and SHA-256 with v0.1.0-rc.2. The file stays in this tab. Nothing is uploaded or saved.</span><span lang="ko">v0.1.0-rc.2의 크기와 SHA-256을 비교합니다. 이 탭 안에서만 파일을 읽고 전송하거나 저장하지 않습니다.</span></p>
+      <p class="print-check">
+        <span lang="en">Compare the size and SHA-256 of <strong>Duet-offline.zip</strong> below. <a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md">Verify the build</a> before extracting it.</span>
+        <span lang="ko"><strong>Duet-offline.zip</strong>의 크기와 SHA-256을 아래 값과 대조하세요. 압축을 풀기 전에 <a href="https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md">빌드 출처를 확인하세요</a>.</span>
+      </p>
+      <p class="picker-help"><span lang="en">Compare the file size and SHA-256 with v0.1.0-rc.2. The file stays in this tab. Nothing is uploaded or saved.</span><span lang="ko">v0.1.0-rc.2의 크기와 SHA-256을 비교합니다. 이 탭 안에서만 파일을 읽고 전송하거나 저장하지 않습니다.</span></p>
       <div class="controls" hidden>
         <label class="choose" for="file">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4h7l2 3h9v12zM3 10h18"/></svg>
@@ -295,6 +319,26 @@ python3 -B duet-lab/duet-lab demo --lang ko</code></pre>
   const { release, prev, prevSha } = source.dataset;
   const size = Number(source.dataset.size);
   const oldSize = Number(source.dataset.prevSize);
+  // The same release can move from current to previous. Tie advice to its tag.
+  function releaseMessage(tag, older) {
+    const text = [
+      "Size and SHA-256 match " + tag + ". Check the build source.",
+      tag + " 파일의 크기와 SHA-256이 일치합니다. 빌드 출처를 확인하세요.",
+    ];
+    if (older) {
+      text[0] += " Follow the instructions for that release.";
+      text[1] += " 해당 버전의 안내를 따르세요.";
+    }
+    if (tag === "v0.1.0-rc.1") {
+      text[0] += " RC1 lacks doctor --evidence.";
+      text[1] += " RC1에는 doctor --evidence가 없습니다.";
+    }
+    if (tag === "v0.1.0-rc.1" || tag === "v0.1.0-rc.2") {
+      text[0] += " If you use s3duet, check for missing metadata against the original record.";
+      text[1] += " s3duet을 쓴다면 원래 기록과 대조해 빠진 메타데이터가 있는지 확인하세요.";
+    }
+    return text;
+  }
   const messages = {
     idle: ["Choose the downloaded ZIP to compare it here.", "받은 ZIP을 선택하면 여기에 대조 결과가 나옵니다."],
     checking: ["Reading the selected file…", "선택한 파일을 읽고 있습니다…"],
@@ -306,14 +350,8 @@ python3 -B duet-lab/duet-lab demo --lang ko</code></pre>
       "SHA-256 mismatch. Do not extract or run this file. Check the version and obtain a fresh copy.",
       "SHA-256이 다릅니다. 이 파일을 풀거나 실행하지 마세요. 버전을 확인하고 다시 받으세요.",
     ],
-    previous: [
-      "Matches " + prev + ". This older kit lacks doctor --evidence. Use its own instructions or download " + release + ".",
-      prev + " 파일입니다. 이 버전에는 doctor --evidence가 없습니다. 이전 안내를 따르거나 " + release + " 파일을 받으세요.",
-    ],
-    matched: [
-      "Size and SHA-256 match " + release + ". Next, check the build source.",
-      release + " 파일의 크기와 SHA-256이 일치합니다. 이제 빌드 출처를 확인하세요.",
-    ],
+    previous: releaseMessage(prev, true),
+    matched: releaseMessage(release, false),
     unavailable: [
       "Local hashing is unavailable. Use the HTTPS page or compare the hash with a trusted local tool.",
       "이 환경에서 대조할 수 없습니다. HTTPS 페이지를 열거나 신뢰하는 로컬 도구로 해시를 확인하세요.",

@@ -4,6 +4,8 @@
 
 `deploy` selects **local client files** for one account. It leaves servers, data, schema, replication, routing and running jobs alone. Keep the service on two nodes, A and B. Stop the rollout if their state is uncertain. An operator decides how to recover after isolating the old writer and reconciling missing, duplicate and ambiguous requests.
 
+**Using s3duet from RC1 or RC2?** Object data can match even when metadata such as a store number is missing. [Check the original record before recovery](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints).
+
 **Which copy do I have?** The [release download](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)
 is RC2. Use its [installation guide](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.2/docs/deployment.md)
 for that ZIP. The upgrade below uses a [build from a reviewed main commit](bundle.md#build-the-whole-zip).

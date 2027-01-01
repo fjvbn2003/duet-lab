@@ -30,6 +30,10 @@
       <p class="edition">@@tag@@ <span aria-hidden="true"> / </span><span lang="en">Evaluation</span><span lang="ko">평가판</span></p>
       <h1><span lang="en">Get the offline kit</span><span lang="ko">오프라인 실습 시작하기</span></h1>
       <p class="lead"><span lang="en">Restore two SQLite snapshots and find the missing order. All twelve clients are included. No server or account needed for this exercise.</span><span lang="ko">SQLite 백업 두 개를 복원해 누락된 주문을 찾아보세요. 도구 12개가 들어 있습니다. 첫 실습에는 서버나 계정이 필요 없습니다.</span></p>
+      <p id="s3-notice">
+        <span lang="en"><strong>Using s3duet?</strong> RC1 and RC2 can copy an object with missing metadata. <a href="https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints">Check the original record before recovery</a>.</span>
+        <span lang="ko"><strong>s3duet을 쓰시나요?</strong> RC1과 RC2에서는 메타데이터가 빠진 채 객체가 복사될 수 있습니다. <a href="https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints-KO">복구 전에 원래 기록을 대조하세요</a>.</span>
+      </p>
       <div class="actions">
         <a id="get" href="@@repo@@/releases/download/@@tag@@/Duet-offline.zip">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
@@ -59,7 +63,11 @@
     <div class="number" aria-hidden="true">01</div>
     <div class="step">
       <h2 id="verify"><span lang="en">Check your ZIP</span><span lang="ko">받은 ZIP 대조하기</span></h2>
-      <p><span lang="en">Compare the file size and SHA-256 with @@tag@@. The file stays in this tab. Nothing is uploaded or saved.</span><span lang="ko">@@tag@@의 크기와 SHA-256을 비교합니다. 이 탭 안에서만 파일을 읽고 전송하거나 저장하지 않습니다.</span></p>
+      <p class="print-check">
+        <span lang="en">Compare the size and SHA-256 of <strong>Duet-offline.zip</strong> below. <a href="@@repo@@/blob/main/docs/release.md">Verify the build</a> before extracting it.</span>
+        <span lang="ko"><strong>Duet-offline.zip</strong>의 크기와 SHA-256을 아래 값과 대조하세요. 압축을 풀기 전에 <a href="@@repo@@/blob/main/docs/release.ko.md">빌드 출처를 확인하세요</a>.</span>
+      </p>
+      <p class="picker-help"><span lang="en">Compare the file size and SHA-256 with @@tag@@. The file stays in this tab. Nothing is uploaded or saved.</span><span lang="ko">@@tag@@의 크기와 SHA-256을 비교합니다. 이 탭 안에서만 파일을 읽고 전송하거나 저장하지 않습니다.</span></p>
       <div class="controls" hidden>
         <label class="choose" for="file">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4h7l2 3h9v12zM3 10h18"/></svg>

@@ -2015,6 +2015,12 @@ test("a delayed layout change does not dismiss a newly opened guide", async (t) 
 for (const [lang, width] of layouts) {
   test("Verify the offline ZIP locally with no network or filename disclosure · " + lang, async (t) => {
     const page = await open(t, "download.html", lang, width);
+    const notice = page.locator("#s3-notice");
+    assert.ok(await notice.isVisible());
+    const link = notice.locator("a:visible");
+    const saved = "https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints";
+    assert.equal(await link.getAttribute("href"), saved + (lang === "ko" ? "-KO" : ""));
+    assert.ok((await notice.boundingBox()).y < (await page.locator("#get").boundingBox()).y);
     const approval = page.locator(".routes a");
     assert.equal(await approval.getAttribute("href"), "route.html?lang=" + lang);
     assert.equal((await approval.innerText()).trim(), lang === "ko" ? "주문 2번 따라가기 →" : "Follow order 2 →");
@@ -2097,6 +2103,37 @@ test("Copy only the visible recipe, and select the text if clipboard access is d
   await audit(page);
 });
 
+test("Keep download commands and the expected digest intact on paper", async (t) => {
+  const page = await open(t, "download.html", "en", 700);
+  await page.locator("summary").click();
+  for (const lang of ["en", "ko"]) {
+    if (lang === "ko") {
+      await page.emulateMedia({ media: "screen" });
+      await page.locator("#language").click();
+    }
+    await page.emulateMedia({ media: "print" });
+    for (const width of [720, 680]) {
+      await page.setViewportSize({ width, height: 960 });
+      const lines = await page.locator(".commands pre:visible, details pre, #sha").evaluateAll(nodes =>
+        nodes.map(element => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const rows = new Set(Array.from(range.getClientRects())
+            .filter(box => box.width > 0 && box.height > 0)
+            .map(box => Math.round(box.top + box.height / 2)));
+          return [element.textContent.split("\n").length, rows.size];
+        }));
+      assert.equal(lines.length, 3);
+      for (const [expected, shown] of lines) assert.equal(shown, expected, lang + " at " + width);
+      assert.equal(await page.isVisible("#result"), false);
+      assert.equal(await page.isVisible("#s3-notice"), true);
+      assert.equal(await page.isVisible(".picker-help"), false);
+      assert.equal(await page.isVisible(".print-check"), true);
+      await checkWidth(page);
+    }
+  }
+});
+
 test("Keep the download and verification instructions usable without JavaScript", async (t) => {
   const page = await browser.newPage({ javaScriptEnabled: false, offline: true, viewport: { width: 320, height: 740 } });
   t.after(() => page.close());
@@ -2105,6 +2142,8 @@ test("Keep the download and verification instructions usable without JavaScript"
   assert.equal(await page.locator("#language").isVisible(), false);
   assert.equal(await page.locator("#file").isVisible(), false);
   assert.equal(await page.locator("#result").isVisible(), false);
+  assert.equal(await page.locator("#s3-notice").isVisible(), true);
+  assert.match(await page.locator("#s3-notice").innerText(), /RC1 and RC2/);
   assert.equal(await page.locator("noscript a[lang=ko]").isVisible(), true);
   assert.match(await page.locator("noscript a[lang=ko]").getAttribute("href"), /release\.ko\.md$/);
   await page.locator("summary").click();
@@ -2136,6 +2175,14 @@ test("Distinguish equal-length releases by content, even when renamed", async (t
     await page.locator("#file").setInputFiles({ name: "renamed.zip", mimeType: "application/zip", buffer });
     await page.waitForSelector('#result[data-state="' + state + '"]');
     assert.equal(await page.isVisible("#old-release"), state === "previous");
+    for (const locale of ["en", "ko"]) {
+      const message = await page.locator("#result").innerText();
+      assert.equal(message.includes("s3duet"), state !== "mismatch");
+      assert.equal(message.includes("doctor --evidence"), state === "previous");
+      if (state !== "mismatch") assert.ok(message.includes(locale === "ko" ? "메타데이터" : "metadata"));
+      await checkWidth(page);
+      await page.locator("#language").click();
+    }
     await audit(page);
   }
   await page.evaluate(() => {

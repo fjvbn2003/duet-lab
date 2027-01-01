@@ -38,6 +38,8 @@ You can read both orders and still have a backup that `restore` refuses. [Choose
 
 ### Run the exercise offline
 
+**Using s3duet from RC1 or RC2?** Object data can match even when metadata such as a store number is missing. [Check the original record before recovery](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints).
+
 **[Get the offline kit](https://fjvbn2003.github.io/duet-lab/download.html?lang=en)** · [v0.1.0-rc.2 prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2) · [Verify the files](docs/release.md) · [Step by step](https://github.com/fjvbn2003/duet-lab/wiki/First-restore)
 
 Verify `Duet-offline.zip`, extract it into an empty folder and open `Duet/START.en.html` for the recordings. For a real restore, use the same Python and SQLite requirements as above. Open a terminal **in the extracted `Duet` folder**.

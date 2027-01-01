@@ -37,6 +37,34 @@ class DownloadPage(unittest.TestCase):
         self.assertIn(CURRENT["commit"], html)
         self.assertNotIn("@@", html)
 
+    def test_s3_checkpoint_advice_precedes_the_release_links(self):
+        html = download.render()
+        warning = html.split('id="s3-notice"', 1)
+        self.assertEqual(len(warning), 2)
+        self.assertNotIn('id="get"', warning[0])
+        note, _ = warning[1].split('id="get"', 1)
+        base = "https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints"
+        for ext, lang in (("", ""), (".ko", "-KO")):
+            target = base + lang
+            self.assertIn('href="' + target + '"', note)
+            for path in (
+                f"README{ext}.md",
+                f"docs/deployment{ext}.md",
+                f"docs/release{ext}.md",
+                f"wiki/First-restore{lang}.md",
+            ):
+                text = (ROOT / path).read_text(encoding="utf-8")
+                stop = "download.html?lang=" if path.startswith("README") else "```sh"
+                first = text.split(stop, 1)[0]
+                self.assertIn(target, first, path)
+                self.assertIn("RC1", first)
+                self.assertIn("RC2", first)
+                if path.startswith("docs/release"):
+                    self.assertIn("`x-amz-missing-meta`", first)
+                    self.assertIn("`verified=true`", first)
+                    self.assertIn("`verified=false`", first)
+                    self.assertIn("`standby_sha256`", first)
+
     def test_release_and_source_checkout_have_different_routing_examples(self):
         page = download.render()
         self.assertIn("RC2에는 HAProxy 설정이 없습니다", page)

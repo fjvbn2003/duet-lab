@@ -9,6 +9,26 @@
   const { release, prev, prevSha } = source.dataset;
   const size = Number(source.dataset.size);
   const oldSize = Number(source.dataset.prevSize);
+  // The same release can move from current to previous. Tie advice to its tag.
+  function releaseMessage(tag, older) {
+    const text = [
+      "Size and SHA-256 match " + tag + ". Check the build source.",
+      tag + " 파일의 크기와 SHA-256이 일치합니다. 빌드 출처를 확인하세요.",
+    ];
+    if (older) {
+      text[0] += " Follow the instructions for that release.";
+      text[1] += " 해당 버전의 안내를 따르세요.";
+    }
+    if (tag === "v0.1.0-rc.1") {
+      text[0] += " RC1 lacks doctor --evidence.";
+      text[1] += " RC1에는 doctor --evidence가 없습니다.";
+    }
+    if (tag === "v0.1.0-rc.1" || tag === "v0.1.0-rc.2") {
+      text[0] += " If you use s3duet, check for missing metadata against the original record.";
+      text[1] += " s3duet을 쓴다면 원래 기록과 대조해 빠진 메타데이터가 있는지 확인하세요.";
+    }
+    return text;
+  }
   const messages = {
     idle: ["Choose the downloaded ZIP to compare it here.", "받은 ZIP을 선택하면 여기에 대조 결과가 나옵니다."],
     checking: ["Reading the selected file…", "선택한 파일을 읽고 있습니다…"],
@@ -20,14 +40,8 @@
       "SHA-256 mismatch. Do not extract or run this file. Check the version and obtain a fresh copy.",
       "SHA-256이 다릅니다. 이 파일을 풀거나 실행하지 마세요. 버전을 확인하고 다시 받으세요.",
     ],
-    previous: [
-      "Matches " + prev + ". This older kit lacks doctor --evidence. Use its own instructions or download " + release + ".",
-      prev + " 파일입니다. 이 버전에는 doctor --evidence가 없습니다. 이전 안내를 따르거나 " + release + " 파일을 받으세요.",
-    ],
-    matched: [
-      "Size and SHA-256 match " + release + ". Next, check the build source.",
-      release + " 파일의 크기와 SHA-256이 일치합니다. 이제 빌드 출처를 확인하세요.",
-    ],
+    previous: releaseMessage(prev, true),
+    matched: releaseMessage(release, false),
     unavailable: [
       "Local hashing is unavailable. Use the HTTPS page or compare the hash with a trusted local tool.",
       "이 환경에서 대조할 수 없습니다. HTTPS 페이지를 열거나 신뢰하는 로컬 도구로 해시를 확인하세요.",

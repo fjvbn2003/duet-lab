@@ -10,6 +10,8 @@
 
 Linux 또는 macOS에서 Python 3.9 이상과 Python에 포함된 SQLite 3.31 이상을 사용합니다. 빈 작업 폴더에서 시작하세요. 운영 DB, 관리자 권한, Docker, pip는 필요 없습니다.
 
+**RC1·RC2에서 s3duet을 쓴다면** 객체 본문이 같아도 매장 번호 같은 메타데이터가 빠질 수 있습니다. [복구 전 확인할 기록](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints-KO)을 먼저 읽으세요.
+
 [오프라인 실습 묶음 받기](https://fjvbn2003.github.io/duet-lab/download.html?lang=ko)에서 [평가판 v0.1.0-rc.2](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)의 [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip)을 선택하세요. 브라우저에서 파일을 전송하지 않고 크기와 해시를 대조할 수 있습니다. [빌드 출처](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.ko.md)를 따로 확인한 뒤 새 폴더에 압축을 푸세요. GitHub가 자동으로 만든 소스 압축 파일에는 도구 12개가 없습니다.
 
 기록된 실습은 `Duet/START.html`에서 볼 수 있습니다. 직접 복원하려면 터미널에서 **압축을 푼 `Duet` 폴더**로 이동하세요. RC1을 쓰고 있다면 [해당 버전 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.ko.md)를 따르세요.

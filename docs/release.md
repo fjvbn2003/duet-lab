@@ -6,6 +6,24 @@
 Later checkouts differ. [Distinguish](deployment.md#check-the-proxy-separately)
 the example requiring `approval.lua` from the test fixture `test/routing-automatic.cfg`.
 
+## Recovering from an S3 copy
+
+The `s3duet` clients in RC1 and RC2 can copy an object even when the server reports omitted metadata in `x-amz-missing-meta`.
+In our [invoice 43 exercise](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints), the amount was still 700 but the store number was gone.
+We simulated the HTTP response. The SQLite exercise on this page uses no S3 storage.
+
+**Pause before copying or retrying.** Find the original approved `standby_sha256` and an independent business record.
+Rebuilding the checkpoint from a suspect copy can hide the loss.
+
+| Result with the updated client | What we observed |
+| --- | --- |
+| `verified=true` | B matched a checkpoint that already lacked the store number. |
+| `verified=false` | The same B differed from the checkpoint saved before the omission. |
+| Incomplete response, no JSON | The comparison did not finish. If the error occurred during readback, B may already have the object. |
+
+The [updated client](https://github.com/fjvbn2003/s3duet/tree/02c060f7da7d384bf144a4db4269a2fe81a48ff2) cannot recover the missing number. Keep both nodes in place.
+Hold the switch until an operator confirms that writes to A are blocked and reconciles the ledger.
+
 ## Choose a download
 
 | Release file | Includes | First step |

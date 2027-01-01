@@ -10,6 +10,8 @@
 
 Use Linux or macOS with Python 3.9+ linked to SQLite 3.31+. Start in a fresh directory. You need no production access, administrator rights, Docker or pip.
 
+**Using s3duet from RC1 or RC2?** Object data can match even when metadata such as a store number is missing. [Check the original record before recovery](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints).
+
 [Get the offline kit](https://fjvbn2003.github.io/duet-lab/download.html?lang=en). Choose [Duet-offline.zip](https://github.com/fjvbn2003/duet-lab/releases/download/v0.1.0-rc.2/Duet-offline.zip) from the [v0.1.0-rc.2 prerelease](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2). Compare its size and SHA-256 locally in your browser. [Verify the build source](https://github.com/fjvbn2003/duet-lab/blob/main/docs/release.md) separately before extracting into an empty directory. GitHub’s automatic source archives omit the other twelve clients.
 
 Open `Duet/START.en.html` for the recordings. For a real restore, open a terminal **in the extracted `Duet` folder**. If you have RC1, follow its [own instructions](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.1/docs/deployment.md).

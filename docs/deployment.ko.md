@@ -4,6 +4,8 @@
 
 `deploy`는 이 계정이 사용할 **클라이언트 파일**을 선택합니다. 서비스, 데이터, 테이블, 복제 설정, 라우팅과 실행 중인 작업은 그대로 둡니다. 서비스 노드는 A와 B 두 대로 유지합니다. 상태가 불확실하면 배포를 멈추세요. 복구는 이전 쓰기 서버를 격리하고 누락·중복·결과 미확인 요청을 대조한 뒤 운영자가 결정합니다.
 
+**RC1·RC2에서 s3duet을 쓴다면** 객체 본문이 같아도 매장 번호 같은 메타데이터가 빠질 수 있습니다. [복구 전 확인할 기록](https://github.com/fjvbn2003/s3duet/wiki/Saved-checkpoints-KO)을 먼저 읽으세요.
+
 **어떤 파일을 받으셨나요?** [릴리스에서 받는 ZIP](https://github.com/fjvbn2003/duet-lab/releases/tag/v0.1.0-rc.2)은 RC2입니다.
 이 파일을 설치할 때는 [RC2 설치 안내](https://github.com/fjvbn2003/duet-lab/blob/v0.1.0-rc.2/docs/deployment.ko.md)를 따르세요.
 아래 업데이트 예제는 [검토한 main 커밋으로 만든 ZIP](bundle.ko.md#전체-zip-만들기)을 사용합니다.
