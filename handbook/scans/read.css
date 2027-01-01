@@ -9,7 +9,7 @@ button,label,summary{cursor:pointer}
 button,.bar a{background:transparent;border:none;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:.45rem .8rem;min-height:44px;line-height:1.35;font-weight:640}
 a{color:var(--green);text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
-:focus-visible,input:focus-visible+span{outline:3px solid #1658ce;outline-offset:4px}
+:focus-visible,input:focus+span{outline:3px solid #1658ce;outline-offset:4px}
 article{margin:0 auto;max-width:65rem;padding:0 clamp(16px,4%,44px) 2.5rem;overflow-wrap:anywhere;word-break:keep-all}
 header,header>a,.bar,.frame-head,.steps,.steps div,.key,.who{display:flex;align-items:center;gap:.6rem}
 header,.frame-head,.steps{justify-content:space-between;flex-wrap:wrap}

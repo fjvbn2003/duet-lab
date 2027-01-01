@@ -61,7 +61,7 @@
   box-shadow: inset 0 -2px currentColor;
 }
 #etcd-space input:checked + label span { background: var(--blue); color: white; }
-#etcd-space input:focus-visible + label { outline: 3px solid #a63b0d; outline-offset: -3px; }
+#etcd-space input:focus + label { outline: 3px solid #a63b0d; outline-offset: -3px; }
 .space-scenes article {
   display: none;
   grid-template-columns: minmax(0,1.17fr) minmax(0,1fr);

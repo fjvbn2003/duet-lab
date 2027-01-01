@@ -186,6 +186,17 @@ The build produces [the standalone drill](../docs/flow.html), embeds the same dr
 python3 -B -m handbook.project_art ../projects
 ```
 
+### Follow focus across a set of choices
+
+Tab into a group in both languages, then use the right and left arrows. Watch for two changes. The selected answer should change, and a visible outline should follow the focused option. In WebKit, a radio reached by an arrow key can have focus without matching `:focus-visible`. Where the native control is visually hidden, style its visible neighbour with `input:focus`.
+
+The default suite uses Chrome. If you have the matching Playwright browsers installed, run the same checks from the repository root with either engine.
+
+```sh
+DUET_FOCUS_BROWSER=webkit node --test tests/browser/radio.test.cjs
+DUET_FOCUS_BROWSER=firefox node --test tests/browser/radio.test.cjs
+```
+
 ### Editing the SQLite interruption example
 
 The [drawing](../docs/interrupted.en.svg) and [video transcript](../docs/clips/backup.en.md) use the same [observations](../examples/sqlite-stop.json). Repeat the [experiment](../wiki/SQLite-transfer.md) first. Identify the client by its file digest. The two tested builds display the same version.

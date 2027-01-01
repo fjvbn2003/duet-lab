@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xn5tq9t3mp78ZrCmdYoFcG9LlGznOq1BHBKZEQQ+WIs='; style-src 'sha256-mmtOVwOhaiCCAFj7tT00wjMwUvTYWGZS2oawixAPXYU='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xn5tq9t3mp78ZrCmdYoFcG9LlGznOq1BHBKZEQQ+WIs='; style-src 'sha256-YFKKlD6HZHNkfB6G96jyYhtCIUjCeyuq2l0OJMs9eKM='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Where does the next order go? · A가 돌아오면 주문은 어디로 갈까? · Duet Lab</title>
@@ -341,7 +341,7 @@ code { font-size: .93em; }
 }
 .view-switch label:hover { background: #e7efff; }
 .view-switch input:checked + label { background: var(--blue); color: white; text-decoration: underline; text-underline-offset: .22em; }
-.view-switch input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 3px; position: relative; z-index: 1; }
+.view-switch input:focus + label { outline: 3px solid var(--ink); outline-offset: 3px; position: relative; z-index: 1; }
 .outcomes { grid-column: 1/-1; background: white; border: 1px solid var(--line); border-top: 0; }
 .entry { display: none; }
 .view-pending:checked ~ .outcomes [data-outcome=pending],

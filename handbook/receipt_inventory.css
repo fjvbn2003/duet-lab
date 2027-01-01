@@ -54,7 +54,7 @@
 #missing-receipt label:not(:last-of-type) { margin-right: 7px; }
 #missing-receipt label:hover { background: #e6efff; }
 #missing-receipt input:checked + label { background: var(--ink); color: white; border-color: var(--ink); }
-#missing-receipt input:focus-visible + label { outline: 3px solid var(--blue); outline-offset: 2px; }
+#missing-receipt input:focus + label { outline: 3px solid var(--blue); outline-offset: 2px; }
 .receipt-panels { margin-top: 16px; }
 .receipt-panels article { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 18px; }
 .receipt-panels code, .receipt-grid code { padding: 0; background: none; }

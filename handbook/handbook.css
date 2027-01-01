@@ -578,7 +578,7 @@ pre:focus-visible {
     background: #e1f1e9;
     border-bottom-color: currentColor;
   }
-  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:focus-visible + label {
+  :is(.interruption, .signed-drill, .role-drill, .notice-drill) input:focus + label {
     outline: 3px solid #b34800;
     outline-offset: -3px;
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-uSbVObHQsbLV9fLf89gJBYyWo1ofiXUZ93TYPHrVgSo='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'sha256-dp64uvQwoHM9jJ9EKXGMPV7P6xod1XKodx+WOP7lOIU='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>PostgreSQL · A에 커밋한 v2가 B에서는 아직 v1로 보인다 | Duet Lab</title>
 <meta name="description" content="같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
@@ -25,7 +25,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="PostgreSQL · A에 커밋한 v2가 B에서는 아직 v1로 보인다 | Duet Lab · 같은 행, 연결이 끊긴 동안. A에서 쓰기 성공 v2 · B에서 조회 v1.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="preview-sha256" content="9065558689ac1d678fe1c8efb0b15c260c3458c5cad6af573b6d60e07d05284a">
+<meta name="preview-sha256" content="09cd3d2c3d26854de9ba6b169aae0f6c1d156bd2c3d3aae747becdd939471fc0">
 <style>:root {
   color-scheme: light;
   --ink: #102644;
@@ -724,7 +724,7 @@ html[data-preview] .lead > div > h1 + p {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-#two-clocks input:focus-visible + label {
+#two-clocks input:focus + label {
   outline: 3px solid #b24a0c;
   outline-offset: 3px;
 }
@@ -873,7 +873,7 @@ html[data-preview] .lead > div > h1 + p {
 #missing-receipt label:not(:last-of-type) { margin-right: 7px; }
 #missing-receipt label:hover { background: #e6efff; }
 #missing-receipt input:checked + label { background: var(--ink); color: white; border-color: var(--ink); }
-#missing-receipt input:focus-visible + label { outline: 3px solid var(--blue); outline-offset: 2px; }
+#missing-receipt input:focus + label { outline: 3px solid var(--blue); outline-offset: 2px; }
 .receipt-panels { margin-top: 16px; }
 .receipt-panels article { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: 18px; }
 .receipt-panels code, .receipt-grid code { padding: 0; background: none; }

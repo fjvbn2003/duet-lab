@@ -54,7 +54,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-#two-clocks input:focus-visible + label {
+#two-clocks input:focus + label {
   outline: 3px solid #b24a0c;
   outline-offset: 3px;
 }

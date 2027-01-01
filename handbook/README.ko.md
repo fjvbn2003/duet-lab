@@ -184,6 +184,17 @@ npm --prefix tests/browser test
 python3 -B -m handbook.project_art ../projects
 ```
 
+### 방향키로 선택지를 옮겨 보기
+
+한·영 실습에서 Tab으로 선택지에 들어간 뒤 오른쪽과 왼쪽 방향키를 눌러 보세요. 선택한 답을 가리키는 색과 키보드가 머무는 곳을 가리키는 테두리가 모두 움직여야 합니다. WebKit에서는 방향키로 이동한 라디오 버튼이 `:focus-visible`과 일치하지 않을 수 있습니다. 입력 요소를 작게 숨긴 화면에서는 `input:focus`에 맞춰 옆의 보이는 라벨에 테두리를 그립니다.
+
+기본 브라우저 시험은 Chrome을 사용합니다. 같은 버전의 Playwright용 브라우저를 따로 설치한 환경이라면 저장소 최상위에서 아래 명령으로도 확인할 수 있습니다.
+
+```sh
+DUET_FOCUS_BROWSER=webkit node --test tests/browser/radio.test.cjs
+DUET_FOCUS_BROWSER=firefox node --test tests/browser/radio.test.cjs
+```
+
 ### SQLite 전송 중단 장면을 수정할 때
 
 [두 파일 그림](../docs/interrupted.ko.svg)과 [영상 대본](../docs/clips/backup.ko.md)은 같은 [관측값](../examples/sqlite-stop.json)을 씁니다. 코드에서 임의로 파일을 만들지 말고 [실험](../wiki/SQLite-transfer-KO.md)을 먼저 재현하세요. 버전 문자열이 같은 두 설치본은 실행 파일의 SHA-256으로 구분합니다.
