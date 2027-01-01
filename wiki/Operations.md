@@ -130,18 +130,22 @@ The [collector](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/READM
 | Signal | Follow up |
 | --- | --- |
 | `DuetReplicationDegraded` | Check roles, replication position and actual requests on both nodes. |
-| `DuetCollectorFailed` | Check the account, executable, timeout and permissions. Collection failure alone cannot establish data loss. |
-| `DuetSampleIncomplete` | Compare the timestamp, collector result and health on each target. Keep missing values blank. |
+| `DuetCollectorFailed` | Check credentials, binary and timeout before inferring loss. |
+| `DuetSampleIncomplete` | Check time, success and health per target. Leave missing values blank. |
 | `DuetSampleStale`, `DuetSampleMissing`, `DuetClockSkew` | Check frequency, clocks, node inventory and exporter access. |
-| `DuetWindowExceptions` | Review missing, changed or unresolved requests in the approved window. |
+| `DuetWindowExceptions` | Check this window for missing, changed or unresolved IDs. |
 
 [Audit a signed window](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md) · [Check a SeaweedFS tree](https://github.com/fjvbn2003/duet-lab/blob/main/docs/seaweed.md)
 
 ### Both targets are up. Which value is missing?
 
-Both targets showed `up=1`. A lacked `duet_healthy`. B lacked `duet_collector_success`. B’s health flag was 0, but we needed the missing collector result to interpret it. After restoring the gauges, we confirmed a fault only on B.
+Both reported `up=1`. A lacked `duet_healthy`. B reported health 0 without `duet_collector_success`. We needed both gauges back to confirm that only B had a fault.
 
-[Follow the Prometheus trial with synthetic targets](https://github.com/fjvbn2003/duet-lab/blob/main/docs/metric-gap.md) · [Compare the two alerts](https://fjvbn2003.github.io/duet-lab/metric-gap.en.svg). `DuetSampleIncomplete` was added after RC2.
+[Synthetic Prometheus trial](https://github.com/fjvbn2003/duet-lab/blob/main/docs/metric-gap.md) · [Two alerts](https://fjvbn2003.github.io/duet-lab/metric-gap.en.svg). `DuetSampleIncomplete` was added after RC2.
+
+### The dashboard shows half an order
+
+Check for averaging. The old rule counted [a raw 0.5](https://fjvbn2003.github.io/duet-lab/window-metrics.en.svg) as an exception. The revised rule fired `DuetWindowAuditIncomplete` two minutes later. [Check the alert route](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md#the-dashboard-shows-half-an-order)
 
 ### Both targets say primary
 

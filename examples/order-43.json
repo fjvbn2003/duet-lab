@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "through": "0dbd058c6678de1c3097d1298b2adc56c0c70132",
+  "source_ci": "https://github.com/fjvbn2003/duet-lab/actions/runs/53173584347",
+  "prereleases": {
+    "v0.1.0-rc.1": "de9d1a7a29aacecb562f5dab1e92b6d0aa213a2a9c8efb6157c43d66b9d04e0d",
+    "v0.1.0-rc.2": "f5b8e68e8b069fb6ad26aea69864a7309596a5ae66c68e449dbf6436ba6be5a1"
+  },
+  "order_ids": {
+    "client": [
+      42,
+      43
+    ],
+    "a": [
+      42,
+      43
+    ],
+    "b.after": [
+      42
+    ],
+    "b.at-close": [
+      42,
+      43
+    ],
+    "b.rollback": [
+      42,
+      43
+    ]
+  },
+  "restores": {
+    "local": {
+      "integrity": [
+        "ok",
+        "ok"
+      ],
+      "sha256": [
+        "7bee06709da28251c1a1938bbd5985840cfc42e159f7f7b2d68c40e58ba350e0",
+        "4e7b7aa45cc0cbcc9bb60b1009182aa37b7ab3cb3500fbd50d599e1b6c0354d3"
+      ]
+    },
+    "guests": {
+      "integrity": [
+        "ok",
+        "ok"
+      ],
+      "sha256": [
+        "6a830adcf57abdcf775f6831d4ba359d84888b513feda16552e183ced716c7ed",
+        "4fd6c6dda51373e16c7769f469f0514668a1ae44e34f6f4e6cd19fbffd22edfc"
+      ]
+    }
+  },
+  "sqlite_writers": {
+    "local": "3.51.0",
+    "guest": "3.45.1"
+  },
+  "runs": {
+    "earlier": [
+      {
+        "b": [
+          "b.at-close"
+        ],
+        "code": 0,
+        "details": []
+      },
+      {
+        "b": [
+          "b.after"
+        ],
+        "code": 1,
+        "details": [
+          "r-043\tack\tmatch\tmissing\tdifferent"
+        ]
+      },
+      {
+        "b": [
+          "b.after",
+          "b.at-close"
+        ],
+        "code": 0,
+        "details": []
+      },
+      {
+        "b": [
+          "b.at-close",
+          "b.after"
+        ],
+        "code": 1,
+        "details": [
+          "r-043\tack\tmatch\tmissing\tdifferent"
+        ]
+      }
+    ],
+    "checked": [
+      {
+        "b": [
+          "b.at-close"
+        ],
+        "code": 0,
+        "details": []
+      },
+      {
+        "b": [
+          "b.after"
+        ],
+        "code": 1,
+        "details": [
+          "r-043\tack\tmatch\tmissing\tdifferent"
+        ]
+      },
+      {
+        "b": [
+          "b.after",
+          "b.at-close"
+        ],
+        "code": 2,
+        "details": null,
+        "refused": "--b"
+      },
+      {
+        "b": [
+          "b.at-close",
+          "b.after"
+        ],
+        "code": 2,
+        "details": null,
+        "refused": "--b"
+      }
+    ]
+  },
+  "python": [
+    "3.12.14",
+    "3.14.7",
+    "3.9.6"
+  ],
+  "archives": [
+    {"archive": "0c84b168a9aa3c0e657e82a16f4654240b9a9ebcb7d78d48e7d831f7946a55d9", "source": "2baef9860476cedc2fb0d05aa6aac43cd0e34028", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "df42a4b017bb196c00780dcbbfa66161df7940c768b94535959359c20d82a559", "source": "20b296a1a510feb09e525b3b5336e5a158da1d16", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "8b5068612a22a18c64b966e173aa828218aeee427cb661f3217b620acacb1c9c", "source": "809fd67c72d2a5825c3455b73cad55eea608c8cd", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "df18e2a48e5dcef4fbc84cccd776f0798b349aaa48df6af72e5ea9d557d67c42", "source": "d5629b415d682a35a863166eb32c94af1ae9befa", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "e2a794d459982d5f0784f820704872ba22bfcbe75e60f1e274bb2bd8b2b16c8c", "source": "851b7c73fee5a0dda0e029f99ca76d8b91859aae", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "46a4c0b87ed1aacad1998ad5bff1fffb7d955d8b75dba598939d6f4d74854e2c", "source": "65333945e692d772ef479c43dff99b13554e692a", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "5a3410a0330576cd6031b974468d023db78b62b53164e8765e67b4af4faf130f", "source": "993a2555c1bdbafa4aa9153ec96749cbc8821460", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "b0a9b24dd647c699ccaac638cb17f9b72bfd33393e69c8da65b7a25fc0aaa2be", "source": "0dbd058c6678de1c3097d1298b2adc56c0c70132", "type": "install", "ledger": "52fe035add908d23da417f57d32fd14d7d69954a70049505596ba3581a59e679", "exits": [0, 1, 2, 2]},
+    {"archive": "956677ff32a39e2400e83e0fe8a3cba9251665610fb3e581e47c1e49513b62e3", "source": "5076aa027e09f8981447a6ef17d82654a27bf669", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "e7e04d70a36b3799b029e05b159ec163db3b618276a5cf6a2e1c6d3dd65adf50", "source": "1879619f2a1047c829271032398c11bb52c9027d", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "2417ff7ec564692ec1e7e78c3a9ab26aeb8ad55187a7739bea3f3d0c20c24354", "source": "d4a7499a27161bbc49d9177ee320833e78fe7343", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "246d1ffd2714f5c0a96e3705302ecb9f793ed2a5730e779e0fb5212dd8a8a3e3", "source": "6c17980f22ffc2f2493a62737a607a35b100fe39", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "99bd4813e34f0a8c4bed4f4488275a8898131baf51fd0c6965ccdd42c22931d1", "source": "eda4548fb5974982c29c62aa779e850c10abc2e5", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "ff8e6e6b9e8fca9fa7ef8b275f4fdfc823e4bba53c704d721bfe5c821fd15008", "source": "baaa188efd32d6ffb02eba531ded769c836ece42", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "f905b6514131173f6bcfb572fc774611911e25db64cea6e51ad8b61b1c2a1fa1", "source": "85be06a9644197320c77adf70230e2e0397e9efd", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "ae6a3dde0389292fed654426a7e1638310bc2999a4bae8eea88872c4fc1e4785", "source": "67d80dda175a9532788d184cb4e29e76b22edefe", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "b76459d3e697c263a362e3aa1f801474ca269e796de0036408a04aa5b77396da", "source": "adab3ba809ab04f27ab076582635ab0ad936e548", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "66853c3f746cb1226489a014c407a88d9218d023c63a5cdf639efd3a6f3f821d", "source": "1fdcc256b02d841dd969f83429944aaec9bb6d17", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "d3a52269f6b9f65702ac3965136417839826f5727490802a1eb194e21706e334", "source": "cfc4a941c0fa29c27f85abf0b5be8728c6c0620b", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "5dcd9ad8ed3fdd2d913604c335a89fde56eb63b7e97a71be6db59f023c126ccc", "source": "71e6b26f4d384d1b5c492dbff97ba3845b6cf6f0", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "b5aa3de1a117a713db172b8163911934c9b114883c64abce9aba1a3049030135", "source": "00dd7cc05d55ce2cf689e717556b234d67bf1194", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "f346051287c88d1e85683c87ab9aa3cf06846868ab621bca46eab05ea32d4143", "source": "01be0ba58b53142ddf1158d4b1a1efe38194cc57", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "f8e3c8e9eb1c2f0f4ef710cc1651d3dc4b63701a157d3b1da0d5e84bfb65add4", "source": "258774565c4aee23d876e79a4586957b3625c46b", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "f5638b47b445beb8d8062e4732d35aff34e91e59f975e1b196d6885daa8ec4a3", "source": "9a4d081ef3ae1990226860bc17b32ec7a9ea30f7", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "243e6e21061c28fcb7117db76ac3b8450d113485f82e3284d73411f0b3886797", "source": "dad40f0ac6153cb919324c07df441cecd4b994a2", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "f12a523e0bbe2b0ddfba8d56adc4d6b2be81ec9e18b994bd57f3daa04565b5eb", "source": "c63d3f02f1963190934231d2c5657da9629ced07", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "d9a2e76145879ec0a389548a24c351300ad426668438d112c92b75b5cdbfc893", "source": "73b944edbcca939028268555725861d510d230b9", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "d78e5585f89727aef4913d9cf21255d8fb2e3e7a34dd697137e48b7110da89b6", "source": "d1fd47b13972ad61d64de8fdce4e75c05725b7e7", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "007f6a2819da83c991892bd2be5a6876a2c11e649b9b5f9d2bca5f0eff132889", "source": "f76a11a5ef8c5f4811b4b98c1b89aa0bd25056b1", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "11065fbebb167b4ed7498bbc2035ff7561fcbfe12d47a4cf49fdc677bd488528", "source": "8637ea8157ae8ee4845064c58840c1f6494e6c03", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "5e7b878d5bf18a19b6e4a50e48ed39649fbe32455098137ff38bb996672470ad", "source": "f796eaca890451bebecfb288561e299337d41e18", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "9b803636f356c4026e62c08f57baa71900144d424492fd0804a173f20fc443ac", "source": "72ad8bebc997b886e635659a04594e47a789e950", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "356d9ec4e61a8bc2cb5ce1d1bb71079d91be27cbfcd5195b533c6698e9adb5b8", "source": "12d87ad8d595d53ed42ed54995aaa7126a78ba74", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "ddf7dba65838b768c40f4b42f5d0d47537435cea2079ebf51bda2430f502552c", "source": "9d72696c1fbdc0d6681ffaee9f6725d2661ba9c0", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "7754566bd0c6305736fd2bfa46c5d13a7f2a70d8a090f09f98cfeeb2509817ae", "source": "957ee88004d012a9788ded8b22fd4506c4ae1f8b", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "8b4522589246673d2bdabf25272b122edc676d1eb933d10af5e8a68a9b562992", "source": "6061da9dc3141961405e616a793a1e6d4e9910cd", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "21ad271d3291d2ff1bcf070411f4ad187e9d1a4edddf91fa9c5e2c09d0420b51", "source": "bb52b8b582cea7b8f71a9b22cf6f8a3c0ddaf0a0", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "c1546317d85367ead7cb7b300aa229a5c860e6c6575d491ab724f727e263a9f8", "source": "0a144328aafd5e4ac5089290b234a915cf7ac730", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "22817beda7f1bde0ccab45ea6de3fbd4558e3e6a576eaa026b6c92d50754bf28", "source": "869c7869b87a18cb98b3f043dd3f8185f8d946c1", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "4483ad7c43cb25d2c35e3214feca45a9ebeebde9e8b1bf718e7a770896100c50", "source": "8d59a92cb34b6af618b74d888b0f385df7eecf5a", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "fabec67f6f5b32b3a6bb551796a0fe60f281d1c23ada0cd5f8f4b2bc3ae1bafb", "source": "45badc1db227a757ae23b9813bfb127422ad621e", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "09d321538a09165e6fb6d9261893c1f50a6fb761a803214d4c2faf75518b6e78", "source": "3a623371aae968296d207c6ef7ef7aacb8ec46a9", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "ab43730ef078d254ca991e97c9059bc5d90e89d188e9664887969ea693244940", "source": "42c18ba84f793bbc9a906aa7e740af159896351e", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "e812b25d39aec54883d776cb3a8187afeca397981ea17f88060899b91f130bad", "source": "875a52a56f7576e470f098aaebb8af5e040921ab", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "f5b8e68e8b069fb6ad26aea69864a7309596a5ae66c68e449dbf6436ba6be5a1", "source": "a9ebd019edb9437c608f5c020348ce8ecbb5b483", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "2ddc491d8e6e938b6ed60039d6ddeaf554a9db51fcd6d40209148c292dd8df85", "source": "634aa13a701a0213204d0d1146b6b19783881211", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "88b5a5ab057548f92b7327bb18deb8d20faa47e92b711a4721559dde3ad4d5d3", "source": "8e9685256c820f3324ca409a4b4f1a361dc205f9", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "e980471ebac9db36b0e1b228bbc4c2f5e9d54732d07e3fe5d38b0e8ac66adc5d", "source": "a5b7a745b1098d3259b94486c76bf498927db513", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "0bb029c23bac82043c6e2c62806fa5fe81cef691b35487a035be5f86edbc30a4", "source": "d96ef2792931431cdd74cd6666a6f7a730ea9f40", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "1d844d8784be08430633143ceefd33d6f01cae5c4dafbb4f814f46e5f2c2ef33", "source": "6ae7c4111d337a6a9a08210c66a107df61131c46", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "369785438fc4b2c07245423a385bb8ea74d57282e0382462c419f956be832718", "source": "907cf57b1077a5ab7c85985dd35c0f2810f9fd82", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "de9d1a7a29aacecb562f5dab1e92b6d0aa213a2a9c8efb6157c43d66b9d04e0d", "source": "cdf1a56dbfc2272e77f3027e79156b3836201cdf", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "340e4960e4ad507aa19e6c6ce2b5f659635c7f34079bc0d929d2053eb41d888d", "source": "3e5226a3deb09eb033aa2da5d8ae9d9af9b10ce2", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "ae0a2bb5b9dc32b356077f90f6f54dc1c11cbb2db63f70b904c0605e1963733b", "source": "0bd45ce46da08d99a8799f6ae7a48fc715bdcc8c", "type": "install", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "638bf039370af283573bfa5a0c0d80f1965fa54607da6ae240d0fa6eb52c0cef", "source": "0dbd058c6678de1c3097d1298b2adc56c0c70132", "type": "source", "ledger": "52fe035add908d23da417f57d32fd14d7d69954a70049505596ba3581a59e679", "exits": [0, 1, 2, 2]},
+    {"archive": "09ab2c75b7a6dafac81f8be0a5e1939b4686726928ba00ceb85f038c0efd3e20", "source": "993a2555c1bdbafa4aa9153ec96749cbc8821460", "type": "source", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]},
+    {"archive": "415c8cec28ebbe03f032c9000895b98530fe852d35dc3309595cc9c87b970d30", "source": "65333945e692d772ef479c43dff99b13554e692a", "type": "source", "ledger": "1515baed9e1073be3a8f4f716ff7a62984a105ccd9dca244a117b6527be59063", "exits": [0, 1, 0, 1]}
+  ]
+}

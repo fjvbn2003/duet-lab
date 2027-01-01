@@ -18,6 +18,7 @@ test("Every published HTML page loads without a secondary network request or a b
   assert.ok(responses.has("/duet-lab/receipts.html"));
   assert.ok(responses.has("/duet-lab/shift.html"));
   assert.ok(responses.has("/duet-lab/identify.html"));
+  assert.ok(responses.has("/duet-lab/order-43.html"));
   assert.ok(responses.has("/duet-lab/scans.html"));
   assert.ok(responses.has("/duet-lab/xa.html"));
   assert.ok(responses.has("/duet-lab/reply.html"));

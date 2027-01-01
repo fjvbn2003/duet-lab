@@ -141,6 +141,13 @@ A와 B의 `up`은 모두 1이었습니다. A에는 `duet_healthy`가 없었고 B
 
 두 모의 대상을 쓴 [Prometheus 시험 기록과 조회식](https://github.com/fjvbn2003/duet-lab/blob/main/docs/metric-gap.ko.md) · [두 경보를 대조한 그림](https://fjvbn2003.github.io/duet-lab/metric-gap.ko.svg). `DuetSampleIncomplete`는 RC2 공개 뒤에 추가했습니다.
 
+### 예외가 0.5건이라면
+
+대시보드가 두 값을 평균 냈는지 확인하세요. 원본도 0.5라면 주문이 몇 건 빠졌는지 알 수 없습니다.
+[같은 응답을 읽은 두 규칙](https://fjvbn2003.github.io/duet-lab/window-metrics.ko.svg)에서
+이전 규칙은 바로 예외를 알렸습니다. 바꾼 규칙은 2분 뒤 `DuetWindowAuditIncomplete`를 보냈습니다.
+[원본 조회와 알림 경로 확인](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md#예외가-05건으로-찍혔습니다)
+
 ### 두 서버가 모두 주 서버로 보입니다
 
 Valkey의 `local_primary`는 주 서버에서 1, 복제본에서 0입니다. 대시(–)는 값이 없다는 뜻입니다. A와 B를 각각 한 번씩 읽던 수집 대상 a와 b에 같은 응답을 넣어 봤습니다.

@@ -291,6 +291,10 @@ MariaDB 11.8.10에 한 행씩 쓰는 중에 A를 강제로 멈췄습니다.
 따로 보관한 클라이언트 기록의 해시가 필요합니다. 어느 노드가 미확인인지
 표시하며 승격을 승인하지 않습니다.
 
+[파일 순서를 바꾸니 주문 43번이 돌아왔습니다](https://fjvbn2003.github.io/duet-lab/order-43.html?lang=ko).
+두 전표에서 실제로 읽힌 파일을 찾아보세요. `python3 -B examples/order_43.py`로
+두 시점의 SQLite 백업을 복원해 직접 대조할 수 있습니다.
+
 `python3 examples/acknowledgements.py --signed`로 서명 개인키를 보관하지 않고
 [승인한 요청 기록](docs/signed-window.ko.md)을 확인해 보세요. 변경을 막은
 SeaweedFS 디렉터리의 기준값도 함께 서명할 수 있습니다.
@@ -314,6 +318,7 @@ ClickHouse가 삽입 결과를 알 수 없다고 응답한 뒤 A에서 행을 �
 
 [두 서버가 응답해도 상태가 빠진다면](docs/metric-gap.ko.md) 수집 파일과
 Prometheus에서 같은 지표를 대조하세요. 빈칸을 0으로 채우면 수집 문제를 복제 이상으로 오인할 수 있습니다.
+[예외가 0.5건으로 찍힌 경우](monitoring/window.ko.md#예외가-05건으로-찍혔습니다)도 확인하세요.
 
 [etcd 경보를 지운 뒤 거부된 주문 세 건](https://fjvbn2003.github.io/duet-lab/cases/ko/etcdduet.html#etcd-space)을 따라가 보세요.
 RC2의 `status`가 확인용 값을 쓰자 B에서 용량 경보가 다시 울렸습니다. 명령은 0으로 끝났습니다.

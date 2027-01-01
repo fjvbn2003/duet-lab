@@ -298,6 +298,10 @@ without Docker, a network or real data. If one node is unavailable,
 [check the survivor against a separately retained client digest](docs/reconciliation.md#check-one-surviving-node).
 The result identifies the unchecked node and never grants permission to promote.
 
+[Order 43 came back when I reversed the files](https://fjvbn2003.github.io/duet-lab/order-43.html?lang=en).
+See which export the command read. Run `python3 -B examples/order_43.py`
+to restore both SQLite backups and check them yourself.
+
 Try `python3 examples/acknowledgements.py --signed` to check a
 [signed client record](docs/signed-window.md) without keeping the reviewer’s
 private key. The same record can bind a frozen SeaweedFS directory.
@@ -322,7 +326,8 @@ or [read the two-VM log](monitoring/notice.md). Both scrape targets answered whi
 
 [Both servers are up but a value is missing](docs/metric-gap.md) shows where to
 look for a dropped gauge. Filling the gap with zero can make a collection
-problem look like a replication failure.
+problem look like a replication failure. See also
+[why a half-order needs a different alert](monitoring/window.md#the-dashboard-shows-half-an-order).
 
 [Three orders failed after the etcd alarm cleared](https://fjvbn2003.github.io/duet-lab/cases/etcdduet.html#etcd-space).
 In our RC2 trial the marker sent by `status` brought back B’s space alarm. The command exited 0.

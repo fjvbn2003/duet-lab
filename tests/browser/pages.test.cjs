@@ -161,9 +161,43 @@ sys.stdout.buffer.write(render(payload, sys.argv[1], "a" * 40).encode("utf-8"))
   }
 });
 
+for (const [lang, width] of layouts) {
+  test("order 43 depends on which B the comparison read in " + lang, async (t) => {
+    const page = await open(t, "order-43.html", lang, width);
+    const article = page.locator("article:visible");
+    const exit = () => article.locator(".reading").getAttribute("data-exit");
+    const read = () => article.locator('.slip[data-read="true"]').evaluateAll(
+      slips => slips.map(s => s.dataset.file)
+    );
+    const runs = example("order-43.json").runs;
+    assert.deepEqual(await read(), ["b.at-close"]);
+    assert.equal(await exit(), String(runs.earlier[2].code));
+    await article.locator("[data-act=swap]").press("Enter");
+    assert.deepEqual(await read(), ["b.after"]);
+    assert.equal(await exit(), String(runs.earlier[3].code));
+    await article.locator("input:checked").press("ArrowRight");
+    assert.deepEqual(await read(), []);
+    assert.equal(await exit(), String(runs.checked[3].code));
+    await article.locator(".language").press("Enter");
+    assert.equal(await article.getAttribute("lang"), lang === "ko" ? "en" : "ko");
+    assert.equal(await article.getAttribute("data-order"), "restore");
+    assert.deepEqual(await read(), []);
+    await article.locator("[data-act=split]").press("Space");
+    assert.equal(await exit(), "split");
+    assert.deepEqual(await read(), ["b.after", "b.at-close"]);
+    assert.deepEqual(await article.locator(".reading .one b").evaluateAll(
+      entries => entries.map(node => node.textContent.slice(-1))
+    ), ["0", "1"]);
+    await audit(page);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.locator(".log tbody tr:visible").count(), 4);
+    assert.equal(await page.locator(".paper-record tbody tr:visible").count(), 2);
+  });
+}
+
 test("printed demos keep their links portable when opened from disk", async (t) => {
   const site = "https://fjvbn2003.github.io/duet-lab/";
-  const files = ["index", "tools", "manual", "compare", "orders", "pilot", "download", "identify", "xa"];
+  const files = ["index", "tools", "manual", "compare", "orders", "pilot", "download", "identify", "order-43", "xa"];
   const leaks = [];
   for (const javaScriptEnabled of [true, false]) {
     const page = await browser.newPage({ offline: true, serviceWorkers: "block", javaScriptEnabled });

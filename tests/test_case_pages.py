@@ -37,6 +37,7 @@ DEMOS = (
     "pilot.html",
     "download.html",
     "identify.html",
+    "order-43.html",
     "compare.html",
 )
 

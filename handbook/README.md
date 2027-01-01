@@ -206,6 +206,19 @@ The [drawing](../docs/interrupted.en.svg) and [video transcript](../docs/clips/b
 3. For video changes, review the MP4, WebVTT and Markdown files under `docs/clips/backup.{ko,en}` together. Look for `receipt_invalid` at 00:12, a successful restore at 00:19 and the comparison at 00:27. The single saved guide does not include the video files.
 4. Update [file digests](interrupted.json) after review. Run `python3 -B -m unittest discover -s tests -p test_sqlite_stop.py` to check the drawings, cue times, captions and digests.
 
+### Which file did `reconcile` read?
+
+The [two-receipt worksheet](https://fjvbn2003.github.io/duet-lab/order-43.html?lang=en)
+compares a restored copy with the closing export. Keep the [four recorded outcomes](../examples/order-43.json)
+in argument order. Run `python3 -B examples/order_43.py` from the Lab root to check
+the current behavior against two fresh SQLite restores. The RC columns are historical.
+After editing [the template](order_43.py), style or script, rebuild the guide and run
+`python3 -B -m unittest discover -s tests -p test_order_43.py`. Tab to **Swap order**.
+In the earlier version the exit code should change. In `0dbd058` the two files stay
+unread. Check that the four rows and the blank shift record fit on one sheet.
+Run `node tests/browser/order-preview.cjs` to refresh [the link preview](../docs/order-43.png)
+after changing the heading or the receipts. Only the restored copy should lack order 43.
+
 ### Editing the order 43 exercise
 
 Copy 01 on [the worksheet](../docs/backup.html) comes from the first [restore between two VMs](../examples/upgrade-rc2.json). Copies 02 and 03 come from the last two [interruption trials](../examples/sqlite-stop.json). They are separate runs. Adding a receipt to 02 would change the experiment.

@@ -32,10 +32,11 @@ python3 -B -m duet_lab.attempts
 
 ### Order 43 came back when I reversed the files
 
+[Swap the two receipts](https://fjvbn2003.github.io/duet-lab/order-43.html?lang=en).
 B held order 43 at close. The restored copy is missing it. Given two `--b` options,
 `reconcile` in RC1 and RC2 reads only the last file. Current source stops with exit 2.
 [Check each export separately](https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.md).
-A previous success metric can remain in place. [Check the sample time](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md).
+An argument error in `audit-window` can leave a previous success metric in place. [Check the sample time](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.md).
 
 ### Follow a real example
 

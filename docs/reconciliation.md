@@ -111,6 +111,10 @@ exit code before consuming any file. A previous run's output may still exist.
 
 ### Which export of B did the command read?
 
+[Swap the two receipts](https://fjvbn2003.github.io/duet-lab/order-43.html?lang=en).
+Select **RC1 and RC2**, then **Swap order**. The exit code changes from 0 to 1.
+Choose **Check one at a time** to find the copy that still holds order 43.
+
 At close, B held orders 42 and 43. After a restore, only 42 remained.
 The app and A still had both orders. Both exports of B carry the same window label.
 
@@ -120,6 +124,16 @@ The app and A still had both orders. Both exports of B carry the same window lab
 | `--b b.after` | 1 · 43 missing | 1 · 43 missing |
 | `--b b.after --b b.at-close` | 0 · match | 2 · stopped |
 | `--b b.at-close --b b.after` | 1 · 43 missing | 2 · stopped |
+
+To reproduce the current column, run this [example](../examples/order_43.py)
+from the Lab root. It makes two temporary SQLite backups and restores each one.
+Both pass `integrity_check`. The [recording](../examples/order-43.json) covers
+all four argument orders in 54 kit ZIPs and three source ZIPs through `0dbd058`
+on January 1, 2027.
+
+```sh
+python3 -B examples/order_43.py
+```
 
 RC1 and RC2 read only the last `--b`. That explains the apparent recovery of order 43 in the third row.
 **Record the filename and collection time in the handoff.** To compare both snapshots, run the

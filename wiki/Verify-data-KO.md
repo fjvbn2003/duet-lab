@@ -32,10 +32,11 @@ python3 -B -m duet_lab.attempts
 
 ### 파일 순서만 바꿨는데 주문이 돌아왔습니다
 
+[전표 순서를 바꿔 보세요](https://fjvbn2003.github.io/duet-lab/order-43.html?lang=ko).
 마감 때 보이던 43번이 복원한 B에는 없습니다. RC1·RC2에서 `reconcile`에 `--b`를 두 번 주면
 마지막 파일만 읽습니다. 현재 소스는 종료 코드 2로 멈춥니다.
 [마감본과 복원본을 따로 대조하세요](https://github.com/fjvbn2003/duet-lab/blob/main/docs/reconciliation.ko.md).
-이전 실행의 정상 지표가 남아 있을 수 있어 [표본 시각](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md)도 확인합니다.
+`audit-window`가 인수 오류로 멈추면 이전 실행의 지표가 남을 수 있어 [표본 시각](https://github.com/fjvbn2003/duet-lab/blob/main/monitoring/window.ko.md)도 확인합니다.
 
 ### 기록을 따라가 보기
 

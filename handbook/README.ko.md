@@ -204,6 +204,18 @@ DUET_FOCUS_BROWSER=firefox node --test tests/browser/radio.test.cjs
 3. 영상이 달라졌다면 `docs/clips/backup.{ko,en}`의 MP4, WebVTT 자막, Markdown 대본을 함께 검토하세요. 00:12에는 `receipt_invalid`, 00:19에는 복원 성공이 나옵니다. 00:27부터 세 결과가 한 화면에 보입니다. 한 파일로 저장한 안내서는 영상을 포함하지 않습니다.
 4. 검토를 마친 뒤에만 [파일 해시](interrupted.json)를 갱신합니다. `python3 -B -m unittest discover -s tests -p test_sqlite_stop.py`로 그림, 시간, 자막과 해시를 대조하세요.
 
+### `reconcile`이 읽은 B 파일 확인하기
+
+[전표 두 장](https://fjvbn2003.github.io/duet-lab/order-43.html?lang=ko)으로 마감본과 복원본을 비교합니다.
+[네 번의 실행 기록](../examples/order-43.json)에서 인수 순서를 유지하세요.
+현재 동작은 Lab 루트에서 `python3 -B examples/order_43.py`로 백업을 새로 만들어 확인합니다.
+RC 열은 당시 실행 결과입니다. [화면](order_43.py), 스타일이나 스크립트를 고친 뒤 안내서를
+다시 만들고 `python3 -B -m unittest discover -s tests -p test_order_43.py`로 시험하세요.
+Tab으로 **순서 바꾸기**에 가서 Enter를 누릅니다. RC에서는 종료 코드가 달라지고
+`0dbd058`에서는 두 파일 모두 읽지 않습니다. 인쇄하면 네 줄과 교대 기록란이 한 장에 나와야 합니다.
+제목이나 전표를 바꾸면 `node tests/browser/order-preview.cjs`로
+[공유용 그림](../docs/order-43.png)을 다시 만드세요. 복원본에만 43번이 빠져야 합니다.
+
 ### 주문 43번 문제를 고칠 때
 
 [사본 세 개](../docs/backup.html) 중 01은 [두 VM에서 복원한 기록](../examples/upgrade-rc2.json)의 첫 번째 결과입니다. 02와 03은 [서로 다른 중단 시험](../examples/sqlite-stop.json)의 마지막 두 결과입니다. 02에 검증 기록을 따로 붙여 03을 만들면 시험의 의미가 달라집니다.
