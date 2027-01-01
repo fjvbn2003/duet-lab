@@ -20,10 +20,11 @@
     $("#download").hidden = false;
     $("#save").hidden = false;
   }
+  const publicRoot = "https://fjvbn2003.github.io/duet-lab/";
+  const printLinks = [];
   // A saved single guide keeps the public drill links. Inside the ZIP the
   // recorded demos are siblings. Map only known demo pages, never arbitrary paths.
   if (location.protocol === "file:" && location.pathname.endsWith("/docs/guide.html")) {
-    const root = "https://fjvbn2003.github.io/duet-lab/";
     const demos = ["index.html", "tools.html", "recovery.html", "compare.html", "orders.html", "manual.html", "pilot.html", "flow.html", "route.html", "xa.html", "receipts.html", "reply.html", "shift.html", "backup.html"];
     for (const lang of ["ko", "en"]) demos.push(`clips/backup.${lang}.mp4`, `clips/backup.${lang}.vtt`);
     for (const a of all("article[data-source][lang=en]")) {
@@ -33,25 +34,36 @@
       demos.push(prefix);
       for (const article of all("article[data-source][lang=en]")) demos.push(prefix + article.id + ".html");
     }
-    const offline = [];
     for (const a of all('article a[target="_blank"]')) {
-      if (!a.href.startsWith(root)) continue;
+      if (!a.href.startsWith(publicRoot)) continue;
       const url = new URL(a.href);
       const file = url.pathname.slice("/duet-lab/".length) || "index.html";
       if (!demos.includes(file)) continue;
       const path = (file.endsWith("/") ? file + "index.html" : file) + url.search + url.hash;
-      offline.push({ a, path, web: url.href });
+      printLinks.push({ a, path, web: url.href });
       a.href = path;
       a.removeAttribute("target");
     }
-    // PDF annotations outlive the folder and would include its full local path.
-    addEventListener("beforeprint", () => {
-      for (const { a, web } of offline) a.href = web;
-    });
-    addEventListener("afterprint", () => {
-      for (const { a, path } of offline) a.href = path;
-    });
   }
+  // Only one chapter is printed. A PDF cannot follow a fragment into a
+  // chapter that was left out. Keep the link local again after preview.
+  const guide = publicRoot + "guide.html";
+  const currentPage = location.href.split("#")[0];
+  for (const a of all('article a[href^="#"]')) {
+    const chapter = document.getElementById(a.hash.slice(1))?.closest("article");
+    if (!chapter || chapter === a.closest("article")) continue;
+    const localized = guide + "?lang=" + chapter.lang;
+    // On the live site a same-document URL would still be a PDF fragment.
+    const page = currentPage === localized ? guide : localized;
+    printLinks.push({ a, path: a.getAttribute("href"), web: page + a.hash });
+  }
+  // Never leave a local folder path in a PDF annotation.
+  addEventListener("beforeprint", () => {
+    for (const { a, web } of printLinks) a.href = web;
+  });
+  addEventListener("afterprint", () => {
+    for (const { a, path } of printLinks) a.href = path;
+  });
   // A deep link to an article always takes priority over the initial locale.
   const requested = new URLSearchParams(location.search).get("lang");
   const korean = requested === "ko" || (requested !== "en" && /^ko(?:-|$)/i.test(navigator.language));

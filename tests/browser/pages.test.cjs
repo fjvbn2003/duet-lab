@@ -536,6 +536,23 @@ test("offline kit connects the demos and preserves standalone report links", asy
 });
 
 for (const [lang, width] of layouts) {
+  test("keep links to other chapters usable in a one-chapter PDF, " + lang, async (t) => {
+    const page = await open(t, "guide.html", lang, width);
+    const suffix = lang === "ko" ? "-KO" : "";
+    const chapter = "#First-restore" + suffix;
+    const next = "#SQLite-transfer" + suffix;
+    await page.goto(page.url() + chapter);
+    const link = page.locator(chapter + ' a[href="' + next + '"]');
+    await link.waitFor();
+    const web = "https://fjvbn2003.github.io/duet-lab/guide.html?lang=" + lang + next;
+    const pdf = await page.pdf({ format: "A4", printBackground: true, displayHeaderFooter: false });
+    assert.ok(pdf.includes(Buffer.from("/URI (" + web + ")")), "The other chapter is outside this PDF.");
+    assert.equal(pdf.includes(Buffer.from("/URI (file:")), false);
+    assert.equal(await link.getAttribute("href"), next);
+    await link.press("Enter");
+    await page.locator(next).waitFor();
+  });
+
   test("print the offline guide without exposing local paths, " + lang, async (t) => {
     const page = await open(t, "guide.html", lang, width);
     const chapter = "#Operations" + (lang === "ko" ? "-KO" : "");
