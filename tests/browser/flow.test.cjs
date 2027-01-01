@@ -41,7 +41,7 @@ async function open(t, width, query, options = {}) {
 async function accessible(page) {
   const result = await page.evaluate(async () => {
     const { violations } = await axe.run(document, {
-      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] },
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] },
     });
     return violations.map(({ id, nodes }) => [id, nodes.map((n) => n.target)]);
   });
@@ -91,6 +91,10 @@ for (const [lang, width] of [
       assert.equal(await item.locator(".back").isDisabled(), true);
       for (let step = 1; step <= 4; step++) {
         const expected = row.frames[step - 1];
+        // At phone widths only the number fits, but each button still needs its full name.
+        const name = step + " " + expected[lang][0];
+        const button = item.locator(".timeline").getByRole("button", { name, exact: true });
+        assert.equal(await button.getAttribute("data-scene"), String(step));
         if (step > 1) await item.locator(".next").click();
         assert.equal(await item.locator(".now").innerText(), expected[lang][0]);
         assert.equal(await item.locator(".narration").textContent(), expected[lang][1]);

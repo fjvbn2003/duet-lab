@@ -883,7 +883,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. First snapshot"><span>1</span>First snapshot</button><button type="button" data-scene="2" aria-label="2. Order 43 arrives"><span>2</span>Order 43 arrives</button><button type="button" data-scene="3" aria-label="3. Read the first restore"><span>3</span>Read the first restore</button><button type="button" data-scene="4" aria-label="4. Restore a fresh copy"><span>4</span>Restore a fresh copy</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> First snapshot</button><button type="button" data-scene="2"><span>2</span> Order 43 arrives</button><button type="button" data-scene="3"><span>3</span> Read the first restore</button><button type="button" data-scene="4"><span>4</span> Restore a fresh copy</button></div>
 <section class="question" data-correct="1">
 <h2>Would you put the first file back in service?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">Use it because it passed integrity_check</button><button type="button" data-answer="1" aria-pressed="false">Check order 43 against the order log</button></div>
@@ -993,7 +993,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. One key on both hosts"><span>1</span>One key on both hosts</button><button type="button" data-scene="2" aria-label="2. Replication stops"><span>2</span>Replication stops</button><button type="button" data-scene="3" aria-label="3. Read after commit"><span>3</span>Read after commit</button><button type="button" data-scene="4" aria-label="4. B catches up"><span>4</span>B catches up</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> One key on both hosts</button><button type="button" data-scene="2"><span>2</span> Replication stops</button><button type="button" data-scene="3"><span>3</span> Read after commit</button><button type="button" data-scene="4"><span>4</span> B catches up</button></div>
 <section class="question" data-correct="0">
 <h2>Where can this session read its own write right away?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">A, where the write committed</button><button type="button" data-answer="1" aria-pressed="false">B, once its connection check passes</button></div>
@@ -1103,7 +1103,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. Semi-sync enabled"><span>1</span>Semi-sync enabled</button><button type="button" data-scene="2" aria-label="2. SQL thread paused"><span>2</span>SQL thread paused</button><button type="button" data-scene="3" aria-label="3. Second receipt"><span>3</span>Second receipt</button><button type="button" data-scene="4" aria-label="4. SQL thread resumed"><span>4</span>SQL thread resumed</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> Semi-sync enabled</button><button type="button" data-scene="2"><span>2</span> SQL thread paused</button><button type="button" data-scene="3"><span>3</span> Second receipt</button><button type="button" data-scene="4"><span>4</span> SQL thread resumed</button></div>
 <section class="question" data-correct="1">
 <h2>How do you check that v2 is readable on B?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">Read the receipt counter</button><button type="button" data-answer="1" aria-pressed="false">Wait for the GTID, then read the row</button></div>
@@ -1213,7 +1213,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. First 64 keys"><span>1</span>First 64 keys</button><button type="button" data-scene="2" aria-label="2. Another 64 during the cut"><span>2</span>Another 64 during the cut</button><button type="button" data-scene="3" aria-label="3. Inspect A offline"><span>3</span>Inspect A offline</button><button type="button" data-scene="4" aria-label="4. Restart the original A"><span>4</span>Restart the original A</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> First 64 keys</button><button type="button" data-scene="2"><span>2</span> Another 64 during the cut</button><button type="button" data-scene="3"><span>3</span> Inspect A offline</button><button type="button" data-scene="4"><span>4</span> Restart the original A</button></div>
 <section class="question" data-correct="0">
 <h2>Should B accept writes while A is down?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">Keep B read-only and preserve both volumes</button><button type="button" data-answer="1" aria-pressed="false">Promote B because it answers</button></div>
@@ -1323,7 +1323,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. Row 1 on both replicas"><span>1</span>Row 1 on both replicas</button><button type="button" data-scene="2" aria-label="2. One insert for row 2"><span>2</span>One insert for row 2</button><button type="button" data-scene="3" aria-label="3. Error 319"><span>3</span>Error 319</button><button type="button" data-scene="4" aria-label="4. Row 2 arrives on B"><span>4</span>Row 2 arrives on B</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> Row 1 on both replicas</button><button type="button" data-scene="2"><span>2</span> One insert for row 2</button><button type="button" data-scene="3"><span>3</span> Error 319</button><button type="button" data-scene="4"><span>4</span> Row 2 arrives on B</button></div>
 <section class="question" data-correct="1">
 <h2>Would you resend row 2 after error 319?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">Send the same row again</button><button type="button" data-answer="1" aria-pressed="false">Look up the original request ID on both sides</button></div>
@@ -1433,7 +1433,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. Only A has a vote"><span>1</span>Only A has a vote</button><button type="button" data-scene="2" aria-label="2. Two seconds before A stops"><span>2</span>Two seconds before A stops</button><button type="button" data-scene="3" aria-label="3. 259 writes found on B"><span>3</span>259 writes found on B</button><button type="button" data-scene="4" aria-label="4. Writes stay on hold"><span>4</span>Writes stay on hold</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> Only A has a vote</button><button type="button" data-scene="2"><span>2</span> Two seconds before A stops</button><button type="button" data-scene="3"><span>3</span> 259 writes found on B</button><button type="button" data-scene="4"><span>4</span> Writes stay on hold</button></div>
 <section class="question" data-correct="1">
 <h2>Is B ready to take writes?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">Reopen writes because B responds</button><button type="button" data-answer="1" aria-pressed="false">Keep both copies and hold writes</button></div>
@@ -1543,7 +1543,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. B is the source"><span>1</span>B is the source</button><button type="button" data-scene="2" aria-label="2. 28 more files on B"><span>2</span>28 more files on B</button><button type="button" data-scene="3" aria-label="3. A still has only 72 files"><span>3</span>A still has only 72 files</button><button type="button" data-scene="4" aria-label="4. 28 files, 84 bytes"><span>4</span>28 files, 84 bytes</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> B is the source</button><button type="button" data-scene="2"><span>2</span> 28 more files on B</button><button type="button" data-scene="3"><span>3</span> A still has only 72 files</button><button type="button" data-scene="4"><span>4</span> 28 files, 84 bytes</button></div>
 <section class="question" data-correct="0">
 <h2>Which way should the 28 files go?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">Copy the 28 missing files from B to A</button><button type="button" data-answer="1" aria-pressed="false">Delete the extras on B to match A</button></div>
@@ -1653,7 +1653,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. The retired branch"><span>1</span>The retired branch</button><button type="button" data-scene="2" aria-label="2. A deletes retired"><span>2</span>A deletes retired</button><button type="button" data-scene="3" aria-label="3. B keeps retired"><span>3</span>B keeps retired</button><button type="button" data-scene="4" aria-label="4. The stable tag moves"><span>4</span>The stable tag moves</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> The retired branch</button><button type="button" data-scene="2"><span>2</span> A deletes retired</button><button type="button" data-scene="3"><span>3</span> B keeps retired</button><button type="button" data-scene="4"><span>4</span> The stable tag moves</button></div>
 <section class="question" data-correct="0">
 <h2>How would you keep retired on B?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">Update only the reviewed branches</button><button type="button" data-answer="1" aria-pressed="false">Mirror all refs from A</button></div>
@@ -1763,7 +1763,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. One invoice"><span>1</span>One invoice</button><button type="button" data-scene="2" aria-label="2. Deletion on A"><span>2</span>Deletion on A</button><button type="button" data-scene="3" aria-label="3. The invoice survives on B"><span>3</span>The invoice survives on B</button><button type="button" data-scene="4" aria-label="4. A different edit conflicts"><span>4</span>A different edit conflicts</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> One invoice</button><button type="button" data-scene="2"><span>2</span> Deletion on A</button><button type="button" data-scene="3"><span>3</span> The invoice survives on B</button><button type="button" data-scene="4"><span>4</span> A different edit conflicts</button></div>
 <section class="question" data-correct="1">
 <h2>Which option also deletes the invoice on B?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">couchduet</button><button type="button" data-answer="1" aria-pressed="false">Native CouchDB replication</button></div>
@@ -1873,7 +1873,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. Messages 1 to 3"><span>1</span>Messages 1 to 3</button><button type="button" data-scene="2" aria-label="2. While B was down"><span>2</span>While B was down</button><button type="button" data-scene="3" aria-label="3. Zero lag on both mirrors"><span>3</span>Zero lag on both mirrors</button><button type="button" data-scene="4" aria-label="4. A separate replay stream"><span>4</span>A separate replay stream</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> Messages 1 to 3</button><button type="button" data-scene="2"><span>2</span> While B was down</button><button type="button" data-scene="3"><span>3</span> Zero lag on both mirrors</button><button type="button" data-scene="4"><span>4</span> A separate replay stream</button></div>
 <section class="question" data-correct="0">
 <h2>Which mirror still has message 2?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">The original mirror</button><button type="button" data-answer="1" aria-pressed="false">The mirror created after recovery</button></div>
@@ -1983,7 +1983,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. The new key starts on A"><span>1</span>The new key starts on A</button><button type="button" data-scene="2" aria-label="2. Same key, different bytes"><span>2</span>Same key, different bytes</button><button type="button" data-scene="3" aria-label="3. The new key stays on A"><span>3</span>The new key stays on A</button><button type="button" data-scene="4" aria-label="4. A new plan"><span>4</span>A new plan</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> The new key starts on A</button><button type="button" data-scene="2"><span>2</span> Same key, different bytes</button><button type="button" data-scene="3"><span>3</span> The new key stays on A</button><button type="button" data-scene="4"><span>4</span> A new plan</button></div>
 <section class="question" data-correct="1">
 <h2>Which command copied the new key despite the conflict?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">s3duet</button><button type="button" data-answer="1" aria-pressed="false">rclone copy --immutable</button></div>
@@ -2093,7 +2093,7 @@ h3 {
 <p class="hint">Playback pauses at step 3 so you can compare A and B.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1" aria-label="1. D1 was reviewed"><span>1</span>D1 was reviewed</button><button type="button" data-scene="2" aria-label="2. The tag now points to D2"><span>2</span>The tag now points to D2</button><button type="button" data-scene="3" aria-label="3. The old plan is rejected"><span>3</span>The old plan is rejected</button><button type="button" data-scene="4" aria-label="4. D1 arrives by digest"><span>4</span>D1 arrives by digest</button></div>
+<div class="timeline live" role="group" aria-label="Choose a step"><button type="button" data-scene="1"><span>1</span> D1 was reviewed</button><button type="button" data-scene="2"><span>2</span> The tag now points to D2</button><button type="button" data-scene="3"><span>3</span> The old plan is rejected</button><button type="button" data-scene="4"><span>4</span> D1 arrives by digest</button></div>
 <section class="question" data-correct="0">
 <h2>How would you find the reviewed image on B?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">Look up the approved digest D1</button><button type="button" data-answer="1" aria-pressed="false">Use the tag name from A</button></div>
@@ -2203,7 +2203,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 첫 백업"><span>1</span>첫 백업</button><button type="button" data-scene="2" aria-label="2. 43번 주문 접수"><span>2</span>43번 주문 접수</button><button type="button" data-scene="3" aria-label="3. 첫 복원 결과"><span>3</span>첫 복원 결과</button><button type="button" data-scene="4" aria-label="4. 새 백업 복원"><span>4</span>새 백업 복원</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 첫 백업</button><button type="button" data-scene="2"><span>2</span> 43번 주문 접수</button><button type="button" data-scene="3"><span>3</span> 첫 복원 결과</button><button type="button" data-scene="4"><span>4</span> 새 백업 복원</button></div>
 <section class="question" data-correct="1">
 <h2>첫 파일로 복구를 마쳐도 될까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">무결성 검사를 통과했으니 이 파일을 쓴다</button><button type="button" data-answer="1" aria-pressed="false">주문 장부에서 43번을 확인한다</button></div>
@@ -2313,7 +2313,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 같은 키, 같은 값"><span>1</span>같은 키, 같은 값</button><button type="button" data-scene="2" aria-label="2. 복제 연결 단절"><span>2</span>복제 연결 단절</button><button type="button" data-scene="3" aria-label="3. 커밋 직후 조회"><span>3</span>커밋 직후 조회</button><button type="button" data-scene="4" aria-label="4. 다시 연결한 뒤"><span>4</span>다시 연결한 뒤</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 같은 키, 같은 값</button><button type="button" data-scene="2"><span>2</span> 복제 연결 단절</button><button type="button" data-scene="3"><span>3</span> 커밋 직후 조회</button><button type="button" data-scene="4"><span>4</span> 다시 연결한 뒤</button></div>
 <section class="question" data-correct="0">
 <h2>같은 세션에서 방금 쓴 값을 읽으려면 어디에 조회할까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">커밋을 처리한 A</button><button type="button" data-answer="1" aria-pressed="false">연결 확인에 응답한 B</button></div>
@@ -2423,7 +2423,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 반동기 복제"><span>1</span>반동기 복제</button><button type="button" data-scene="2" aria-label="2. SQL 스레드 정지"><span>2</span>SQL 스레드 정지</button><button type="button" data-scene="3" aria-label="3. 두 번째 수신 확인"><span>3</span>두 번째 수신 확인</button><button type="button" data-scene="4" aria-label="4. SQL 스레드 재개"><span>4</span>SQL 스레드 재개</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 반동기 복제</button><button type="button" data-scene="2"><span>2</span> SQL 스레드 정지</button><button type="button" data-scene="3"><span>3</span> 두 번째 수신 확인</button><button type="button" data-scene="4"><span>4</span> SQL 스레드 재개</button></div>
 <section class="question" data-correct="1">
 <h2>B에서 v2를 읽을 수 있는지 어떻게 확인할까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">수신 확인 횟수만 본다</button><button type="button" data-answer="1" aria-pressed="false">GTID 적용을 기다린 뒤 행을 조회한다</button></div>
@@ -2533,7 +2533,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 처음 64건"><span>1</span>처음 64건</button><button type="button" data-scene="2" aria-label="2. 연결이 끊긴 뒤"><span>2</span>연결이 끊긴 뒤</button><button type="button" data-scene="3" aria-label="3. A를 멈춘 뒤 키 대조"><span>3</span>A를 멈춘 뒤 키 대조</button><button type="button" data-scene="4" aria-label="4. 원래 A로 복구"><span>4</span>원래 A로 복구</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 처음 64건</button><button type="button" data-scene="2"><span>2</span> 연결이 끊긴 뒤</button><button type="button" data-scene="3"><span>3</span> A를 멈춘 뒤 키 대조</button><button type="button" data-scene="4"><span>4</span> 원래 A로 복구</button></div>
 <section class="question" data-correct="0">
 <h2>A가 멈췄습니다. B에서 쓰기를 받을까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">읽기 전용을 유지하고 양쪽 볼륨을 보존한다</button><button type="button" data-answer="1" aria-pressed="false">응답하는 B를 바로 승격한다</button></div>
@@ -2643,7 +2643,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 첫 행 확인"><span>1</span>첫 행 확인</button><button type="button" data-scene="2" aria-label="2. 2번 삽입 요청"><span>2</span>2번 삽입 요청</button><button type="button" data-scene="3" aria-label="3. 오류 319"><span>3</span>오류 319</button><button type="button" data-scene="4" aria-label="4. 재시도 없이 양쪽에 2번"><span>4</span>재시도 없이 양쪽에 2번</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 첫 행 확인</button><button type="button" data-scene="2"><span>2</span> 2번 삽입 요청</button><button type="button" data-scene="3"><span>3</span> 오류 319</button><button type="button" data-scene="4"><span>4</span> 재시도 없이 양쪽에 2번</button></div>
 <section class="question" data-correct="1">
 <h2>319를 받은 직후, 2번을 다시 보낼까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">곧바로 같은 행을 다시 넣는다</button><button type="button" data-answer="1" aria-pressed="false">원래 요청 ID로 양쪽을 조회한다</button></div>
@@ -2753,7 +2753,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 투표권은 A에만"><span>1</span>투표권은 A에만</button><button type="button" data-scene="2" aria-label="2. A를 끄기 2초 전"><span>2</span>A를 끄기 2초 전</button><button type="button" data-scene="3" aria-label="3. B에서 찾은 259건"><span>3</span>B에서 찾은 259건</button><button type="button" data-scene="4" aria-label="4. 쓰기 재개 보류"><span>4</span>쓰기 재개 보류</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 투표권은 A에만</button><button type="button" data-scene="2"><span>2</span> A를 끄기 2초 전</button><button type="button" data-scene="3"><span>3</span> B에서 찾은 259건</button><button type="button" data-scene="4"><span>4</span> 쓰기 재개 보류</button></div>
 <section class="question" data-correct="1">
 <h2>B의 데이터로 쓰기를 재개해도 될까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">B가 응답하니 곧바로 재개한다</button><button type="button" data-answer="1" aria-pressed="false">두 사본을 보존하고 쓰기는 보류한다</button></div>
@@ -2863,7 +2863,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 원본은 B"><span>1</span>원본은 B</button><button type="button" data-scene="2" aria-label="2. B에 28개 추가"><span>2</span>B에 28개 추가</button><button type="button" data-scene="3" aria-label="3. 하트비트 정상, 파일은 72개"><span>3</span>하트비트 정상, 파일은 72개</button><button type="button" data-scene="4" aria-label="4. 28개, 총 84바이트"><span>4</span>28개, 총 84바이트</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 원본은 B</button><button type="button" data-scene="2"><span>2</span> B에 28개 추가</button><button type="button" data-scene="3"><span>3</span> 하트비트 정상, 파일은 72개</button><button type="button" data-scene="4"><span>4</span> 28개, 총 84바이트</button></div>
 <section class="question" data-correct="0">
 <h2>복구할 파일을 어디에서 어디로 보낼까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">B에서 A로 누락된 28개만 보낸다</button><button type="button" data-answer="1" aria-pressed="false">파일이 적은 A에 맞춰 B에서 지운다</button></div>
@@ -2973,7 +2973,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 양쪽에 있는 retired"><span>1</span>양쪽에 있는 retired</button><button type="button" data-scene="2" aria-label="2. A에서 브랜치 삭제"><span>2</span>A에서 브랜치 삭제</button><button type="button" data-scene="3" aria-label="3. B에 남은 retired"><span>3</span>B에 남은 retired</button><button type="button" data-scene="4" aria-label="4. stable 태그 이동"><span>4</span>stable 태그 이동</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 양쪽에 있는 retired</button><button type="button" data-scene="2"><span>2</span> A에서 브랜치 삭제</button><button type="button" data-scene="3"><span>3</span> B에 남은 retired</button><button type="button" data-scene="4"><span>4</span> stable 태그 이동</button></div>
 <section class="question" data-correct="0">
 <h2>B에 retired를 보관하려면 어떤 방식을 쓸까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">검토한 브랜치만 갱신한다</button><button type="button" data-answer="1" aria-pressed="false">A를 그대로 미러링한다</button></div>
@@ -3083,7 +3083,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 같은 청구서 한 건"><span>1</span>같은 청구서 한 건</button><button type="button" data-scene="2" aria-label="2. A에서 삭제"><span>2</span>A에서 삭제</button><button type="button" data-scene="3" aria-label="3. B에 남은 청구서"><span>3</span>B에 남은 청구서</button><button type="button" data-scene="4" aria-label="4. 다른 문서의 충돌"><span>4</span>다른 문서의 충돌</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 같은 청구서 한 건</button><button type="button" data-scene="2"><span>2</span> A에서 삭제</button><button type="button" data-scene="3"><span>3</span> B에 남은 청구서</button><button type="button" data-scene="4"><span>4</span> 다른 문서의 충돌</button></div>
 <section class="question" data-correct="1">
 <h2>B에도 삭제를 반영하려면 어느 쪽을 쓸까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">couchduet</button><button type="button" data-answer="1" aria-pressed="false">CouchDB 내장 복제</button></div>
@@ -3193,7 +3193,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 처음 세 메시지"><span>1</span>처음 세 메시지</button><button type="button" data-scene="2" aria-label="2. B가 멈춘 사이"><span>2</span>B가 멈춘 사이</button><button type="button" data-scene="3" aria-label="3. 지연이 0인 기존 미러"><span>3</span>지연이 0인 기존 미러</button><button type="button" data-scene="4" aria-label="4. 별도 스트림의 재전송 결과"><span>4</span>별도 스트림의 재전송 결과</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 처음 세 메시지</button><button type="button" data-scene="2"><span>2</span> B가 멈춘 사이</button><button type="button" data-scene="3"><span>3</span> 지연이 0인 기존 미러</button><button type="button" data-scene="4"><span>4</span> 별도 스트림의 재전송 결과</button></div>
 <section class="question" data-correct="0">
 <h2>2번 메시지를 찾으려면 어디를 볼까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">중단 전부터 있던 미러</button><button type="button" data-answer="1" aria-pressed="false">연결이 돌아온 뒤 만든 새 미러</button></div>
@@ -3303,7 +3303,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 새 키는 A에만"><span>1</span>새 키는 A에만</button><button type="button" data-scene="2" aria-label="2. 세 번째 키의 충돌"><span>2</span>세 번째 키의 충돌</button><button type="button" data-scene="3" aria-label="3. 새 키까지 보류"><span>3</span>새 키까지 보류</button><button type="button" data-scene="4" aria-label="4. 새 계획으로 복사"><span>4</span>새 계획으로 복사</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 새 키는 A에만</button><button type="button" data-scene="2"><span>2</span> 세 번째 키의 충돌</button><button type="button" data-scene="3"><span>3</span> 새 키까지 보류</button><button type="button" data-scene="4"><span>4</span> 새 계획으로 복사</button></div>
 <section class="question" data-correct="1">
 <h2>충돌이 남아 있을 때도 새 키를 복사한 쪽은?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">s3duet</button><button type="button" data-answer="1" aria-pressed="false">rclone copy --immutable</button></div>
@@ -3413,7 +3413,7 @@ h3 {
 <p class="hint">세 번째 장면에서 멈춥니다. A와 B의 기록을 대조해 보세요.</p>
 </div>
 </div>
-<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1" aria-label="1. 검토한 이미지는 D1"><span>1</span>검토한 이미지는 D1</button><button type="button" data-scene="2" aria-label="2. 같은 이름, 다른 이미지"><span>2</span>같은 이름, 다른 이미지</button><button type="button" data-scene="3" aria-label="3. 이전 계획 거부"><span>3</span>이전 계획 거부</button><button type="button" data-scene="4" aria-label="4. 태그를 유지한 채 D1 복사"><span>4</span>태그를 유지한 채 D1 복사</button></div>
+<div class="timeline live" role="group" aria-label="장면 선택"><button type="button" data-scene="1"><span>1</span> 검토한 이미지는 D1</button><button type="button" data-scene="2"><span>2</span> 같은 이름, 다른 이미지</button><button type="button" data-scene="3"><span>3</span> 이전 계획 거부</button><button type="button" data-scene="4"><span>4</span> 태그를 유지한 채 D1 복사</button></div>
 <section class="question" data-correct="0">
 <h2>B에서 검토한 이미지를 찾을 때 어떤 값을 쓸까요?</h2>
 <div class="answers live"><button type="button" data-answer="0" aria-pressed="false">승인한 다이제스트 D1</button><button type="button" data-answer="1" aria-pressed="false">현재 A의 태그 이름</button></div>

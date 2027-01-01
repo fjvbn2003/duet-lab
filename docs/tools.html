@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kOV0R6R2TDFUJUGVn4aOd3LNY9ONgVUMhmd1rK7YSZU='; style-src 'sha256-FyLjvFOL6sdYWO2pMjMeRa6zTTzS7Ayu3Z5CV2oOcz0='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kOV0R6R2TDFUJUGVn4aOd3LNY9ONgVUMhmd1rK7YSZU='; style-src 'sha256-fw1qbMkc5Pbz1qeiv/InMeBrHHC64PzYgjPn7spSHQM='; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 6h6C24 6 20 34 37 34M3 34h6C24 34 20 6 37 6' fill='none' stroke='%231752ce' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
@@ -488,7 +488,9 @@ pre {
   margin-top: 15px;
 }
 footer {
-  gap: 20px;
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr);
+  gap: 20px 3%;
   border-top: 1px solid var(--line);
   margin: 20px auto 0;
   padding: 20px 0 32px;
@@ -496,11 +498,20 @@ footer {
   font-size: 14px;
 }
 .foot-links {
-  flex-wrap: wrap;
-  max-width: 100%;
-  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 20px;
+  align-items: start;
+}
+.foot-links a {
+  justify-self: start;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 @media (max-width: 1000px) {
+  footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .work {
     gap: 2.5%;
     grid-template-columns: 185px minmax(0, 1fr);
@@ -643,6 +654,7 @@ footer {
     margin-bottom: 4px;
   }
   .foot-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     font-size: 14px;
   }
   pre {

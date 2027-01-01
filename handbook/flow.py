@@ -366,8 +366,7 @@ def article(tool, engine, row, chapter, lang, page_number):
         heading, text, route = frame[lang]
         left, right = roles(tool, row, lang, index)
         stages.append(
-            f'<button type="button" data-scene="{index}" aria-label="{index}. {e(heading)}">'
-            f"<span>{index}</span>{e(heading)}</button>"
+            f'<button type="button" data-scene="{index}"><span>{index}</span> {e(heading)}</button>'
         )
         transcript.append(f'''<li class="frame" data-flow="{frame["flow"]}">
 <h3>{e(heading)}</h3>

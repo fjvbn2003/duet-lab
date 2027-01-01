@@ -1560,6 +1560,27 @@ for (const [lang, width] of layouts) {
     }
   });
 
+  test("the recovery rule and all six field guide links fit at tablet widths, " + lang, async (t) => {
+    const page = await open(t, "tools.html", lang, 1024);
+    for (const tool of ["couchduet", "sqliteduet", "pgduet"]) {
+      await page.locator('button[data-tool="' + tool + '"]').press("Enter");
+      for (const width of [801, 1024]) {
+        await page.setViewportSize({ width, height: 840 });
+        await checkWidth(page);
+        const footer = await page.locator("footer").evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const links = Array.from(el.querySelectorAll("a"), (a) => a.getBoundingClientRect());
+          return {
+            policy: el.querySelector("#policy").clientWidth,
+            inside: links.filter((r) => r.width && r.left >= box.left - 1 && r.right <= box.right + 1).length,
+          };
+        });
+        assert.equal(footer.inside, 6);
+        assert.ok(footer.policy >= 240, tool + " policy collapsed at " + width);
+      }
+    }
+  });
+
   test("field guide, " + lang, async (t) => {
     const page = await open(t, "tools.html", lang, width);
     const records = example("fieldwork.json");
